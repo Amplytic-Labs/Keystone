@@ -3,7 +3,6 @@ const { hairlineWidth } = require('nativewind/theme');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
-  // NOTE: Update this to include the paths to all files that contain Nativewind classes.
   content: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
@@ -17,6 +16,7 @@ module.exports = {
         light: ["Geist-Light", "sans-serif"],
       },
       colors: {
+        // Base design tokens (shadcn-style CSS vars)
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -50,6 +50,52 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+
+        // Emerald Organic design tokens (from stitch designs)
+        'surface-dim': '#d9dada',
+        'surface-bright': '#f8f9f9',
+        'surface-container-lowest': '#ffffff',
+        'surface-container-low': '#f3f4f4',
+        'surface-container': '#edeeee',
+        'surface-container-high': '#e7e8e8',
+        'surface-container-highest': '#e1e3e3',
+        'on-surface': '#191c1c',
+        'on-surface-variant': '#3d4a42',
+        'inverse-surface': '#2e3131',
+        'inverse-on-surface': '#f0f1f1',
+        'surface-tint': '#006c49',
+        'surface-variant': '#e1e3e3',
+        'surface-border': '#e1e3e3',
+
+        'primary-container': '#00855b',
+        'on-primary-container': '#f5fff6',
+        'primary-fixed': '#81f9c0',
+        'primary-fixed-dim': '#64dca6',
+        'on-primary-fixed': '#002113',
+        'on-primary-fixed-variant': '#005236',
+
+        'secondary-container': '#d7e6e3',
+        'on-secondary-container': '#596765',
+        'secondary-fixed': '#d7e6e3',
+        'secondary-fixed-dim': '#bbcac7',
+        'on-secondary-fixed': '#111e1c',
+        'on-secondary-fixed-variant': '#3c4948',
+
+        'tertiary': '#535e5c',
+        'tertiary-container': '#6b7775',
+        'on-tertiary': '#ffffff',
+        'on-tertiary-container': '#f3fffc',
+        'tertiary-fixed': '#d9e5e2',
+        'tertiary-fixed-dim': '#bdc9c6',
+        'on-tertiary-fixed': '#131e1c',
+        'on-tertiary-fixed-variant': '#3e4947',
+
+        'error-container': '#ffdad6',
+        'on-error-container': '#93000a',
+
+        'outline-variant': '#bccac0',
+
+        'inverse-primary': '#64dca6',
       },
       borderRadius: {
         lg: 'var(--radius)',
