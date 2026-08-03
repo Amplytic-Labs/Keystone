@@ -25,7 +25,9 @@
     "plugins": [
       "expo-router",
       "expo-splash-screen",
-      "expo-status-bar"
+      "expo-status-bar",
+      "@react-native-vector-icons/material-design-icons",
+      "@react-native-vector-icons/material-icons"
     ]
   }
 }

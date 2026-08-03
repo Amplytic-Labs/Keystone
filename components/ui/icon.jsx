@@ -1,34 +1,22 @@
 /**
  * Icon — Unified Iconify-style icon component
  *
- * Uses @expo/vector-icons (Expo-compatible wrapper around
- * react-native-vector-icons) so icons work in Expo Go without
- * requiring a native build step.
+ * Uses @react-native-vector-icons scoped packages (modern Expo Go way).
+ * Icons load dynamically at runtime via expo-font — no native build needed.
  *
  * Usage:
  *   <Icon icon="material-community:home" size={24} color="#333" />
  *   <Icon icon="material:arrow-back" size={20} />
- *   <Icon icon="ion:notifications" size={20} />
- *   <Icon icon="feather:menu" />
  *   <Icon icon="home" />  ← defaults to material-community
  *
  * Supported providers (colon-separated prefix):
  *   material            → MaterialIcons
- *   material-community  → MaterialCommunityIcons  (DEFAULT)
- *   mdi                 → MaterialCommunityIcons  (alias)
- *   fa                  → FontAwesome
- *   fa5                 → FontAwesome5
- *   fa6                 → FontAwesome6
- *   ion                 → Ionicons
- *   feather             → Feather
- *   ant                 → AntDesign
- *   entypo              → Entypo
- *   foundation          → Foundation
- *   evil                → EvilIcons
- *   oct                 → Octicons
- *   simple-line         → SimpleLineIcons
- *   zocial              → Zocial
- *   fontisto            → Fontisto
+ *   material-community  → MaterialDesignIcons  (DEFAULT)
+ *   mdi                 → MaterialDesignIcons  (alias)
+ *
+ * Note: Only providers with installed scoped packages are available.
+ * Add more @react-native-vector-icons/* packages as needed and update
+ * the PROVIDERS map below.
  *
  * Props:
  *   icon   — "provider:name" or just "name" (defaults to material-community)
@@ -39,45 +27,16 @@
 
 import React from 'react';
 
-// ─── All vector-icon font providers via @expo/vector-icons ─────────────────
-// @expo/vector-icons works in Expo Go without native linking
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import Feather from '@expo/vector-icons/Feather';
-import AntDesign from '@expo/vector-icons/AntDesign';
-import Entypo from '@expo/vector-icons/Entypo';
-import Foundation from '@expo/vector-icons/Foundation';
-import EvilIcons from '@expo/vector-icons/EvilIcons';
-import Octicons from '@expo/vector-icons/Octicons';
-import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons';
-import Zocial from '@expo/vector-icons/Zocial';
-import Fontisto from '@expo/vector-icons/Fontisto';
+// ─── Scoped vector-icon providers (modern Expo Go compatible) ──────────────
+// Each import triggers runtime font loading via expo-font — no native linking
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 
 // ─── Provider registry ──────────────────────────────────────────────────────
 const PROVIDERS = {
   'material':            MaterialIcons,
-  'material-community':  MaterialCommunityIcons,
-  'mdi':                 MaterialCommunityIcons,
-  'fa':                  FontAwesome,
-  'fa5':                 FontAwesome5,
-  'fa6':                 FontAwesome6,
-  'ion':                 Ionicons,
-  'ionicons':            Ionicons,
-  'feather':             Feather,
-  'ant':                 AntDesign,
-  'antdesign':           AntDesign,
-  'entypo':              Entypo,
-  'foundation':          Foundation,
-  'evil':                EvilIcons,
-  'oct':                 Octicons,
-  'octicon':             Octicons,
-  'simple-line':         SimpleLineIcons,
-  'zocial':              Zocial,
-  'fontisto':            Fontisto,
+  'material-community':  MaterialDesignIcons,
+  'mdi':                 MaterialDesignIcons,
 };
 
 const DEFAULT_PROVIDER = 'material-community';
@@ -106,7 +65,7 @@ function Icon({ icon, size = 24, color, ...rest }) {
       `[Icon] provider "${provider}" not found. Available: ${Object.keys(PROVIDERS).join(', ')}`
     );
     return (
-      <MaterialCommunityIcons
+      <MaterialDesignIcons
         name="help-circle-outline"
         size={size}
         color={color}
