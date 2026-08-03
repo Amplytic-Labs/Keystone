@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable,Text } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
-import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   ArrowLeft,
   Bell,
@@ -13,10 +14,6 @@ import {
   ChevronUp,
   CalendarDays,
   Info,
-  LayoutDashboard,
-  Calendar,
-  Users,
-  User,
 } from 'lucide-react-native';
 
 /**
@@ -49,6 +46,7 @@ const BALANCE_DATA = [
 export default function ApplyForLeave() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
+  const insets = useSafeAreaInsets();
 
   // Form state
   const [leaveType, setLeaveType] = useState('Casual Leave');
@@ -57,34 +55,6 @@ export default function ApplyForLeave() {
   const [endDate, setEndDate] = useState('');
   const [halfDay, setHalfDay] = useState(false);
   const [reason, setReason] = useState('');
-
-  // Navigation tabs
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <Calendar size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Calendar size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <Users size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Users size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
 
   // Calculate requested duration (mock logic)
   const requestedDuration = halfDay ? '0.5' : '0.0';
@@ -127,7 +97,7 @@ export default function ApplyForLeave() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
         <View className="px-4 py-5 gap-5">
 
@@ -434,15 +404,6 @@ export default function ApplyForLeave() {
 
         </View>
       </ScrollView>
-
-      {/* ── Bottom Nav Bar ── */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="leave"
-          onTabPress={() => {}}
-        />
-      </View>
     </View>
   );
 }

@@ -41,7 +41,8 @@ export function QuickActionButton({
       </View>
       <Text
         className="font-semibold"
-        style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
+        numberOfLines={2}
+        style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface, textAlign: 'center' }}
       >
         {label}
       </Text>

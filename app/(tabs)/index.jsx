@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, Pressable,Text } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
@@ -8,7 +10,6 @@ import { QuickActionButton } from '@/components/blocks/QuickActionButton';
 import { UpcomingEventCard } from '@/components/blocks/UpcomingEventCard';
 import { AnnouncementCard } from '@/components/blocks/AnnouncementCard';
 import { PayslipTable } from '@/components/blocks/PayslipTable';
-import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   CalendarDays,
   Wallet,
@@ -22,10 +23,6 @@ import {
   Laptop,
   Megaphone,
   Plus,
-  LayoutDashboard,
-  Calendar,
-  Users,
-  User,
 } from 'lucide-react-native';
 
 // Mock data
@@ -45,33 +42,7 @@ function getGreeting() {
 export default function EmployeePortalDashboard() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
-
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <Calendar size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Calendar size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <Users size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Users size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
@@ -86,27 +57,30 @@ export default function EmployeePortalDashboard() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
-        <View className="px-4 py-6 gap-8">
-          {/* Welcome Header */}
-          <View className="flex-row items-center justify-between">
-            <View className="gap-1">
+        <View className="px-4 py-4 gap-6">
+          {/* Welcome Header — overflow-safe */}
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 gap-0.5">
               <Text
                 className="font-bold"
-                style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface, letterSpacing: -0.4 }}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface, letterSpacing: -0.4 }}
               >
                 {getGreeting()}
               </Text>
               <Text
-                style={{ fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
+                numberOfLines={1}
+                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
               >
                 Your workspace is up to date for today.
               </Text>
             </View>
-            {/* Mobile avatar */}
+            {/* Mobile avatar — fixed size, never shrinks */}
             <View
-              className="w-14 h-14 rounded-full items-center justify-center"
+              className="w-12 h-12 rounded-full items-center justify-center flex-shrink-0"
               style={{
                 borderWidth: 2,
                 borderColor: colors.primaryContainer,
@@ -114,44 +88,40 @@ export default function EmployeePortalDashboard() {
             >
               <Text
                 className="font-bold"
-                style={{ fontSize: 20, color: colors.primary }}
+                style={{ fontSize: 18, color: colors.primary }}
               >
                 A
               </Text>
             </View>
           </View>
 
-          {/* Quick Stats Grid */}
+          {/* Quick Stats Grid — 3-col on mobile: 1 full-width + 2 side-by-side */}
           <View className="gap-4">
-            {/* Row 1: Leave Balance */}
-            <View className="gap-4 flex-row">
-              <View className="flex-1">
-                <StatCard
-                  label="Leave Balance"
-                  value="15.5"
-                  subtitle="Days"
-                  icon={<CalendarDays size={22} color={colors.primary} />}
-                />
-              </View>
-            </View>
+            {/* Leave Balance — full width */}
+            <StatCard
+              label="Leave Balance"
+              value="15.5"
+              subtitle="Days"
+              icon={<CalendarDays size={22} color={colors.primary} />}
+            />
 
-            {/* Row 2: Next Pay Day + Attendance side by side */}
+            {/* Next Pay Day + Attendance — 2-col */}
             <View className="gap-4 flex-row">
               <View className="flex-1">
                 <StatCard
                   label="Next Pay Day"
                   icon={<Wallet size={22} color={colors.primaryContainer} />}
                 >
-                  <View className="gap-0">
+                  <View>
                     <Text
                       className="font-bold"
-                      style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface }}
+                      style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface }}
                     >
                       Nov 30
                     </Text>
                     <Text
                       className="font-medium"
-                      style={{ fontSize: 16, color: colors.primary }}
+                      style={{ fontSize: 14, color: colors.primary }}
                     >
                       In 12 days
                     </Text>
@@ -163,10 +133,10 @@ export default function EmployeePortalDashboard() {
                   label="Attendance"
                   icon={<ShieldCheck size={22} color={colors.tertiary} />}
                 >
-                  <View className="flex-row items-center gap-4">
+                  <View className="flex-row items-center gap-3">
                     <Text
                       className="font-bold"
-                      style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface }}
+                      style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface }}
                     >
                       98.2%
                     </Text>
@@ -182,80 +152,80 @@ export default function EmployeePortalDashboard() {
             </View>
           </View>
 
-          {/* Quick Actions & Upcoming Layout */}
-          <View className="gap-8">
-            {/* Quick Actions Section */}
-            <View className="gap-6">
+          {/* Quick Actions — 2x2 grid with equal-sized cards */}
+          <View className="gap-4">
+            <Text
+              className="font-semibold"
+              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
+            >
+              Quick Actions
+            </Text>
+            {/* Row 1 */}
+            <View className="gap-4 flex-row">
+              <View className="flex-1">
+                <QuickActionButton
+                  icon={<CalendarClock size={24} color={colors.primary} />}
+                  label="Request Leave"
+                  onPress={() => {}}
+                />
+              </View>
+              <View className="flex-1">
+                <QuickActionButton
+                  icon={<FileText size={24} color={colors.primary} />}
+                  label="Download Payslip"
+                  onPress={() => {}}
+                />
+              </View>
+            </View>
+            {/* Row 2 */}
+            <View className="gap-4 flex-row">
+              <View className="flex-1">
+                <QuickActionButton
+                  icon={<Monitor size={24} color={colors.primary} />}
+                  label="View My Assets"
+                  onPress={() => {}}
+                />
+              </View>
+              <View className="flex-1">
+                <QuickActionButton
+                  icon={<UserCog size={24} color={colors.primary} />}
+                  label="Update Profile"
+                  onPress={() => {}}
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Recent Payslips */}
+          <View className="gap-3">
+            <View className="flex-row justify-between items-center">
               <Text
                 className="font-semibold"
                 style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
               >
-                Quick Actions
+                Recent Payslips
               </Text>
-              <View className="gap-4 flex-row flex-wrap">
-                <View className="flex-1 min-w-[45%]">
-                  <QuickActionButton
-                    icon={<CalendarClock size={24} color={colors.primary} />}
-                    label="Request Leave"
-                    onPress={() => {}}
-                  />
-                </View>
-                <View className="flex-1 min-w-[45%]">
-                  <QuickActionButton
-                    icon={<FileText size={24} color={colors.primary} />}
-                    label="Download Payslip"
-                    onPress={() => {}}
-                  />
-                </View>
-                <View className="flex-1 min-w-[45%]">
-                  <QuickActionButton
-                    icon={<Monitor size={24} color={colors.primary} />}
-                    label="View My Assets"
-                    onPress={() => {}}
-                  />
-                </View>
-                <View className="flex-1 min-w-[45%]">
-                  <QuickActionButton
-                    icon={<UserCog size={24} color={colors.primary} />}
-                    label="Update Profile"
-                    onPress={() => {}}
-                  />
-                </View>
-              </View>
-            </View>
-
-            {/* Recent Payslips */}
-            <View className="gap-6">
-              <View className="flex-row justify-between items-center">
+              <Pressable onPress={() => {}} className="active:opacity-70">
                 <Text
                   className="font-semibold"
-                  style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
+                  style={{ fontSize: 14, color: colors.primary }}
                 >
-                  Recent Payslips
+                  View All
                 </Text>
-                <Pressable onPress={() => {}} className="active:opacity-70">
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 16, color: colors.primary }}
-                  >
-                    View All
-                  </Text>
-                </Pressable>
-              </View>
-              <PayslipTable data={MOCK_PAYSLIPS} onDownload={() => {}} />
+              </Pressable>
             </View>
+            <PayslipTable data={MOCK_PAYSLIPS} onDownload={() => {}} />
           </View>
 
           {/* Upcoming Section */}
-          <View className="gap-6">
+          <View className="gap-4">
             <Text
               className="font-semibold"
               style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
             >
               Upcoming
             </Text>
-            <View className="gap-4">
-              {/* Performance Review */}
+            <View className="gap-3">
               <UpcomingEventCard
                 accentColor="primary"
                 label="Performance Review"
@@ -267,7 +237,6 @@ export default function EmployeePortalDashboard() {
                 onButtonPress={() => {}}
               />
 
-              {/* Public Holiday */}
               <UpcomingEventCard
                 accentColor="tertiary"
                 label="Public Holiday"
@@ -277,7 +246,6 @@ export default function EmployeePortalDashboard() {
                 detailText="Regional Office Closed"
               />
 
-              {/* Mandatory Training */}
               <UpcomingEventCard
                 accentColor="secondary"
                 label="Mandatory Training"
@@ -302,12 +270,12 @@ export default function EmployeePortalDashboard() {
 
       {/* FAB */}
       <View
-        className="absolute right-6 bottom-24 z-40"
+        className="absolute right-5 bottom-6 z-40"
         style={{ elevation: 8 }}
       >
         <Pressable
           onPress={() => {}}
-          className="w-16 h-16 rounded-full items-center justify-center active:opacity-80"
+          className="w-14 h-14 rounded-full items-center justify-center active:opacity-80"
           style={{
             backgroundColor: colors.primaryContainer,
             shadowColor: '#000',
@@ -316,17 +284,8 @@ export default function EmployeePortalDashboard() {
             shadowRadius: 8,
           }}
         >
-          <Plus size={28} color={colors.onPrimaryContainer} />
+          <Plus size={24} color={colors.onPrimaryContainer} />
         </Pressable>
-      </View>
-
-      {/* Bottom Nav */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="dashboard"
-          onTabPress={() => {}}
-        />
       </View>
     </View>
   );

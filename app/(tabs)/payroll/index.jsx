@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, ScrollView, Pressable,Text } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   Calendar,
   Filter,
@@ -12,10 +13,8 @@ import {
   Users,
   Clock3,
   MapPin,
-  LayoutDashboard,
   CalendarDays,
   UsersRound,
-  User,
   Wallet,
 } from 'lucide-react-native';
 
@@ -56,33 +55,7 @@ const WARNING_COLOR = '#855300';
 export default function PayrollRun() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
-
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <CalendarDays size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <CalendarDays size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <UsersRound size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <UsersRound size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
+  const insets = useSafeAreaInsets();
 
   const statusColor = (status) => {
     if (status === 'READY') return colors.primary;
@@ -108,13 +81,15 @@ export default function PayrollRun() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 160 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
-        <View className="px-4 py-6 gap-6">
+        <View className="px-4 py-4 gap-4">
           {/* Page Title */}
           <View className="gap-1">
             <Text
               className="font-bold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface, letterSpacing: -0.4 }}
             >
               Payroll Run
@@ -392,15 +367,6 @@ export default function PayrollRun() {
             </Text>
           </View>
         </Pressable>
-      </View>
-
-      {/* Bottom Nav */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="dashboard"
-          onTabPress={() => {}}
-        />
       </View>
     </View>
   );

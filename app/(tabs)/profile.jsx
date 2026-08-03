@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable,Text } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { ProfileHeader } from '@/components/blocks/ProfileHeader';
 import { InfoCard } from '@/components/blocks/InfoCard';
-import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   Laptop,
   Smartphone,
-  LayoutDashboard,
-  Calendar,
-  Users,
-  User,
 } from 'lucide-react-native';
 
 /**
@@ -33,33 +30,7 @@ export default function EmployeeProfile1() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
   const [activeTab, setActiveTab] = useState('Personal');
-
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <Calendar size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Calendar size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <Users size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Users size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.surface }}>
@@ -69,7 +40,7 @@ export default function EmployeeProfile1() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
         {/* Profile Header */}
         <ProfileHeader
@@ -204,15 +175,6 @@ export default function EmployeeProfile1() {
           </View>
         )}
       </ScrollView>
-
-      {/* Bottom Nav — Profile active */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="profile"
-          onTabPress={() => {}}
-        />
-      </View>
     </View>
   );
 }

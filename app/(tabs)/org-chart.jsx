@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
-import { useTheme } from '../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../constants/emerald';
-import { hexToRgba } from '../lib/color-utils';
-import { TopAppBar } from '../components/blocks/TopAppBar';
-import { BottomNavBar } from '../components/blocks/BottomNavBar';
+import { View, ScrollView, Pressable, TextInput } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { hexToRgba } from '@/lib/color-utils';
+import { TopAppBar } from '@/components/blocks/TopAppBar';
 import {
   Search,
   ChevronRight,
   ChevronUp,
   Users,
-  LayoutDashboard,
-  Calendar,
-  User,
 } from 'lucide-react-native';
 
 /**
@@ -60,34 +58,7 @@ export default function OrgChart() {
 
   const [activeSegment, setActiveSegment] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Navigation tabs
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <Calendar size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Calendar size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <Users size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Users size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
+  const insets = useSafeAreaInsets();
 
   /** Avatar circle with optional online dot */
   const AvatarCircle = ({ initials, size = 40, fontSize = 14, online = false, bgColor, textColor }) => (
@@ -137,7 +108,7 @@ export default function OrgChart() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
         <View className="px-4 pt-4 gap-4">
 
@@ -405,15 +376,6 @@ export default function OrgChart() {
 
         </View>
       </ScrollView>
-
-      {/* ── BottomNavBar ── */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="profile"
-          onTabPress={() => {}}
-        />
-      </View>
     </View>
   );
 }

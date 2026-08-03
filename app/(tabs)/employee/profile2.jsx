@@ -1,15 +1,12 @@
 import React from 'react';
-import { View, ScrollView, Pressable,Text } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { InfoCard } from '@/components/blocks/InfoCard';
-import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
-  LayoutDashboard,
-  Calendar,
-  Users,
-  User,
   MessageCircle,
   Download,
   FileText,
@@ -33,33 +30,7 @@ import {
 export default function EmployeeProfile2() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
-
-  const navTabs = [
-    {
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <LayoutDashboard size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'leave',
-      label: 'Leave',
-      icon: <Calendar size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Calendar size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'recruit',
-      label: 'Recruit',
-      icon: <Users size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <Users size={20} color={colors.onSecondaryContainer} />,
-    },
-    {
-      key: 'profile',
-      label: 'Profile',
-      icon: <User size={20} color={colors.onSurfaceVariant} />,
-      activeIcon: <User size={20} color={colors.onSecondaryContainer} />,
-    },
-  ];
+  const insets = useSafeAreaInsets();
 
   /** Reusable bento-card wrapper (matches InfoCard outer shell) */
   const BentoCard = ({ title, editLabel, onEdit, children }) => (
@@ -120,7 +91,7 @@ export default function EmployeeProfile2() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
       >
         {/* ─── Profile Header Section ─── */}
         <View className="items-center pt-6 pb-4 px-4">
@@ -384,15 +355,6 @@ export default function EmployeeProfile2() {
           </Pressable>
         </View>
       </ScrollView>
-
-      {/* Bottom NavBar — Profile active */}
-      <View className="absolute bottom-0 left-0 right-0 z-50">
-        <BottomNavBar
-          tabs={navTabs}
-          activeTab="profile"
-          onTabPress={() => {}}
-        />
-      </View>
     </View>
   );
 }

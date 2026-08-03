@@ -30,11 +30,45 @@ function RootStack() {
         contentStyle: { backgroundColor },
       }}
     >
+      {/* The (tabs) group handles all tab navigation via NativeTabs */}
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
+      {/* Non-tab pushed screens that still need the tab bar */}
       <Stack.Screen
-        name="index"
-        options={{
-          headerShown: false,
-        }}
+        name="(tabs)/dashboard"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/leave/apply"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/leave/submitted"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/employee/profile2"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/appraisal/index"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/appraisal/history"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/payroll/index"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/assets/index"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(tabs)/org-chart"
+        options={{ headerShown: false }}
       />
     </Stack>
   );
@@ -49,6 +83,7 @@ function ThemeAwareRoot() {
       style={{ flex: 1, backgroundColor: isDark ? "#191c1c" : "#f8f9f9" }}
     >
       <RootStack />
+      <PortalHost />
     </GestureHandlerRootView>
   );
 }
