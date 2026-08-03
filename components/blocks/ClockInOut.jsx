@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Fingerprint } from 'lucide-react-native';
 
-import { hexToRgba } from '../../lib/color-utils';
+import { hexToRgba } from '@/lib/color-utils';
 
 /**
  * ClockInOut — Interactive clock in/out button card.

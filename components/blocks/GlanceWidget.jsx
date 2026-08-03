@@ -1,9 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
-import { cn } from '../../lib/utils';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 
 /**
  * GlanceWidget — Small scrollable stat widget for "At a Glance" horizontal cards.

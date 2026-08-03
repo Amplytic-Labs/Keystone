@@ -1,6 +1,6 @@
 import { Icon } from './icon';
 import { Text, TextClassContext } from './text';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import * as React from 'react';
 import { View } from 'react-native';
 

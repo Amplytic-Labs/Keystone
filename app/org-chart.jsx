@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, TextInput } from 'react-native';
-import { Text } from '../components/ui/text';
+import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
 import { useTheme } from '../lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '../constants/emerald';
 import { hexToRgba } from '../lib/color-utils';

@@ -1,7 +1,7 @@
 import * as TablePrimitive from '@rn-primitives/table';
 import * as React from 'react';
 import { View, Text as RNText, ScrollView, Platform } from 'react-native';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import { TextClassContext } from './text';
 
 const Table = React.forwardRef(({ className, ...props }, ref) => (

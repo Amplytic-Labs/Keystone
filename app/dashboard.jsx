@@ -1,13 +1,13 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '../../components/ui/text';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
-import { hexToRgba } from '../../lib/color-utils';
-import { TopAppBar } from '../../components/blocks/TopAppBar';
-import { ClockInOut } from '../../components/blocks/ClockInOut';
-import { GlanceWidget } from '../../components/blocks/GlanceWidget';
-import { BottomNavBar } from '../../components/blocks/BottomNavBar';
+import { View, ScrollView, Pressable,Text } from 'react-native';
+
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { hexToRgba } from '@/lib/color-utils';
+import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { ClockInOut } from '@/components/blocks/ClockInOut';
+import { GlanceWidget } from '@/components/blocks/GlanceWidget';
+import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   Palmtree,
   ClipboardCheck,

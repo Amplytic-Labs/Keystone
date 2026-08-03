@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
-import { cn } from '../../lib/utils';
-import { useTheme } from '../../lib/theme-context';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme-context';
 import { Menu, Bell } from 'lucide-react-native';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 
 /**
  * TopAppBar — Sticky top header used across all HRMS screens.

@@ -1,11 +1,10 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '../../components/ui/text';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
-import { TopAppBar } from '../../components/blocks/TopAppBar';
-import { InfoCard } from '../../components/blocks/InfoCard';
-import { BottomNavBar } from '../../components/blocks/BottomNavBar';
+import { View, ScrollView, Pressable,Text } from 'react-native';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { InfoCard } from '@/components/blocks/InfoCard';
+import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   LayoutDashboard,
   Calendar,

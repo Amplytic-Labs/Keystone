@@ -1,6 +1,6 @@
 import { Icon } from './icon';
 import { TextClassContext } from './text';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import * as TogglePrimitive from '@rn-primitives/toggle';
 import { cva } from 'class-variance-authority';
 import * as React from 'react';

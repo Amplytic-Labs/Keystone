@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
-import { cn } from '../../lib/utils';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 
 /**
  * AnnouncementCard — CTA-style announcement card with primary-container background.

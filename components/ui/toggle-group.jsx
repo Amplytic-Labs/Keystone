@@ -1,7 +1,7 @@
 import { Icon } from './icon';
 import { TextClassContext } from './text';
 import { toggleVariants } from './toggle';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import * as ToggleGroupPrimitive from '@rn-primitives/toggle-group';
 import * as React from 'react';
 import { Platform } from 'react-native';

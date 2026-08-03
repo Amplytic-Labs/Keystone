@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '../../components/ui/text';
-import { Input } from '../../components/ui/input';
-import { Switch } from '../../components/ui/switch';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
-import { hexToRgba } from '../../lib/color-utils';
-import { BottomNavBar } from '../../components/blocks/BottomNavBar';
+import { View, ScrollView, Pressable,Text } from 'react-native';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { hexToRgba } from '@/lib/color-utils';
+import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   ArrowLeft,
   Bell,

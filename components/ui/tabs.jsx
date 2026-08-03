@@ -1,5 +1,5 @@
 import { TextClassContext } from './text';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import * as TabsPrimitive from '@rn-primitives/tabs';
 import { Platform } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { TextClassContext } from './text';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import { cva } from 'class-variance-authority';
 import { Platform, Pressable } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { TextClassContext } from './text';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 import * as Slot from '@rn-primitives/slot';
 import { cva } from 'class-variance-authority';
 import { Platform, View } from 'react-native';

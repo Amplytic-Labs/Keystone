@@ -1,15 +1,14 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '../../components/ui/text';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
-import { TopAppBar } from '../../components/blocks/TopAppBar';
-import { StatCard } from '../../components/blocks/StatCard';
-import { QuickActionButton } from '../../components/blocks/QuickActionButton';
-import { UpcomingEventCard } from '../../components/blocks/UpcomingEventCard';
-import { AnnouncementCard } from '../../components/blocks/AnnouncementCard';
-import { PayslipTable } from '../../components/blocks/PayslipTable';
-import { BottomNavBar } from '../../components/blocks/BottomNavBar';
+import { View, ScrollView, Pressable,Text } from 'react-native';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { StatCard } from '@/components/blocks/StatCard';
+import { QuickActionButton } from '@/components/blocks/QuickActionButton';
+import { UpcomingEventCard } from '@/components/blocks/UpcomingEventCard';
+import { AnnouncementCard } from '@/components/blocks/AnnouncementCard';
+import { PayslipTable } from '@/components/blocks/PayslipTable';
+import { BottomNavBar } from '@/components/blocks/BottomNavBar';
 import {
   CalendarDays,
   Wallet,

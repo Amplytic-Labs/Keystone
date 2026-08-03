@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Pencil } from 'lucide-react-native';
 
 /**

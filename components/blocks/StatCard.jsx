@@ -1,9 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
-import { cn } from '../../lib/utils';
-import { useTheme } from '../../lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '../../constants/emerald';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme-context';
+import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 
 /**
  * StatCard — Quick stat widget (e.g., Leave Balance, Next Pay Day, Attendance).
