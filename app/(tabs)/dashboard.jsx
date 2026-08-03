@@ -9,15 +9,7 @@ import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { ClockInOut } from '@/components/blocks/ClockInOut';
 import { GlanceWidget } from '@/components/blocks/GlanceWidget';
-import {
-  Palmtree,
-  ClipboardCheck,
-  Flame,
-  CalendarCheck,
-  PartyPopper,
-  Clock,
-  ChevronRight,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * HRMS Dashboard — Screen 2
@@ -63,7 +55,7 @@ export default function HrmsDashboard() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
           {/* Personalized Greeting */}
@@ -95,7 +87,7 @@ export default function HrmsDashboard() {
                 className="flex-1 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
                 style={{ borderColor: colors.surfaceBorder }}
               >
-                <Palmtree size={24} color={colors.secondary} />
+                <Icon icon="material-community:palm-tree" size={24} color={colors.secondary} />
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
@@ -109,7 +101,7 @@ export default function HrmsDashboard() {
                 className="flex-1 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
                 style={{ borderColor: colors.surfaceBorder }}
               >
-                <ClipboardCheck size={24} color={colors.primary} />
+                <Icon icon="material-community:clipboard-check-outline" size={24} color={colors.primary} />
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
@@ -135,7 +127,7 @@ export default function HrmsDashboard() {
             >
               {/* Streak Widget */}
               <GlanceWidget
-                icon={<Flame size={16} color={colors.primary} />}
+                icon={<Icon icon="material-community:fire" size={16} color={colors.primary} />}
                 label="Streak"
                 value="12"
                 unit="Days"
@@ -148,7 +140,7 @@ export default function HrmsDashboard() {
 
               {/* PTO Left Widget */}
               <GlanceWidget
-                icon={<CalendarCheck size={16} color={colors.primary} />}
+                icon={<Icon icon="material-community:calendar-check" size={16} color={colors.primary} />}
                 label="PTO Left"
                 value="8.5"
                 unit="Days"
@@ -164,7 +156,7 @@ export default function HrmsDashboard() {
 
               {/* Next Holiday Widget */}
               <GlanceWidget
-                icon={<PartyPopper size={16} color={colors.tertiary} />}
+                icon={<Icon icon="material-community:party-popper" size={16} color={colors.tertiary} />}
                 label="Next Hol"
                 value="Thanksgiving"
                 iconColor={colors.tertiary}
@@ -223,7 +215,7 @@ export default function HrmsDashboard() {
                   Q3 Performance Review
                 </Text>
                 <View className="flex-row items-center gap-1">
-                  <Clock size={14} color={colors.onSurfaceVariant} />
+                  <Icon icon="material-community:clock-outline" size={14} color={colors.onSurfaceVariant} />
                   <Text
                     style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
                   >
@@ -234,7 +226,7 @@ export default function HrmsDashboard() {
 
               {/* Chevron */}
               <Pressable className="p-2 rounded-full active:opacity-70" hitSlop={8}>
-                <ChevronRight size={20} color={colors.primary} />
+                <Icon icon="material-community:chevron-right" size={20} color={colors.primary} />
               </Pressable>
             </View>
           </View>

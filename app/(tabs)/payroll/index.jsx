@@ -6,17 +6,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  Calendar,
-  Filter,
-  DollarSign,
-  Users,
-  Clock3,
-  MapPin,
-  CalendarDays,
-  UsersRound,
-  Wallet,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const EMPLOYEES = [
@@ -58,15 +48,15 @@ export default function PayrollRun() {
   const insets = useSafeAreaInsets();
 
   const statusColor = (status) => {
-    if (status === 'READY') return colors.primary;
-    if (status === 'REVIEW') return WARNING_COLOR;
+    if (status === 'READY') return colors.onPrimaryContainer;
+    if (status === 'REVIEW') return WARNING_COLOR; // Warning uses custom amber — keep as-is
     return colors.onSurfaceVariant;
   };
 
   const statusBg = (status) => {
-    if (status === 'READY') return hexToRgba(colors.primary, 0.12);
-    if (status === 'REVIEW') return hexToRgba(WARNING_COLOR, 0.12);
-    return hexToRgba(colors.onSurfaceVariant, 0.08);
+    if (status === 'READY') return colors.primaryContainer;
+    if (status === 'REVIEW') return hexToRgba(WARNING_COLOR, 0.12); // Warning has no container token
+    return colors.surfaceContainerHigh;
   };
 
   return (
@@ -81,7 +71,7 @@ export default function PayrollRun() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
           {/* Page Title */}
@@ -128,7 +118,7 @@ export default function PayrollRun() {
               className="items-center justify-center rounded-full"
               style={{ width: 36, height: 36, backgroundColor: hexToRgba(colors.primary, 0.1) }}
             >
-              <Calendar size={18} color={colors.primary} />
+              <Icon icon="material-community:calendar" size={18} color={colors.primary} />
             </View>
           </Pressable>
 
@@ -147,7 +137,7 @@ export default function PayrollRun() {
                   className="items-center justify-center rounded-full"
                   style={{ width: 40, height: 40, backgroundColor: hexToRgba(colors.primary, 0.12) }}
                 >
-                  <DollarSign size={20} color={colors.primary} />
+                  <Icon icon="material-community:currency-usd" size={20} color={colors.primary} />
                 </View>
                 <View className="gap-0.5">
                   <Text
@@ -168,7 +158,7 @@ export default function PayrollRun() {
             {/* Active Employees + Pending Runs */}
             <View className="flex-row gap-4">
               <View className="flex-1 flex-row items-center gap-2">
-                <Users size={16} color={colors.primary} />
+                <Icon icon="material-community:account-group-outline" size={16} color={colors.primary} />
                 <View className="gap-0.5">
                   <Text
                     style={{ fontSize: 11, lineHeight: 14, color: colors.onSurfaceVariant, letterSpacing: 0.3 }}
@@ -184,7 +174,7 @@ export default function PayrollRun() {
                 </View>
               </View>
               <View className="flex-1 flex-row items-center gap-2">
-                <Clock3 size={16} color={WARNING_COLOR} />
+                <Icon icon="material-community:clock-outline" size={16} color={WARNING_COLOR} />
                 <View className="gap-0.5">
                   <Text
                     style={{ fontSize: 11, lineHeight: 14, color: colors.onSurfaceVariant, letterSpacing: 0.3 }}
@@ -203,7 +193,7 @@ export default function PayrollRun() {
 
             {/* Branch */}
             <View className="flex-row items-center gap-2">
-              <MapPin size={14} color={colors.onSurfaceVariant} />
+              <Icon icon="material-community:map-marker" size={14} color={colors.onSurfaceVariant} />
               <Text
                 style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
               >
@@ -227,7 +217,7 @@ export default function PayrollRun() {
                 style={{ backgroundColor: hexToRgba(colors.primary, 0.08) }}
                 hitSlop={8}
               >
-                <Filter size={14} color={colors.primary} />
+                <Icon icon="material-community:filter-outline" size={14} color={colors.primary} />
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 12, lineHeight: 16, color: colors.primary }}
@@ -358,7 +348,7 @@ export default function PayrollRun() {
           }}
         >
           <View className="flex-row items-center gap-2">
-            <Wallet size={18} color={colors.onPrimaryContainer} />
+            <Icon icon="material-community:wallet-outline" size={18} color={colors.onPrimaryContainer} />
             <Text
               className="font-bold"
               style={{ fontSize: 16, lineHeight: 24, color: colors.onPrimaryContainer, letterSpacing: 0.3 }}

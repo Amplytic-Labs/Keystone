@@ -2,7 +2,6 @@ import { Icon } from './icon';
 import { TextClassContext } from './text';
 import { cn } from '@/lib/utils';
 import * as AccordionPrimitive from '@rn-primitives/accordion';
-import { ChevronDown } from 'lucide-react-native';
 import { Platform, Pressable, View } from 'react-native';
 import React from 'react';
 import Animated, {
@@ -82,7 +81,7 @@ function AccordionTrigger({ className, children, ...props }) {
             <>{children}</>
             <Animated.View style={chevronStyle}>
               <Icon
-                as={ChevronDown}
+                icon="material-community:chevron-down"
                 size={16}
                 className={cn(
                   'text-muted-foreground shrink-0',

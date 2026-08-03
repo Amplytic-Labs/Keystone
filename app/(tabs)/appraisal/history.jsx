@@ -7,17 +7,7 @@ import { useTheme } from '@/lib/theme-context';
 import { hexToRgba } from '@/lib/color-utils';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  Search,
-  Award,
-  TrendingUp,
-  BarChart3,
-  CalendarCheck,
-  FileText,
-  ChevronRight,
-  Star,
-  Archive,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const MOST_RECENT = {
@@ -72,7 +62,7 @@ export default function AppraisalHistory() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
 
@@ -85,7 +75,7 @@ export default function AppraisalHistory() {
               height: 44,
             }}
           >
-            <Search size={18} color={colors.onSurfaceVariant} />
+            <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -128,7 +118,7 @@ export default function AppraisalHistory() {
                       backgroundColor: hexToRgba(colors.primary, 0.12),
                     }}
                   >
-                    <Award size={20} color={colors.primary} />
+                    <Icon icon="material-community:award-outline" size={20} color={colors.primary} />
                   </View>
                   <View className="flex-1 gap-0.5">
                     <Text
@@ -160,7 +150,7 @@ export default function AppraisalHistory() {
 
               {/* Rating row */}
               <View className="flex-row items-center gap-2">
-                <Star size={16} color={colors.primary} />
+                <Icon icon="material-community:star" size={16} color={colors.primary} />
                 <Text
                   className="font-bold"
                   style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
@@ -185,14 +175,14 @@ export default function AppraisalHistory() {
                   paddingHorizontal: 16,
                 }}
               >
-                <FileText size={16} color={colors.onPrimary} />
+                <Icon icon="material-community:file-document-outline" size={16} color={colors.onPrimary} />
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 14, lineHeight: 20, color: colors.onPrimary }}
                 >
                   View Report
                 </Text>
-                <ChevronRight size={16} color={colors.onPrimary} />
+                <Icon icon="material-community:chevron-right" size={16} color={colors.onPrimary} />
               </Pressable>
             </View>
           </View>
@@ -227,7 +217,7 @@ export default function AppraisalHistory() {
                           backgroundColor: hexToRgba(colors.secondary, 0.12),
                         }}
                       >
-                        <Archive size={18} color={colors.secondary} />
+                        <Icon icon="material-community:archive-outline" size={18} color={colors.secondary} />
                       </View>
                       <View className="flex-1 gap-0.5">
                         <Text
@@ -259,7 +249,7 @@ export default function AppraisalHistory() {
 
                   {/* Rating row */}
                   <View className="flex-row items-center gap-2">
-                    <Star size={14} color={colors.onSurfaceVariant} />
+                    <Icon icon="material-community:star" size={14} color={colors.onSurfaceVariant} />
                     <Text
                       className="font-semibold"
                       style={{ fontSize: 15, lineHeight: 20, color: colors.onSurface }}
@@ -304,7 +294,7 @@ export default function AppraisalHistory() {
                     backgroundColor: hexToRgba(colors.primary, 0.12),
                   }}
                 >
-                  <TrendingUp size={18} color={colors.primary} />
+                  <Icon icon="material-community:trending-up" size={18} color={colors.primary} />
                 </View>
                 <Text
                   className="font-semibold"
@@ -319,7 +309,7 @@ export default function AppraisalHistory() {
                   4.12
                 </Text>
                 <View className="flex-row items-center gap-1">
-                  <TrendingUp size={12} color={colors.primary} />
+                  <Icon icon="material-community:trending-up" size={12} color={colors.primary} />
                   <Text
                     className="font-semibold"
                     style={{ fontSize: 12, lineHeight: 16, color: colors.primary }}
@@ -345,7 +335,7 @@ export default function AppraisalHistory() {
                     backgroundColor: hexToRgba(colors.tertiary, 0.12),
                   }}
                 >
-                  <BarChart3 size={18} color={colors.tertiary} />
+                  <Icon icon="material-community:chart-bar" size={18} color={colors.tertiary} />
                 </View>
                 <Text
                   className="font-semibold"
@@ -378,7 +368,7 @@ export default function AppraisalHistory() {
                   backgroundColor: hexToRgba(colors.secondary, 0.12),
                 }}
               >
-                <CalendarCheck size={18} color={colors.secondary} />
+                <Icon icon="material-community:calendar-check" size={18} color={colors.secondary} />
               </View>
               <View className="flex-1 gap-0.5">
                 <Text
@@ -394,7 +384,7 @@ export default function AppraisalHistory() {
                   June '24
                 </Text>
               </View>
-              <ChevronRight size={18} color={colors.onSurfaceVariant} />
+              <Icon icon="material-community:chevron-right" size={18} color={colors.onSurfaceVariant} />
             </View>
           </View>
 

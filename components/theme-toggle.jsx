@@ -1,7 +1,7 @@
 import React from "react";
 import { useTheme } from "../lib/theme-context";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon } from "lucide-react-native";
+import { Icon } from "@/components/ui/icon";
 import { View } from "react-native";
 
 export function ThemeToggle({ className }) {
@@ -15,9 +15,9 @@ export function ThemeToggle({ className }) {
       className={className}
     >
       {isDark ? (
-        <Sun size={20} className="text-foreground" />
+        <Icon icon="material-community:white-balance-sunny" size={20} className="text-foreground" />
       ) : (
-        <Moon size={20} className="text-foreground" />
+        <Icon icon="material-community:moon-waning-crescent" size={20} className="text-foreground" />
       )}
     </Button>
   );

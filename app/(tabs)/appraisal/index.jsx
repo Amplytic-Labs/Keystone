@@ -7,13 +7,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  Star,
-  ClipboardCheck,
-  Download,
-  MessageSquare,
-  User,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const REVIEW_TITLE = '2023 Year-End Review';
@@ -79,11 +73,11 @@ function StarRating({ rating, maxRating, size = 18, activeColor = '#eab308', ina
   for (let i = 1; i <= maxRating; i++) {
     const filled = i <= Math.floor(rating);
     stars.push(
-      <Star
+      <Icon
+        icon={filled ? 'material-community:star' : 'material-community:star-outline'}
         key={i}
         size={size}
         color={filled ? activeColor : inactiveColor}
-        fill={filled ? activeColor : 'transparent'}
       />
     );
   }
@@ -108,7 +102,7 @@ export default function PerformanceAppraisal() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
 
@@ -123,7 +117,7 @@ export default function PerformanceAppraisal() {
               {REVIEW_TITLE}
             </Text>
             <View className="flex-row items-center gap-2">
-              <User size={16} color={colors.onSurfaceVariant} />
+              <Icon icon="material-community:account-outline" size={16} color={colors.onSurfaceVariant} />
               <Text style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}>
                 Employee: {EMPLOYEE_NAME}
               </Text>
@@ -184,7 +178,7 @@ export default function PerformanceAppraisal() {
           {/* ── Goals Section ── */}
           <View className="gap-4">
             <View className="flex-row items-center gap-2">
-              <ClipboardCheck size={20} color={colors.primary} />
+              <Icon icon="material-community:clipboard-check-outline" size={20} color={colors.primary} />
               <Text
                 className="font-semibold"
                 style={{ fontSize: 18, lineHeight: 28, color: colors.onSurface }}
@@ -304,7 +298,7 @@ export default function PerformanceAppraisal() {
           {/* ── Comments Section ── */}
           <View className="gap-4">
             <View className="flex-row items-center gap-2">
-              <MessageSquare size={20} color={colors.primary} />
+              <Icon icon="material-community:message-text-outline" size={20} color={colors.primary} />
               <Text
                 className="font-semibold"
                 style={{ fontSize: 18, lineHeight: 28, color: colors.onSurface }}
@@ -333,7 +327,7 @@ export default function PerformanceAppraisal() {
                         backgroundColor: colors.secondaryContainer,
                       }}
                     >
-                      <User size={16} color={colors.onSecondaryContainer} />
+                      <Icon icon="material-community:account-outline" size={16} color={colors.onSecondaryContainer} />
                     </View>
                     <View className="flex-1">
                       <Text
@@ -386,7 +380,7 @@ export default function PerformanceAppraisal() {
                 borderColor: colors.outline,
               }}
             >
-              <Download size={18} color={colors.onSurface} />
+              <Icon icon="material-community:download" size={18} color={colors.onSurface} />
               <Text
                 className="font-semibold"
                 style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}

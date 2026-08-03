@@ -6,12 +6,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  Search,
-  ChevronRight,
-  ChevronUp,
-  Users,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Organizational Chart — Screen 9
@@ -108,7 +103,7 @@ export default function OrgChart() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 pt-4 gap-4">
 
@@ -121,7 +116,7 @@ export default function OrgChart() {
               borderColor: colors.outlineVariant,
             }}
           >
-            <Search size={18} color={colors.onSurfaceVariant} />
+            <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -173,7 +168,7 @@ export default function OrgChart() {
               return (
                 <View key={crumb} className="flex-row items-center">
                   {idx > 0 && (
-                    <ChevronRight size={14} color={colors.onSurfaceVariant} style={{ marginHorizontal: 2 }} />
+                    <Icon icon="material-community:chevron-right" size={14} color={colors.onSurfaceVariant} style={{ marginHorizontal: 2 }} />
                   )}
                   <Pressable onPress={() => {}} className="active:opacity-70">
                     <Text
@@ -238,7 +233,7 @@ export default function OrgChart() {
                     backgroundColor: hexToRgba(colors.primary, 0.1),
                   }}
                 >
-                  <ChevronUp size={16} color={colors.primary} />
+                  <Icon icon="material-community:chevron-up" size={16} color={colors.primary} />
                 </View>
               </Pressable>
             </View>
@@ -290,7 +285,7 @@ export default function OrgChart() {
                 </View>
               </View>
               <View className="flex-row items-center gap-1.5 mt-1">
-                <Users size={14} color={colors.primary} />
+                <Icon icon="material-community:account-group-outline" size={14} color={colors.primary} />
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 13, color: colors.primary }}
@@ -340,7 +335,7 @@ export default function OrgChart() {
                       className="flex-row items-center gap-1 px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: hexToRgba(colors.primary, 0.1) }}
                     >
-                      <Users size={12} color={colors.primary} />
+                      <Icon icon="material-community:account-group-outline" size={12} color={colors.primary} />
                       <Text
                         className="font-semibold"
                         style={{ fontSize: 11, color: colors.primary }}
@@ -365,7 +360,7 @@ export default function OrgChart() {
               backgroundColor: 'transparent',
             }}
           >
-            <Users size={16} color={colors.primary} />
+            <Icon icon="material-community:account-group-outline" size={16} color={colors.primary} />
             <Text
               className="font-semibold"
               style={{ fontSize: 14, color: colors.primary }}

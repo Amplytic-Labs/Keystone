@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { Users } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Recruit Tab — Placeholder screen.
@@ -18,7 +18,7 @@ export default function RecruitScreen() {
       className="flex-1 items-center justify-center gap-4"
       style={{ backgroundColor: colors.background }}
     >
-      <Users size={48} color={colors.onSurfaceVariant} />
+      <Icon icon="material-community:account-group-outline" size={48} color={colors.onSurfaceVariant} />
       <Text
         className="font-semibold"
         style={{ fontSize: 20, color: colors.onSurfaceVariant }}

@@ -6,11 +6,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { InfoCard } from '@/components/blocks/InfoCard';
-import {
-  MessageCircle,
-  Download,
-  FileText,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Employee Profile 2 — Screen 4
@@ -91,7 +87,7 @@ export default function EmployeeProfile2() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         {/* ─── Profile Header Section ─── */}
         <View className="items-center pt-6 pb-4 px-4">
@@ -259,7 +255,7 @@ export default function EmployeeProfile2() {
                   className="active:opacity-70 p-2 rounded-full"
                   hitSlop={8}
                 >
-                  <MessageCircle size={20} color={colors.primary} />
+                  <Icon icon="material-community:message-outline" size={20} color={colors.primary} />
                 </Pressable>
               </View>
             </View>
@@ -275,7 +271,7 @@ export default function EmployeeProfile2() {
                 className="w-10 h-10 rounded items-center justify-center"
                 style={{ backgroundColor: colors.surfaceVariant }}
               >
-                <FileText size={20} color={colors.secondary} />
+                <Icon icon="material-community:file-document-outline" size={20} color={colors.secondary} />
               </View>
               <View className="flex-1">
                 <Text
@@ -296,7 +292,7 @@ export default function EmployeeProfile2() {
                 className="active:opacity-70 p-2 rounded-full"
                 hitSlop={8}
               >
-                <Download size={18} color={colors.primary} />
+                <Icon icon="material-community:download" size={18} color={colors.primary} />
               </Pressable>
             </View>
 
@@ -312,7 +308,7 @@ export default function EmployeeProfile2() {
                 className="w-10 h-10 rounded items-center justify-center"
                 style={{ backgroundColor: colors.surfaceVariant }}
               >
-                <FileText size={20} color={colors.secondary} />
+                <Icon icon="material-community:file-document-outline" size={20} color={colors.secondary} />
               </View>
               <View className="flex-1">
                 <Text
@@ -333,7 +329,7 @@ export default function EmployeeProfile2() {
                 className="active:opacity-70 p-2 rounded-full"
                 hitSlop={8}
               >
-                <Download size={18} color={colors.primary} />
+                <Icon icon="material-community:download" size={18} color={colors.primary} />
               </Pressable>
             </View>
           </BentoCard>

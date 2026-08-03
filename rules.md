@@ -18,6 +18,12 @@
 14. **Theme compatible** — All components must work in both light and dark mode.
 15. **Design fidelity** — Match the stitch HTML code exactly, not screenshots.
 16. **Check documentation** — Verify Expo compatibility before adding any library.
+17. **SafeAreaView** — Must be used from `react-native-safe-area-context`. TopAppBar already wraps in SafeAreaView; screen ScrollViews should NOT add paddingTop: insets.top.
+18. **Import aliases** — Always use `@/` path aliases, NOT relative imports like `../`.
+19. **Badge contrast** — Text on a `xxxContainer` background MUST use `onXxxContainer` color (e.g., `primaryContainer` bg → `onPrimaryContainer` text). Never use `primary` text on `primaryContainer` bg.
+20. **@expo/ui universal components** — Available for: BottomSheet, Button, Checkbox, Collapsible, Column, FieldGroup, Host, Icon, List, Picker, RNHostView, Row, ScrollView, Slider, Spacer, Switch, Text, TextInput. Wrap in `<Host>` when using universal components.
+21. **Tab navigation** — Use custom tabs from `expo-router/ui` (Tabs, TabList, TabTrigger, TabSlot). NOT expo-router Tabs, NOT NativeTabs (can't be styled as floating), NOT custom hardcoded nav bars.
+22. **Font: Almarai** — Use Almarai (not Geist). Font families: Almarai-Light (300), Almarai-Regular (400), Almarai-Bold (700), Almarai-ExtraBold (800).
 
 ## Design System (from DESIGN.md + HTML code)
 
@@ -58,7 +64,7 @@
 - **surface-tint**: `#006c49`
 
 ### Typography
-- **Font**: Geist (already in project) — maps to Manrope from stitch designs
+- **Font**: Almarai (Light 300, Regular 400, Bold 700, ExtraBold 800) — replaces Geist
 - **Headline XL**: 48px, weight 800, line 56px, tracking -0.02em
 - **Headline LG**: 32px, weight 700, line 40px, tracking -0.01em
 - **Headline MD**: 24px, weight 600, line 32px

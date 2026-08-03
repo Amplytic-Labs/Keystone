@@ -3,7 +3,6 @@ import { NativeOnlyAnimatedView } from './native-only-animated-view';
 import { TextClassContext } from './text';
 import { cn } from '@/lib/utils';
 import * as SelectPrimitive from '@rn-primitives/select';
-import { Check, ChevronDown, ChevronDownIcon, ChevronUpIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -30,7 +29,7 @@ function SelectTrigger(props) {
     }), rest.disabled && 'opacity-50', size === 'sm' && 'h-8 py-2 sm:py-1.5', className),
     ...rest
   }, children, /*#__PURE__*/React.createElement(Icon, {
-    as: ChevronDown,
+    icon: "material-community:chevron-down",
     "aria-hidden": true,
     className: "text-muted-foreground size-4"
   }));
@@ -86,7 +85,7 @@ function SelectItem(props) {
   }, /*#__PURE__*/React.createElement(View, {
     className: "absolute right-2 flex size-3.5 items-center justify-center"
   }, /*#__PURE__*/React.createElement(SelectPrimitive.ItemIndicator, null, /*#__PURE__*/React.createElement(Icon, {
-    as: Check,
+    icon: "material-community:check",
     className: "text-muted-foreground size-4 shrink-0"
   }))), /*#__PURE__*/React.createElement(SelectPrimitive.ItemText, {
     className: "text-foreground group-active:text-accent-foreground select-none text-sm"
@@ -116,7 +115,7 @@ function SelectScrollUpButton(props) {
     className: cn('flex cursor-default items-center justify-center py-1', className),
     ...rest
   }, /*#__PURE__*/React.createElement(Icon, {
-    as: ChevronUpIcon,
+    icon: "material-community:chevron-up",
     className: "size-4"
   }));
 }
@@ -134,7 +133,7 @@ function SelectScrollDownButton(props) {
     className: cn('flex cursor-default items-center justify-center py-1', className),
     ...rest
   }, /*#__PURE__*/React.createElement(Icon, {
-    as: ChevronDownIcon,
+    icon: "material-community:chevron-down",
     className: "size-4"
   }));
 }

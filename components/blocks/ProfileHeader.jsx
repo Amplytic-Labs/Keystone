@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { Pencil } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * ProfileHeader — Profile top section with avatar, name, role, status.
@@ -67,7 +67,7 @@ export function ProfileHeader({
           }}
           hitSlop={8}
         >
-          <Pencil size={18} color={colors.onPrimary} />
+          <Icon icon="material-community:pencil-outline" size={18} color={colors.onPrimary} />
         </Pressable>
       </View>
 

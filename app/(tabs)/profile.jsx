@@ -7,10 +7,7 @@ import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { ProfileHeader } from '@/components/blocks/ProfileHeader';
 import { InfoCard } from '@/components/blocks/InfoCard';
-import {
-  Laptop,
-  Smartphone,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Employee Profile 1 — Screen 3
@@ -40,7 +37,7 @@ export default function EmployeeProfile1() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         {/* Profile Header */}
         <ProfileHeader
@@ -129,7 +126,7 @@ export default function EmployeeProfile1() {
                     className="w-10 h-10 rounded items-center justify-center"
                     style={{ backgroundColor: colors.surfaceVariant }}
                   >
-                    <Laptop size={22} color={colors.secondary} />
+                    <Icon icon="material-community:laptop" size={22} color={colors.secondary} />
                   </View>
                   <View className="flex-1">
                     <Text
@@ -153,7 +150,7 @@ export default function EmployeeProfile1() {
                     className="w-10 h-10 rounded items-center justify-center"
                     style={{ backgroundColor: colors.surfaceVariant }}
                   >
-                    <Smartphone size={22} color={colors.secondary} />
+                    <Icon icon="material-community:cellphone" size={22} color={colors.secondary} />
                   </View>
                   <View className="flex-1">
                     <Text

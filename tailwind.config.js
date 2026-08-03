@@ -8,12 +8,13 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Geist-Regular", "sans-serif"],
-        regular: ["Geist-Regular", "sans-serif"],
-        medium: ["Geist-Medium", "sans-serif"],
-        semibold: ["Geist-SemiBold", "sans-serif"],
-        bold: ["Geist-Bold", "sans-serif"],
-        light: ["Geist-Light", "sans-serif"],
+        sans: ["Almarai-Regular", "sans-serif"],
+        regular: ["Almarai-Regular", "sans-serif"],
+        medium: ["Almarai-Regular", "sans-serif"],
+        semibold: ["Almarai-Bold", "sans-serif"],
+        bold: ["Almarai-Bold", "sans-serif"],
+        light: ["Almarai-Light", "sans-serif"],
+        extrabold: ["Almarai-ExtraBold", "sans-serif"],
       },
       colors: {
         // Base design tokens (shadcn-style CSS vars)

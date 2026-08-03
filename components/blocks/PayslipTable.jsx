@@ -4,7 +4,7 @@ import { Text } from '../ui/text';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { Download } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * PayslipTable — Simple table for recent payslips.
@@ -127,7 +127,7 @@ export function PayslipTable({
               className="p-1.5 rounded-full active:opacity-70"
               hitSlop={8}
             >
-              <Download size={20} color={colors.primary} />
+              <Icon icon="material-community:download" size={20} color={colors.primary} />
             </Pressable>
           </View>
         </View>

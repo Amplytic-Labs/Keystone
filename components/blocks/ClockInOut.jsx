@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { Fingerprint } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 import { hexToRgba } from '@/lib/color-utils';
 
@@ -85,7 +85,7 @@ export function ClockInOut({ onPress }) {
         className="p-2 rounded-full items-center justify-center"
         style={{ backgroundColor: iconBgColor }}
       >
-        <Fingerprint size={32} color={textColor} />
+        <Icon icon="material-community:fingerprint" size={32} color={textColor} />
       </View>
     </Pressable>
   );

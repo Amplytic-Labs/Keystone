@@ -7,14 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
-import {
-  ArrowLeft,
-  Bell,
-  ChevronDown,
-  ChevronUp,
-  CalendarDays,
-  Info,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Apply for Leave — Screen 6
@@ -73,7 +66,7 @@ export default function ApplyForLeave() {
             className="active:opacity-80 p-1 rounded-full"
             hitSlop={12}
           >
-            <ArrowLeft size={24} color={colors.onSurfaceVariant} />
+            <Icon icon="material-community:arrow-left" size={24} color={colors.onSurfaceVariant} />
           </Pressable>
           <Text
             className="font-bold"
@@ -89,7 +82,7 @@ export default function ApplyForLeave() {
           className="active:opacity-80 p-1 rounded-full"
           hitSlop={12}
         >
-          <Bell size={22} color={colors.onSurfaceVariant} />
+          <Icon icon="material-community:bell-outline" size={22} color={colors.onSurfaceVariant} />
         </Pressable>
       </View>
 
@@ -97,7 +90,7 @@ export default function ApplyForLeave() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-5 gap-5">
 
@@ -113,11 +106,11 @@ export default function ApplyForLeave() {
               {/* FY Badge */}
               <View
                 className="px-3 py-1 rounded-full"
-                style={{ backgroundColor: hexToRgba(colors.primary, 0.12) }}
+                style={{ backgroundColor: colors.primaryContainer }}
               >
                 <Text
                   className="font-medium"
-                  style={{ fontSize: 12, lineHeight: 16, color: colors.primary }}
+                  style={{ fontSize: 12, lineHeight: 16, color: colors.onPrimaryContainer }}
                 >
                   FY 2024-25
                 </Text>
@@ -189,8 +182,8 @@ export default function ApplyForLeave() {
                   {leaveType}
                 </Text>
                 {dropdownOpen
-                  ? <ChevronUp size={18} color={colors.onSurfaceVariant} />
-                  : <ChevronDown size={18} color={colors.onSurfaceVariant} />
+                  ? <Icon icon="material-community:chevron-up" size={18} color={colors.onSurfaceVariant} />
+                  : <Icon icon="material-community:chevron-down" size={18} color={colors.onSurfaceVariant} />
                 }
               </Pressable>
 
@@ -256,7 +249,7 @@ export default function ApplyForLeave() {
                   borderWidth: 1,
                 }}
               >
-                <CalendarDays size={18} color={colors.onSurfaceVariant} />
+                <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
                 <Text
                   style={{
                     fontSize: 16,
@@ -287,7 +280,7 @@ export default function ApplyForLeave() {
                   borderWidth: 1,
                 }}
               >
-                <CalendarDays size={18} color={colors.onSurfaceVariant} />
+                <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
                 <Text
                   style={{
                     fontSize: 16,
@@ -394,7 +387,7 @@ export default function ApplyForLeave() {
             className="flex-row items-start gap-2 rounded-lg p-3"
             style={{ backgroundColor: hexToRgba(colors.secondary, 0.08) }}
           >
-            <Info size={18} color={colors.secondary} style={{ marginTop: 2 }} />
+            <Icon icon="material-community:information-outline" size={18} color={colors.secondary} style={{ marginTop: 2 }} />
             <Text
               style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant, flex: 1 }}
             >

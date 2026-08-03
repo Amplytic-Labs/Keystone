@@ -6,12 +6,8 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { Svg, Circle } from 'react-native-svg';
-import {
-  Star,
-  CheckCircle2,
-  Clock3,
-  Plus,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { StatusBadge, getStatusMap } from '@/components/blocks/StatusBadge';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const LEAVE_BALANCES = [
@@ -46,22 +42,7 @@ export default function LeaveManagement() {
   const colors = isDark ? EmeraldDark : EmeraldLight;
   const insets = useSafeAreaInsets();
 
-  const statusIcon = (status) => {
-    if (status === 'Approved') {
-      return <CheckCircle2 size={18} color={colors.primary} />;
-    }
-    return <Clock3 size={18} color={colors.tertiary} />;
-  };
-
-  const statusColor = (status) => {
-    if (status === 'Approved') return colors.primary;
-    return colors.tertiary;
-  };
-
-  const statusBg = (status) => {
-    if (status === 'Approved') return colors.primaryContainer;
-    return colors.tertiaryContainer;
-  };
+  const statusMap = getStatusMap(colors);
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
@@ -75,7 +56,7 @@ export default function LeaveManagement() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
           {/* Page Title */}
@@ -198,7 +179,7 @@ export default function LeaveManagement() {
                   backgroundColor: colors.secondaryContainer,
                 }}
               >
-                <Star size={22} color={colors.onSecondaryContainer} />
+                <Icon icon="material-community:star" size={22} color={colors.onSecondaryContainer} />
               </View>
 
               <View className="flex-1 gap-1">
@@ -245,18 +226,7 @@ export default function LeaveManagement() {
                     >
                       {app.type}
                     </Text>
-                    <View
-                      className="flex-row items-center gap-1.5 rounded-full px-3 py-1"
-                      style={{ backgroundColor: statusBg(app.status) }}
-                    >
-                      {statusIcon(app.status)}
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 12, lineHeight: 16, color: statusColor(app.status) }}
-                      >
-                        {app.status}
-                      </Text>
-                    </View>
+                    <StatusBadge status={app.status} statusMap={statusMap} />
                   </View>
 
                   {/* Request ID */}
@@ -309,7 +279,7 @@ export default function LeaveManagement() {
             shadowRadius: 8,
           }}
         >
-          <Plus size={24} color={colors.onPrimaryContainer} />
+          <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
     </View>

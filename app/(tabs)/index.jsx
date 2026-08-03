@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
@@ -10,20 +10,7 @@ import { QuickActionButton } from '@/components/blocks/QuickActionButton';
 import { UpcomingEventCard } from '@/components/blocks/UpcomingEventCard';
 import { AnnouncementCard } from '@/components/blocks/AnnouncementCard';
 import { PayslipTable } from '@/components/blocks/PayslipTable';
-import {
-  CalendarDays,
-  Wallet,
-  ShieldCheck,
-  CalendarClock,
-  FileText,
-  Monitor,
-  UserCog,
-  Clock,
-  MapPin,
-  Laptop,
-  Megaphone,
-  Plus,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 // Mock data
 const MOCK_PAYSLIPS = [
@@ -42,24 +29,24 @@ function getGreeting() {
 export default function EmployeePortalDashboard() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* TopAppBar */}
+      {/* TopAppBar — now has SafeAreaView built-in */}
       <TopAppBar
         showNotificationDot={true}
         onMenuPress={() => {}}
         onNotificationPress={() => {}}
       />
 
-      {/* Main scrollable content */}
+      {/* Main scrollable content — no extra paddingTop since TopAppBar handles safe area */}
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
-        <View className="px-4 py-4 gap-6">
+        <View className="px-4 py-4 gap-5">
           {/* Welcome Header — overflow-safe */}
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-0.5">
@@ -67,7 +54,7 @@ export default function EmployeePortalDashboard() {
                 className="font-bold"
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface, letterSpacing: -0.4 }}
+                style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface, letterSpacing: -0.4 }}
               >
                 {getGreeting()}
               </Text>
@@ -80,7 +67,7 @@ export default function EmployeePortalDashboard() {
             </View>
             {/* Mobile avatar — fixed size, never shrinks */}
             <View
-              className="w-12 h-12 rounded-full items-center justify-center flex-shrink-0"
+              className="w-11 h-11 rounded-full items-center justify-center flex-shrink-0"
               style={{
                 borderWidth: 2,
                 borderColor: colors.primaryContainer,
@@ -88,34 +75,34 @@ export default function EmployeePortalDashboard() {
             >
               <Text
                 className="font-bold"
-                style={{ fontSize: 18, color: colors.primary }}
+                style={{ fontSize: 16, color: colors.primary }}
               >
                 A
               </Text>
             </View>
           </View>
 
-          {/* Quick Stats Grid — 3-col on mobile: 1 full-width + 2 side-by-side */}
-          <View className="gap-4">
+          {/* Quick Stats Grid */}
+          <View className="gap-3">
             {/* Leave Balance — full width */}
             <StatCard
               label="Leave Balance"
               value="15.5"
               subtitle="Days"
-              icon={<CalendarDays size={22} color={colors.primary} />}
+              icon={<Icon icon="material-community:calendar-month" size={22} color={colors.primary} />}
             />
 
             {/* Next Pay Day + Attendance — 2-col */}
-            <View className="gap-4 flex-row">
+            <View className="gap-3 flex-row">
               <View className="flex-1">
                 <StatCard
                   label="Next Pay Day"
-                  icon={<Wallet size={22} color={colors.primaryContainer} />}
+                  icon={<Icon icon="material-community:wallet-outline" size={22} color={colors.primaryContainer} />}
                 >
                   <View>
                     <Text
                       className="font-bold"
-                      style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface }}
+                      style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface }}
                     >
                       Nov 30
                     </Text>
@@ -131,12 +118,12 @@ export default function EmployeePortalDashboard() {
               <View className="flex-1">
                 <StatCard
                   label="Attendance"
-                  icon={<ShieldCheck size={22} color={colors.tertiary} />}
+                  icon={<Icon icon="material-community:shield-check-outline" size={22} color={colors.tertiary} />}
                 >
                   <View className="flex-row items-center gap-3">
                     <Text
                       className="font-bold"
-                      style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface }}
+                      style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface }}
                     >
                       98.2%
                     </Text>
@@ -152,8 +139,8 @@ export default function EmployeePortalDashboard() {
             </View>
           </View>
 
-          {/* Quick Actions — 2x2 grid with equal-sized cards */}
-          <View className="gap-4">
+          {/* Quick Actions — 2x2 grid with navigation */}
+          <View className="gap-3">
             <Text
               className="font-semibold"
               style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
@@ -161,38 +148,78 @@ export default function EmployeePortalDashboard() {
               Quick Actions
             </Text>
             {/* Row 1 */}
-            <View className="gap-4 flex-row">
+            <View className="gap-3 flex-row">
               <View className="flex-1">
                 <QuickActionButton
-                  icon={<CalendarClock size={24} color={colors.primary} />}
+                  icon={<Icon icon="material-community:calendar-clock" size={24} color={colors.primary} />}
                   label="Request Leave"
-                  onPress={() => {}}
+                  onPress={() => router.push('/(tabs)/leave/apply')}
                 />
               </View>
               <View className="flex-1">
                 <QuickActionButton
-                  icon={<FileText size={24} color={colors.primary} />}
+                  icon={<Icon icon="material-community:file-document-outline" size={24} color={colors.primary} />}
                   label="Download Payslip"
-                  onPress={() => {}}
+                  onPress={() => router.push('/(tabs)/payroll')}
                 />
               </View>
             </View>
             {/* Row 2 */}
-            <View className="gap-4 flex-row">
+            <View className="gap-3 flex-row">
               <View className="flex-1">
                 <QuickActionButton
-                  icon={<Monitor size={24} color={colors.primary} />}
+                  icon={<Icon icon="material-community:monitor" size={24} color={colors.primary} />}
                   label="View My Assets"
-                  onPress={() => {}}
+                  onPress={() => router.push('/(tabs)/assets')}
                 />
               </View>
               <View className="flex-1">
                 <QuickActionButton
-                  icon={<UserCog size={24} color={colors.primary} />}
+                  icon={<Icon icon="material-community:account-cog-outline" size={24} color={colors.primary} />}
                   label="Update Profile"
-                  onPress={() => {}}
+                  onPress={() => router.push('/(tabs)/profile')}
                 />
               </View>
+            </View>
+          </View>
+
+          {/* Navigation Shortcuts — access all screens */}
+          <View className="gap-3">
+            <Text
+              className="font-semibold"
+              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
+            >
+              Navigate
+            </Text>
+            <View className="gap-2 flex-row flex-wrap">
+              {[
+                { label: 'Dashboard', route: '/(tabs)/dashboard' },
+                { label: 'Leave Mgmt', route: '/(tabs)/leave' },
+                { label: 'Apply Leave', route: '/(tabs)/leave/apply' },
+                { label: 'Submitted', route: '/(tabs)/leave/submitted' },
+                { label: 'Profile 2', route: '/(tabs)/employee/profile2' },
+                { label: 'Appraisal', route: '/(tabs)/appraisal' },
+                { label: 'Appr. History', route: '/(tabs)/appraisal/history' },
+                { label: 'Payroll', route: '/(tabs)/payroll' },
+                { label: 'Assets', route: '/(tabs)/assets' },
+                { label: 'Org Chart', route: '/(tabs)/org-chart' },
+                { label: 'Recruit', route: '/(tabs)/recruit' },
+                { label: 'Profile', route: '/(tabs)/profile' },
+              ].map((item) => (
+                <Pressable
+                  key={item.route}
+                  onPress={() => router.push(item.route)}
+                  className="px-3 py-2 rounded-lg active:opacity-70"
+                  style={{ backgroundColor: colors.surfaceContainerHigh }}
+                >
+                  <Text
+                    className="font-medium"
+                    style={{ fontSize: 12, color: colors.onSurface }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
           </View>
 
@@ -205,7 +232,7 @@ export default function EmployeePortalDashboard() {
               >
                 Recent Payslips
               </Text>
-              <Pressable onPress={() => {}} className="active:opacity-70">
+              <Pressable onPress={() => router.push('/(tabs)/payroll')} className="active:opacity-70">
                 <Text
                   className="font-semibold"
                   style={{ fontSize: 14, color: colors.primary }}
@@ -218,7 +245,7 @@ export default function EmployeePortalDashboard() {
           </View>
 
           {/* Upcoming Section */}
-          <View className="gap-4">
+          <View className="gap-3">
             <Text
               className="font-semibold"
               style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
@@ -231,10 +258,10 @@ export default function EmployeePortalDashboard() {
                 label="Performance Review"
                 date="Tomorrow"
                 title="Q3 Review with Sarah Jenkins"
-                detailIcon={<Clock size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:clock-outline" size={18} color={colors.onSurfaceVariant} />}
                 detailText="10:30 AM - 11:30 AM"
                 buttonLabel="Prepare Documents"
-                onButtonPress={() => {}}
+                onButtonPress={() => router.push('/(tabs)/appraisal')}
               />
 
               <UpcomingEventCard
@@ -242,7 +269,7 @@ export default function EmployeePortalDashboard() {
                 label="Public Holiday"
                 date="Nov 23"
                 title="Thanksgiving Break"
-                detailIcon={<MapPin size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:map-marker" size={18} color={colors.onSurfaceVariant} />}
                 detailText="Regional Office Closed"
               />
 
@@ -251,14 +278,14 @@ export default function EmployeePortalDashboard() {
                 label="Mandatory Training"
                 date="Dec 05"
                 title="Cybersecurity Compliance 2024"
-                detailIcon={<Laptop size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:laptop" size={18} color={colors.onSurfaceVariant} />}
                 detailText="Online Self-Paced"
               />
             </View>
 
             {/* Announcement Card */}
             <AnnouncementCard
-              icon={<Megaphone size={24} color={colors.onPrimaryContainer} />}
+              icon={<Icon icon="material-community:bullhorn-outline" size={24} color={colors.onPrimaryContainer} />}
               title="Announcement"
               body="Open enrollment for the 2024 Health Benefits plan starts on Monday. Review your options early!"
               linkLabel="Read Details"
@@ -274,7 +301,7 @@ export default function EmployeePortalDashboard() {
         style={{ elevation: 8 }}
       >
         <Pressable
-          onPress={() => {}}
+          onPress={() => router.push('/(tabs)/leave/apply')}
           className="w-14 h-14 rounded-full items-center justify-center active:opacity-80"
           style={{
             backgroundColor: colors.primaryContainer,
@@ -284,7 +311,7 @@ export default function EmployeePortalDashboard() {
             shadowRadius: 8,
           }}
         >
-          <Plus size={24} color={colors.onPrimaryContainer} />
+          <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
     </View>

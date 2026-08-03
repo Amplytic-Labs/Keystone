@@ -6,12 +6,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  CheckCircle,
-  Palmtree,
-  CalendarDays,
-  MessageSquare,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Request Submitted — Screen 12
@@ -41,7 +36,7 @@ export default function RequestSubmitted() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
 
@@ -56,7 +51,7 @@ export default function RequestSubmitted() {
                 backgroundColor: hexToRgba(colors.primary, 0.1),
               }}
             >
-              <CheckCircle size={40} color={colors.primary} />
+              <Icon icon="material-community:check-circle" size={40} color={colors.primary} />
             </View>
 
             {/* Title */}
@@ -103,11 +98,11 @@ export default function RequestSubmitted() {
               </Text>
               <View
                 className="rounded-full px-3 py-1"
-                style={{ backgroundColor: hexToRgba(colors.tertiary, 0.12) }}
+                style={{ backgroundColor: colors.tertiaryContainer }}
               >
                 <Text
                   className="font-semibold"
-                  style={{ fontSize: 12, lineHeight: 16, color: colors.tertiary }}
+                  style={{ fontSize: 12, lineHeight: 16, color: colors.onTertiaryContainer }}
                 >
                   PENDING
                 </Text>
@@ -128,7 +123,7 @@ export default function RequestSubmitted() {
                     backgroundColor: hexToRgba(colors.primary, 0.1),
                   }}
                 >
-                  <Palmtree size={18} color={colors.primary} />
+                  <Icon icon="material-community:palm-tree" size={18} color={colors.primary} />
                 </View>
                 <View>
                   <Text
@@ -157,7 +152,7 @@ export default function RequestSubmitted() {
                     backgroundColor: hexToRgba(colors.primary, 0.1),
                   }}
                 >
-                  <CalendarDays size={18} color={colors.primary} />
+                  <Icon icon="material-community:calendar-month" size={18} color={colors.primary} />
                 </View>
                 <View>
                   <Text
@@ -186,7 +181,7 @@ export default function RequestSubmitted() {
                     backgroundColor: hexToRgba(colors.primary, 0.1),
                   }}
                 >
-                  <MessageSquare size={18} color={colors.primary} />
+                  <Icon icon="material-community:message-text-outline" size={18} color={colors.primary} />
                 </View>
                 <View className="flex-1">
                   <Text

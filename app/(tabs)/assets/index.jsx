@@ -7,16 +7,7 @@ import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
-import {
-  Search,
-  SlidersHorizontal,
-  Laptop,
-  Smartphone,
-  Monitor,
-  Package,
-  User,
-  Plus,
-} from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const STATS = [
@@ -65,13 +56,13 @@ const ASSETS = [
 function getAssetIcon(icon, size, color) {
   switch (icon) {
     case 'laptop':
-      return <Laptop size={size} color={color} />;
+      return <Icon icon="material-community:laptop" size={size} color={color} />;
     case 'phone':
-      return <Smartphone size={size} color={color} />;
+      return <Icon icon="material-community:cellphone" size={size} color={color} />;
     case 'monitor':
-      return <Monitor size={size} color={color} />;
+      return <Icon icon="material-community:monitor" size={size} color={color} />;
     default:
-      return <Package size={size} color={color} />;
+      return <Icon icon="material-community:package-variant-closed" size={size} color={color} />;
   }
 }
 
@@ -108,7 +99,7 @@ export default function AssetManagement() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className="px-4 py-4 gap-4">
           {/* Page Title */}
@@ -173,7 +164,7 @@ export default function AssetManagement() {
                 borderColor: colors.outlineVariant,
               }}
             >
-              <Search size={18} color={colors.onSurfaceVariant} />
+              <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
               <TextInput
                 placeholder="Search assets..."
                 placeholderTextColor={hexToRgba(colors.onSurfaceVariant, 0.5)}
@@ -196,7 +187,7 @@ export default function AssetManagement() {
               }}
               hitSlop={8}
             >
-              <SlidersHorizontal size={18} color={colors.onSurfaceVariant} />
+              <Icon icon="material-community:tune" size={18} color={colors.onSurfaceVariant} />
             </Pressable>
           </View>
 
@@ -264,7 +255,7 @@ export default function AssetManagement() {
                       {asset.category}
                     </Text>
                     <View className="flex-row items-center gap-1.5">
-                      <User size={14} color={colors.onSurfaceVariant} />
+                      <Icon icon="material-community:account-outline" size={14} color={colors.onSurfaceVariant} />
                       <Text
                         style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
                       >
@@ -295,7 +286,7 @@ export default function AssetManagement() {
             shadowRadius: 8,
           }}
         >
-          <Plus size={24} color={colors.onPrimaryContainer} />
+          <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
     </View>

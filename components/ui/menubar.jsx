@@ -4,7 +4,7 @@ import { TextClassContext } from './text';
 import { cn } from '@/lib/utils';
 import * as MenubarPrimitive from '@rn-primitives/menubar';
 import { Portal } from '@rn-primitives/portal';
-import { Check, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
+
 import * as React from 'react';
 import {
   Platform,
@@ -101,7 +101,7 @@ function MenubarSubTrigger({
   ...props
 }) {
   const { open } = MenubarPrimitive.useSubContext();
-  const icon = Platform.OS === 'web' ? ChevronRight : open ? ChevronUp : ChevronDown;
+  const iconName = Platform.OS === 'web' ? 'material-community:chevron-right' : open ? 'material-community:chevron-up' : 'material-community:chevron-down';
   return (
     <TextClassContext.Provider
       value={cn(
@@ -119,7 +119,7 @@ function MenubarSubTrigger({
         )}
         {...props}>
         <>{children}</>
-        <Icon as={icon} className={cn('text-foreground ml-auto size-4 shrink-0', iconClassName)} />
+        <Icon icon={iconName} className={cn('text-foreground ml-auto size-4 shrink-0', iconClassName)} />
       </MenubarPrimitive.SubTrigger>
     </TextClassContext.Provider>
   );
@@ -239,7 +239,7 @@ function MenubarCheckboxItem({
         <View className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
           <MenubarPrimitive.ItemIndicator>
             <Icon
-              as={Check}
+              icon="material-community:check"
               className={cn(
                 'text-foreground size-4',
                 Platform.select({ web: 'pointer-events-none' })

@@ -37,3 +37,46 @@
 10. `app/payroll/index.jsx` — Payroll Run (Period Selector, Summary, Draft Payroll Cards, Run Button)
 11. `app/assets/index.jsx` — Asset Management (Stats, Search, Asset Cards, FAB)
 12. `app/leave/submitted.jsx` — Request Submitted (Success State, Summary Card, Action Buttons)
+
+## Phase 2: Navigation & Polish Fixes
+
+### Expo UI & Native Tabs Research
+- Researched `expo-router/unstable-native-tabs` (NativeTabs API) from official Expo docs
+- Researched `expo-router/ui` (Custom Tabs) for fully styled tab layouts
+- Researched `@expo/ui` universal components (Host, Column, Row, Button, BottomSheet, Picker, etc.)
+- Installed `@expo/ui` ~57.0.8
+
+### Font: Almarai replaces Geist
+- Downloaded Almarai font family (4 weights: Light 300, Regular 400, Bold 700, ExtraBold 800)
+- Updated `app/_layout.jsx` to load Almarai instead of Geist
+- Updated `tailwind.config.js` fontFamily to map Almarai variants
+
+### Route Structure Fix
+- Removed incorrect `Stack.Screen` entries from `app/_layout.jsx` that caused route warnings
+- Only `Stack.Screen name="(tabs)"` is needed — nested routes resolve automatically
+
+### SafeAreaView
+- `TopAppBar` now wrapped in `<SafeAreaView edges={['top']}>` for proper status bar handling
+- Removed duplicate `paddingTop: insets.top` from all 11 screen ScrollViews
+
+### Floating Tab Bar (Custom Tabs from expo-router/ui)
+- Replaced NativeTabs with custom `<Tabs>` / `<TabList>` / `<TabTrigger>` / `<TabSlot>` from `expo-router/ui`
+- Floating positioned at bottom with 98% screen width
+- Rounded corners (borderRadius: 20)
+- Shadow + subtle border for depth
+- Active tab uses `primaryContainer` bg + `onPrimaryContainer` text
+- Inactive tab uses transparent bg + `onSurfaceVariant` text
+- Lucide icons: LayoutDashboard, CalendarDays, UserRoundPlus, UserCircle
+
+### Badge Text Color Fixes (Proper contrast)
+- `leave.jsx` status badges: Changed text+icon from `primary`/`tertiary` to `onPrimaryContainer`/`onTertiaryContainer`
+- `leave/submitted.jsx` "PENDING" badge: Changed from `hexToRgba(tertiary, 0.12)` + `tertiary` to `tertiaryContainer` + `onTertiaryContainer`
+- `leave/apply.jsx` "FY 2024-25" badge: Changed from `hexToRgba(primary, 0.12)` + `primary` to `primaryContainer` + `onPrimaryContainer`
+- `payroll/index.jsx` status badges: Changed READY from `hexToRgba(primary, 0.12)` + `primary` to `primaryContainer` + `onPrimaryContainer`, default to `surfaceContainerHigh`
+
+### Navigation
+- Added `useRouter` to dashboard index.jsx
+- Quick Actions now navigate: Request Leave → /leave/apply, Payslip → /payroll, Assets → /assets, Profile → /profile
+- FAB navigates to /leave/apply
+- "View All" payslips navigates to /payroll
+- Added "Navigate" section with shortcut buttons to all 12 screens
