@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, View, ScrollView, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,7 +53,7 @@ export default function ApplyForLeave() {
   const requestedDuration = halfDay ? '0.5' : '0.0';
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
       {/* ── Top App Bar ── */}
       <View
         className="w-full flex-row justify-between items-center px-4 h-14 border-b border-outline-variant"
@@ -90,7 +90,7 @@ export default function ApplyForLeave() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 py-5 gap-5">
 
@@ -397,6 +397,6 @@ export default function ApplyForLeave() {
 
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

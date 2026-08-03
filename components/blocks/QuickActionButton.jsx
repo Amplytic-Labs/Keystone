@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
-import { Text } from '../ui/text';
+import { View, Pressable, Text as RNText } from 'react-native';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
@@ -8,10 +7,8 @@ import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 /**
  * QuickActionButton — Icon + label action button in a card style.
  *
- * From stitch code:
- *   button.flex.flex-col.items-center.justify-center.p-6
- *   bg-surface-container-lowest.border.border-outline-variant.rounded-xl
- *   Icon on top (primary color), label below (font-semibold, body-md, on-surface)
+ * Uses RNText directly (not the custom Text component) to avoid
+ * NativeWind className conflicts that can hide the label text.
  *
  * Props:
  *   icon        — ReactNode, the icon element
@@ -35,17 +32,27 @@ export function QuickActionButton({
         'flex-col items-center justify-center p-6 bg-surface-container-lowest border border-outline-variant rounded-xl active:opacity-80',
         className
       )}
+      style={{
+        backgroundColor: colors.surfaceContainerLowest,
+        borderColor: colors.outlineVariant,
+        borderWidth: 1,
+      }}
     >
-      <View className="mb-2">
+      <View style={{ marginBottom: 8 }}>
         {icon}
       </View>
-      <Text
-        className="font-semibold"
+      <RNText
         numberOfLines={2}
-        style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface, textAlign: 'center' }}
+        style={{
+          fontSize: 14,
+          lineHeight: 20,
+          color: colors.onSurface,
+          textAlign: 'center',
+          fontWeight: '600',
+        }}
       >
         {label}
-      </Text>
+      </RNText>
     </Pressable>
   );
 }

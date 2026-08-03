@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, ScrollView, Pressable } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
@@ -91,7 +91,7 @@ export default function PerformanceAppraisal() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       {/* TopAppBar */}
       <TopAppBar
         onMenuPress={() => {}}
@@ -102,7 +102,7 @@ export default function PerformanceAppraisal() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 py-4 gap-4">
 
@@ -392,6 +392,6 @@ export default function PerformanceAppraisal() {
 
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

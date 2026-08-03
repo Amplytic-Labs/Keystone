@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Pressable, TextInput } from 'react-native';
-import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
 import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { Icon } from '@/components/ui/icon';
+import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 /**
  * Organizational Chart — Screen 9
@@ -50,6 +50,7 @@ const DIRECT_REPORTS = [
 export default function OrgChart() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
+  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
 
   const [activeSegment, setActiveSegment] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,7 +95,7 @@ export default function OrgChart() {
     <View className="flex-1" style={{ backgroundColor: colors.surface }}>
       {/* ── TopAppBar ── */}
       <TopAppBar
-        onMenuPress={() => {}}
+        onMenuPress={toggleSidebar}
         onNotificationPress={() => {}}
         showNotificationDot
       />
@@ -103,7 +104,7 @@ export default function OrgChart() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 pt-4 gap-4">
 
@@ -371,6 +372,8 @@ export default function OrgChart() {
 
         </View>
       </ScrollView>
+      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
+      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

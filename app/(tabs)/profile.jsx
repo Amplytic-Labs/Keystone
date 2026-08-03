@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, View, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
@@ -8,6 +7,7 @@ import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { ProfileHeader } from '@/components/blocks/ProfileHeader';
 import { InfoCard } from '@/components/blocks/InfoCard';
 import { Icon } from '@/components/ui/icon';
+import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 /**
  * Employee Profile 1 — Screen 3
@@ -26,18 +26,19 @@ const TABS = ['Personal', 'Job Info', 'Documents', 'Assets'];
 export default function EmployeeProfile1() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
+  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
   const [activeTab, setActiveTab] = useState('Personal');
   const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.surface }}>
       {/* TopAppBar */}
-      <TopAppBar onMenuPress={() => {}} onNotificationPress={() => {}} />
+      <TopAppBar onMenuPress={toggleSidebar} onNotificationPress={() => {}} />
 
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         {/* Profile Header */}
         <ProfileHeader
@@ -172,6 +173,8 @@ export default function EmployeeProfile1() {
           </View>
         )}
       </ScrollView>
+      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
+      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

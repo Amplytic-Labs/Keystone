@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, View, ScrollView, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { hexToRgba } from '@/lib/color-utils';
@@ -25,7 +24,7 @@ export default function RequestSubmitted() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
       {/* ── Top App Bar ── */}
       <TopAppBar
         onMenuPress={() => {}}
@@ -36,7 +35,7 @@ export default function RequestSubmitted() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 py-4 gap-4">
 

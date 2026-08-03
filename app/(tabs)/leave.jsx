@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, View, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
@@ -8,6 +7,7 @@ import { TopAppBar } from '@/components/blocks/TopAppBar';
 import { Svg, Circle } from 'react-native-svg';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge, getStatusMap } from '@/components/blocks/StatusBadge';
+import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const LEAVE_BALANCES = [
@@ -43,12 +43,13 @@ export default function LeaveManagement() {
   const insets = useSafeAreaInsets();
 
   const statusMap = getStatusMap(colors);
+  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
       {/* TopAppBar */}
       <TopAppBar
-        onMenuPress={() => {}}
+        onMenuPress={toggleSidebar}
         onNotificationPress={() => {}}
       />
 
@@ -56,7 +57,7 @@ export default function LeaveManagement() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 py-4 gap-4">
           {/* Page Title */}
@@ -282,6 +283,10 @@ export default function LeaveManagement() {
           <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
+
+      {/* Sidebar */}
+      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
+      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

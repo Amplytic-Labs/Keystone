@@ -1,9 +1,9 @@
 import React from 'react';
-import { View } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Icon } from '@/components/ui/icon';
+import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 /**
  * Recruit Tab — Placeholder screen.
@@ -12,6 +12,7 @@ import { Icon } from '@/components/ui/icon';
 export default function RecruitScreen() {
   const { isDark } = useTheme();
   const colors = isDark ? EmeraldDark : EmeraldLight;
+  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
 
   return (
     <View
@@ -30,6 +31,8 @@ export default function RecruitScreen() {
       >
         Coming soon
       </Text>
+      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
+      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

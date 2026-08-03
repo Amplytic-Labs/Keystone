@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { Text, SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
@@ -87,7 +87,7 @@ export default function EmployeeProfile2() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
       >
         {/* ─── Profile Header Section ─── */}
         <View className="items-center pt-6 pb-4 px-4">
@@ -351,6 +351,6 @@ export default function EmployeeProfile2() {
           </Pressable>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

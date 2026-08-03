@@ -43,7 +43,7 @@ export function GlanceWidget({
         'bg-surface-container-lowest border border-outline-variant rounded-xl p-4',
         className
       )}
-      style={{ minWidth: 140 }}
+      style={{ minWidth: 180 }}
     >
       {/* Icon + Label */}
       <View className="flex-row items-center gap-1 mb-1">
