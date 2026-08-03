@@ -1,8 +1,9 @@
 /**
  * Icon — Unified Iconify-style icon component
  *
- * Uses react-native-vector-icons with multiple pre-imported providers.
- * No lucide — all icons are font-based vector icons.
+ * Uses @expo/vector-icons (Expo-compatible wrapper around
+ * react-native-vector-icons) so icons work in Expo Go without
+ * requiring a native build step.
  *
  * Usage:
  *   <Icon icon="material-community:home" size={24} color="#333" />
@@ -38,22 +39,23 @@
 
 import React from 'react';
 
-// ─── All vector-icon font providers (pre-imported) ──────────────────────────
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import Feather from 'react-native-vector-icons/Feather';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import Entypo from 'react-native-vector-icons/Entypo';
-import Foundation from 'react-native-vector-icons/Foundation';
-import EvilIcons from 'react-native-vector-icons/EvilIcons';
-import Octicons from 'react-native-vector-icons/Octicons';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
-import Zocial from 'react-native-vector-icons/Zocial';
-import Fontisto from 'react-native-vector-icons/Fontisto';
+// ─── All vector-icon font providers via @expo/vector-icons ─────────────────
+// @expo/vector-icons works in Expo Go without native linking
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import Entypo from '@expo/vector-icons/Entypo';
+import Foundation from '@expo/vector-icons/Foundation';
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import Octicons from '@expo/vector-icons/Octicons';
+import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons';
+import Zocial from '@expo/vector-icons/Zocial';
+import Fontisto from '@expo/vector-icons/Fontisto';
 
 // ─── Provider registry ──────────────────────────────────────────────────────
 const PROVIDERS = {

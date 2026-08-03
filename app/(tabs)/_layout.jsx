@@ -60,7 +60,7 @@ function FloatingTabBar({ state, navigation }) {
           ? colors.surfaceContainerHigh
           : colors.surfaceContainerLowest,
         paddingVertical: 8,
-        paddingHorizontal: 4,
+        paddingHorizontal: 8,
         flexDirection: 'row',
         justifyContent: 'space-around',
         alignItems: 'center',
@@ -171,7 +171,7 @@ export default function TabLayout() {
       <Tabs.Screen name="appraisal" options={{ href: null }} />
       <Tabs.Screen name="assets" options={{ href: null }} />
       <Tabs.Screen name="payroll" options={{ href: null }} />
-      <Tabs.Screen name="employee" options={{ href: null }} />
+      <Tabs.Screen name="employee/profile2" options={{ href: null }} />
     </Tabs>
   );
 }
