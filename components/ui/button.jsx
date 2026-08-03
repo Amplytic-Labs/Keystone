@@ -88,14 +88,15 @@ const buttonTextVariants = cva(
   }
 );
 
-function Button({ className, variant, size, ...props }) {
+function Button({ className, variant, size, children, ...props }) {
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
         className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
-        {...props}
-      />
+        {...props}>
+        {children}
+      </Pressable>
     </TextClassContext.Provider>
   );
 }

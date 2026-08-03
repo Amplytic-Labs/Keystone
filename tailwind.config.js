@@ -8,6 +8,14 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["Geist-Regular", "sans-serif"],
+        regular: ["Geist-Regular", "sans-serif"],
+        medium: ["Geist-Medium", "sans-serif"],
+        semibold: ["Geist-SemiBold", "sans-serif"],
+        bold: ["Geist-Bold", "sans-serif"],
+        light: ["Geist-Light", "sans-serif"],
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

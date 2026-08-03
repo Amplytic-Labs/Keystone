@@ -21,7 +21,8 @@ function TabsList({ className, ...props }) {
 }
 
 function TabsTrigger({ className, ...props }) {
-  const { value } = TabsPrimitive.useRootContext();
+  const rootContext = TabsPrimitive.useRootContext();
+  const value = rootContext?.value;
   return (
     <TextClassContext.Provider
       value={cn(

@@ -1,14 +1,13 @@
 {
   "expo": {
-    "name": "Axis-Expo-App",
-    "slug": "Axis-Expo-App",
+    "name": "HRMS",
+    "slug": "HRMS",
     "scheme": [
-      "axis-expo-app"
+      "hrms"
     ],
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "jsEngine": "jsc",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
