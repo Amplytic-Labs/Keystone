@@ -1,10 +1,10 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Uniwind, useUniwind, withUniwind } from 'uniwind';
+import { withUniwind } from 'uniwind';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Feather from '@react-native-vector-icons/feather';
 import {
@@ -27,9 +27,18 @@ import { FrostedCard } from '@/components/auth/FrostedCard';
  * Register screen — visual sibling of Login.
  *
  * Same exact background as HeroUI's paywall (same image, same blur, same
- * bg-black root). Same GREEN brand. Same theme tokens. Same Ionicons SSO
- * glyphs. No back button. No chip. Card enters with FadeIn (no slide, no
- * spring).
+ * bg-black root). Same GREEN brand. Same Ionicons SSO glyphs. No back
+ * button. No chip. Card enters with FadeIn (no slide, no spring).
+ *
+ * Theme: global uniwind theme is set to 'dark' synchronously at module
+ * scope in lib/theme-context.js — no per-screen useFocusEffect needed.
+ *
+ * Text color discipline (same as login):
+ *   • Headline + subheadline + logo text → hardcoded DARK (text-gray-900 /
+ *     text-gray-700) because they sit over the BRIGHT part of the paywall
+ *     background image.
+ *   • Card content → white because the frosted glass card sits over the
+ *     darker part of the image.
  */
 const StyledFeather = withUniwind(Feather);
 
@@ -38,19 +47,11 @@ const BRAND_GRADIENT = ['#10b981', '#047857'];
 export default function RegisterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { theme } = useUniwind();
-  const prevTheme = useRef(theme);
 
-  useFocusEffect(
-    useCallback(() => {
-      prevTheme.current = theme;
-      Uniwind.setTheme('dark');
-      return () => Uniwind.setTheme(prevTheme.current);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-  );
-
-  const mutedFg = useThemeColor('muted-foreground');
+  // useThemeColor('muted') — NOT 'muted-foreground'. HeroUI's variables.css
+  // only declares --color-muted. --muted in dark theme is oklch(68% 0.014 155)
+  // — a medium-light gray clearly visible against bg-black/40 input fill.
+  const mutedFg = useThemeColor('muted');
   const accent = useThemeColor('accent');
 
   const [fullName, setFullName] = useState('');
@@ -115,7 +116,7 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Brand mark — no back button, no chip ─────────────────────────── */}
+        {/* ── Brand mark — DARK text (over bright image area) ─────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
             <View style={styles.logoMark}>
@@ -127,24 +128,25 @@ export default function RegisterScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            <Text className="text-xl font-bold text-white" style={{ letterSpacing: -0.3 }}>
+            {/* Hardcoded dark — top of paywall image is bright/white. */}
+            <Text className="text-xl font-bold text-gray-900" style={{ letterSpacing: -0.3 }}>
               Loomis HRMS
             </Text>
           </View>
         </Animated.View>
 
-        {/* ── Headline ─────────────────────────────────────────────────────── */}
+        {/* ── Headline — DARK text (over bright image area) ────────────────── */}
         <Animated.View
           entering={FadeInUp.duration(700).delay(150)}
           className="items-center mb-6 gap-2"
         >
           <Text
-            className="text-3xl font-bold text-white text-center"
+            className="text-3xl font-bold text-gray-900 text-center"
             style={{ letterSpacing: -0.5 }}
           >
             Create your account.
           </Text>
-          <Text className="text-sm text-white/70 text-center" style={{ maxWidth: 300 }}>
+          <Text className="text-sm text-gray-700 text-center" style={{ maxWidth: 300 }}>
             Join your team on Loomis HRMS — set up your workspace in under a minute.
           </Text>
         </Animated.View>

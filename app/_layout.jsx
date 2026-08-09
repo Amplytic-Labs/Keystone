@@ -80,7 +80,15 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <HeroUINativeProvider>
+      <HeroUINativeProvider
+        config={{
+          devInfo: {
+            // Silence the "HeroUI Native Styling Principles" console info
+            // that fires on every reload. We know the rules already.
+            stylingPrinciples: false,
+          },
+        }}
+      >
         <ThemeAwareRoot />
       </HeroUINativeProvider>
     </ThemeProvider>

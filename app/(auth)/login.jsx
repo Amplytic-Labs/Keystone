@@ -1,10 +1,10 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Uniwind, useUniwind, withUniwind } from 'uniwind';
+import { withUniwind } from 'uniwind';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Feather from '@react-native-vector-icons/feather';
 import {
@@ -36,8 +36,20 @@ import { FrostedCard } from '@/components/auth/FrostedCard';
  *   • SSO row: frosted glass pills with Ionicons logo glyphs (regular set —
  *     no brand prop needed, no missing-glyph warnings)
  *
- * No back button (login is the auth stack root — there's nothing to go
- * back to). No "Precision HR" chip. No improvisation.
+ * No back button. No chip. No improvisation.
+ *
+ * Theme: the global uniwind theme is set to 'dark' synchronously at module
+ * scope in lib/theme-context.js, so the first paint is already dark — no
+ * white flash, no per-screen useFocusEffect theme-forcing needed.
+ *
+ * Text color discipline:
+ *   • Headline + subheadline + logo text → hardcoded DARK (text-gray-900 /
+ *     text-gray-700) because they sit over the BRIGHT/white part of the
+ *     paywall background image. The paywall itself uses LogoDark (dark logo)
+ *     at the top for the same reason.
+ *   • Card content (labels, inputs, descriptions) → white/white-60 because
+ *     the frosted glass card sits over the darker part of the image.
+ *   • Footer text → white/70 because it's at the bottom (darker area).
  */
 const StyledFeather = withUniwind(Feather);
 
@@ -49,19 +61,14 @@ const BRAND_GRADIENT = ['#10b981', '#047857'];
 export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { theme } = useUniwind();
-  const prevTheme = useRef(theme);
 
-  useFocusEffect(
-    useCallback(() => {
-      prevTheme.current = theme;
-      Uniwind.setTheme('dark');
-      return () => Uniwind.setTheme(prevTheme.current);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-  );
-
-  const mutedFg = useThemeColor('muted-foreground');
+  // useThemeColor('muted') — NOT 'muted-foreground'. HeroUI's variables.css
+  // only declares --color-muted (no -foreground). We added the --color-muted-
+  // foreground alias in global.css for className consumers, but for
+  // placeholderTextColor we want a token that's guaranteed to resolve.
+  // --muted in dark theme is oklch(68% 0.014 155) — a medium-light gray
+  // that's clearly visible against the bg-black/40 input fill.
+  const mutedFg = useThemeColor('muted');
   const accent = useThemeColor('accent');
 
   const [email, setEmail] = useState('');
@@ -100,7 +107,7 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Brand mark ──────────────────────────────────────────────────── */}
+        {/* ── Brand mark — DARK text (sits over the bright part of the image) ── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
             <View style={styles.logoMark}>
@@ -112,24 +119,27 @@ export default function LoginScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            <Text className="text-xl font-bold text-white" style={{ letterSpacing: -0.3 }}>
+            {/* Hardcoded dark — the top of the paywall image is bright/white.
+                The paywall showcase itself uses LogoDark (dark logo) at the
+                top for exactly this reason. */}
+            <Text className="text-xl font-bold text-gray-900" style={{ letterSpacing: -0.3 }}>
               Loomis HRMS
             </Text>
           </View>
         </Animated.View>
 
-        {/* ── Welcome headline ─────────────────────────────────────────────── */}
+        {/* ── Welcome headline — DARK text (over bright image area) ────────── */}
         <Animated.View
           entering={FadeInUp.duration(700).delay(150)}
           className="items-center mb-6 gap-2"
         >
           <Text
-            className="text-3xl font-bold text-white text-center"
+            className="text-3xl font-bold text-gray-900 text-center"
             style={{ letterSpacing: -0.5 }}
           >
             Welcome back.
           </Text>
-          <Text className="text-sm text-white/70 text-center" style={{ maxWidth: 280 }}>
+          <Text className="text-sm text-gray-700 text-center" style={{ maxWidth: 280 }}>
             Sign in to your workspace to continue where you left off.
           </Text>
         </Animated.View>

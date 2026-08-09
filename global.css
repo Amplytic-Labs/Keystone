@@ -287,6 +287,21 @@
   --color-popover: var(--overlay);
   --color-popover-foreground: var(--overlay-foreground);
 
+  /*
+   * muted-foreground bridge token.
+   *
+   * HeroUI's own variables.css only declares `--color-muted: var(--muted)`
+   * — there is NO `--color-muted-foreground`. But our theme defines
+   * `--muted-foreground` in both @variant light and @variant dark blocks
+   * above, and several className consumers (text-muted-foreground) plus
+   * useThemeColor('muted-foreground') callers expect the `--color-*` bridge
+   * to exist. Without this alias, uniwind logs:
+   *   "We couldn't find your variable --color-muted-foreground"
+   * and the token resolves to undefined (invisible placeholder text,
+   * missing label colors, etc.).
+   */
+  --color-muted-foreground: var(--muted-foreground);
+
   /* HRMS status semantic tokens */
   --color-status-success: var(--success);
   --color-status-warning: var(--warning);
