@@ -191,3 +191,41 @@
   with the same 6 concerns (safe-area + left button + title + notification + optional
   right slot + optional sidebar wiring), and consolidating those into one component
   removes ~30 lines of duplicated setup per screen.
+
+---
+Task ID: 7
+Agent: main
+Task: Kill auth-screen dark-mode forcing for good. Make all auth labels/icons/colors theme-compatible (use theme tokens), and remove every mechanism by which any screen could force the global theme. ThemeToggle must be the only theme decider.
+
+Work Log:
+- Read current state of `lib/theme-context.js`, `app/(auth)/_layout.jsx`, `app/(auth)/login.jsx`, `app/(auth)/register.jsx`. Found the offender: `(auth)/_layout.jsx` was still calling `forceDarkScope()` on mount (a function defined in `theme-context.js` that did `Uniwind.setTheme('dark')` + `setThemeState('dark')` and restored on unmount). That was the "forcing dark mode" the user was angry about.
+- Removed `forceDarkScope` entirely from `lib/theme-context.js`. Also stripped the doc block that justified it. Cleaned up the theme-discipline comment to state the new rule explicitly: NO screen/layout/component is allowed to override the runtime theme — not even "temporarily". Screens MUST use theme tokens so they follow the global theme instead of forcing it.
+- Rewrote `app/(auth)/_layout.jsx` to be a pure layout: just `<StatusBar style="light" />` + `<Stack>` with `headerShown: false` and the existing contentStyle. No `useTheme`, no `useEffect`, no `forceDarkScope`, no theme manipulation of any kind. The auth screens now follow whatever theme the ThemeToggle set.
+- Rewrote `app/(auth)/login.jsx` and `app/(auth)/register.jsx` to use theme tokens for every color:
+  • Added `useThemeColor` to the heroui-native imports.
+  • Added four token lookups at the top of each screen: `useThemeColor('foreground')`, `useThemeColor('accent')`, `useThemeColor('field-placeholder')`, `useThemeColor('separator')`.
+  • Replaced hardcoded `text-white` (logo, remember me, SSO labels, input text) → `text-foreground`.
+  • Replaced hardcoded `text-white/60` / `text-white/50` / `text-white/70` / `text-white/40` (labels, descriptions, footer, legal links, "Or continue with", dot separators) → `text-muted-foreground`.
+  • Replaced input className `bg-black/40 border border-white/10 text-white` → `bg-surface-secondary border border-border text-foreground` so the input bg/border/text all follow the theme.
+  • Replaced `bg-white/15` on the Separator → `bg-separator`.
+  • Replaced `placeholderTextColor={PLACEHOLDER}` (`'rgba(255,255,255,0.4)'`) → `placeholderTextColor={placeholderColor}` (`useThemeColor('field-placeholder')`).
+  • Replaced SSO icon `color="#ffffff"` → `color={foreground}` (passed as prop to SsoButton).
+  • Replaced link color `style={{ color: ACCENT }}` (`'#10b981'`) → `style={{ color: accent }}` (`useThemeColor('accent')`) on Forgot password, Create one, Sign in, Terms of Service, Privacy Policy.
+  • Replaced strength-meter inactive bar bg `'rgba(255,255,255,0.12)'` → `separatorColor` (themed).
+  • Removed the local `PLACEHOLDER` and `ACCENT` constants entirely.
+  • Logo text → `text-foreground` + shadow (was `text-white` + shadow).
+  • Updated all the THEME DISCIPLINE doc blocks to state the new rule: no theme forcing, use tokens, screen follows the global theme.
+- The ONLY hardcoded colors that remain (intentionally, per prior user decisions):
+  • Headline (`text-gray-900`) + subtext (`text-gray-700`) — sit over the bright part of the paywall image, user explicitly approved.
+  • Primary green button labels (`text-white`) — white on the GREEN brand gradient is the intentional brand treatment.
+  • Strength-meter active-bar palette (red→green hex) — intentional semantic colors for password strength.
+  • Brand gradient `['#10b981', '#047857']` — the brand green, not a theme token.
+- Verified no other consumer references `forceDarkScope` / `setRuntimeTheme` / `restoreSavedTheme` (only intentional doc comments remain).
+- Verified the only `Uniwind.setTheme` / `setTheme(` callers in the entire app are: `lib/theme-context.js` (module-scope default, AsyncStorage load effect, and the user-facing `setTheme` function) and `components/ThemeToggle.jsx` (the switch). ThemeToggle is now provably the ONLY thing that decides the theme.
+- Syntax-checked all 4 modified files via `@babel/core` + `babel-preset-expo` → all 4 parse OK.
+
+Stage Summary:
+- Auth screens no longer force dark mode. The `forceDarkScope` mechanism is deleted from the codebase; `(auth)/_layout.jsx` is a pure layout that does not touch the theme.
+- Every text/icon/accent color on login + register screens now uses theme tokens (`text-foreground`, `text-muted-foreground`, `text-accent` via `useThemeColor('accent')`, `bg-surface-secondary`, `border-border`, `bg-separator`, `useThemeColor('field-placeholder')`, `useThemeColor('separator')`). Light theme → light-themed auth screen. Dark theme → dark-themed auth screen. Flexible, not forced.
+- ThemeToggle is provably the only theme decider. Verified by grep: no `setTheme`/`Uniwind.setTheme` calls exist outside `theme-context.js` + `ThemeToggle.jsx`.
+- Headline + subtext + green button labels + strength-meter semantic palette remain hardcoded by user-approved design choice.

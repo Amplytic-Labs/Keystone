@@ -10,19 +10,17 @@ import { StatusBar } from 'expo-status-bar';
  * their own logo + content.
  *
  * THEME DISCIPLINE (critical):
- * This layout does NOT force the global theme. The auth screens use
- * HARDCODED dark colors (white-family text, white/60 labels, etc.)
- * directly on each element, because they always sit on the dark paywall
- * background image. The global uniwind theme stays whatever the user
- * chose via the ThemeToggle — so navigating to auth and back does NOT
- * leak a theme change.
+ * This layout does NOT touch the theme. Period. No `forceDarkScope`, no
+ * `setTheme`, no `Uniwind.setTheme`, nothing. The theme stays whatever
+ * the user chose via the ThemeToggle. The auth screens use THEME TOKENS
+ * (text-foreground, text-muted-foreground, text-accent, bg-surface-*,
+ * border-border, etc.) so their colors automatically follow whatever the
+ * global theme is. Light theme → light-themed auth screen. Dark theme →
+ * dark-themed auth screen. Flexible, not forced.
  *
- * The ThemeToggle is the ONLY thing that decides the theme. Auth screens
- * just happen to look dark because their content is hardcoded for the
- * dark paywall image, regardless of the global theme.
- *
- * StatusBar style is 'light' because the paywall image is always dark,
- * so light status bar icons (white) are correct.
+ * StatusBar style is 'light' because the paywall image is dark in BOTH
+ * themes (it's a dark image), so white status bar icons read better
+ * against it regardless of the theme.
  */
 export default function AuthLayout() {
   return (
