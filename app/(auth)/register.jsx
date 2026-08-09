@@ -1,14 +1,15 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Uniwind, useUniwind, withUniwind } from 'uniwind';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import Feather from '@react-native-vector-icons/feather';
 import {
   Button,
   Checkbox,
-  Chip,
   Description,
   FieldError,
   Input,
@@ -19,24 +20,19 @@ import {
   TextField,
   useThemeColor,
 } from 'heroui-native';
-import Feather from '@react-native-vector-icons/feather';
-import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
 
 /**
  * Register screen — visual sibling of Login.
  *
- * Same blurred-premium-background language, same frosted-glass form card,
- * same GREEN brand color discipline (button gradient, Chip, links), same
- * HeroUI theme tokens via className for all text/surface colors.
- *
- * Fields: full name, work email, employee ID, password (with strength meter),
- * invite code (optional), terms-of-service agreement checkbox.
+ * Same exact background as HeroUI's paywall (same image, same blur, same
+ * bg-black root). Same GREEN brand. Same theme tokens. Same Ionicons SSO
+ * glyphs. No back button. No chip. Card enters with FadeIn (no slide, no
+ * spring).
  */
 const StyledFeather = withUniwind(Feather);
 
-// Brand gradient — emerald family, same as login.
 const BRAND_GRADIENT = ['#10b981', '#047857'];
 
 export default function RegisterScreen() {
@@ -67,7 +63,6 @@ export default function RegisterScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // ── Password strength meter ──────────────────────────────────────────────
   const calcStrength = (pw) => {
     if (!pw) return { score: 0, label: 'Empty', color: 'rgba(226,232,240,0.2)' };
     let score = 0;
@@ -111,31 +106,17 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
       <AuthBackground />
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: insets.bottom + 24 },
-        ]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Brand mark + tagline ─────────────────────────────────────────── */}
+        {/* ── Brand mark — no back button, no chip ─────────────────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
-          {/* Register IS pushed from login, so router.back() is safe here
-              (unlike on login which is the auth stack root). */}
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={16}
-            className="absolute top-0 left-0 p-2 rounded-full"
-            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-          >
-            <StyledFeather name="chevron-left" size={26} className="text-default-foreground" />
-          </Pressable>
-
           <View className="flex-row items-center gap-2.5">
             <View style={styles.logoMark}>
               <LinearGradient
@@ -146,22 +127,10 @@ export default function RegisterScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            <Animated.Text
-              className="text-xl font-bold text-default-foreground"
-              style={{ letterSpacing: -0.3 }}
-            >
+            <Text className="text-xl font-bold text-white" style={{ letterSpacing: -0.3 }}>
               Loomis HRMS
-            </Animated.Text>
+            </Text>
           </View>
-
-          <Chip
-            size="sm"
-            className="self-center mt-3 bg-accent-soft border border-accent/30"
-          >
-            <Chip.Label className="text-accent uppercase font-semibold tracking-widest text-[10px]">
-              New Account · Setup
-            </Chip.Label>
-          </Chip>
         </Animated.View>
 
         {/* ── Headline ─────────────────────────────────────────────────────── */}
@@ -169,25 +138,25 @@ export default function RegisterScreen() {
           entering={FadeInUp.duration(700).delay(150)}
           className="items-center mb-6 gap-2"
         >
-          <Animated.Text className="text-3xl font-bold text-default-foreground text-center" style={{ letterSpacing: -0.5 }}>
+          <Text
+            className="text-3xl font-bold text-white text-center"
+            style={{ letterSpacing: -0.5 }}
+          >
             Create your account.
-          </Animated.Text>
-          <Animated.Text className="text-sm text-muted-foreground text-center" style={{ maxWidth: 300 }}>
+          </Text>
+          <Text className="text-sm text-white/70 text-center" style={{ maxWidth: 300 }}>
             Join your team on Loomis HRMS — set up your workspace in under a minute.
-          </Animated.Text>
+          </Text>
         </Animated.View>
 
-        {/* ── Frosted glass form card ──────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.duration(700).delay(350).springify().damping(18)}
-          className="mb-6"
-        >
+        {/* ── Frosted glass form card — FadeIn, no slide, no spring ───────── */}
+        <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
           <FrostedCard style={styles.card}>
             {/* Full name */}
             <View className="mb-4">
               <TextField isInvalid={!!errors.fullName}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Full Name
                   </Label.Text>
                 </Label>
@@ -201,12 +170,12 @@ export default function RegisterScreen() {
                     setFullName(v);
                     if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
                   }}
-                  className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                 />
                 {errors.fullName ? (
                   <FieldError className="text-xs mt-1.5">{errors.fullName}</FieldError>
                 ) : (
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                  <Description className="text-xs mt-1.5 text-white/50">
                     As it appears on your company ID.
                   </Description>
                 )}
@@ -217,7 +186,7 @@ export default function RegisterScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.email}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Work Email
                   </Label.Text>
                 </Label>
@@ -232,7 +201,7 @@ export default function RegisterScreen() {
                     setEmail(v);
                     if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                   }}
-                  className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   inputMode="email"
                 />
                 {errors.email ? (
@@ -246,7 +215,7 @@ export default function RegisterScreen() {
               <View className="flex-1">
                 <TextField isInvalid={!!errors.employeeId}>
                   <Label>
-                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                       Employee ID
                     </Label.Text>
                   </Label>
@@ -260,7 +229,7 @@ export default function RegisterScreen() {
                       setEmployeeId(v);
                       if (errors.employeeId) setErrors((p) => ({ ...p, employeeId: undefined }));
                     }}
-                    className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   />
                   {errors.employeeId ? (
                     <FieldError className="text-xs mt-1.5">{errors.employeeId}</FieldError>
@@ -270,7 +239,7 @@ export default function RegisterScreen() {
               <View className="flex-1">
                 <TextField>
                   <Label>
-                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                       Invite Code
                     </Label.Text>
                   </Label>
@@ -281,9 +250,9 @@ export default function RegisterScreen() {
                     autoCorrect={false}
                     value={inviteCode}
                     onChangeText={setInviteCode}
-                    className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   />
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                  <Description className="text-xs mt-1.5 text-white/50">
                     Optional · from your HR
                   </Description>
                 </TextField>
@@ -294,7 +263,7 @@ export default function RegisterScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.password}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Password
                   </Label.Text>
                 </Label>
@@ -310,7 +279,7 @@ export default function RegisterScreen() {
                       setPassword(v);
                       if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
                     }}
-                    className="flex-1 h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                     style={{ paddingRight: 44 }}
                   />
                   <Pressable
@@ -321,12 +290,11 @@ export default function RegisterScreen() {
                     <StyledFeather
                       name={showPassword ? 'eye-off' : 'eye'}
                       size={18}
-                      className="text-muted-foreground"
+                      className="text-white/60"
                     />
                   </Pressable>
                 </View>
 
-                {/* Strength meter — 5 segments */}
                 {password.length > 0 && (
                   <View className="flex-row items-center gap-2.5 mt-2">
                     <View className="flex-1 flex-row gap-1">
@@ -336,17 +304,17 @@ export default function RegisterScreen() {
                           className="flex-1 h-1 rounded-full"
                           style={{
                             backgroundColor:
-                              i < strength.score ? strength.color : 'rgba(226,232,240,0.12)',
+                              i < strength.score ? strength.color : 'rgba(255,255,255,0.12)',
                           }}
                         />
                       ))}
                     </View>
-                    <Animated.Text
+                    <Text
                       className="text-[11px] font-bold uppercase tracking-wide"
                       style={{ color: strength.color }}
                     >
                       {strength.label}
-                    </Animated.Text>
+                    </Text>
                   </View>
                 )}
 
@@ -363,26 +331,24 @@ export default function RegisterScreen() {
                 onSelectedChange={setAgreeToTerms}
               />
               <View className="flex-1 gap-0.5">
-                <Animated.Text className="text-[13px] leading-[19px] text-muted-foreground">
-                  <Animated.Text>I agree to the </Animated.Text>
-                  <Animated.Text className="font-semibold" style={{ color: accent }}>
+                <Text className="text-[13px] leading-[19px] text-white/70">
+                  <Text>I agree to the </Text>
+                  <Text className="font-semibold" style={{ color: accent }}>
                     Terms of Service
-                  </Animated.Text>
-                  <Animated.Text> and </Animated.Text>
-                  <Animated.Text className="font-semibold" style={{ color: accent }}>
+                  </Text>
+                  <Text> and </Text>
+                  <Text className="font-semibold" style={{ color: accent }}>
                     Privacy Policy
-                  </Animated.Text>
-                  <Animated.Text>.</Animated.Text>
-                </Animated.Text>
+                  </Text>
+                  <Text>.</Text>
+                </Text>
                 {errors.terms ? (
-                  <Animated.Text className="text-xs text-danger mt-0.5">
-                    {errors.terms}
-                  </Animated.Text>
+                  <Text className="text-xs text-danger mt-0.5">{errors.terms}</Text>
                 ) : null}
               </View>
             </View>
 
-            {/* Primary register button — green gradient */}
+            {/* Primary register button */}
             <Button
               size="lg"
               feedbackVariant="scale"
@@ -422,33 +388,31 @@ export default function RegisterScreen() {
           </FrostedCard>
         </Animated.View>
 
-        {/* ── SSO divider ──────────────────────────────────────────────────── */}
-        <Animated.View entering={FadeInDown.duration(600).delay(550)} className="mb-7">
+        {/* ── SSO divider — Ionicons logo glyphs ───────────────────────────── */}
+        <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
           <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-border/40" />
-            <Animated.Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            <Separator className="flex-1 bg-white/15" />
+            <Text className="text-[10px] font-bold tracking-widest text-white/50 uppercase">
               Or sign up with
-            </Animated.Text>
-            <Separator className="flex-1 bg-border/40" />
+            </Text>
+            <Separator className="flex-1 bg-white/15" />
           </View>
 
           <View className="flex-row gap-3">
-            <SsoButton name="google" label="Google" />
-            <SsoButton name="microsoft" label="Microsoft" />
-            <SsoButton name="apple" label="Apple" />
+            <SsoButton icon="logo-google" label="Google" />
+            <SsoButton icon="logo-microsoft" label="Microsoft" />
+            <SsoButton icon="logo-apple" label="Apple" />
           </View>
         </Animated.View>
 
         {/* ── Footer — switch to login ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center">
           <View className="flex-row items-center">
-            <Animated.Text className="text-sm text-muted-foreground">
-              Already have an account?
-            </Animated.Text>
+            <Text className="text-sm text-white/70">Already have an account?</Text>
             <Pressable onPress={() => router.push('/(auth)/login')} hitSlop={8}>
-              <Animated.Text className="text-sm font-bold" style={{ color: accent }}>
+              <Text className="text-sm font-bold" style={{ color: accent }}>
                 {' '}Sign in
-              </Animated.Text>
+              </Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -458,11 +422,11 @@ export default function RegisterScreen() {
 }
 
 /**
- * SsoButton — single frosted-glass pill for a social sign-in provider.
- * Uses FontAwesome5 brand icons (google / microsoft / apple) — the `brand`
- * prop is required so the glyphs render instead of "noSuchGlyph" warnings.
+ * SsoButton — frosted glass pill with an Ionicons logo glyph.
+ * Ionicons regular set has logo-google / logo-microsoft / logo-apple —
+ * no brand prop needed, no missing-glyph warnings.
  */
-function SsoButton({ name, label, tintColor = '#ffffff' }) {
+function SsoButton({ icon, label }) {
   return (
     <Pressable
       onPress={() => {}}
@@ -470,10 +434,8 @@ function SsoButton({ name, label, tintColor = '#ffffff' }) {
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <FrostedCard style={styles.ssoCard} intensity={60}>
-        <FontAwesome5 name={name} brand size={16} color={tintColor} />
-        <Animated.Text className="text-[13px] font-semibold text-default-foreground">
-          {label}
-        </Animated.Text>
+        <Ionicons name={icon} size={16} color="#ffffff" />
+        <Text className="text-[13px] font-semibold text-white">{label}</Text>
       </FrostedCard>
     </Pressable>
   );

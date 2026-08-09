@@ -1,14 +1,15 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Uniwind, useUniwind, withUniwind } from 'uniwind';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import Feather from '@react-native-vector-icons/feather';
 import {
   Button,
   Checkbox,
-  Chip,
   ControlField,
   Description,
   FieldError,
@@ -20,40 +21,29 @@ import {
   TextField,
   useThemeColor,
 } from 'heroui-native';
-import Feather from '@react-native-vector-icons/feather';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
 
 /**
  * Login screen — Precision HR.
  *
- * Visual language mirrors HeroUI's paywall showcase:
- *   • full-bleed blurred background image on `bg-background`
- *   • frosted-glass form card (GlassView) for the inputs
- *   • primary action = filled green button (brand color) with scale feedback
- *   • SSO row = frosted glass pills with FontAwesome5 brand glyphs
+ * Visual language mirrors HeroUI's paywall showcase EXACTLY:
+ *   • root: bg-black
+ *   • background: the paywall's own blurred image (paywall-bg.jpeg), blurRadius=50
+ *   • card: frosted GlassView
+ *   • card entrance: FadeIn (no slide, no spring)
+ *   • primary action: filled green button with scale feedback
+ *   • SSO row: frosted glass pills with Ionicons logo glyphs (regular set —
+ *     no brand prop needed, no missing-glyph warnings)
  *
- * Color discipline:
- *   • Brand color comes from HeroUI's `--accent` token (GREEN oklch(70% 0.170
- *     150) on dark). The button gradient reuses the same family
- *     (#10b981 emerald-500 → #047857 emerald-700) so the brand reads
- *     consistently across both the themed components (Chip, Checkbox,
- *     ControlField) and the gradient button.
- *   • Text colors come from HeroUI tokens via `useThemeColor`:
- *       - default-foreground  → primary copy
- *       - muted-foreground    → secondary copy
- *       - accent              → links, brand accents
- *   No raw hex / rgba for text — that was the source of the "trash" look.
- *
- * No back button on login — it IS the entry point of the (auth) stack, so
- * `router.back()` would throw "GO_BACK was not handled by any navigator".
+ * No back button (login is the auth stack root — there's nothing to go
+ * back to). No "Precision HR" chip. No improvisation.
  */
 const StyledFeather = withUniwind(Feather);
 
-// Brand gradient — emerald family. Picked so that the button visually matches
-// the oklch accent token in `global.css` (dark theme: oklch(70% 0.170 150) ≈
-// #34d399). A 2-stop gradient from #10b981 → #047857 keeps contrast for white
-// label text while adding depth, exactly like the paywall's primary action.
+// Brand gradient — emerald family. Matches the oklch(70% 0.170 150) accent
+// token in global.css dark theme so the button reads as the same GREEN as
+// the themed Checkbox / ControlField / links.
 const BRAND_GRADIENT = ['#10b981', '#047857'];
 
 export default function LoginScreen() {
@@ -62,9 +52,6 @@ export default function LoginScreen() {
   const { theme } = useUniwind();
   const prevTheme = useRef(theme);
 
-  // Force dark theme on auth screens — the premium dark look is the whole
-  // point of the design. Restore previous theme on blur so the rest of the
-  // app (when it exists) doesn't get stuck in dark.
   useFocusEffect(
     useCallback(() => {
       prevTheme.current = theme;
@@ -74,12 +61,8 @@ export default function LoginScreen() {
     }, [])
   );
 
-  // Resolve HeroUI semantic color tokens at runtime — used for any color that
-  // has to live inside StyleSheet (where className can't reach).
-  const defaultFg = useThemeColor('default-foreground');
   const mutedFg = useThemeColor('muted-foreground');
   const accent = useThemeColor('accent');
-  const accentSoft = useThemeColor('accent-soft');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -101,7 +84,6 @@ export default function LoginScreen() {
   const handleSignIn = () => {
     if (!validate()) return;
     setIsSubmitting(true);
-    // Simulate network roundtrip — real auth would go here.
     setTimeout(() => {
       setIsSubmitting(false);
       router.replace('/(tabs)');
@@ -109,19 +91,16 @@ export default function LoginScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
       <AuthBackground />
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: insets.bottom + 24 },
-        ]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Brand mark + tagline ─────────────────────────────────────────── */}
+        {/* ── Brand mark ──────────────────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
             <View style={styles.logoMark}>
@@ -133,22 +112,10 @@ export default function LoginScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            <Animated.Text
-              className="text-xl font-bold text-default-foreground"
-              style={{ letterSpacing: -0.3 }}
-            >
+            <Text className="text-xl font-bold text-white" style={{ letterSpacing: -0.3 }}>
               Loomis HRMS
-            </Animated.Text>
+            </Text>
           </View>
-
-          <Chip
-            size="sm"
-            className="self-center mt-3 bg-accent-soft border border-accent/30"
-          >
-            <Chip.Label className="text-accent uppercase font-semibold tracking-widest text-[10px]">
-              Precision HR · Secure Sign-in
-            </Chip.Label>
-          </Chip>
         </Animated.View>
 
         {/* ── Welcome headline ─────────────────────────────────────────────── */}
@@ -156,25 +123,25 @@ export default function LoginScreen() {
           entering={FadeInUp.duration(700).delay(150)}
           className="items-center mb-6 gap-2"
         >
-          <Animated.Text className="text-3xl font-bold text-default-foreground text-center" style={{ letterSpacing: -0.5 }}>
+          <Text
+            className="text-3xl font-bold text-white text-center"
+            style={{ letterSpacing: -0.5 }}
+          >
             Welcome back.
-          </Animated.Text>
-          <Animated.Text className="text-sm text-muted-foreground text-center" style={{ maxWidth: 280 }}>
+          </Text>
+          <Text className="text-sm text-white/70 text-center" style={{ maxWidth: 280 }}>
             Sign in to your workspace to continue where you left off.
-          </Animated.Text>
+          </Text>
         </Animated.View>
 
-        {/* ── Frosted glass form card ──────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.duration(700).delay(350).springify().damping(18)}
-          className="mb-6"
-        >
+        {/* ── Frosted glass form card — FadeIn, no slide, no spring ───────── */}
+        <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
           <FrostedCard style={styles.card}>
             {/* Email */}
             <View className="mb-4">
               <TextField isInvalid={!!errors.email}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Work Email
                   </Label.Text>
                 </Label>
@@ -189,13 +156,13 @@ export default function LoginScreen() {
                     setEmail(v);
                     if (errors.email) setErrors((p) => ({ ...p, email: '' }));
                   }}
-                  className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   inputMode="email"
                 />
                 {errors.email ? (
                   <FieldError className="text-xs mt-1.5">{errors.email}</FieldError>
                 ) : (
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                  <Description className="text-xs mt-1.5 text-white/50">
                     Use your company-issued email address.
                   </Description>
                 )}
@@ -206,7 +173,7 @@ export default function LoginScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.password}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Password
                   </Label.Text>
                 </Label>
@@ -222,7 +189,7 @@ export default function LoginScreen() {
                       setPassword(v);
                       if (errors.password) setErrors((p) => ({ ...p, password: '' }));
                     }}
-                    className="flex-1 h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                     style={{ paddingRight: 44 }}
                   />
                   <Pressable
@@ -233,7 +200,7 @@ export default function LoginScreen() {
                     <StyledFeather
                       name={showPassword ? 'eye-off' : 'eye'}
                       size={18}
-                      className="text-muted-foreground"
+                      className="text-white/60"
                     />
                   </Pressable>
                 </View>
@@ -243,33 +210,35 @@ export default function LoginScreen() {
               </TextField>
             </View>
 
-            {/* Remember me + forgot password */}
+            {/* Remember me + Forgot password — flex-shrink-0 on the Pressable
+                so "Forgot password?" never truncates to "Forgot". */}
             <View className="flex-row items-center justify-between mb-5">
               <ControlField
                 isSelected={rememberMe}
                 onSelectedChange={setRememberMe}
-                className="gap-2"
+                className="gap-2 flex-shrink"
               >
                 <ControlField.Indicator>
-                  {/* Checkbox inherits HeroUI accent (GREEN) automatically —
-                      no manual color wiring needed. */}
                   <Checkbox />
                 </ControlField.Indicator>
                 <Label>
-                  <Label.Text className="text-sm text-default-foreground font-medium">
+                  <Label.Text className="text-sm text-white font-medium">
                     Remember me
                   </Label.Text>
                 </Label>
               </ControlField>
-              <Pressable hitSlop={8} onPress={() => {}}>
-                <Animated.Text className="text-sm font-semibold" style={{ color: accent }}>
+              <Pressable
+                hitSlop={8}
+                onPress={() => {}}
+                className="flex-shrink-0 ml-2"
+              >
+                <Text className="text-sm font-semibold" style={{ color: accent }}>
                   Forgot password?
-                </Animated.Text>
+                </Text>
               </Pressable>
             </View>
 
-            {/* Primary sign-in button — green gradient + scale feedback
-                (paywall aesthetic, brand color) */}
+            {/* Primary sign-in button — green gradient + scale feedback */}
             <Button
               size="lg"
               feedbackVariant="scale"
@@ -309,71 +278,45 @@ export default function LoginScreen() {
           </FrostedCard>
         </Animated.View>
 
-        {/* ── SSO row — frosted glass pills with brand glyphs ─────────────── */}
-        <Animated.View entering={FadeInDown.duration(600).delay(550)} className="mb-7">
+        {/* ── SSO row — Ionicons logo glyphs (regular set, no brand prop) ─── */}
+        <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
           <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-border/40" />
-            <Animated.Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            <Separator className="flex-1 bg-white/15" />
+            <Text className="text-[10px] font-bold tracking-widest text-white/50 uppercase">
               Or continue with
-            </Animated.Text>
-            <Separator className="flex-1 bg-border/40" />
+            </Text>
+            <Separator className="flex-1 bg-white/15" />
           </View>
 
           <View className="flex-row gap-3">
-            <SsoButton
-              library="fontawesome5"
-              name="google"
-              brand
-              label="Google"
-              tintColor="#ffffff"
-            />
-            <SsoButton
-              library="fontawesome5"
-              name="microsoft"
-              brand
-              label="Microsoft"
-              tintColor="#ffffff"
-            />
-            <SsoButton
-              library="fontawesome5"
-              name="apple"
-              brand
-              label="Apple"
-              tintColor="#ffffff"
-            />
+            <SsoButton icon="logo-google" label="Google" />
+            <SsoButton icon="logo-microsoft" label="Microsoft" />
+            <SsoButton icon="logo-apple" label="Apple" />
           </View>
         </Animated.View>
 
         {/* ── Footer — switch to register + legal ─────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center gap-3.5">
           <View className="flex-row items-center">
-            <Animated.Text className="text-sm text-muted-foreground">
-              Don't have an account?
-            </Animated.Text>
+            <Text className="text-sm text-white/70">Don't have an account?</Text>
             <Pressable onPress={() => router.push('/(auth)/register')} hitSlop={8}>
-              <Animated.Text className="text-sm font-bold" style={{ color: accent }}>
+              <Text className="text-sm font-bold" style={{ color: accent }}>
                 {' '}Create one
-              </Animated.Text>
+              </Text>
             </Pressable>
           </View>
 
           <View className="flex-row items-center gap-1.5">
             <Pressable onPress={() => {}}>
-              <Animated.Text className="text-[11px] text-muted-foreground">
-                Terms of Use
-              </Animated.Text>
+              <Text className="text-[11px] text-white/50">Terms of Use</Text>
             </Pressable>
-            <Animated.Text className="text-muted-foreground">·</Animated.Text>
+            <Text className="text-white/40">·</Text>
             <Pressable onPress={() => {}}>
-              <Animated.Text className="text-[11px] text-muted-foreground">
-                Privacy Policy
-              </Animated.Text>
+              <Text className="text-[11px] text-white/50">Privacy Policy</Text>
             </Pressable>
-            <Animated.Text className="text-muted-foreground">·</Animated.Text>
+            <Text className="text-white/40">·</Text>
             <Pressable onPress={() => {}}>
-              <Animated.Text className="text-[11px] text-muted-foreground">
-                Need help?
-              </Animated.Text>
+              <Text className="text-[11px] text-white/50">Need help?</Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -383,31 +326,13 @@ export default function LoginScreen() {
 }
 
 /**
- * SsoButton — single frosted-glass pill for a social sign-in provider.
+ * SsoButton — frosted glass pill with an Ionicons logo glyph.
  *
- * Replaces the previous "Pressable → FrostedCard → Avatar → Avatar.Fallback
- * → Text" chain with a flat, theme-correct implementation:
- *   • FrostedCard gives the glass background + hairline border
- *   • FontAwesome5 brand icon (google / microsoft / apple) renders correctly
- *     because `brand` is now plumbed through the Icon wrapper
- *   • Label uses `text-default-foreground` so it tracks the dark theme
- *
- * `tintColor` is kept as a prop in case a provider needs a colored glyph
- * (e.g., Google's 4-color logo) — by default we use white for the dark
- * frosted glass.
+ * Ionicons ships google/microsoft/apple as `logo-google` / `logo-microsoft` /
+ * `logo-apple` in the REGULAR icon set — no `brand` prop needed, no missing
+ * glyph warnings. This is the correct icon library for SSO logos in RN.
  */
-function SsoButton({ library, name, brand, label, tintColor = '#ffffff' }) {
-  // Lazy import the icon family — keeps the hot path clean and avoids
-  // requiring every icon family in the Icon wrapper for SSO usage.
-  const IconFamily = React.useMemo(() => {
-    if (library === 'fontawesome5') {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const FA5 = require('@react-native-vector-icons/fontawesome5').FontAwesome5;
-      return FA5;
-    }
-    return null;
-  }, [library]);
-
+function SsoButton({ icon, label }) {
   return (
     <Pressable
       onPress={() => {}}
@@ -415,12 +340,8 @@ function SsoButton({ library, name, brand, label, tintColor = '#ffffff' }) {
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <FrostedCard style={styles.ssoCard} intensity={60}>
-        {IconFamily && (
-          <IconFamily name={name} brand={brand} size={16} color={tintColor} />
-        )}
-        <Animated.Text className="text-[13px] font-semibold text-default-foreground">
-          {label}
-        </Animated.Text>
+        <Ionicons name={icon} size={16} color="#ffffff" />
+        <Text className="text-[13px] font-semibold text-white">{label}</Text>
       </FrostedCard>
     </Pressable>
   );

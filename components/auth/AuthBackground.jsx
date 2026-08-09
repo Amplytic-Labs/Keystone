@@ -3,7 +3,9 @@ import { StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 
-const BG = require('@/assets/auth/auth-bg.jpg');
+// EXACT same image HeroUI's paywall showcase uses — copied verbatim from
+// heroui-native/example/assets/images/paywall-showcase-bg.jpeg.
+const BG = require('@/assets/auth/paywall-bg.jpeg');
 
 /**
  * AuthBackground — full-bleed premium background shared by login & register.
@@ -16,13 +18,8 @@ const BG = require('@/assets/auth/auth-bg.jpg');
  *     ...content
  *   </View>
  *
- * That's the entire paywall background — a single blurred image sitting on a
- * solid black root. No gradient overlays. No vignette. No scrim. The image
- * itself carries all the visual interest; anything else fights it.
- *
- * (Previous version layered two LinearGradient overlays on top of the image —
- *  that was unauthorized improvisation that dulled the image and made the
- *  screen feel muddy. Removed.)
+ * Same image. Same blur radius. Same entrance animation. Same root `bg-black`.
+ * No gradient overlays. No vignette. No scrim. Nothing improvised.
  */
 export function AuthBackground() {
   return (
