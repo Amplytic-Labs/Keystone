@@ -1,31 +1,18 @@
 import React, { useState } from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextField } from 'heroui-native';
-import { Switch } from 'heroui-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card, Switch, TextField, Button } from 'heroui-native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { hexToRgba } from '@/lib/color-utils';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
 
 /**
- * Apply for Leave — Screen 6
+ * Apply for Leave — stack screen.
  *
- * From stitch code (apply_for_leave/code.html):
- *   - TopAppBar with back arrow + "Request Leave" title + notifications
- *   - Available Balance section: 3-col grid (Casual 05, Sick 08, Earned 12)
- *     with "FY 2024-25" badge
- *   - Leave Form in a card:
- *     - Leave Type: select dropdown (Casual, Sick, Earned)
- *     - Start Date: date input
- *     - End Date: date input
- *     - Half Day Toggle: Switch with label and description
- *     - Reason: textarea input
- *     - Calculation summary: "Requested Duration 0.0 Days" with auto-calc note
- *     - Submit button: bg-primary-container, "Submit Request"
- *   - Informational footer with info icon + policy text
- *   - BottomNavBar: Leave tab active
+ * Header: ScreenHeader variant="stack" with title "Request Leave".
+ * Body: Available Balance + Leave Details card (HeroUI Card).
+ * Submit: HeroUI Button variant="primary" → router.push('/leave-submitted')
  */
 
 const LEAVE_TYPES = ['Casual Leave', 'Sick Leave', 'Earned Leave'];
@@ -38,10 +25,9 @@ const BALANCE_DATA = [
 
 export default function ApplyForLeave() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
+  const router = useRouter();
 
-  // Form state
   const [leaveType, setLeaveType] = useState('Casual Leave');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [startDate, setStartDate] = useState('');
@@ -49,354 +35,321 @@ export default function ApplyForLeave() {
   const [halfDay, setHalfDay] = useState(false);
   const [reason, setReason] = useState('');
 
-  // Calculate requested duration (mock logic)
   const requestedDuration = halfDay ? '0.5' : '0.0';
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* ── Top App Bar ── */}
-      <View
-        className="w-full flex-row justify-between items-center px-4 h-14 border-b border-outline-variant"
-        style={{ backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }}
-      >
-        {/* Left: Back arrow + Title */}
-        <View className="flex-row items-center gap-2">
-          <Pressable
-            onPress={() => {}}
-            className="active:opacity-80 p-1 rounded-full"
-            hitSlop={12}
-          >
-            <Icon icon="material-community:arrow-left" size={24} color={colors.onSurfaceVariant} />
-          </Pressable>
-          <Text
-            className="font-bold"
-            style={{ fontSize: 20, color: colors.onSurface }}
-          >
-            Request Leave
-          </Text>
-        </View>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader variant="stack" title="Request Leave" />
 
-        {/* Right: Notification bell */}
-        <Pressable
-          onPress={() => {}}
-          className="active:opacity-80 p-1 rounded-full"
-          hitSlop={12}
-        >
-          <Icon icon="material-community:bell-outline" size={22} color={colors.onSurfaceVariant} />
-        </Pressable>
-      </View>
-
-      {/* ── Main Scrollable Content ── */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 20, gap: 20 }}
       >
-        <View className="px-4 py-5 gap-5">
-
-          {/* ── Available Balance Section ── */}
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-              >
-                Available Balance
+        {/* ── Available Balance Section ── */}
+        <View style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
+              Available Balance
+            </Text>
+            <View
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 4,
+                borderRadius: 999,
+                backgroundColor: colors.primaryContainer,
+              }}
+            >
+              <Text style={{ fontSize: 12, lineHeight: 16, color: colors.onPrimaryContainer, fontWeight: '500' }}>
+                FY 2024-25
               </Text>
-              {/* FY Badge */}
-              <View
-                className="px-3 py-1 rounded-full"
-                style={{ backgroundColor: colors.primaryContainer }}
-              >
-                <Text
-                  className="font-medium"
-                  style={{ fontSize: 12, lineHeight: 16, color: colors.onPrimaryContainer }}
-                >
-                  FY 2024-25
-                </Text>
-              </View>
-            </View>
-
-            {/* 3-column balance grid */}
-            <View className="flex-row gap-3">
-              {BALANCE_DATA.map((item) => (
-                <View
-                  key={item.type}
-                  className="flex-1 rounded-xl p-3 items-center"
-                  style={{ backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant, borderWidth: 1 }}
-                >
-                  <Text
-                    className="font-medium"
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                  >
-                    {item.type}
-                  </Text>
-                  <Text
-                    className="font-bold"
-                    style={{ fontSize: 28, lineHeight: 36, color: colors.primary }}
-                  >
-                    {item.balance}
-                  </Text>
-                </View>
-              ))}
             </View>
           </View>
 
-          {/* ── Leave Form Card ── */}
-          <View
-            className="rounded-xl p-5 gap-5"
-            style={{
-              backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
-              borderWidth: 1,
-            }}
-          >
-            {/* Card Title */}
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
-            >
-              Leave Details
-            </Text>
-
-            {/* ── Leave Type Dropdown ── */}
-            <View className="gap-1.5">
-              <Text
-                className="font-medium"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-              >
-                Leave Type
-              </Text>
-              <Pressable
-                onPress={() => setDropdownOpen(!dropdownOpen)}
-                className="flex-row items-center justify-between rounded-md border px-3 h-11 active:opacity-80"
+          {/* 3-column balance grid */}
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {BALANCE_DATA.map((item) => (
+              <Card
+                key={item.type}
                 style={{
+                  flex: 1,
                   backgroundColor: colors.surfaceContainerLow,
+                  borderColor: colors.outlineVariant,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 12,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary, fontWeight: '500' }}>
+                  {item.type}
+                </Text>
+                <Text style={{ fontSize: 28, lineHeight: 36, color: colors.primary, fontWeight: '700' }}>
+                  {item.balance}
+                </Text>
+              </Card>
+            ))}
+          </View>
+        </View>
+
+        {/* ── Leave Form Card ── */}
+        <Card
+          style={{
+            backgroundColor: colors.surfaceContainerLowest,
+            borderColor: colors.surfaceBorder,
+            borderWidth: 1,
+            borderRadius: 12,
+            padding: 20,
+            gap: 20,
+          }}
+        >
+          <Text style={{ fontSize: 18, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
+            Leave Details
+          </Text>
+
+          {/* ── Leave Type Dropdown ── */}
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary, fontWeight: '500' }}>
+              Leave Type
+            </Text>
+            <Pressable
+              onPress={() => setDropdownOpen(!dropdownOpen)}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                height: 44,
+                backgroundColor: colors.surfaceContainerLow,
+                borderColor: colors.outlineVariant,
+                borderWidth: 1,
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              <Text style={{ fontSize: 16, lineHeight: 22, color: colors.textPrimary }}>
+                {leaveType}
+              </Text>
+              <Icon
+                icon={dropdownOpen ? 'material-community:chevron-up' : 'material-community:chevron-down'}
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
+            </Pressable>
+
+            {dropdownOpen && (
+              <View
+                style={{
+                  borderRadius: 8,
+                  overflow: 'hidden',
+                  backgroundColor: colors.surfaceContainerLowest,
                   borderColor: colors.outlineVariant,
                   borderWidth: 1,
                 }}
               >
-                <Text
-                  style={{ fontSize: 16, lineHeight: 22, color: colors.onSurface }}
-                >
-                  {leaveType}
-                </Text>
-                {dropdownOpen
-                  ? <Icon icon="material-community:chevron-up" size={18} color={colors.onSurfaceVariant} />
-                  : <Icon icon="material-community:chevron-down" size={18} color={colors.onSurfaceVariant} />
-                }
-              </Pressable>
-
-              {/* Dropdown options */}
-              {dropdownOpen && (
-                <View
-                  className="rounded-md overflow-hidden"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                    borderWidth: 1,
-                  }}
-                >
-                  {LEAVE_TYPES.map((type, idx) => {
-                    const isSelected = leaveType === type;
-                    return (
-                      <Pressable
-                        key={type}
-                        onPress={() => {
-                          setLeaveType(type);
-                          setDropdownOpen(false);
-                        }}
-                        className="px-3 py-3 active:opacity-70"
+                {LEAVE_TYPES.map((type, idx) => {
+                  const isSelected = leaveType === type;
+                  return (
+                    <Pressable
+                      key={type}
+                      onPress={() => {
+                        setLeaveType(type);
+                        setDropdownOpen(false);
+                      }}
+                      style={({ pressed }) => ({
+                        paddingHorizontal: 12,
+                        paddingVertical: 12,
+                        borderBottomWidth: idx < LEAVE_TYPES.length - 1 ? 1 : 0,
+                        borderBottomColor: colors.outlineVariant,
+                        backgroundColor: isSelected
+                          ? 'rgba(0, 74, 198, 0.08)'
+                          : pressed
+                          ? colors.surfaceContainerLow
+                          : 'transparent',
+                      })}
+                    >
+                      <Text
                         style={{
-                          borderBottomWidth: idx < LEAVE_TYPES.length - 1 ? 1 : 0,
-                          borderBottomColor: colors.outlineVariant,
-                          backgroundColor: isSelected
-                            ? hexToRgba(colors.primary, 0.08)
-                            : 'transparent',
+                          fontSize: 16,
+                          lineHeight: 22,
+                          fontWeight: isSelected ? '600' : '400',
+                          color: isSelected ? colors.primary : colors.textPrimary,
                         }}
                       >
-                        <Text
-                          className={isSelected ? 'font-semibold' : 'font-normal'}
-                          style={{
-                            fontSize: 16,
-                            lineHeight: 22,
-                            color: isSelected ? colors.primary : colors.onSurface,
-                          }}
-                        >
-                          {type}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-
-            {/* ── Start Date ── */}
-            <View className="gap-1.5">
-              <Text
-                className="font-medium"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-              >
-                Start Date
-              </Text>
-              <Pressable
-                onPress={() => {}}
-                className="flex-row items-center gap-2 rounded-md border px-3 h-11 active:opacity-80"
-                style={{
-                  backgroundColor: colors.surfaceContainerLow,
-                  borderColor: colors.outlineVariant,
-                  borderWidth: 1,
-                }}
-              >
-                <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    lineHeight: 22,
-                    color: startDate ? colors.onSurface : colors.onSurfaceVariant,
-                    flex: 1,
-                  }}
-                >
-                  {startDate || 'Select start date'}
-                </Text>
-              </Pressable>
-            </View>
-
-            {/* ── End Date ── */}
-            <View className="gap-1.5">
-              <Text
-                className="font-medium"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-              >
-                End Date
-              </Text>
-              <Pressable
-                onPress={() => {}}
-                className="flex-row items-center gap-2 rounded-md border px-3 h-11 active:opacity-80"
-                style={{
-                  backgroundColor: colors.surfaceContainerLow,
-                  borderColor: colors.outlineVariant,
-                  borderWidth: 1,
-                }}
-              >
-                <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    lineHeight: 22,
-                    color: endDate ? colors.onSurface : colors.onSurfaceVariant,
-                    flex: 1,
-                  }}
-                >
-                  {endDate || 'Select end date'}
-                </Text>
-              </Pressable>
-            </View>
-
-            {/* ── Half Day Toggle ── */}
-            <View
-              className="flex-row items-start justify-between gap-3 rounded-lg p-3"
-              style={{ backgroundColor: hexToRgba(colors.primary, 0.06) }}
-            >
-              <View className="flex-1 gap-0.5">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                >
-                  Half Day
-                </Text>
-                <Text
-                  style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                >
-                  Apply for half-day leave only
-                </Text>
+                        {type}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-              <Switch
-                isSelected={halfDay}
-                onValueChange={setHalfDay}
-              />
-            </View>
+            )}
+          </View>
 
-            {/* ── Reason ── */}
-            <View className="gap-1.5">
-              <Text
-                className="font-medium"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-              >
-                Reason
-              </Text>
-              <TextField
-                multiline
-                numberOfLines={4}
-                placeholder="Enter reason for leave"
-                value={reason}
-                onChangeText={setReason}
-                style={{
-                  color: colors.onSurface,
-                  borderColor: colors.outlineVariant,
-                  backgroundColor: colors.surfaceContainerLow,
-                  textAlignVertical: 'top',
-                  minHeight: 80,
-                }}
-                placeholderTextColor={colors.onSurfaceVariant}
-              />
-            </View>
-
-            {/* ── Calculation Summary ── */}
-            <View
-              className="rounded-lg p-3 flex-row items-center justify-between"
-              style={{ backgroundColor: colors.surfaceContainerLow }}
-            >
-              <Text
-                className="font-medium"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-              >
-                Requested Duration
-              </Text>
-              <Text
-                className="font-bold"
-                style={{ fontSize: 16, lineHeight: 22, color: colors.primary }}
-              >
-                {requestedDuration} Days
-              </Text>
-            </View>
-            <Text
-              style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-            >
-              {'Duration is auto-calculated based on start & end dates (excl. weekends & holidays).'}
+          {/* ── Start Date ── */}
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary, fontWeight: '500' }}>
+              Start Date
             </Text>
-
-            {/* ── Submit Button ── */}
             <Pressable
               onPress={() => {}}
-              className="rounded-xl py-3.5 items-center justify-center active:opacity-80"
-              style={{ backgroundColor: colors.primaryContainer }}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                height: 44,
+                backgroundColor: colors.surfaceContainerLow,
+                borderColor: colors.outlineVariant,
+                borderWidth: 1,
+                opacity: pressed ? 0.8 : 1,
+              })}
             >
+              <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
               <Text
-                className="font-semibold"
-                style={{ fontSize: 16, lineHeight: 22, color: colors.onPrimaryContainer }}
+                style={{
+                  fontSize: 16,
+                  lineHeight: 22,
+                  color: startDate ? colors.textPrimary : colors.onSurfaceVariant,
+                  flex: 1,
+                }}
               >
-                Submit Request
+                {startDate || 'Select start date'}
               </Text>
             </Pressable>
           </View>
 
-          {/* ── Informational Footer ── */}
-          <View
-            className="flex-row items-start gap-2 rounded-lg p-3"
-            style={{ backgroundColor: hexToRgba(colors.secondary, 0.08) }}
-          >
-            <Icon icon="material-community:information-outline" size={18} color={colors.secondary} style={{ marginTop: 2 }} />
-            <Text
-              style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant, flex: 1 }}
-            >
-              Leave requests are subject to manager approval. Please refer to the company leave policy for detailed rules on carry-forward and encashment.
+          {/* ── End Date ── */}
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary, fontWeight: '500' }}>
+              End Date
             </Text>
+            <Pressable
+              onPress={() => {}}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                height: 44,
+                backgroundColor: colors.surfaceContainerLow,
+                borderColor: colors.outlineVariant,
+                borderWidth: 1,
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              <Icon icon="material-community:calendar-month" size={18} color={colors.onSurfaceVariant} />
+              <Text
+                style={{
+                  fontSize: 16,
+                  lineHeight: 22,
+                  color: endDate ? colors.textPrimary : colors.onSurfaceVariant,
+                  flex: 1,
+                }}
+              >
+                {endDate || 'Select end date'}
+              </Text>
+            </Pressable>
           </View>
 
+          {/* ── Half Day Toggle ── */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: 12,
+              borderRadius: 8,
+              padding: 12,
+              backgroundColor: 'rgba(0, 74, 198, 0.06)',
+            }}
+          >
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                Half Day
+              </Text>
+              <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
+                Apply for half-day leave only
+              </Text>
+            </View>
+            <Switch isSelected={halfDay} onValueChange={setHalfDay} />
+          </View>
+
+          {/* ── Reason ── */}
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary, fontWeight: '500' }}>
+              Reason
+            </Text>
+            <TextField
+              multiline
+              numberOfLines={4}
+              placeholder="Enter reason for leave"
+              value={reason}
+              onChangeText={setReason}
+              style={{
+                color: colors.textPrimary,
+                borderColor: colors.outlineVariant,
+                backgroundColor: colors.surfaceContainerLow,
+                textAlignVertical: 'top',
+                minHeight: 80,
+              }}
+              placeholderTextColor={colors.onSurfaceVariant}
+            />
+          </View>
+
+          {/* ── Calculation Summary ── */}
+          <View
+            style={{
+              borderRadius: 8,
+              padding: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: colors.surfaceContainerLow,
+            }}
+          >
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '500' }}>
+              Requested Duration
+            </Text>
+            <Text style={{ fontSize: 16, lineHeight: 22, color: colors.primary, fontWeight: '700' }}>
+              {requestedDuration} Days
+            </Text>
+          </View>
+          <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
+            {'Duration is auto-calculated based on start & end dates (excl. weekends & holidays).'}
+          </Text>
+
+          {/* ── Submit Button (HeroUI) ── */}
+          <Button
+            variant="primary"
+            size="lg"
+            onPress={() => router.push('/leave-submitted')}
+            style={{ borderRadius: 10, backgroundColor: colors.primaryContainer }}
+          >
+            <Button.Label style={{ fontSize: 16, fontWeight: '600', color: colors.onPrimaryContainer }}>
+              Submit Request
+            </Button.Label>
+          </Button>
+        </Card>
+
+        {/* ── Informational Footer ── */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 8,
+            borderRadius: 8,
+            padding: 12,
+            backgroundColor: 'rgba(80, 95, 118, 0.08)',
+          }}
+        >
+          <Icon icon="material-community:information-outline" size={18} color={colors.secondary} />
+          <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary, flex: 1 }}>
+            Leave requests are subject to manager approval. Please refer to the company leave policy for detailed rules on carry-forward and encashment.
+          </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

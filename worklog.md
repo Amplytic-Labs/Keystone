@@ -80,3 +80,114 @@
 - FAB navigates to /leave/apply
 - "View All" payslips navigates to /payroll
 - Added "Navigate" section with shortcut buttons to all 12 screens
+
+## Phase 3: Precision HR Migration + HeroUI Native Integration
+
+### Design System Migration (Emerald Organic → Precision HR)
+- Created `constants/precision.js` with the Precision HR palette (Action Blue + Soft Grays +
+  Status-Driven accents) sourced from `precision_hr/DESIGN.md`.
+- Light tokens: primary `#004ac6`, primaryContainer `#2563eb`, background `#f7f9fb`,
+  surfaceContainerLowest `#ffffff`, textPrimary `#0F172A`, statusSuccess `#10B981`,
+  statusWarning `#F59E0B`, statusDanger `#EF4444`, statusInfo `#3B82F6`.
+- Dark tokens: deep twilight navy backgrounds (`#0f1419`), bright azure accent `#5b8def`.
+- `constants/emerald.js` now re-exports `PrecisionLight`/`PrecisionDark` as
+  `EmeraldLight`/`EmeraldDark` for backward compatibility — existing screens keep
+  working without rewriting imports.
+
+### HeroUI Native Theme Wiring
+- Rewrote `global.css` to map every shadcn/HSL CSS variable (--background, --primary,
+  --accent, --surface, --overlay, --default, --muted, --border, --radius, …) for both
+  `@variant light` and `@variant dark` using the Precision HR palette.
+- Added Material-style surface-container tokens (--surface-container-lowest through
+  --surface-container-highest) so HeroUI Card + Material surface classes resolve to
+  the same palette as inline `colors.surfaceContainer*` references.
+- Added HeroUI shadow tokens (--surface-shadow, --overlay-shadow, --field-shadow) so
+  HeroUI primitives get the subtle Precision-HR-style elevation.
+- Updated `app/_layout.jsx` background colors to `#0f1419` / `#f7f9fb`.
+
+### Reusable ScreenHeader (replaces TopAppBar)
+- Deleted the old `TopAppBar` component — every screen used it differently, with
+  hand-passed `onMenuPress` callbacks and inconsistent `SafeAreaView` wrapping.
+- New `components/blocks/ScreenHeader.jsx` is the ONE header used by every screen:
+  - `variant="root"` → hamburger icon that opens the Sidebar (auto-wired via useSidebar),
+    optional notification bell with red dot, optional title (defaults to "Loomis HRMS"),
+    optional rightSlot. Also renders the Sidebar + SidebarOverlay internally so root
+    screens don't have to wire those up themselves.
+  - `variant="stack"` → back arrow that calls `router.back()` (auto-wired via useRouter),
+    requires a `title`, optional notification bell, optional rightSlot.
+  - Internally handles `useSafeAreaInsets({ edges: ['top'] })` so screens don't need
+    to wrap themselves in SafeAreaView anymore.
+- All 11 screens now start with either `<ScreenHeader variant="root" />` (5 root tab
+  screens) or `<ScreenHeader variant="stack" title="..." />` (7 stack screens).
+
+### HeroUI Card Adoption (no wrapper layer)
+- Replaced every hand-rolled `<View className="border rounded-xl bg-surface-container-lowest
+  border-outline-variant ...">` card container with HeroUI's `<Card>` primitive directly.
+- The card surfaces now share the same border, radius, and elevation behaviour as
+  HeroUI's own example app, instead of each screen re-implementing the look.
+- Block components refactored to use HeroUI Card:
+  - `StatCard.jsx`       → HeroUI Card with the label/icon header row + value/unit row
+  - `GlanceWidget.jsx`   → HeroUI Card sized for horizontal scroll widgets
+  - `ClockInOut.jsx`     → HeroUI Card with a colored primaryContainer / statusSuccess
+                           background + soft 10px ambient shadow
+  - `QuickActionButton.jsx` → HeroUI Card with icon + label centered
+  - `UpcomingEventCard.jsx` → HeroUI Card with the left-border accent preserved
+  - `AnnouncementCard.jsx`  → HeroUI Card on a primaryContainer background
+  - `PayslipTable.jsx`     → HeroUI Card wrapping the table header + rows
+  - `InfoCard.jsx`         → HeroUI Card with title + edit link + key-value rows
+  - `ProfileHeader.jsx`    → Uses HeroUI `<Avatar>` + `<Avatar.Fallback>` for the
+                              avatar instead of a hand-rolled View circle
+- All screens refactored to use HeroUI Card / Avatar / Button / Switch / TextField
+  directly:
+  - `(tabs)/index.jsx`     — Dashboard: HeroUI Card for "Up Next" event + Apply Leave /
+                             Appraisal quick-action tiles; HeroUI Avatar for greeting.
+  - `(tabs)/leave.jsx`     — HeroUI Card for ring-chart balance cards, earned-leave
+                             card, and per-application cards.
+  - `(tabs)/profile.jsx`   — HeroUI Card for the "Assigned Assets" preview block.
+  - `(tabs)/org-chart.jsx` — HeroUI Card + Avatar for reporting-to / current-user /
+                             direct-reports cards.
+  - `leave-apply.jsx`      — HeroUI Card for the balance grid + Leave Details form card;
+                             HeroUI Switch + TextField + Button (primary) for submit.
+  - `leave-submitted.jsx`  — HeroUI Card for summary; HeroUI Button (primary + outline)
+                             for the action row.
+  - `appraisal.jsx`        — HeroUI Card + Avatar for overall rating, per-goal,
+                             weighted-calc, and comment cards.
+  - `appraisal-history.jsx`— HeroUI Card for the featured most-recent card, past cycles,
+                             and stats overview.
+  - `assets.jsx`           — HeroUI Card for stats, search/filter shell, and per-asset cards.
+  - `payroll.jsx`          — HeroUI Card + Avatar for the period selector, summary, and
+                             draft-payroll cards; HeroUI Button for the Run Payroll CTA.
+  - `employee-profile.jsx` — HeroUI Card + Avatar + Button throughout.
+
+### Missing Screen: Recruit → Recruitment Pipeline (NEW)
+- `app/(tabs)/recruit.jsx` was a placeholder. Replaced with the full recruitment
+  pipeline screen from `stitch_minimalist_hrms_design/recruitment_pipeline/code.html`:
+  - Sticky search input
+  - Horizontal-scroll status tabs (Screening 12 / Applied 45 / Interviewed 8 / Offered 3)
+  - Candidate cards with right-edge accent stripe (info/warning/success),
+    HeroUI Avatar with Avatar.Fallback initials, name + role + source,
+    status pill (R1 TECHNICAL / HR SCREEN / ON HOLD / OFFERED),
+    APPLIED + EXP. info grid,
+    HeroUI Button row (Email / Call / More)
+  - Filtering by stage + search-by-name works against mock data
+- ScreenHeader (root variant) provides the menu + sidebar automatically.
+
+### Sidebar Fix
+- Fixed broken `/dashboard` route reference → now `/ (tabs)/index`.
+- Added missing `Recruit` entry pointing at `/(tabs)/recruit`.
+- Fixed `/org-chart` → `/(tabs)/org-chart` (it's a hidden tab screen, not a stack screen).
+
+### Build Verification
+- Installed missing `@rn-primitives/portal` dep (was referenced by `app/_layout.jsx`
+  but not declared in package.json).
+- `npx expo export --platform android` succeeds → 2633 modules bundled, 6MB HBC.
+
+### What Was NOT Done (kept modular, not consolidated)
+- Did NOT introduce a `PremiumCard`/`PrimaryButton`/`StatusPill` wrapper layer on top
+  of HeroUI — the user explicitly asked to keep things modular. Every screen uses
+  `Card`, `Button`, `Avatar`, `Switch`, `TextField` directly from `heroui-native`,
+  with the Precision HR tokens applied inline via `colors.*` from `@/constants/precision`.
+- The only opinionated wrapper is `ScreenHeader` because every screen needs a header
+  with the same 6 concerns (safe-area + left button + title + notification + optional
+  right slot + optional sidebar wiring), and consolidating those into one component
+  removes ~30 lines of duplicated setup per screen.

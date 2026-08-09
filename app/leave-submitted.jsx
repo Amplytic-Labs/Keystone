@@ -1,241 +1,170 @@
 import React from 'react';
-import { Text, View, ScrollView, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, ScrollView } from 'react-native';
+import { Card, Button } from 'heroui-native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { hexToRgba } from '@/lib/color-utils';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
 
 /**
- * Request Submitted — Screen 12
+ * Request Submitted — stack screen.
+ * Success confirmation after submitting a leave request.
  *
- * Success confirmation screen after submitting a leave request.
- *   - TopAppBar
- *   - Success state: centered check circle + title + description
- *   - Summary card with PENDING badge
- *   - Action buttons: Back to Dashboard + View My Requests
- *   - BottomNavBar (Leave active)
+ * Header: ScreenHeader variant="stack" title="Request Submitted".
+ * Body: HeroUI Card for summary, HeroUI Button for actions.
  */
+
+function SummaryRow({ icon, label, value }) {
+  const { isDark } = useTheme();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, flex: 1 }}>
+      <View
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 8,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(0, 74, 198, 0.10)',
+        }}
+      >
+        <Icon icon={icon} size={18} color={colors.primary} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>{label}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 22, color: colors.textPrimary, fontWeight: '600' }}>
+          {value}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 export default function RequestSubmitted() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
+  const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* ── Top App Bar ── */}
-      <TopAppBar
-        onMenuPress={() => {}}
-        onNotificationPress={() => {}}
-      />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader variant="stack" title="Request Submitted" />
 
-      {/* ── Main Scrollable Content ── */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 16 }}
       >
-        <View className="px-4 py-4 gap-4">
-
-          {/* ── Success State ── */}
-          <View className="items-center gap-4 pt-4">
-            {/* Check Circle Icon Container */}
-            <View
-              className="items-center justify-center rounded-full"
-              style={{
-                width: 80,
-                height: 80,
-                backgroundColor: hexToRgba(colors.primary, 0.1),
-              }}
-            >
-              <Icon icon="material-community:check-circle" size={40} color={colors.primary} />
-            </View>
-
-            {/* Title */}
-            <Text
-              className="font-bold text-center"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface, letterSpacing: -0.4 }}
-            >
-              Request Submitted
-            </Text>
-
-            {/* Description */}
-            <Text
-              className="text-center"
-              style={{
-                fontSize: 16,
-                lineHeight: 24,
-                color: colors.onSurfaceVariant,
-                maxWidth: 320,
-              }}
-            >
-              Your leave request for 2.0 days (Oct 12 - Oct 13) has been sent to Sarah Jenkins for approval.
-            </Text>
-          </View>
-
-          {/* ── Summary Card ── */}
+        {/* ── Success State ── */}
+        <View style={{ alignItems: 'center', gap: 16, paddingTop: 16 }}>
           <View
-            className="rounded-xl gap-4"
             style={{
-              backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
-              borderWidth: 1,
-              padding: 20,
+              width: 80,
+              height: 80,
+              borderRadius: 40,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: 'rgba(0, 74, 198, 0.10)',
             }}
           >
-            {/* Header: REQUEST SUMMARY + PENDING Badge */}
-            <View className="flex-row items-center justify-between">
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant, letterSpacing: 0.5 }}
-              >
-                REQUEST SUMMARY
-              </Text>
-              <View
-                className="rounded-full px-3 py-1"
-                style={{ backgroundColor: colors.tertiaryContainer }}
-              >
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 12, lineHeight: 16, color: colors.onTertiaryContainer }}
-                >
-                  PENDING
-                </Text>
-              </View>
-            </View>
-
-            {/* Separator */}
-            <View style={{ height: 1, backgroundColor: colors.outlineVariant }} />
-
-            {/* Row: Leave Type */}
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-3">
-                <View
-                  className="items-center justify-center rounded-lg"
-                  style={{
-                    width: 36,
-                    height: 36,
-                    backgroundColor: hexToRgba(colors.primary, 0.1),
-                  }}
-                >
-                  <Icon icon="material-community:palm-tree" size={18} color={colors.primary} />
-                </View>
-                <View>
-                  <Text
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                  >
-                    Leave Type
-                  </Text>
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 15, lineHeight: 22, color: colors.onSurface }}
-                  >
-                    Annual Vacation
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Row: Dates */}
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-3">
-                <View
-                  className="items-center justify-center rounded-lg"
-                  style={{
-                    width: 36,
-                    height: 36,
-                    backgroundColor: hexToRgba(colors.primary, 0.1),
-                  }}
-                >
-                  <Icon icon="material-community:calendar-month" size={18} color={colors.primary} />
-                </View>
-                <View>
-                  <Text
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                  >
-                    Dates
-                  </Text>
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 15, lineHeight: 22, color: colors.onSurface }}
-                  >
-                    Oct 12, 2023 - Oct 13, 2023
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Row: Reason */}
-            <View className="flex-row items-start justify-between">
-              <View className="flex-row items-start gap-3 flex-1">
-                <View
-                  className="items-center justify-center rounded-lg"
-                  style={{
-                    width: 36,
-                    height: 36,
-                    backgroundColor: hexToRgba(colors.primary, 0.1),
-                  }}
-                >
-                  <Icon icon="material-community:message-text-outline" size={18} color={colors.primary} />
-                </View>
-                <View className="flex-1">
-                  <Text
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                  >
-                    Reason
-                  </Text>
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 15, lineHeight: 22, color: colors.onSurface }}
-                  >
-                    Family gathering and personal downtime.
-                  </Text>
-                </View>
-              </View>
-            </View>
+            <Icon icon="material-community:check-circle" size={40} color={colors.primary} />
           </View>
 
-          {/* ── Action Buttons ── */}
-          <View className="gap-3">
-            {/* Primary: Back to Dashboard */}
-            <Pressable
-              onPress={() => {}}
-              className="rounded-xl py-3.5 items-center justify-center active:opacity-80"
-              style={{ backgroundColor: colors.primary }}
-            >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 16, lineHeight: 22, color: colors.onPrimary }}
-              >
-                Back to Dashboard
-              </Text>
-            </Pressable>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ fontSize: 28, lineHeight: 36, color: colors.textPrimary, letterSpacing: -0.4, fontWeight: '700', textAlign: 'center' }}
+          >
+            Request Submitted
+          </Text>
 
-            {/* Outline: View My Requests */}
-            <Pressable
-              onPress={() => {}}
-              className="rounded-xl py-3.5 items-center justify-center active:opacity-80"
+          <Text
+            style={{
+              fontSize: 16,
+              lineHeight: 24,
+              color: colors.textSecondary,
+              maxWidth: 320,
+              textAlign: 'center',
+            }}
+          >
+            Your leave request for 2.0 days (Oct 12 - Oct 13) has been sent to Sarah Jenkins for approval.
+          </Text>
+        </View>
+
+        {/* ── Summary Card ── */}
+        <Card
+          style={{
+            backgroundColor: colors.surfaceContainerLowest,
+            borderColor: colors.surfaceBorder,
+            borderWidth: 1,
+            borderRadius: 12,
+            padding: 20,
+            gap: 16,
+          }}
+        >
+          {/* Header: REQUEST SUMMARY + PENDING Badge */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text
               style={{
-                backgroundColor: 'transparent',
-                borderColor: colors.outline,
-                borderWidth: 1,
+                fontSize: 14,
+                lineHeight: 20,
+                fontWeight: '600',
+                color: colors.textSecondary,
+                letterSpacing: 0.5,
               }}
             >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 16, lineHeight: 22, color: colors.primary }}
-              >
-                View My Requests
+              REQUEST SUMMARY
+            </Text>
+            <View
+              style={{
+                borderRadius: 999,
+                paddingHorizontal: 12,
+                paddingVertical: 4,
+                backgroundColor: 'rgba(245, 158, 11, 0.10)',
+                borderWidth: 1,
+                borderColor: 'rgba(245, 158, 11, 0.20)',
+              }}
+            >
+              <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.statusWarning }}>
+                PENDING
               </Text>
-            </Pressable>
+            </View>
           </View>
 
+          {/* Separator */}
+          <View style={{ height: 1, backgroundColor: colors.outlineVariant }} />
+
+          <SummaryRow icon="material-community:palm-tree" label="Leave Type" value="Annual Vacation" />
+          <SummaryRow icon="material-community:calendar-month" label="Dates" value="Oct 12, 2023 - Oct 13, 2023" />
+          <SummaryRow icon="material-community:message-text-outline" label="Reason" value="Family gathering and personal downtime." />
+        </Card>
+
+        {/* ── Action Buttons ── */}
+        <View style={{ gap: 12 }}>
+          <Button
+            variant="primary"
+            size="lg"
+            onPress={() => router.push('/(tabs)/index')}
+            style={{ borderRadius: 10, backgroundColor: colors.primary }}
+          >
+            <Button.Label style={{ fontSize: 16, fontWeight: '600', color: colors.onPrimary }}>
+              Back to Dashboard
+            </Button.Label>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="lg"
+            onPress={() => router.push('/(tabs)/leave')}
+            style={{ borderRadius: 10, borderColor: colors.outline }}
+          >
+            <Button.Label style={{ fontSize: 16, fontWeight: '600', color: colors.primary }}>
+              View My Requests
+            </Button.Label>
+          </Button>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

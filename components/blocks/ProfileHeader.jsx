@@ -1,28 +1,24 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
-import { Text } from 'react-native';
+import { View, Pressable, Text } from 'react-native';
+import { Avatar } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 import { Icon } from '@/components/ui/icon';
 
 /**
  * ProfileHeader — Profile top section with avatar, name, role, status.
  *
- * From stitch code:
- *   px-margin-mobile pt-gap-lg pb-gap-md flex-col items-center border-b border-outline-variant
- *   bg-surface-container-lowest
- *   Avatar: w-24 h-24 rounded-full, border-2, with edit button (bottom-right, 32px circle)
- *   Name: headline-lg-mobile (28px bold)
- *   Role: body-md, text-secondary
- *   Status pill: bg-surface-container-low, border, green dot + "Active" text
+ * Uses HeroUI's <Avatar> primitive (with Avatar.Fallback for the initial)
+ * so the avatar inherits the same shape / sizing / animation behaviour
+ * as every other avatar in the app.
  *
  * Props:
- *   name         — string
- *   role         — string
- *   status       — string (e.g., "Active")
+ *   name          — string
+ *   role          — string
+ *   status        — string (e.g., "Active")
  *   avatarInitial — string, single char for avatar fallback
- *   onEditAvatar — callback
- *   statusColor  — hex, dot color for status (default: primary)
+ *   onEditAvatar  — callback
+ *   statusColor   — hex, dot color for status (default: statusSuccess)
  */
 export function ProfileHeader({
   name,
@@ -33,79 +29,86 @@ export function ProfileHeader({
   statusColor,
 }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const dotColor = statusColor || colors.primary;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
+  const dotColor = statusColor || colors.statusSuccess;
 
   return (
     <View
-      className="px-4 pt-6 pb-4 flex-col items-center border-b border-outline-variant bg-surface-container-lowest"
+      style={{
+        paddingHorizontal: 16,
+        paddingTop: 24,
+        paddingBottom: 16,
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: colors.surfaceBorder,
+        backgroundColor: colors.surfaceContainerLowest,
+      }}
     >
       {/* Avatar with edit button */}
-      <View className="relative mb-2">
-        <View
-          className="w-24 h-24 rounded-full items-center justify-center"
-          style={{
-            borderWidth: 2,
-            borderColor: colors.outlineVariant,
-          }}
-        >
-          <Text
-            className="font-bold"
-            style={{ fontSize: 32, color: colors.primary }}
-          >
-            {avatarInitial}
-          </Text>
-        </View>
+      <View style={{ position: 'relative', marginBottom: 8 }}>
+        <Avatar size="lg" color="default">
+          <Avatar.Image source={undefined} />
+          <Avatar.Fallback style={{ backgroundColor: colors.primaryContainer }}>
+            <Text style={{ fontSize: 32, color: colors.onPrimaryContainer, fontWeight: '700' }}>
+              {avatarInitial}
+            </Text>
+          </Avatar.Fallback>
+        </Avatar>
         {/* Edit button */}
         <Pressable
           onPress={onEditAvatar}
-          className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
+          hitSlop={8}
           style={{
+            position: 'absolute',
+            bottom: 0,
+            right: 0,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
             backgroundColor: colors.primaryContainer,
             borderWidth: 2,
             borderColor: colors.surfaceContainerLowest,
           }}
-          hitSlop={8}
         >
-          <Icon icon="material-community:pencil-outline" size={18} color={colors.onPrimary} />
+          <Icon icon="material-community:pencil-outline" size={16} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
 
       {/* Name */}
-      <Text
-        className="font-bold mb-1"
-        style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface }}
-      >
+      <Text style={{ fontSize: 28, lineHeight: 36, color: colors.textPrimary, fontWeight: '700', marginBottom: 4 }}>
         {name}
       </Text>
 
       {/* Role */}
-      <Text
-        className="mb-4"
-        style={{ fontSize: 16, lineHeight: 24, color: colors.secondary }}
-      >
+      <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textSecondary, marginBottom: 16 }}>
         {role}
       </Text>
 
       {/* Status pill */}
       <View
-        className="flex-row items-center gap-1 px-3 py-1 rounded-full"
         style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingHorizontal: 12,
+          paddingVertical: 4,
+          borderRadius: 999,
           backgroundColor: colors.surfaceContainerLow,
           borderWidth: 1,
           borderColor: colors.outlineVariant,
         }}
       >
-        <View
-          className="w-2 h-2 rounded-full"
-          style={{ backgroundColor: dotColor }}
-        />
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dotColor }} />
         <Text
-          className="font-bold uppercase"
           style={{
             fontSize: 11,
+            lineHeight: 16,
+            fontWeight: '700',
             letterSpacing: 0.12,
             color: colors.onSurfaceVariant,
+            textTransform: 'uppercase',
           }}
         >
           {status}

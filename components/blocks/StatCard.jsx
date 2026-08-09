@@ -1,18 +1,13 @@
 import React from 'react';
-import { View } from 'react-native';
-import { Text } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 
 /**
  * StatCard — Quick stat widget (e.g., Leave Balance, Next Pay Day, Attendance).
- *
- * From stitch code:
- *   div.bg-surface-container-lowest.border.border-outline-variant.p-5.rounded-xl.shadow-sm
- *   h-32, flex-col justify-between
- *   Top row: uppercase label (11px, tracking-wider, bold, on-surface-variant) + icon
- *   Bottom row: large value (headline-lg) + optional subtitle
+ * Built on HeroUI Card so it inherits the same border + elevation as every
+ * other card surface in the app.
  *
  * Props:
  *   label       — string, uppercase small label (e.g., "LEAVE BALANCE")
@@ -20,35 +15,35 @@ import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
  *   subtitle    — optional string, secondary info (e.g., "Days")
  *   icon        — ReactNode, the icon element
  *   children    — optional ReactNode, custom bottom content (e.g., progress bar)
- *   className   — extra classes
+ *   style       — extra style overrides
  */
-export function StatCard({
-  label,
-  value,
-  subtitle,
-  icon,
-  children,
-  className,
-}) {
+export function StatCard({ label, value, subtitle, icon, children, style }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
-    <View
-      className={cn(
-        'bg-surface-container-lowest border border-outline-variant p-5 rounded-xl flex-col justify-between',
-        className
-      )}
-      style={{ minHeight: 128 }}
+    <Card
+      style={[
+        {
+          backgroundColor: colors.surfaceContainerLowest,
+          borderColor: colors.surfaceBorder,
+          borderWidth: 1,
+          borderRadius: 12,
+          padding: 20,
+          minHeight: 128,
+        },
+        style,
+      ]}
     >
-      {/* Top: Label + Icon */}
-      <View className="flex-row justify-between items-start">
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <Text
-          className="font-bold uppercase"
           style={{
             fontSize: 11,
+            lineHeight: 16,
+            fontWeight: '700',
             letterSpacing: 0.08,
-            color: colors.onSurfaceVariant,
+            color: colors.textSecondary,
+            textTransform: 'uppercase',
           }}
         >
           {label}
@@ -56,26 +51,20 @@ export function StatCard({
         {icon}
       </View>
 
-      {/* Bottom: Value + Subtitle or custom children */}
       {children ? (
         children
       ) : (
-        <View className="flex-row items-baseline gap-1">
-          <Text
-            className="font-bold text-on-surface"
-            style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface }}
-          >
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <Text style={{ fontSize: 32, lineHeight: 40, color: colors.textPrimary, fontWeight: '700' }}>
             {value}
           </Text>
           {subtitle && (
-            <Text
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
-            >
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textSecondary }}>
               {subtitle}
             </Text>
           )}
         </View>
       )}
-    </View>
+    </Card>
   );
 }

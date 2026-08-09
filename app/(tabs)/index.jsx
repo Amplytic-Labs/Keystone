@@ -1,9 +1,10 @@
 import React from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Card, Avatar } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { StatCard } from '@/components/blocks/StatCard';
 import { QuickActionButton } from '@/components/blocks/QuickActionButton';
 import { UpcomingEventCard } from '@/components/blocks/UpcomingEventCard';
@@ -11,7 +12,6 @@ import { AnnouncementCard } from '@/components/blocks/AnnouncementCard';
 import { PayslipTable } from '@/components/blocks/PayslipTable';
 import { ClockInOut } from '@/components/blocks/ClockInOut';
 import { GlanceWidget } from '@/components/blocks/GlanceWidget';
-import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 import { Icon } from '@/components/ui/icon';
 
 // Mock data
@@ -20,7 +20,6 @@ const MOCK_PAYSLIPS = [
   { month: 'September 2023', ref: 'PS-87102', status: 'Disbursed', amount: '$4,250.00' },
 ];
 
-// Time-based greeting
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good morning, Alex.';
@@ -28,98 +27,113 @@ function getGreeting() {
   return 'Good evening, Alex.';
 }
 
-function getDateString() {
-  const now = new Date();
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
-}
-
 export default function EmployeePortalDashboard() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
   const router = useRouter();
-  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      <TopAppBar
-        showNotificationDot={true}
-        onMenuPress={toggleSidebar}
-        onNotificationPress={() => {}}
-      />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader variant="root" showNotificationDot />
 
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-        <View className="px-4 py-4 gap-5">
+        <View style={{ paddingHorizontal: 16, paddingVertical: 16, gap: 20 }}>
           {/* Greeting */}
-          {/* Welcome Header */}
-          <View className="flex-row items-center justify-between gap-3">
-            <View className="flex-1 gap-0.5">
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flex: 1, gap: 2 }}>
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface, letterSpacing: -0.4, fontWeight: '700' }}
+                style={{ fontSize: 26, lineHeight: 34, color: colors.textPrimary, letterSpacing: -0.4, fontWeight: '700' }}
               >
                 {getGreeting()}
               </Text>
               <Text
                 numberOfLines={1}
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
+                style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}
               >
                 Your workspace is up to date for today.
               </Text>
             </View>
-            <View
-              className="w-11 h-11 rounded-full items-center justify-center flex-shrink-0"
-              style={{ borderWidth: 2, borderColor: colors.primaryContainer }}
-            >
-              <Text style={{ fontSize: 16, color: colors.primary, fontWeight: '700' }}>A</Text>
-            </View>
+            <Avatar size="md" color="default">
+              <Avatar.Image source={undefined} />
+              <Avatar.Fallback style={{ backgroundColor: colors.primaryContainer }}>
+                <Text style={{ fontSize: 16, color: colors.onPrimaryContainer, fontWeight: '700' }}>A</Text>
+              </Avatar.Fallback>
+            </Avatar>
           </View>
 
           {/* Quick Actions (Bento Style) */}
-          <View className="gap-4">
+          <View style={{ gap: 16 }}>
             <ClockInOut onPress={() => {}} />
-            <View className="gap-4 flex-row">
+            <View style={{ flexDirection: 'row', gap: 16 }}>
               <Pressable
                 onPress={() => router.push('/leave-apply')}
-                className="flex-1 border rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
-                style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+                style={{ flex: 1 }}
               >
-                <Icon icon="material-community:palm-tree" size={24} color={colors.secondary} />
-                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Apply Leave</Text>
+                <Card
+                  style={{
+                    backgroundColor: colors.surfaceContainerLowest,
+                    borderColor: colors.surfaceBorder,
+                    borderWidth: 1,
+                    borderRadius: 12,
+                    padding: 16,
+                    alignItems: 'flex-start',
+                    gap: 8,
+                  }}
+                >
+                  <Icon icon="material-community:palm-tree" size={24} color={colors.statusWarning} />
+                  <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
+                    Apply Leave
+                  </Text>
+                </Card>
               </Pressable>
               <Pressable
                 onPress={() => router.push('/appraisal')}
-                className="flex-1 border rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
-                style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+                style={{ flex: 1 }}
               >
-                <Icon icon="material-community:clipboard-check-outline" size={24} color={colors.primary} />
-                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Appraisal</Text>
+                <Card
+                  style={{
+                    backgroundColor: colors.surfaceContainerLowest,
+                    borderColor: colors.surfaceBorder,
+                    borderWidth: 1,
+                    borderRadius: 12,
+                    padding: 16,
+                    alignItems: 'flex-start',
+                    gap: 8,
+                  }}
+                >
+                  <Icon icon="material-community:clipboard-check-outline" size={24} color={colors.statusInfo} />
+                  <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
+                    Appraisal
+                  </Text>
+                </Card>
               </Pressable>
             </View>
           </View>
 
           {/* At a Glance — Horizontal Scroll */}
-          <View className="gap-2">
-            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>At a Glance</Text>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
+              At a Glance
+            </Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 16, paddingBottom: 4 }}
             >
               <GlanceWidget
-                icon={<Icon icon="material-community:fire" size={16} color={colors.primary} />}
+                icon={<Icon icon="material-community:fire" size={16} color={colors.statusSuccess} />}
                 label="Streak"
                 value="12"
                 unit="Days"
                 bottomContent={
-                  <View className="w-full h-1 rounded-full mt-2" style={{ backgroundColor: colors.surfaceVariant }}>
-                    <View className="h-full rounded-full" style={{ width: '75%', backgroundColor: colors.primary }} />
+                  <View style={{ width: '100%', height: 4, borderRadius: 2, marginTop: 8, backgroundColor: colors.surfaceVariant }}>
+                    <View style={{ height: '100%', borderRadius: 2, width: '75%', backgroundColor: colors.statusSuccess }} />
                   </View>
                 }
               />
@@ -129,79 +143,90 @@ export default function EmployeePortalDashboard() {
                 value="8.5"
                 unit="Days"
                 bottomContent={
-                  <Text className="mt-2" style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>Resets Jan 1</Text>
+                  <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>Resets Jan 1</Text>
                 }
               />
               <GlanceWidget
-                icon={<Icon icon="material-community:party-popper" size={16} color={colors.tertiary} />}
+                icon={<Icon icon="material-community:party-popper" size={16} color={colors.tertiaryContainer} />}
                 label="Next Hol"
                 value="Thanksgiving"
-                iconColor={colors.tertiary}
+                iconColor={colors.tertiaryContainer}
                 bottomContent={
-                  <Text className="mt-2" style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>Nov 23</Text>
+                  <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>Nov 23</Text>
                 }
               />
             </ScrollView>
           </View>
 
           {/* Up Next */}
-          <View className="gap-2">
-            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Up Next</Text>
-            <View
-              className="border rounded-xl p-4 flex-row items-center gap-4"
-              style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>Up Next</Text>
+            <Card
+              style={{
+                backgroundColor: colors.surfaceContainerLowest,
+                borderColor: colors.surfaceBorder,
+                borderWidth: 1,
+                borderRadius: 12,
+                padding: 16,
+              }}
             >
-              <View
-                className="rounded-lg p-2 items-center justify-center"
-                style={{ backgroundColor: colors.secondaryContainer, minWidth: 64 }}
-              >
-                <Text style={{ fontSize: 11, letterSpacing: 0.08, color: colors.onSecondaryContainer, fontWeight: '700' }}>OCT</Text>
-                <Text style={{ fontSize: 24, lineHeight: 32, color: colors.onSecondaryContainer, fontWeight: '600' }}>27</Text>
-              </View>
-              <View className="flex-1 gap-1">
-                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Q3 Performance Review</Text>
-                <View className="flex-row items-center gap-1">
-                  <Icon icon="material-community:clock-outline" size={14} color={colors.onSurfaceVariant} />
-                  <Text style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>10:00 AM - 11:00 AM</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                <View
+                  style={{
+                    borderRadius: 8,
+                    padding: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: 'rgba(59, 130, 246, 0.10)',
+                    minWidth: 64,
+                  }}
+                >
+                  <Text style={{ fontSize: 11, letterSpacing: 0.08, color: colors.primary, fontWeight: '700', textTransform: 'uppercase' }}>OCT</Text>
+                  <Text style={{ fontSize: 24, lineHeight: 32, color: colors.primary, fontWeight: '600' }}>27</Text>
                 </View>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>Q3 Performance Review</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Icon icon="material-community:clock-outline" size={14} color={colors.textSecondary} />
+                    <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>10:00 AM - 11:00 AM</Text>
+                  </View>
+                </View>
+                <Pressable hitSlop={8} style={{ padding: 8, borderRadius: 999 }}>
+                  <Icon icon="material-community:chevron-right" size={20} color={colors.primary} />
+                </Pressable>
               </View>
-              <Pressable className="p-2 rounded-full active:opacity-70" hitSlop={8}>
-                <Icon icon="material-community:chevron-right" size={20} color={colors.primary} />
-              </Pressable>
-            </View>
+            </Card>
           </View>
 
-          
-
           {/* Quick Stats Grid */}
-          <View className="gap-3">
+          <View style={{ gap: 12 }}>
             <StatCard
               label="Leave Balance"
               value="15.5"
               subtitle="Days"
               icon={<Icon icon="material-community:calendar-month" size={22} color={colors.primary} />}
             />
-            <View className="gap-3 flex-row">
-              <View className="flex-1">
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
                 <StatCard
                   label="Next Pay Day"
-                  icon={<Icon icon="material-community:wallet-outline" size={22} color={colors.primaryContainer} />}
+                  icon={<Icon icon="material-community:wallet-outline" size={22} color={colors.statusSuccess} />}
                 >
                   <View>
-                    <Text style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface, fontWeight: '700' }}>Nov 30</Text>
-                    <Text style={{ fontSize: 14, color: colors.primary, fontWeight: '500' }}>In 12 days</Text>
+                    <Text style={{ fontSize: 26, lineHeight: 34, color: colors.textPrimary, fontWeight: '700' }}>Nov 30</Text>
+                    <Text style={{ fontSize: 14, color: colors.statusInfo, fontWeight: '500' }}>In 12 days</Text>
                   </View>
                 </StatCard>
               </View>
-              <View className="flex-1">
+              <View style={{ flex: 1 }}>
                 <StatCard
                   label="Attendance"
                   icon={<Icon icon="material-community:shield-check-outline" size={22} color={colors.tertiary} />}
                 >
-                  <View className="flex-row items-center gap-3">
-                    <Text style={{ fontSize: 26, lineHeight: 34, color: colors.onSurface, fontWeight: '700' }}>98.2%</Text>
-                    <View className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: colors.surfaceContainer }}>
-                      <View className="h-full rounded-full" style={{ width: '98.2%', backgroundColor: colors.primaryContainer }} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Text style={{ fontSize: 26, lineHeight: 34, color: colors.textPrimary, fontWeight: '700' }}>98.2%</Text>
+                    <View style={{ flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.surfaceContainer }}>
+                      <View style={{ height: '100%', borderRadius: 4, width: '98.2%', backgroundColor: colors.primaryContainer }} />
                     </View>
                   </View>
                 </StatCard>
@@ -210,17 +235,17 @@ export default function EmployeePortalDashboard() {
           </View>
 
           {/* Quick Actions */}
-          <View className="gap-3">
-            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Quick Actions</Text>
-            <View className="gap-3 flex-row">
-              <View className="flex-1">
+          <View style={{ gap: 12 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>Quick Actions</Text>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
                 <QuickActionButton
                   icon={<Icon icon="material-community:calendar-clock" size={24} color={colors.primary} />}
                   label="Request Leave"
                   onPress={() => router.push('/leave-apply')}
                 />
               </View>
-              <View className="flex-1">
+              <View style={{ flex: 1 }}>
                 <QuickActionButton
                   icon={<Icon icon="material-community:file-document-outline" size={24} color={colors.primary} />}
                   label="Download Payslip"
@@ -228,15 +253,15 @@ export default function EmployeePortalDashboard() {
                 />
               </View>
             </View>
-            <View className="gap-3 flex-row">
-              <View className="flex-1">
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
                 <QuickActionButton
                   icon={<Icon icon="material-community:monitor" size={24} color={colors.primary} />}
                   label="View My Assets"
                   onPress={() => router.push('/assets')}
                 />
               </View>
-              <View className="flex-1">
+              <View style={{ flex: 1 }}>
                 <QuickActionButton
                   icon={<Icon icon="material-community:account-cog-outline" size={24} color={colors.primary} />}
                   label="Update Profile"
@@ -246,40 +271,11 @@ export default function EmployeePortalDashboard() {
             </View>
           </View>
 
-          {/* Navigation Shortcuts */}
-          <View className="gap-3">
-            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Navigate</Text>
-            <View className="gap-2 flex-row flex-wrap">
-              {[
-                { label: 'Leave Mgmt', route: '/(tabs)/leave' },
-                { label: 'Apply Leave', route: '/leave-apply' },
-                { label: 'Submitted', route: '/leave-submitted' },
-                { label: 'Profile 2', route: '/employee-profile' },
-                { label: 'Appraisal', route: '/appraisal' },
-                { label: 'Appr. History', route: '/appraisal-history' },
-                { label: 'Payroll', route: '/payroll' },
-                { label: 'Assets', route: '/assets' },
-                { label: 'Org Chart', route: '/org-chart' },
-                { label: 'Recruit', route: '/(tabs)/recruit' },
-                { label: 'Profile', route: '/(tabs)/profile' },
-              ].map((item) => (
-                <Pressable
-                  key={item.route}
-                  onPress={() => router.push(item.route)}
-                  className="px-3 py-2 rounded-lg active:opacity-70"
-                  style={{ backgroundColor: colors.surfaceContainerHigh }}
-                >
-                  <Text style={{ fontSize: 12, color: colors.onSurface, fontWeight: '500' }}>{item.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-
           {/* Recent Payslips */}
-          <View className="gap-3">
-            <View className="flex-row justify-between items-center">
-              <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Recent Payslips</Text>
-              <Pressable onPress={() => router.push('/payroll')} className="active:opacity-70">
+          <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>Recent Payslips</Text>
+              <Pressable onPress={() => router.push('/payroll')}>
                 <Text style={{ fontSize: 14, color: colors.primary, fontWeight: '600' }}>View All</Text>
               </Pressable>
             </View>
@@ -287,15 +283,15 @@ export default function EmployeePortalDashboard() {
           </View>
 
           {/* Upcoming Section */}
-          <View className="gap-3">
-            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Upcoming</Text>
-            <View className="gap-3">
+          <View style={{ gap: 12 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>Upcoming</Text>
+            <View style={{ gap: 12 }}>
               <UpcomingEventCard
                 accentColor="primary"
                 label="Performance Review"
                 date="Tomorrow"
                 title="Q3 Review with Sarah Jenkins"
-                detailIcon={<Icon icon="material-community:clock-outline" size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:clock-outline" size={18} color={colors.textSecondary} />}
                 detailText="10:30 AM - 11:30 AM"
                 buttonLabel="Prepare Documents"
                 onButtonPress={() => router.push('/appraisal')}
@@ -305,7 +301,7 @@ export default function EmployeePortalDashboard() {
                 label="Public Holiday"
                 date="Nov 23"
                 title="Thanksgiving Break"
-                detailIcon={<Icon icon="material-community:map-marker" size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:map-marker" size={18} color={colors.textSecondary} />}
                 detailText="Regional Office Closed"
               />
               <UpcomingEventCard
@@ -313,7 +309,7 @@ export default function EmployeePortalDashboard() {
                 label="Mandatory Training"
                 date="Dec 05"
                 title="Cybersecurity Compliance 2024"
-                detailIcon={<Icon icon="material-community:laptop" size={18} color={colors.onSurfaceVariant} />}
+                detailIcon={<Icon icon="material-community:laptop" size={18} color={colors.textSecondary} />}
                 detailText="Online Self-Paced"
               />
             </View>
@@ -329,11 +325,15 @@ export default function EmployeePortalDashboard() {
       </ScrollView>
 
       {/* FAB */}
-      <View className="absolute right-5 bottom-6 z-40" style={{ elevation: 8 }}>
+      <View style={{ position: 'absolute', right: 20, bottom: 96, zIndex: 40, elevation: 8 }}>
         <Pressable
           onPress={() => router.push('/leave-apply')}
-          className="w-14 h-14 rounded-full items-center justify-center active:opacity-80"
           style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            alignItems: 'center',
+            justifyContent: 'center',
             backgroundColor: colors.primaryContainer,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 4 },
@@ -344,10 +344,6 @@ export default function EmployeePortalDashboard() {
           <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
-
-      {/* Sidebar */}
-      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
-      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

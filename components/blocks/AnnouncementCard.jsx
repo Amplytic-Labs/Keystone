@@ -1,26 +1,19 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
-import { Text } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Pressable, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 
 /**
  * AnnouncementCard — CTA-style announcement card with primary-container background.
- *
- * From stitch code:
- *   div.bg-primary-container.p-6.rounded-xl.text-on-primary-container.space-y-4
- *   Icon + headline-md title
- *   Body text with opacity-90
- *   Underline "Read Details" link
+ * Built on HeroUI Card so it shares the same surface system as the rest of the app.
  *
  * Props:
- *   icon          — ReactNode, the icon (e.g., campaign icon)
- *   title         — string, announcement title
- *   body          — string, announcement body
+ *   icon          — ReactNode
+ *   title         — string
+ *   body          — string
  *   linkLabel     — string, link/button label (e.g., "Read Details")
  *   onLinkPress   — callback
- *   className     — extra classes
  */
 export function AnnouncementCard({
   icon,
@@ -28,54 +21,55 @@ export function AnnouncementCard({
   body,
   linkLabel = 'Read Details',
   onLinkPress,
-  className,
 }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
-    <View
-      className={cn('p-6 rounded-xl', className)}
-      style={{ backgroundColor: colors.primaryContainer }}
+    <Card
+      style={{
+        backgroundColor: colors.primaryContainer,
+        borderColor: 'transparent',
+        borderWidth: 0,
+        borderRadius: 12,
+        padding: 24,
+      }}
     >
-      {/* Icon + Title */}
-      <View className="flex-row items-center gap-3 mb-4">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
         {icon}
-        <Text
-          className="font-semibold"
-          style={{ fontSize: 24, lineHeight: 32, color: colors.onPrimaryContainer }}
-        >
+        <Text style={{ fontSize: 24, lineHeight: 32, color: colors.onPrimaryContainer, fontWeight: '600' }}>
           {title}
         </Text>
       </View>
 
-      {/* Body */}
       <Text
-        className="mb-4"
         style={{
           fontSize: 16,
           lineHeight: 24,
           color: colors.onPrimaryContainer,
           opacity: 0.9,
+          marginBottom: 16,
         }}
       >
         {body}
       </Text>
 
-      {/* Link */}
-      <Pressable onPress={onLinkPress} className="active:opacity-70">
-        <Text
-          className="font-bold underline"
-          style={{
-            fontSize: 16,
-            color: colors.onPrimaryContainer,
-            textDecorationLine: 'underline',
-            textDecorationThickness: 2,
-          }}
-        >
-          {linkLabel}
-        </Text>
+      <Pressable onPress={onLinkPress} hitSlop={8}>
+        {({ pressed }) => (
+          <Text
+            style={{
+              fontSize: 16,
+              color: colors.onPrimaryContainer,
+              fontWeight: '700',
+              textDecorationLine: 'underline',
+              textDecorationThickness: 2,
+              opacity: pressed ? 0.7 : 1,
+            }}
+          >
+            {linkLabel}
+          </Text>
+        )}
       </Pressable>
-    </View>
+    </Card>
   );
 }

@@ -1,32 +1,22 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
-import { Text } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Pressable, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 
 /**
- * UpcomingEventCard — Left-border accent card for events (Performance Review, Holiday, Training).
- *
- * From stitch code:
- *   div.bg-surface-container-lowest.border-l-4.border-l-primary
- *   border.border-outline-variant.p-5.rounded-xl.shadow-sm.space-y-3
- *   Top row: uppercase label (11px, primary color) + date (body-sm, on-surface-variant)
- *   Title: font-semibold, body-md, on-surface
- *   Detail row: icon + text (on-surface-variant)
- *   Optional button: w-full, py-2.5, text-primary, font-semibold, border border-primary/20, rounded-lg
+ * UpcomingEventCard — Left-border accent card built on HeroUI Card.
  *
  * Props:
- *   accentColor   — 'primary' | 'secondary' | 'tertiary' — determines left border color
- *   label         — string, uppercase category label
+ *   accentColor   — 'primary' | 'secondary' | 'tertiary'
+ *   label         — uppercase category label
  *   labelColor    — override label color (hex)
- *   date          — string, date/time shown top-right
- *   title         — string, event title
+ *   date          — date/time shown top-right
+ *   title         — event title
  *   detailIcon    — ReactNode, detail row icon
  *   detailText    — string, detail row text
  *   buttonLabel   — optional string, if provided shows a button
  *   onButtonPress — callback for button
- *   className     — extra classes
  */
 export function UpcomingEventCard({
   accentColor = 'primary',
@@ -38,10 +28,9 @@ export function UpcomingEventCard({
   detailText,
   buttonLabel,
   onButtonPress,
-  className,
 }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   const accentColorMap = {
     primary: colors.primary,
@@ -53,86 +42,68 @@ export function UpcomingEventCard({
   const resolvedLabelColor = labelColor || resolvedAccentColor;
 
   return (
-    <View
-      className={cn(
-        'bg-surface-container-lowest border border-outline-variant p-5 rounded-xl',
-        className
-      )}
+    <Card
       style={{
+        backgroundColor: colors.surfaceContainerLowest,
+        borderColor: colors.surfaceBorder,
+        borderWidth: 1,
         borderLeftWidth: 4,
         borderLeftColor: resolvedAccentColor,
+        borderRadius: 12,
+        padding: 20,
       }}
     >
-      {/* Top: Label + Date */}
-      <View className="flex-row justify-between items-start mb-3">
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
         <Text
-          className="font-bold uppercase"
           style={{
             fontSize: 11,
+            lineHeight: 16,
+            fontWeight: '700',
             letterSpacing: 0.08,
             color: resolvedLabelColor,
+            textTransform: 'uppercase',
           }}
         >
           {label}
         </Text>
         {date && (
-          <Text
-            style={{
-              fontSize: 12,
-              lineHeight: 16,
-              color: colors.onSurfaceVariant,
-            }}
-          >
-            {date}
-          </Text>
+          <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>{date}</Text>
         )}
       </View>
 
-      {/* Title */}
-      <Text
-        className="font-semibold mb-3"
-        style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-      >
+      <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600', marginBottom: 12 }}>
         {title}
       </Text>
 
-      {/* Detail row */}
       {(detailIcon || detailText) && (
-        <View className="flex-row items-center gap-2 mb-1">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           {detailIcon}
           {detailText && (
-            <Text
-              style={{
-                fontSize: 12,
-                lineHeight: 16,
-                color: colors.onSurfaceVariant,
-              }}
-            >
+            <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
               {detailText}
             </Text>
           )}
         </View>
       )}
 
-      {/* Optional button */}
       {buttonLabel && (
         <Pressable
           onPress={onButtonPress}
-          className="w-full py-2.5 rounded-lg mt-2 active:opacity-80"
-          style={{
+          style={({ pressed }) => ({
+            width: '100%',
+            paddingVertical: 10,
+            borderRadius: 8,
+            marginTop: 8,
             borderWidth: 1,
             borderColor: resolvedAccentColor,
-            borderStyle: 'solid',
-          }}
+            opacity: pressed ? 0.8 : 1,
+          })}
         >
-          <Text
-            className="font-semibold text-center"
-            style={{ fontSize: 16, color: resolvedAccentColor }}
-          >
+          <Text style={{ fontSize: 16, color: resolvedAccentColor, fontWeight: '600', textAlign: 'center' }}>
             {buttonLabel}
           </Text>
         </Pressable>
       )}
-    </View>
+    </Card>
   );
 }

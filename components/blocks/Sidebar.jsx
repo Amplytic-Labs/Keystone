@@ -11,13 +11,14 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 const SIDEBAR_WIDTH = SCREEN_WIDTH * 0.8;
 
 const SIDEBAR_ITEMS = [
-  { label: 'Dashboard', icon: 'material-community:view-dashboard-outline', route: '/dashboard' },
+  { label: 'Dashboard', icon: 'material-community:view-dashboard-outline', route: '/(tabs)/index' },
   { label: 'My Leave', icon: 'material-community:calendar-month', route: '/(tabs)/leave' },
+  { label: 'Recruit', icon: 'material-community:account-group-outline', route: '/(tabs)/recruit' },
   { label: 'Apply Leave', icon: 'material-community:calendar-clock', route: '/leave-apply' },
   { label: 'Appraisal', icon: 'material-community:clipboard-check-outline', route: '/appraisal' },
   { label: 'My Assets', icon: 'material-community:monitor', route: '/assets' },
   { label: 'Payroll', icon: 'material-community:wallet-outline', route: '/payroll' },
-  { label: 'Org Chart', icon: 'material-community:sitemap-outline', route: '/org-chart' },
+  { label: 'Org Chart', icon: 'material-community:sitemap-outline', route: '/(tabs)/org-chart' },
   { label: 'Profile', icon: 'material-community:account-circle-outline', route: '/(tabs)/profile' },
 ];
 

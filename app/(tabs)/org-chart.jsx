@@ -1,25 +1,16 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, ScrollView, Pressable, TextInput, Text } from 'react-native';
+import { Card, Avatar } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { hexToRgba } from '@/lib/color-utils';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
-import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 /**
- * Organizational Chart — Screen 9
+ * Organizational Chart
  *
- * Structure:
- *   - TopAppBar (h-14)
- *   - Search input + Segmented Control ("People View" / "Department View")
- *   - Hierarchy Breadcrumbs
- *   - REPORTING TO card (Elena Rodriguez, COO)
- *   - Current User (YOU) card highlighted
- *   - DIRECT REPORTS cards (4 people)
- *   - "View All Reports (8)" dashed button
- *   - BottomNavBar (Profile active)
+ * Uses ScreenHeader (root variant) + HeroUI Card / Avatar for every
+ * surface so the look matches the rest of the app.
  */
 
 const SEGMENTS = ['People View', 'Department View'];
@@ -49,69 +40,29 @@ const DIRECT_REPORTS = [
 
 export default function OrgChart() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   const [activeSegment, setActiveSegment] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const insets = useSafeAreaInsets();
-
-  /** Avatar circle with optional online dot */
-  const AvatarCircle = ({ initials, size = 40, fontSize = 14, online = false, bgColor, textColor }) => (
-    <View className="relative">
-      <View
-        className="rounded-full items-center justify-center"
-        style={{
-          width: size,
-          height: size,
-          backgroundColor: bgColor || colors.secondaryContainer,
-        }}
-      >
-        <Text
-          className="font-bold"
-          style={{ fontSize, color: textColor || colors.onSecondaryContainer }}
-        >
-          {initials}
-        </Text>
-      </View>
-      {online && (
-        <View
-          className="absolute rounded-full"
-          style={{
-            bottom: 0,
-            right: 0,
-            width: 12,
-            height: 12,
-            backgroundColor: '#22c55e',
-            borderWidth: 2,
-            borderColor: colors.surfaceContainerLowest,
-          }}
-        />
-      )}
-    </View>
-  );
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* ── TopAppBar ── */}
-      <TopAppBar
-        onMenuPress={toggleSidebar}
-        onNotificationPress={() => {}}
-        showNotificationDot
-      />
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScreenHeader variant="root" showNotificationDot />
 
-      {/* ── Main Scrollable Content ── */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
       >
-        <View className="px-4 pt-4 gap-4">
-
+        <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }}>
           {/* ── Search Input ── */}
           <View
-            className="flex-row items-center rounded-lg px-3 h-11"
             style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              height: 44,
               backgroundColor: colors.surfaceContainerLow,
               borderWidth: 1,
               borderColor: colors.outlineVariant,
@@ -123,8 +74,9 @@ export default function OrgChart() {
               onChangeText={setSearchQuery}
               placeholder="Search people or departments..."
               placeholderTextColor={colors.onSurfaceVariant}
-              className="flex-1 ml-2"
               style={{
+                flex: 1,
+                marginLeft: 8,
                 fontSize: 14,
                 color: colors.onSurface,
                 paddingVertical: 0,
@@ -134,8 +86,12 @@ export default function OrgChart() {
 
           {/* ── Segmented Control ── */}
           <View
-            className="flex-row rounded-lg overflow-hidden"
-            style={{ backgroundColor: colors.surfaceContainerLow }}
+            style={{
+              flexDirection: 'row',
+              borderRadius: 8,
+              overflow: 'hidden',
+              backgroundColor: colors.surfaceContainerLow,
+            }}
           >
             {SEGMENTS.map((seg, idx) => {
               const isActive = activeSegment === idx;
@@ -143,15 +99,18 @@ export default function OrgChart() {
                 <Pressable
                   key={seg}
                   onPress={() => setActiveSegment(idx)}
-                  className="flex-1 py-2.5 items-center justify-center"
                   style={{
+                    flex: 1,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     backgroundColor: isActive ? colors.primaryContainer : 'transparent',
                   }}
                 >
                   <Text
-                    className="font-semibold"
                     style={{
                       fontSize: 13,
+                      fontWeight: '600',
                       color: isActive ? colors.onPrimaryContainer : colors.onSurfaceVariant,
                     }}
                   >
@@ -163,20 +122,25 @@ export default function OrgChart() {
           </View>
 
           {/* ── Hierarchy Breadcrumbs ── */}
-          <View className="flex-row items-center flex-wrap gap-0.5">
+          <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
             {BREADCRUMBS.map((crumb, idx) => {
               const isLast = idx === BREADCRUMBS.length - 1;
               return (
-                <View key={crumb} className="flex-row items-center">
+                <View key={crumb} style={{ flexDirection: 'row', alignItems: 'center' }}>
                   {idx > 0 && (
-                    <Icon icon="material-community:chevron-right" size={14} color={colors.onSurfaceVariant} style={{ marginHorizontal: 2 }} />
+                    <Icon
+                      icon="material-community:chevron-right"
+                      size={14}
+                      color={colors.onSurfaceVariant}
+                    />
                   )}
-                  <Pressable onPress={() => {}} className="active:opacity-70">
+                  <Pressable onPress={() => {}} hitSlop={4}>
                     <Text
-                      className={isLast ? 'font-semibold' : 'font-normal'}
                       style={{
                         fontSize: 13,
+                        fontWeight: isLast ? '600' : '400',
                         color: isLast ? colors.primary : colors.onSurfaceVariant,
+                        marginHorizontal: 2,
                       }}
                     >
                       {crumb}
@@ -188,164 +152,205 @@ export default function OrgChart() {
           </View>
 
           {/* ── REPORTING TO Section ── */}
-          <View className="gap-2">
+          <View style={{ gap: 8 }}>
             <Text
-              className="font-bold uppercase"
-              style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+              style={{
+                fontSize: 11,
+                lineHeight: 16,
+                fontWeight: '700',
+                letterSpacing: 0.08,
+                color: colors.outline,
+                textTransform: 'uppercase',
+              }}
             >
               Reporting To
             </Text>
-            <View
-              className="flex-row items-center rounded-lg p-3 gap-3"
+            <Card
               style={{
                 backgroundColor: colors.surfaceContainerLowest,
+                borderColor: colors.surfaceBorder,
                 borderWidth: 1,
-                borderColor: colors.outlineVariant,
+                borderRadius: 10,
+                padding: 12,
               }}
             >
-              <AvatarCircle
-                initials={REPORTING_TO.initials}
-                online={REPORTING_TO.online}
-              />
-              <View className="flex-1">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 15, lineHeight: 20, color: colors.onSurface }}
-                >
-                  {REPORTING_TO.name}
-                </Text>
-                <Text
-                  className="font-medium"
-                  style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                >
-                  {REPORTING_TO.role}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => {}}
-                className="active:opacity-70 p-2 rounded-full"
-                hitSlop={8}
-              >
-                <View
-                  className="items-center justify-center rounded-full"
-                  style={{
-                    width: 32,
-                    height: 32,
-                    backgroundColor: hexToRgba(colors.primary, 0.1),
-                  }}
-                >
-                  <Icon icon="material-community:chevron-up" size={16} color={colors.primary} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View>
+                  <Avatar size="sm" color="default">
+                    <Avatar.Image source={undefined} />
+                    <Avatar.Fallback style={{ backgroundColor: colors.secondaryContainer }}>
+                      <Text style={{ fontSize: 14, color: colors.onSecondaryContainer, fontWeight: '700' }}>
+                        {REPORTING_TO.initials}
+                      </Text>
+                    </Avatar.Fallback>
+                  </Avatar>
+                  {REPORTING_TO.online && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: colors.statusSuccess,
+                        borderWidth: 2,
+                        borderColor: colors.surfaceContainerLowest,
+                      }}
+                    />
+                  )}
                 </View>
-              </Pressable>
-            </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 15, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                    {REPORTING_TO.name}
+                  </Text>
+                  <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary, fontWeight: '500' }}>
+                    {REPORTING_TO.role}
+                  </Text>
+                </View>
+                <Pressable onPress={() => {}} hitSlop={8}>
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: 'rgba(0, 74, 198, 0.10)',
+                    }}
+                  >
+                    <Icon icon="material-community:chevron-up" size={16} color={colors.primary} />
+                  </View>
+                </Pressable>
+              </View>
+            </Card>
           </View>
 
           {/* ── Current User (YOU) Card ── */}
-          <View className="relative">
-            {/* YOU Badge */}
+          <View style={{ position: 'relative' }}>
             <View
-              className="absolute top-0 right-0 z-10 px-2 py-0.5 rounded"
-              style={{ backgroundColor: colors.primary }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                zIndex: 10,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+                borderRadius: 4,
+                backgroundColor: colors.primary,
+              }}
             >
               <Text
-                className="font-bold"
-                style={{ fontSize: 10, color: colors.onPrimary, letterSpacing: 0.05 }}
+                style={{
+                  fontSize: 10,
+                  fontWeight: '700',
+                  color: colors.onPrimary,
+                  letterSpacing: 0.05,
+                }}
               >
                 YOU
               </Text>
             </View>
-            <View
-              className="rounded-lg p-4 gap-1.5"
+            <Card
               style={{
-                backgroundColor: hexToRgba(colors.primaryContainer, 0.1),
-                borderWidth: 2,
+                backgroundColor: 'rgba(0, 74, 198, 0.06)',
                 borderColor: colors.primaryContainer,
+                borderWidth: 2,
+                borderRadius: 10,
+                padding: 16,
+                gap: 6,
               }}
             >
-              <View className="flex-row items-center gap-3">
-                <AvatarCircle
-                  initials={CURRENT_USER.initials}
-                  size={48}
-                  fontSize={18}
-                  bgColor={colors.primaryContainer}
-                  textColor={colors.onPrimaryContainer}
-                />
-                <View className="flex-1">
-                  <Text
-                    className="font-bold"
-                    style={{ fontSize: 17, lineHeight: 22, color: colors.onSurface }}
-                  >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Avatar size="md" color="default">
+                  <Avatar.Image source={undefined} />
+                  <Avatar.Fallback style={{ backgroundColor: colors.primaryContainer }}>
+                    <Text style={{ fontSize: 18, color: colors.onPrimaryContainer, fontWeight: '700' }}>
+                      {CURRENT_USER.initials}
+                    </Text>
+                  </Avatar.Fallback>
+                </Avatar>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 17, lineHeight: 22, color: colors.textPrimary, fontWeight: '700' }}>
                     {CURRENT_USER.name}
                   </Text>
-                  <Text
-                    className="font-medium"
-                    style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                  >
+                  <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary, fontWeight: '500' }}>
                     {CURRENT_USER.role}
                   </Text>
                 </View>
               </View>
-              <View className="flex-row items-center gap-1.5 mt-1">
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
                 <Icon icon="material-community:account-group-outline" size={14} color={colors.primary} />
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 13, color: colors.primary }}
-                >
+                <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>
                   {CURRENT_USER.directReports} Direct Reports
                 </Text>
               </View>
-            </View>
+            </Card>
           </View>
 
           {/* ── DIRECT REPORTS Section ── */}
-          <View className="gap-2">
+          <View style={{ gap: 8 }}>
             <Text
-              className="font-bold uppercase"
-              style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+              style={{
+                fontSize: 11,
+                lineHeight: 16,
+                fontWeight: '700',
+                letterSpacing: 0.08,
+                color: colors.outline,
+                textTransform: 'uppercase',
+              }}
             >
               Direct Reports
             </Text>
-            <View className="gap-2.5">
+            <View style={{ gap: 10 }}>
               {DIRECT_REPORTS.map((person) => (
-                <View
+                <Card
                   key={person.name}
-                  className="flex-row items-center rounded-lg p-3 gap-3"
                   style={{
                     backgroundColor: colors.surfaceContainerLowest,
+                    borderColor: colors.surfaceBorder,
                     borderWidth: 1,
-                    borderColor: colors.outlineVariant,
+                    borderRadius: 10,
+                    padding: 12,
                   }}
                 >
-                  <AvatarCircle initials={person.initials} />
-                  <View className="flex-1">
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 15, lineHeight: 20, color: colors.onSurface }}
-                    >
-                      {person.name}
-                    </Text>
-                    <Text
-                      className="font-medium"
-                      style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                    >
-                      {person.role}
-                    </Text>
-                  </View>
-                  {person.directReports != null && (
-                    <View
-                      className="flex-row items-center gap-1 px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: hexToRgba(colors.primary, 0.1) }}
-                    >
-                      <Icon icon="material-community:account-group-outline" size={12} color={colors.primary} />
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 11, color: colors.primary }}
-                      >
-                        {person.directReports}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Avatar size="sm" color="default">
+                      <Avatar.Image source={undefined} />
+                      <Avatar.Fallback style={{ backgroundColor: colors.secondaryContainer }}>
+                        <Text style={{ fontSize: 14, color: colors.onSecondaryContainer, fontWeight: '700' }}>
+                          {person.initials}
+                        </Text>
+                      </Avatar.Fallback>
+                    </Avatar>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 15, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                        {person.name}
+                      </Text>
+                      <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary, fontWeight: '500' }}>
+                        {person.role}
                       </Text>
                     </View>
-                  )}
-                </View>
+                    {person.directReports != null && (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 4,
+                          paddingHorizontal: 8,
+                          paddingVertical: 2,
+                          borderRadius: 999,
+                          backgroundColor: 'rgba(0, 74, 198, 0.10)',
+                        }}
+                      >
+                        <Icon icon="material-community:account-group-outline" size={12} color={colors.primary} />
+                        <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '600' }}>
+                          {person.directReports}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </Card>
               ))}
             </View>
           </View>
@@ -353,27 +358,27 @@ export default function OrgChart() {
           {/* ── View All Reports Button ── */}
           <Pressable
             onPress={() => {}}
-            className="flex-row items-center justify-center gap-2 py-3 rounded-lg active:opacity-80"
-            style={{
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingVertical: 12,
+              borderRadius: 8,
               borderWidth: 1,
               borderColor: colors.outline,
               borderStyle: 'dashed',
               backgroundColor: 'transparent',
-            }}
+              opacity: pressed ? 0.8 : 1,
+            })}
           >
             <Icon icon="material-community:account-group-outline" size={16} color={colors.primary} />
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 14, color: colors.primary }}
-            >
+            <Text style={{ fontSize: 14, color: colors.primary, fontWeight: '600' }}>
               View All Reports ({CURRENT_USER.directReports})
             </Text>
           </Pressable>
-
         </View>
       </ScrollView>
-      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
-      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

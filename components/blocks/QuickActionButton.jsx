@@ -1,58 +1,55 @@
 import React from 'react';
-import { View, Pressable, Text as RNText } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Pressable, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 
 /**
- * QuickActionButton — Icon + label action button in a card style.
- *
- * Uses RNText directly (not the custom Text component) to avoid
- * NativeWind className conflicts that can hide the label text.
+ * QuickActionButton — Icon + label action button in a HeroUI Card style.
  *
  * Props:
- *   icon        — ReactNode, the icon element
- *   label       — string, button text
- *   onPress     — callback
- *   className   — extra classes
+ *   icon     — ReactNode, the icon element
+ *   label    — string, button text
+ *   onPress  — callback
+ *   style    — extra style overrides
  */
-export function QuickActionButton({
-  icon,
-  label,
-  onPress,
-  className,
-}) {
+export function QuickActionButton({ icon, label, onPress, style }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
-    <Pressable
-      onPress={onPress}
-      className={cn(
-        'flex-col items-center justify-center p-6 bg-surface-container-lowest border border-outline-variant rounded-xl active:opacity-80',
-        className
+    <Pressable onPress={onPress}>
+      {({ pressed }) => (
+        <Card
+          style={[
+            {
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.surfaceBorder,
+              borderWidth: 1,
+              borderRadius: 12,
+              padding: 24,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.8 : 1,
+            },
+            style,
+          ]}
+        >
+          <View style={{ marginBottom: 8 }}>{icon}</View>
+          <Text
+            numberOfLines={2}
+            style={{
+              fontSize: 14,
+              lineHeight: 20,
+              color: colors.textPrimary,
+              textAlign: 'center',
+              fontWeight: '600',
+            }}
+          >
+            {label}
+          </Text>
+        </Card>
       )}
-      style={{
-        backgroundColor: colors.surfaceContainerLowest,
-        borderColor: colors.outlineVariant,
-        borderWidth: 1,
-      }}
-    >
-      <View style={{ marginBottom: 8 }}>
-        {icon}
-      </View>
-      <RNText
-        numberOfLines={2}
-        style={{
-          fontSize: 14,
-          lineHeight: 20,
-          color: colors.onSurface,
-          textAlign: 'center',
-          fontWeight: '600',
-        }}
-      >
-        {label}
-      </RNText>
     </Pressable>
   );
 }

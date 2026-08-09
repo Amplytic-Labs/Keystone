@@ -1,13 +1,13 @@
 import React from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card } from 'heroui-native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Svg, Circle } from 'react-native-svg';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge, getStatusMap } from '@/components/blocks/StatusBadge';
-import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const LEAVE_BALANCES = [
@@ -39,70 +39,63 @@ const MY_APPLICATIONS = [
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 export default function LeaveManagement() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
+  const router = useRouter();
 
   const statusMap = getStatusMap(colors);
-  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* TopAppBar */}
-      <TopAppBar
-        onMenuPress={toggleSidebar}
-        onNotificationPress={() => {}}
-      />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader variant="root" />
 
       {/* Main scrollable content */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
       >
-        <View className="px-4 py-4 gap-4">
+        <View style={{ paddingHorizontal: 16, paddingVertical: 16, gap: 16 }}>
           {/* Page Title */}
-          <View className="gap-1">
+          <View style={{ gap: 4 }}>
             <Text
-              className="font-bold"
               numberOfLines={1}
               adjustsFontSizeToFit
-              style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface, letterSpacing: -0.4 }}
+              style={{ fontSize: 32, lineHeight: 40, color: colors.textPrimary, letterSpacing: -0.4, fontWeight: '700' }}
             >
               Leave
             </Text>
-            <Text
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
-            >
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textSecondary }}>
               Manage your time off balances and requests.
             </Text>
           </View>
 
           {/* ── Balances Section ── */}
-          <View className="gap-4">
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-            >
+          <View style={{ gap: 16 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
               Balances
             </Text>
 
             {/* 2-column grid for Casual & Sick Leave */}
-            <View className="gap-4 flex-row">
+            <View style={{ flexDirection: 'row', gap: 16 }}>
               {LEAVE_BALANCES.map((item) => {
                 const remaining = item.total - item.used;
                 return (
-                  <View
+                  <Card
                     key={item.type}
-                    className="flex-1 border rounded-xl p-4 items-center gap-3"
                     style={{
+                      flex: 1,
                       backgroundColor: colors.surfaceContainerLowest,
-                      borderColor: colors.outlineVariant,
+                      borderColor: colors.surfaceBorder,
+                      borderWidth: 1,
+                      borderRadius: 12,
+                      padding: 16,
+                      alignItems: 'center',
+                      gap: 12,
                     }}
                   >
                     {/* SVG Ring Chart */}
-                    <View className="relative items-center justify-center">
+                    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
                       <Svg width={80} height={80}>
-                        {/* Track ring */}
                         <Circle
                           cx={40}
                           cy={40}
@@ -111,7 +104,6 @@ export default function LeaveManagement() {
                           strokeWidth={8}
                           fill="transparent"
                         />
-                        {/* Progress ring */}
                         <Circle
                           cx={40}
                           cy={40}
@@ -127,137 +119,116 @@ export default function LeaveManagement() {
                           originY={40}
                         />
                       </Svg>
-                      {/* Center text overlay */}
                       <View
-                        className="absolute items-center justify-center"
-                        style={{ width: 80, height: 80 }}
+                        style={{
+                          position: 'absolute',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: 80,
+                          height: 80,
+                        }}
                       >
-                        <Text
-                          className="font-bold"
-                          style={{ fontSize: 18, color: colors.onSurface }}
-                        >
+                        <Text style={{ fontSize: 18, color: colors.textPrimary, fontWeight: '700' }}>
                           {remaining}
                         </Text>
-                        <Text
-                          style={{ fontSize: 10, color: colors.onSurfaceVariant }}
-                        >
-                          left
-                        </Text>
+                        <Text style={{ fontSize: 10, color: colors.textSecondary }}>left</Text>
                       </View>
                     </View>
 
-                    {/* Label */}
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                    >
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                       {item.type}
                     </Text>
-                    <Text
-                      style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                    >
+                    <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
                       {`${item.used} / ${item.total} ${item.unit}`}
                     </Text>
-                  </View>
+                  </Card>
                 );
               })}
             </View>
 
             {/* Earned Leave — full-width card */}
-            <View
-              className="border rounded-xl p-4 flex-row items-center gap-4"
+            <Card
               style={{
                 backgroundColor: colors.surfaceContainerLowest,
-                borderColor: colors.outlineVariant,
+                borderColor: colors.surfaceBorder,
+                borderWidth: 1,
+                borderRadius: 12,
+                padding: 16,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 16,
               }}
             >
-              {/* Star icon in a circle */}
               <View
-                className="items-center justify-center rounded-full"
                 style={{
                   width: 44,
                   height: 44,
+                  borderRadius: 22,
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   backgroundColor: colors.secondaryContainer,
                 }}
               >
                 <Icon icon="material-community:star" size={22} color={colors.onSecondaryContainer} />
               </View>
-
-              <View className="flex-1 gap-1">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                >
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                   {EARNED_LEAVE.type}
                 </Text>
-                <Text
-                  className="font-bold"
-                  style={{ fontSize: 20, lineHeight: 28, color: colors.primary }}
-                >
+                <Text style={{ fontSize: 20, lineHeight: 28, color: colors.primary, fontWeight: '700' }}>
                   {`${EARNED_LEAVE.balance} ${EARNED_LEAVE.unit}`}
                 </Text>
               </View>
-            </View>
+            </Card>
           </View>
 
           {/* ── My Applications Section ── */}
-          <View className="gap-4">
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-            >
+          <View style={{ gap: 16 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
               My Applications
             </Text>
 
-            <View className="gap-3">
+            <View style={{ gap: 12 }}>
               {MY_APPLICATIONS.map((app) => (
-                <View
+                <Card
                   key={app.id}
-                  className="border rounded-xl p-4 gap-3"
                   style={{
                     backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
+                    borderColor: colors.surfaceBorder,
+                    borderWidth: 1,
+                    borderRadius: 12,
+                    padding: 16,
+                    gap: 12,
                   }}
                 >
                   {/* Top row: type + status badge */}
-                  <View className="flex-row items-center justify-between">
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-                    >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
                       {app.type}
                     </Text>
                     <StatusBadge status={app.status} statusMap={statusMap} />
                   </View>
 
                   {/* Request ID */}
-                  <Text
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                  >
+                  <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
                     {app.id}
                   </Text>
 
                   {/* Dates + Duration */}
-                  <View className="flex-row items-center gap-2">
-                    <Text
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                    >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary }}>
                       {app.dates}
                     </Text>
-                    <Text
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-                    >
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
                       ({app.duration})
                     </Text>
                   </View>
 
                   {/* Reason */}
-                  <Text
-                    style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-                  >
+                  <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
                     {app.reason}
                   </Text>
-                </View>
+                </Card>
               ))}
             </View>
           </View>
@@ -265,14 +236,15 @@ export default function LeaveManagement() {
       </ScrollView>
 
       {/* FAB — bottom-right */}
-      <View
-        className="absolute right-6 bottom-24 z-40"
-        style={{ elevation: 8 }}
-      >
+      <View style={{ position: 'absolute', right: 20, bottom: 96, zIndex: 40, elevation: 8 }}>
         <Pressable
-          onPress={() => {}}
-          className="w-14 h-14 rounded-full items-center justify-center active:opacity-80"
+          onPress={() => router.push('/leave-apply')}
           style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            alignItems: 'center',
+            justifyContent: 'center',
             backgroundColor: colors.primaryContainer,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 4 },
@@ -283,10 +255,6 @@ export default function LeaveManagement() {
           <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
-
-      {/* Sidebar */}
-      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
-      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

@@ -1,44 +1,33 @@
 import React, { useState } from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { ProfileHeader } from '@/components/blocks/ProfileHeader';
 import { InfoCard } from '@/components/blocks/InfoCard';
 import { Icon } from '@/components/ui/icon';
-import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 
 /**
- * Employee Profile 1 — Screen 3
- *
- * From stitch code (employee_profile_1/code.html):
- *   - TopAppBar (h-12)
- *   - ProfileHeader: avatar + edit, "Alex Chen", "Senior Frontend Developer", "Active" pill
- *   - Nav tabs: Personal (active), Job Info, Documents, Assets
- *   - Contact Information InfoCard
- *   - Assigned Assets InfoCard (preview with asset rows)
- *   - BottomNavBar (Profile tab active)
+ * Profile tab — Employee Profile 1.
+ * Uses ScreenHeader (root variant) + HeroUI Card for the assets preview.
  */
 
 const TABS = ['Personal', 'Job Info', 'Documents', 'Assets'];
 
 export default function EmployeeProfile1() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
   const [activeTab, setActiveTab] = useState('Personal');
-  const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* TopAppBar */}
-      <TopAppBar onMenuPress={toggleSidebar} onNotificationPress={() => {}} />
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScreenHeader variant="root" showNotificationDot />
 
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
       >
         {/* Profile Header */}
         <ProfileHeader
@@ -51,7 +40,11 @@ export default function EmployeeProfile1() {
 
         {/* Navigation Tabs */}
         <View
-          className="border-b border-outline-variant bg-surface-container-lowest"
+          style={{
+            backgroundColor: colors.surfaceContainerLowest,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.surfaceBorder,
+          }}
         >
           <ScrollView
             horizontal
@@ -64,18 +57,20 @@ export default function EmployeeProfile1() {
                 <Pressable
                   key={tab}
                   onPress={() => setActiveTab(tab)}
-                  className="px-4 py-3 mr-2"
                   style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 12,
+                    marginRight: 8,
                     borderBottomWidth: 2,
                     borderBottomColor: isActive ? colors.primary : 'transparent',
                   }}
                 >
                   <Text
-                    className={isActive ? 'font-semibold' : 'font-normal'}
                     style={{
                       fontSize: isActive ? 18 : 16,
                       lineHeight: 24,
-                      color: isActive ? colors.primary : colors.secondary,
+                      fontWeight: isActive ? '600' : '400',
+                      color: isActive ? colors.primary : colors.textSecondary,
                     }}
                   >
                     {tab}
@@ -88,7 +83,7 @@ export default function EmployeeProfile1() {
 
         {/* Tab Content: Personal */}
         {activeTab === 'Personal' && (
-          <View className="p-4 gap-4">
+          <View style={{ padding: 16, gap: 16 }}>
             {/* Contact Information */}
             <InfoCard
               title="Contact Information"
@@ -101,80 +96,80 @@ export default function EmployeeProfile1() {
               ]}
             />
 
-            {/* Assigned Assets */}
-            <View className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
-              <View className="flex-row justify-between items-center mb-2">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
-                >
+            {/* Assigned Assets — HeroUI Card */}
+            <Card
+              style={{
+                backgroundColor: colors.surfaceContainerLowest,
+                borderColor: colors.surfaceBorder,
+                borderWidth: 1,
+                borderRadius: 12,
+                padding: 16,
+              }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <Text style={{ fontSize: 18, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
                   Assigned Assets
                 </Text>
-                <Pressable onPress={() => {}} className="active:opacity-70">
-                  <Text
-                    className="font-medium"
-                    style={{ fontSize: 14, letterSpacing: 0.05, color: colors.primary }}
-                  >
+                <Pressable onPress={() => {}} hitSlop={8}>
+                  <Text style={{ fontSize: 14, fontWeight: '600', letterSpacing: 0.05, color: colors.primary }}>
                     View All
                   </Text>
                 </Pressable>
               </View>
 
-              <View className="gap-3">
+              <View style={{ gap: 12 }}>
                 {/* MacBook */}
-                <View className="flex-row items-center gap-4 p-2 rounded-lg">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 8, borderRadius: 8 }}>
                   <View
-                    className="w-10 h-10 rounded items-center justify-center"
-                    style={{ backgroundColor: colors.surfaceVariant }}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: colors.surfaceVariant,
+                    }}
                   >
-                    <Icon icon="material-community:laptop" size={22} color={colors.secondary} />
+                    <Icon icon="material-community:laptop" size={22} color={colors.textSecondary} />
                   </View>
-                  <View className="flex-1">
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                    >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                       MacBook Pro 14"
                     </Text>
-                    <Text
-                      className="font-medium"
-                      style={{ fontSize: 14, letterSpacing: 0.05, color: colors.secondary }}
-                    >
+                    <Text style={{ fontSize: 14, fontWeight: '500', letterSpacing: 0.05, color: colors.textSecondary }}>
                       AST-MBP-2023-41
                     </Text>
                   </View>
                 </View>
 
                 {/* iPhone */}
-                <View className="flex-row items-center gap-4 p-2 rounded-lg">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 8, borderRadius: 8 }}>
                   <View
-                    className="w-10 h-10 rounded items-center justify-center"
-                    style={{ backgroundColor: colors.surfaceVariant }}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: colors.surfaceVariant,
+                    }}
                   >
-                    <Icon icon="material-community:cellphone" size={22} color={colors.secondary} />
+                    <Icon icon="material-community:cellphone" size={22} color={colors.textSecondary} />
                   </View>
-                  <View className="flex-1">
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                    >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                       iPhone 13 Pro
                     </Text>
-                    <Text
-                      className="font-medium"
-                      style={{ fontSize: 14, letterSpacing: 0.05, color: colors.secondary }}
-                    >
+                    <Text style={{ fontSize: 14, fontWeight: '500', letterSpacing: 0.05, color: colors.textSecondary }}>
                       AST-PHN-2022-89
                     </Text>
                   </View>
                 </View>
               </View>
-            </View>
+            </Card>
           </View>
         )}
       </ScrollView>
-      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
-      <Sidebar isDark={isDark} colors={colors} sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
     </View>
   );
 }

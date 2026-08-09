@@ -1,64 +1,77 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
-import { Text } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Pressable, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 import { Icon } from '@/components/ui/icon';
 
 /**
- * PayslipTable — Simple table for recent payslips.
- *
- * From stitch code:
- *   bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden
- *   Header: bg-surface-container-low, uppercase 11px labels
- *   Rows: divide-y divide-outline-variant, with Month+Ref, Status badge (pill), Amount, Download button
+ * PayslipTable — Simple table for recent payslips, built on HeroUI Card.
  *
  * Props:
- *   data         — array of { month, ref, status, amount }
- *   onDownload   — callback(item)
- *   className    — extra classes
+ *   data       — array of { month, ref, status, amount }
+ *   onDownload — callback(item)
  */
-export function PayslipTable({
-  data = [],
-  onDownload,
-  className,
-}) {
+export function PayslipTable({ data = [], onDownload }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
-    <View
-      className={cn(
-        'bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden',
-        className
-      )}
+    <Card
+      style={{
+        backgroundColor: colors.surfaceContainerLowest,
+        borderColor: colors.surfaceBorder,
+        borderWidth: 1,
+        borderRadius: 12,
+        overflow: 'hidden',
+      }}
     >
       {/* Header */}
       <View
-        className="flex-row border-b border-outline-variant py-4 px-6"
-        style={{ backgroundColor: colors.surfaceContainerLow }}
+        style={{
+          flexDirection: 'row',
+          borderBottomWidth: 1,
+          borderBottomColor: colors.outlineVariant,
+          paddingVertical: 16,
+          paddingHorizontal: 24,
+          backgroundColor: colors.surfaceContainerLow,
+        }}
       >
-        <View className="flex-1">
+        <View style={{ flex: 1 }}>
           <Text
-            className="font-bold uppercase"
-            style={{ fontSize: 11, letterSpacing: 0.08, color: colors.onSurfaceVariant }}
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              letterSpacing: 0.08,
+              color: colors.textSecondary,
+              textTransform: 'uppercase',
+            }}
           >
             Month
           </Text>
         </View>
         <View style={{ width: 100 }}>
           <Text
-            className="font-bold uppercase"
-            style={{ fontSize: 11, letterSpacing: 0.08, color: colors.onSurfaceVariant }}
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              letterSpacing: 0.08,
+              color: colors.textSecondary,
+              textTransform: 'uppercase',
+            }}
           >
             Status
           </Text>
         </View>
-        <View className="flex-1 items-end">
+        <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <Text
-            className="font-bold uppercase"
-            style={{ fontSize: 11, letterSpacing: 0.08, color: colors.onSurfaceVariant }}
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              letterSpacing: 0.08,
+              color: colors.textSecondary,
+              textTransform: 'uppercase',
+            }}
           >
             Amount
           </Text>
@@ -66,39 +79,44 @@ export function PayslipTable({
         <View style={{ width: 48 }} />
       </View>
 
-      {/* Rows */}
       {data.map((item, index) => (
         <View
           key={item.ref || index}
-          className="flex-row items-center px-6 py-5 border-b border-outline-variant"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 20,
+            borderBottomWidth: index < data.length - 1 ? 1 : 0,
+            borderBottomColor: colors.outlineVariant,
+          }}
         >
-          {/* Month + Ref */}
-          <View className="flex-1">
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-            >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
               {item.month}
             </Text>
-            <Text
-              style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-            >
+            <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
               Ref: {item.ref}
             </Text>
           </View>
 
-          {/* Status Badge */}
           <View style={{ width: 100 }}>
             <View
-              className="px-2.5 py-1 rounded-full self-start"
-              style={{ backgroundColor: colors.primaryFixed }}
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                borderRadius: 999,
+                alignSelf: 'flex-start',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              }}
             >
               <Text
-                className="font-bold uppercase"
                 style={{
                   fontSize: 10,
+                  fontWeight: '700',
                   letterSpacing: 0.08,
-                  color: colors.onPrimaryFixed,
+                  color: colors.statusSuccess,
+                  textTransform: 'uppercase',
                 }}
               >
                 {item.status}
@@ -106,32 +124,30 @@ export function PayslipTable({
             </View>
           </View>
 
-          {/* Amount */}
-          <View className="flex-1 items-end">
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
             <Text
-              className="font-medium"
               style={{
                 fontSize: 14,
+                fontWeight: '500',
                 letterSpacing: 0.05,
-                color: colors.onSurface,
+                color: colors.textPrimary,
               }}
             >
               {item.amount}
             </Text>
           </View>
 
-          {/* Download */}
-          <View style={{ width: 48 }} className="items-center justify-center">
+          <View style={{ width: 48, alignItems: 'center', justifyContent: 'center' }}>
             <Pressable
               onPress={() => onDownload?.(item)}
-              className="p-1.5 rounded-full active:opacity-70"
               hitSlop={8}
+              style={({ pressed }) => ({ padding: 6, borderRadius: 999, opacity: pressed ? 0.7 : 1 })}
             >
               <Icon icon="material-community:download" size={20} color={colors.primary} />
             </Pressable>
           </View>
         </View>
       ))}
-    </View>
+    </Card>
   );
 }

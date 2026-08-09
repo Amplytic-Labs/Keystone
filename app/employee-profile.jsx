@@ -1,204 +1,198 @@
 import React from 'react';
-import {  SafeAreaView } from 'react-native-safe-area-context';
 import { Text, View, ScrollView, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card, Avatar, Button } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { InfoCard } from '@/components/blocks/InfoCard';
 import { Icon } from '@/components/ui/icon';
 
 /**
- * Employee Profile 2 — Screen 4
- *
- * From stitch code (employee_profile_2/code.html):
- *   - TopAppBar (h-12, menu + "Loomis HRMS" + notifications)
- *   - Profile Header: centered avatar (w-24 h-24) with green online dot,
- *     name "Alexander Mercer", EMP-0001 badge, "Senior HR Associate" subtitle
- *   - Quick Status: 2-col grid — Status (Active badge) + Joined ("Jan 15, 2020")
- *   - Personal Information: bento-card with label/value rows
- *   - Employment Details: bento-card with Department, Branch, Reporting Manager
- *   - Documents: bento-card with document rows + download icon
- *   - "Edit Profile" button (w-full, bg-primary, text-on-primary)
- *   - BottomNavBar (Profile tab active)
+ * Employee Profile 2 — stack screen.
+ * Uses ScreenHeader (stack) + HeroUI Card / Avatar / Button throughout.
  */
 
 export default function EmployeeProfile2() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
-  /** Reusable bento-card wrapper (matches InfoCard outer shell) */
+  /** Reusable bento-card wrapper built on HeroUI Card */
   const BentoCard = ({ title, editLabel, onEdit, children }) => (
-    <View
-      className="border rounded-lg p-4"
+    <Card
       style={{
         backgroundColor: colors.surfaceContainerLowest,
-        borderColor: colors.outlineVariant,
+        borderColor: colors.surfaceBorder,
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 16,
       }}
     >
-      {/* Header */}
-      <View className="flex-row justify-between items-center mb-3">
-        <Text
-          className="font-semibold"
-          style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
-        >
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <Text style={{ fontSize: 18, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
           {title}
         </Text>
         {editLabel && (
-          <Pressable onPress={onEdit} className="active:opacity-70">
-            <Text
-              className="font-medium"
-              style={{ fontSize: 14, letterSpacing: 0.05, color: colors.primary }}
-            >
-              {editLabel}
-            </Text>
+          <Pressable onPress={onEdit} hitSlop={8}>
+            {({ pressed }) => (
+              <Text style={{ fontSize: 14, fontWeight: '600', letterSpacing: 0.05, color: colors.primary, opacity: pressed ? 0.7 : 1 }}>
+                {editLabel}
+              </Text>
+            )}
           </Pressable>
         )}
       </View>
       {children}
-    </View>
+    </Card>
   );
 
-  /** Label-value row */
   const LabelRow = ({ label, value }) => (
-    <View className="flex-col mb-3">
+    <View style={{ marginBottom: 12 }}>
       <Text
-        className="font-bold uppercase mb-1"
-        style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+        style={{
+          fontSize: 11,
+          lineHeight: 16,
+          fontWeight: '700',
+          letterSpacing: 0.08,
+          color: colors.outline,
+          textTransform: 'uppercase',
+          marginBottom: 4,
+        }}
       >
         {label}
       </Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}>
+      <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary }}>
         {value}
       </Text>
     </View>
   );
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* TopAppBar */}
-      <TopAppBar
-        onMenuPress={() => {}}
-        onNotificationPress={() => {}}
-        showNotificationDot
-      />
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScreenHeader variant="stack" title="Employee Profile" showNotificationDot />
 
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         {/* ─── Profile Header Section ─── */}
-        <View className="items-center pt-6 pb-4 px-4">
-          {/* Avatar with online dot */}
-          <View className="relative mb-3">
+        <View style={{ alignItems: 'center', paddingTop: 24, paddingBottom: 16, paddingHorizontal: 16 }}>
+          <View style={{ position: 'relative', marginBottom: 12 }}>
+            <Avatar size="lg" color="default">
+              <Avatar.Image source={undefined} />
+              <Avatar.Fallback style={{ backgroundColor: colors.primaryContainer }}>
+                <Text style={{ fontSize: 32, color: colors.onPrimaryContainer, fontWeight: '700' }}>AM</Text>
+              </Avatar.Fallback>
+            </Avatar>
             <View
-              className="w-24 h-24 rounded-full items-center justify-center"
-              style={{ backgroundColor: colors.primaryContainer }}
-            >
-              <Text
-                className="font-bold"
-                style={{ fontSize: 32, color: colors.onPrimaryContainer }}
-              >
-                AM
-              </Text>
-            </View>
-            {/* Green online indicator dot */}
-            <View
-              className="absolute bottom-1 right-1 w-4 h-4 rounded-full"
               style={{
-                backgroundColor: '#22c55e',
+                position: 'absolute',
+                bottom: 4,
+                right: 4,
+                width: 16,
+                height: 16,
+                borderRadius: 8,
+                backgroundColor: colors.statusSuccess,
                 borderWidth: 2.5,
                 borderColor: colors.surface,
               }}
             />
           </View>
 
-          {/* Name */}
-          <Text
-            className="font-bold"
-            style={{ fontSize: 24, lineHeight: 32, color: colors.onSurface }}
-          >
+          <Text style={{ fontSize: 24, lineHeight: 32, color: colors.textPrimary, fontWeight: '700' }}>
             Alexander Mercer
           </Text>
 
-          {/* EMP-0001 Badge + Role subtitle */}
-          <View className="flex-row items-center gap-2 mt-1.5">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
             <View
-              className="px-2.5 py-0.5 rounded"
-              style={{ backgroundColor: colors.secondaryContainer }}
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 2,
+                borderRadius: 4,
+                backgroundColor: colors.secondaryContainer,
+              }}
             >
-              <Text
-                className="font-bold"
-                style={{ fontSize: 12, color: colors.onSecondaryContainer }}
-              >
+              <Text style={{ fontSize: 12, color: colors.onSecondaryContainer, fontWeight: '700', letterSpacing: 0.05 }}>
                 EMP-0001
               </Text>
             </View>
-            <Text
-              className="font-medium"
-              style={{ fontSize: 14, color: colors.onSurfaceVariant }}
-            >
+            <Text style={{ fontSize: 14, color: colors.textSecondary, fontWeight: '500' }}>
               Senior HR Associate
             </Text>
           </View>
         </View>
 
         {/* ─── Quick Status Grid ─── */}
-        <View className="flex-row gap-3 px-4 mb-4">
-          {/* Status Card */}
-          <View
-            className="flex-1 border rounded-lg p-3"
+        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 16, marginBottom: 16 }}>
+          <Card
             style={{
+              flex: 1,
               backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
+              borderColor: colors.surfaceBorder,
+              borderWidth: 1,
+              borderRadius: 12,
+              padding: 12,
             }}
           >
             <Text
-              className="font-bold uppercase mb-1.5"
-              style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+              style={{
+                fontSize: 11,
+                lineHeight: 16,
+                fontWeight: '700',
+                letterSpacing: 0.08,
+                color: colors.outline,
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
             >
               Status
             </Text>
             <View
-              className="self-start px-2.5 py-0.5 rounded"
-              style={{ backgroundColor: colors.primaryContainer }}
+              style={{
+                alignSelf: 'flex-start',
+                paddingHorizontal: 10,
+                paddingVertical: 2,
+                borderRadius: 4,
+                backgroundColor: colors.primaryContainer,
+              }}
             >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 12, color: colors.onPrimaryContainer }}
-              >
+              <Text style={{ fontSize: 12, color: colors.onPrimaryContainer, fontWeight: '600' }}>
                 Active
               </Text>
             </View>
-          </View>
+          </Card>
 
-          {/* Joined Card */}
-          <View
-            className="flex-1 border rounded-lg p-3"
+          <Card
             style={{
+              flex: 1,
               backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
+              borderColor: colors.surfaceBorder,
+              borderWidth: 1,
+              borderRadius: 12,
+              padding: 12,
             }}
           >
             <Text
-              className="font-bold uppercase mb-1.5"
-              style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+              style={{
+                fontSize: 11,
+                lineHeight: 16,
+                fontWeight: '700',
+                letterSpacing: 0.08,
+                color: colors.outline,
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
             >
               Joined
             </Text>
-            <Text
-              className="font-medium"
-              style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-            >
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '500' }}>
               Jan 15, 2020
             </Text>
-          </View>
+          </Card>
         </View>
 
         {/* ─── Personal Information ─── */}
-        <View className="px-4 mb-4">
+        <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
           <InfoCard
             title="Personal Information"
             editLabel="Edit"
@@ -214,47 +208,39 @@ export default function EmployeeProfile2() {
         </View>
 
         {/* ─── Employment Details ─── */}
-        <View className="px-4 mb-4">
+        <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
           <BentoCard title="Employment Details" editLabel="Edit" onEdit={() => {}}>
             <LabelRow label="Department" value="Human Resources" />
             <LabelRow label="Branch" value="Corporate HQ — Springfield" />
 
             {/* Reporting Manager — custom row with avatar + chat icon */}
-            <View className="flex-col mb-1">
+            <View style={{ marginBottom: 4 }}>
               <Text
-                className="font-bold uppercase mb-2"
-                style={{ fontSize: 11, letterSpacing: 0.08, color: colors.secondary }}
+                style={{
+                  fontSize: 11,
+                  lineHeight: 16,
+                  fontWeight: '700',
+                  letterSpacing: 0.08,
+                  color: colors.outline,
+                  textTransform: 'uppercase',
+                  marginBottom: 8,
+                }}
               >
                 Reporting Manager
               </Text>
-              <View className="flex-row items-center gap-3">
-                {/* Manager avatar */}
-                <View
-                  className="w-10 h-10 rounded-full items-center justify-center"
-                  style={{ backgroundColor: colors.secondaryContainer }}
-                >
-                  <Text
-                    className="font-bold"
-                    style={{ fontSize: 14, color: colors.onSecondaryContainer }}
-                  >
-                    RJ
-                  </Text>
-                </View>
-                {/* Manager name */}
-                <View className="flex-1">
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-                  >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Avatar size="sm" color="default">
+                  <Avatar.Image source={undefined} />
+                  <Avatar.Fallback style={{ backgroundColor: colors.secondaryContainer }}>
+                    <Text style={{ fontSize: 14, color: colors.onSecondaryContainer, fontWeight: '700' }}>RJ</Text>
+                  </Avatar.Fallback>
+                </Avatar>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600' }}>
                     Rachel Johnson
                   </Text>
                 </View>
-                {/* Chat icon */}
-                <Pressable
-                  onPress={() => {}}
-                  className="active:opacity-70 p-2 rounded-full"
-                  hitSlop={8}
-                >
+                <Pressable onPress={() => {}} hitSlop={8}>
                   <Icon icon="material-community:message-outline" size={20} color={colors.primary} />
                 </Pressable>
               </View>
@@ -263,72 +249,60 @@ export default function EmployeeProfile2() {
         </View>
 
         {/* ─── Documents ─── */}
-        <View className="px-4 mb-4">
+        <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
           <BentoCard title="Documents" editLabel="View All" onEdit={() => {}}>
             {/* ID Proof */}
-            <View className="flex-row items-center gap-3 py-2.5">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
               <View
-                className="w-10 h-10 rounded items-center justify-center"
-                style={{ backgroundColor: colors.surfaceVariant }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.surfaceVariant,
+                }}
               >
                 <Icon icon="material-community:file-document-outline" size={20} color={colors.secondary} />
               </View>
-              <View className="flex-1">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                >
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                   ID Proof.pdf
                 </Text>
-                <Text
-                  className="font-medium"
-                  style={{ fontSize: 12, letterSpacing: 0.05, color: colors.secondary }}
-                >
+                <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary, fontWeight: '500', letterSpacing: 0.05 }}>
                   Uploaded Jan 15, 2020
                 </Text>
               </View>
-              <Pressable
-                onPress={() => {}}
-                className="active:opacity-70 p-2 rounded-full"
-                hitSlop={8}
-              >
+              <Pressable onPress={() => {}} hitSlop={8}>
                 <Icon icon="material-community:download" size={18} color={colors.primary} />
               </Pressable>
             </View>
 
-            {/* Separator */}
-            <View
-              className="h-px my-1"
-              style={{ backgroundColor: colors.outlineVariant }}
-            />
+            <View style={{ height: 1, marginVertical: 4, backgroundColor: colors.outlineVariant }} />
 
             {/* Joining Letter */}
-            <View className="flex-row items-center gap-3 py-2.5">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
               <View
-                className="w-10 h-10 rounded items-center justify-center"
-                style={{ backgroundColor: colors.surfaceVariant }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.surfaceVariant,
+                }}
               >
                 <Icon icon="material-community:file-document-outline" size={20} color={colors.secondary} />
               </View>
-              <View className="flex-1">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                >
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
                   Joining Letter.pdf
                 </Text>
-                <Text
-                  className="font-medium"
-                  style={{ fontSize: 12, letterSpacing: 0.05, color: colors.secondary }}
-                >
+                <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary, fontWeight: '500', letterSpacing: 0.05 }}>
                   Uploaded Jan 15, 2020
                 </Text>
               </View>
-              <Pressable
-                onPress={() => {}}
-                className="active:opacity-70 p-2 rounded-full"
-                hitSlop={8}
-              >
+              <Pressable onPress={() => {}} hitSlop={8}>
                 <Icon icon="material-community:download" size={18} color={colors.primary} />
               </Pressable>
             </View>
@@ -336,19 +310,17 @@ export default function EmployeeProfile2() {
         </View>
 
         {/* ─── Edit Profile Button ─── */}
-        <View className="px-4 mb-6">
-          <Pressable
+        <View style={{ paddingHorizontal: 16, marginBottom: 24 }}>
+          <Button
+            variant="primary"
+            size="lg"
             onPress={() => {}}
-            className="w-full py-3.5 rounded-lg items-center justify-center active:opacity-90"
-            style={{ backgroundColor: colors.primary }}
+            style={{ borderRadius: 10, backgroundColor: colors.primary }}
           >
-            <Text
-              className="font-semibold"
-              style={{ fontSize: 16, color: colors.onPrimary }}
-            >
+            <Button.Label style={{ fontSize: 16, fontWeight: '600', color: colors.onPrimary }}>
               Edit Profile
-            </Text>
-          </Pressable>
+            </Button.Label>
+          </Button>
         </View>
       </ScrollView>
     </View>

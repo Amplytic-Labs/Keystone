@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, ScrollView, TextInput, Text } from 'react-native';
+import { Card, Button } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { hexToRgba } from '@/lib/color-utils';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
@@ -19,375 +16,360 @@ const MOST_RECENT = {
 };
 
 const PAST_CYCLES = [
-  {
-    title: '2023 Mid-Year Review',
-    period: 'Jan 2023 - Jun 2023',
-    status: 'ARCHIVED',
-    rating: 3.8,
-    maxRating: 5.0,
-  },
-  {
-    title: '2022 Year-End Review',
-    period: 'Jan 2022 - Dec 2022',
-    status: 'ARCHIVED',
-    rating: 4.5,
-    maxRating: 5.0,
-  },
-  {
-    title: '2021 Year-End Review',
-    period: 'Jan 2021 - Dec 2021',
-    status: 'ARCHIVED',
-    rating: 4.0,
-    maxRating: 5.0,
-  },
+  { title: '2023 Mid-Year Review', period: 'Jan 2023 - Jun 2023', status: 'ARCHIVED', rating: 3.8, maxRating: 5.0 },
+  { title: '2022 Year-End Review', period: 'Jan 2022 - Dec 2022', status: 'ARCHIVED', rating: 4.5, maxRating: 5.0 },
+  { title: '2021 Year-End Review', period: 'Jan 2021 - Dec 2021', status: 'ARCHIVED', rating: 4.0, maxRating: 5.0 },
 ];
 
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 export default function AppraisalHistory() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
   const [searchQuery, setSearchQuery] = useState('');
-  const insets = useSafeAreaInsets();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* TopAppBar */}
-      <TopAppBar
-        title="Appraisal History"
-        onMenuPress={() => {}}
-        onNotificationPress={() => {}}
-      />
+      <ScreenHeader variant="stack" title="Appraisal History" />
 
-      {/* Main scrollable content */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 16 }}
       >
-        <View className="px-4 py-4 gap-4">
+        {/* ── Search Input ── */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            gap: 8,
+            backgroundColor: colors.surfaceContainerLowest,
+            borderColor: colors.surfaceBorder,
+            height: 44,
+          }}
+        >
+          <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search appraisal cycles..."
+            placeholderTextColor={colors.onSurfaceVariant}
+            style={{ flex: 1, fontSize: 14, color: colors.textPrimary, paddingVertical: 0 }}
+          />
+        </View>
 
-          {/* ── Search Input ── */}
-          <View
-            className="flex-row items-center border rounded-xl px-3 gap-2"
+        {/* ── MOST RECENT Section ── */}
+        <View style={{ gap: 12 }}>
+          <Text
             style={{
-              backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
-              height: 44,
+              fontSize: 12,
+              lineHeight: 16,
+              fontWeight: '700',
+              color: colors.primary,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
             }}
           >
-            <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Search appraisal cycles..."
-              placeholderTextColor={colors.onSurfaceVariant}
-              style={{
-                flex: 1,
-                fontSize: 14,
-                color: colors.onSurface,
-                paddingVertical: 0,
-              }}
-            />
-          </View>
+            Most Recent
+          </Text>
 
-          {/* ── MOST RECENT Section ── */}
-          <View className="gap-3">
-            <Text
-              className="font-semibold uppercase"
-              style={{ fontSize: 12, lineHeight: 16, color: colors.primary, letterSpacing: 1 }}
-            >
-              Most Recent
-            </Text>
-
-            {/* Featured card — border-2 border-primary */}
-            <View
-              className="border-2 rounded-xl p-4 gap-3"
-              style={{
-                backgroundColor: colors.surfaceContainerLowest,
-                borderColor: colors.primary,
-              }}
-            >
-              {/* Top row: Award icon + title + CLOSED badge */}
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-3 flex-1">
-                  <View
-                    className="items-center justify-center rounded-full"
-                    style={{
-                      width: 40,
-                      height: 40,
-                      backgroundColor: hexToRgba(colors.primary, 0.12),
-                    }}
-                  >
-                    <Icon icon="material-community:award-outline" size={20} color={colors.primary} />
-                  </View>
-                  <View className="flex-1 gap-0.5">
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 16, lineHeight: 22, color: colors.onSurface }}
-                    >
-                      {MOST_RECENT.title}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                    >
-                      {MOST_RECENT.period}
-                    </Text>
-                  </View>
-                </View>
-                {/* CLOSED badge */}
+          {/* Featured card — border-2 border-primary */}
+          <Card
+            style={{
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.primary,
+              borderWidth: 2,
+              borderRadius: 12,
+              padding: 16,
+              gap: 12,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
                 <View
-                  className="rounded-full px-3 py-1"
-                  style={{ backgroundColor: hexToRgba(colors.primary, 0.12) }}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: 'rgba(0, 74, 198, 0.12)',
+                  }}
                 >
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 11, lineHeight: 14, color: colors.primary }}
-                  >
-                    {MOST_RECENT.status}
+                  <Icon icon="material-community:award-outline" size={20} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontSize: 16, lineHeight: 22, color: colors.textPrimary, fontWeight: '600' }}>
+                    {MOST_RECENT.title}
+                  </Text>
+                  <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                    {MOST_RECENT.period}
                   </Text>
                 </View>
               </View>
-
-              {/* Rating row */}
-              <View className="flex-row items-center gap-2">
-                <Icon icon="material-community:star" size={16} color={colors.primary} />
-                <Text
-                  className="font-bold"
-                  style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
-                >
-                  {MOST_RECENT.rating}
-                </Text>
-                <Text
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-                >
-                  / {MOST_RECENT.maxRating}
-                </Text>
-              </View>
-
-              {/* View Report button */}
-              <Pressable
-                onPress={() => {}}
-                className="flex-row items-center justify-center gap-2"
+              <View
                 style={{
-                  backgroundColor: colors.primary,
-                  borderRadius: 10,
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 4,
+                  backgroundColor: 'rgba(0, 74, 198, 0.12)',
                 }}
               >
-                <Icon icon="material-community:file-document-outline" size={16} color={colors.onPrimary} />
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onPrimary }}
-                >
-                  View Report
+                <Text style={{ fontSize: 11, lineHeight: 14, color: colors.primary, fontWeight: '600' }}>
+                  {MOST_RECENT.status}
                 </Text>
-                <Icon icon="material-community:chevron-right" size={16} color={colors.onPrimary} />
-              </Pressable>
+              </View>
             </View>
-          </View>
 
-          {/* ── PAST CYCLES Section ── */}
-          <View className="gap-3">
-            <Text
-              className="font-semibold uppercase"
-              style={{ fontSize: 12, lineHeight: 16, color: colors.primary, letterSpacing: 1 }}
-            >
-              Past Cycles
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon icon="material-community:star" size={16} color={colors.primary} />
+              <Text style={{ fontSize: 18, lineHeight: 24, color: colors.textPrimary, fontWeight: '700' }}>
+                {MOST_RECENT.rating}
+              </Text>
+              <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
+                / {MOST_RECENT.maxRating}
+              </Text>
+            </View>
 
-            <View className="gap-3">
-              {PAST_CYCLES.map((cycle) => (
-                <View
-                  key={cycle.title}
-                  className="border rounded-xl p-4 gap-3"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                  }}
-                >
-                  {/* Top row: Archive icon + title + ARCHIVED badge */}
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-3 flex-1">
-                      <View
-                        className="items-center justify-center rounded-full"
-                        style={{
-                          width: 36,
-                          height: 36,
-                          backgroundColor: hexToRgba(colors.secondary, 0.12),
-                        }}
-                      >
-                        <Icon icon="material-community:archive-outline" size={18} color={colors.secondary} />
-                      </View>
-                      <View className="flex-1 gap-0.5">
-                        <Text
-                          className="font-semibold"
-                          style={{ fontSize: 15, lineHeight: 20, color: colors.onSurface }}
-                        >
-                          {cycle.title}
-                        </Text>
-                        <Text
-                          style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                        >
-                          {cycle.period}
-                        </Text>
-                      </View>
-                    </View>
-                    {/* ARCHIVED badge */}
+            <Button variant="primary" onPress={() => {}} style={{ borderRadius: 10, backgroundColor: colors.primary }}>
+              <Icon icon="material-community:file-document-outline" size={16} color={colors.onPrimary} />
+              <Button.Label style={{ fontSize: 14, fontWeight: '600', color: colors.onPrimary }}>
+                View Report
+              </Button.Label>
+              <Icon icon="material-community:chevron-right" size={16} color={colors.onPrimary} />
+            </Button>
+          </Card>
+        </View>
+
+        {/* ── PAST CYCLES Section ── */}
+        <View style={{ gap: 12 }}>
+          <Text
+            style={{
+              fontSize: 12,
+              lineHeight: 16,
+              fontWeight: '700',
+              color: colors.primary,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}
+          >
+            Past Cycles
+          </Text>
+
+          <View style={{ gap: 12 }}>
+            {PAST_CYCLES.map((cycle) => (
+              <Card
+                key={cycle.title}
+                style={{
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: colors.surfaceBorder,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 16,
+                  gap: 12,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
                     <View
-                      className="rounded-full px-2.5 py-0.5"
-                      style={{ backgroundColor: hexToRgba(colors.outline, 0.12) }}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: 'rgba(80, 95, 118, 0.12)',
+                      }}
                     >
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 10, lineHeight: 14, color: colors.onSurfaceVariant }}
-                      >
-                        {cycle.status}
+                      <Icon icon="material-community:archive-outline" size={18} color={colors.secondary} />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontSize: 15, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                        {cycle.title}
+                      </Text>
+                      <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
+                        {cycle.period}
                       </Text>
                     </View>
                   </View>
-
-                  {/* Rating row */}
-                  <View className="flex-row items-center gap-2">
-                    <Icon icon="material-community:star" size={14} color={colors.onSurfaceVariant} />
-                    <Text
-                      className="font-semibold"
-                      style={{ fontSize: 15, lineHeight: 20, color: colors.onSurface }}
-                    >
-                      {cycle.rating}
-                    </Text>
-                    <Text
-                      style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                    >
-                      / {cycle.maxRating}
+                  <View
+                    style={{
+                      borderRadius: 999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 2,
+                      backgroundColor: 'rgba(115, 118, 134, 0.12)',
+                    }}
+                  >
+                    <Text style={{ fontSize: 10, lineHeight: 14, color: colors.onSurfaceVariant, fontWeight: '600' }}>
+                      {cycle.status}
                     </Text>
                   </View>
                 </View>
-              ))}
-            </View>
-          </View>
 
-          {/* ── Stats Overview Section ── */}
-          <View className="gap-3">
-            <Text
-              className="font-semibold uppercase"
-              style={{ fontSize: 12, lineHeight: 16, color: colors.primary, letterSpacing: 1 }}
-            >
-              Stats Overview
-            </Text>
-
-            {/* 2-column grid */}
-            <View className="flex-row gap-3">
-              {/* Average Career Rating */}
-              <View
-                className="flex-1 border rounded-xl p-4 gap-2"
-                style={{
-                  backgroundColor: colors.surfaceContainerLowest,
-                  borderColor: colors.outlineVariant,
-                }}
-              >
-                <View
-                  className="items-center justify-center rounded-full self-start"
-                  style={{
-                    width: 36,
-                    height: 36,
-                    backgroundColor: hexToRgba(colors.primary, 0.12),
-                  }}
-                >
-                  <Icon icon="material-community:trending-up" size={18} color={colors.primary} />
-                </View>
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 10, lineHeight: 14, color: colors.onSurfaceVariant, letterSpacing: 0.5 }}
-                >
-                  AVERAGE CAREER RATING
-                </Text>
-                <Text
-                  className="font-bold"
-                  style={{ fontSize: 24, lineHeight: 32, color: colors.onSurface }}
-                >
-                  4.12
-                </Text>
-                <View className="flex-row items-center gap-1">
-                  <Icon icon="material-community:trending-up" size={12} color={colors.primary} />
-                  <Text
-                    className="font-semibold"
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.primary }}
-                  >
-                    ↑2%
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Icon icon="material-community:star" size={14} color={colors.onSurfaceVariant} />
+                  <Text style={{ fontSize: 15, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                    {cycle.rating}
+                  </Text>
+                  <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                    / {cycle.maxRating}
                   </Text>
                 </View>
-              </View>
+              </Card>
+            ))}
+          </View>
+        </View>
 
-              {/* Total Reviews */}
-              <View
-                className="flex-1 border rounded-xl p-4 gap-2"
-                style={{
-                  backgroundColor: colors.surfaceContainerLowest,
-                  borderColor: colors.outlineVariant,
-                }}
-              >
-                <View
-                  className="items-center justify-center rounded-full self-start"
-                  style={{
-                    width: 36,
-                    height: 36,
-                    backgroundColor: hexToRgba(colors.tertiary, 0.12),
-                  }}
-                >
-                  <Icon icon="material-community:chart-bar" size={18} color={colors.tertiary} />
-                </View>
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 10, lineHeight: 14, color: colors.onSurfaceVariant, letterSpacing: 0.5 }}
-                >
-                  Total Reviews
-                </Text>
-                <Text
-                  className="font-bold"
-                  style={{ fontSize: 24, lineHeight: 32, color: colors.onSurface }}
-                >
-                  8
-                </Text>
-              </View>
-            </View>
+        {/* ── Stats Overview Section ── */}
+        <View style={{ gap: 12 }}>
+          <Text
+            style={{
+              fontSize: 12,
+              lineHeight: 16,
+              fontWeight: '700',
+              color: colors.primary,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}
+          >
+            Stats Overview
+          </Text>
 
-            {/* Next Review — full width */}
-            <View
-              className="border rounded-xl p-4 gap-2 flex-row items-center"
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {/* Average Career Rating */}
+            <Card
               style={{
+                flex: 1,
                 backgroundColor: colors.surfaceContainerLowest,
-                borderColor: colors.outlineVariant,
+                borderColor: colors.surfaceBorder,
+                borderWidth: 1,
+                borderRadius: 12,
+                padding: 16,
+                gap: 8,
               }}
             >
               <View
-                className="items-center justify-center rounded-full"
                 style={{
                   width: 36,
                   height: 36,
-                  backgroundColor: hexToRgba(colors.secondary, 0.12),
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  alignSelf: 'flex-start',
+                  backgroundColor: 'rgba(0, 74, 198, 0.12)',
                 }}
               >
-                <Icon icon="material-community:calendar-check" size={18} color={colors.secondary} />
+                <Icon icon="material-community:trending-up" size={18} color={colors.primary} />
               </View>
-              <View className="flex-1 gap-0.5">
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 10, lineHeight: 14, color: colors.onSurfaceVariant, letterSpacing: 0.5 }}
-                >
-                  Next Review
-                </Text>
-                <Text
-                  className="font-bold"
-                  style={{ fontSize: 18, lineHeight: 24, color: colors.onSurface }}
-                >
-                  June '24
+              <Text
+                style={{
+                  fontSize: 10,
+                  lineHeight: 14,
+                  fontWeight: '600',
+                  color: colors.textSecondary,
+                  letterSpacing: 0.5,
+                }}
+              >
+                AVERAGE CAREER RATING
+              </Text>
+              <Text style={{ fontSize: 24, lineHeight: 32, color: colors.textPrimary, fontWeight: '700' }}>
+                4.12
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Icon icon="material-community:trending-up" size={12} color={colors.primary} />
+                <Text style={{ fontSize: 12, lineHeight: 16, color: colors.primary, fontWeight: '600' }}>
+                  ↑2%
                 </Text>
               </View>
-              <Icon icon="material-community:chevron-right" size={18} color={colors.onSurfaceVariant} />
-            </View>
+            </Card>
+
+            {/* Total Reviews */}
+            <Card
+              style={{
+                flex: 1,
+                backgroundColor: colors.surfaceContainerLowest,
+                borderColor: colors.surfaceBorder,
+                borderWidth: 1,
+                borderRadius: 12,
+                padding: 16,
+                gap: 8,
+              }}
+            >
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  alignSelf: 'flex-start',
+                  backgroundColor: 'rgba(148, 55, 0, 0.12)',
+                }}
+              >
+                <Icon icon="material-community:chart-bar" size={18} color={colors.tertiary} />
+              </View>
+              <Text
+                style={{
+                  fontSize: 10,
+                  lineHeight: 14,
+                  fontWeight: '600',
+                  color: colors.textSecondary,
+                  letterSpacing: 0.5,
+                }}
+              >
+                Total Reviews
+              </Text>
+              <Text style={{ fontSize: 24, lineHeight: 32, color: colors.textPrimary, fontWeight: '700' }}>
+                8
+              </Text>
+            </Card>
           </View>
 
+          {/* Next Review — full width */}
+          <Card
+            style={{
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.surfaceBorder,
+              borderWidth: 1,
+              borderRadius: 12,
+              padding: 16,
+              gap: 8,
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'rgba(80, 95, 118, 0.12)',
+              }}
+            >
+              <Icon icon="material-community:calendar-check" size={18} color={colors.secondary} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text
+                style={{
+                  fontSize: 10,
+                  lineHeight: 14,
+                  fontWeight: '600',
+                  color: colors.textSecondary,
+                  letterSpacing: 0.5,
+                }}
+              >
+                Next Review
+              </Text>
+              <Text style={{ fontSize: 18, lineHeight: 24, color: colors.textPrimary, fontWeight: '700' }}>
+                June '24
+              </Text>
+            </View>
+            <Icon icon="material-community:chevron-right" size={18} color={colors.onSurfaceVariant} />
+          </Card>
         </View>
       </ScrollView>
     </View>

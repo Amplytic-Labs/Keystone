@@ -1,19 +1,13 @@
 import React from 'react';
-import { View } from 'react-native';
-import { Text } from 'react-native';
-import { cn } from '@/lib/utils';
+import { View, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 
 /**
- * GlanceWidget — Small scrollable stat widget for "At a Glance" horizontal cards.
- *
- * From stitch code:
- *   min-w-[140px] bg-surface-container-lowest border border-surface-border rounded-xl
- *   p-gap-md shadow-sm flex-col gap-gap-xs
- *   Top: icon (16px, filled) + uppercase label-caps
- *   Middle: headline-lg value (with optional body-sm unit text)
- *   Bottom: optional progress bar or subtitle
+ * GlanceWidget — Small scrollable stat widget for "At a Glance".
+ * Built on HeroUI Card so it inherits the same elevation/border as every
+ * other card surface in the app.
  *
  * Props:
  *   icon          — ReactNode (small icon, ~16px)
@@ -22,64 +16,42 @@ import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
  *   unit          — optional string, unit after value (e.g., "Days")
  *   iconColor     — optional hex color for label (defaults to primary)
  *   bottomContent — optional ReactNode (progress bar, subtitle, etc.)
- *   className     — extra classes
  */
-export function GlanceWidget({
-  icon,
-  label,
-  value,
-  unit,
-  iconColor,
-  bottomContent,
-  className,
-}) {
+export function GlanceWidget({ icon, label, value, unit, iconColor, bottomContent }) {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
+  const colors = isDark ? PrecisionDark : PrecisionLight;
   const labelColor = iconColor || colors.primary;
 
   return (
-    <View
-      className={cn(
-        'bg-surface-container-lowest border border-outline-variant rounded-xl p-4',
-        className
-      )}
-      style={{ minWidth: 180 }}
+    <Card
+      style={{
+        backgroundColor: colors.surfaceContainerLowest,
+        borderColor: colors.surfaceBorder,
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 16,
+        minWidth: 180,
+      }}
     >
-      {/* Icon + Label */}
-      <View className="flex-row items-center gap-1 mb-1">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 }}>
         {icon}
-        <Text
-          className="font-bold uppercase"
-          style={{ fontSize: 11, letterSpacing: 0.08, color: labelColor }}
-        >
+        <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 0.08, color: labelColor, textTransform: 'uppercase' }}>
           {label}
         </Text>
       </View>
 
-      {/* Value */}
-      <View className="flex-row items-baseline">
-        <Text
-          className="font-bold"
-          style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface }}
-        >
+      <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+        <Text style={{ fontSize: 32, lineHeight: 40, color: colors.textPrimary, fontWeight: '700' }}>
           {value}
         </Text>
         {unit && (
-          <Text
-            className="font-normal"
-            style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-          >
+          <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary }}>
             {' '}{unit}
           </Text>
         )}
       </View>
 
-      {/* Bottom content */}
-      {bottomContent && (
-        <View className="mt-auto">
-          {bottomContent}
-        </View>
-      )}
-    </View>
+      {bottomContent && <View style={{ marginTop: 'auto' }}>{bottomContent}</View>}
+    </Card>
   );
 }

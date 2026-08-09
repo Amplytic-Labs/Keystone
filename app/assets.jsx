@@ -1,284 +1,222 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, ScrollView, Pressable, TextInput, Text } from 'react-native';
+import { Card } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { hexToRgba } from '@/lib/color-utils';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
 const STATS = [
-  { label: 'Total', value: 124, colorKey: 'primary' },
-  { label: 'Assigned', value: 98, colorKey: 'primary' },
-  { label: 'In Stock', value: 22, colorKey: 'primary' },
-  { label: 'Disposed', value: 4, colorKey: 'error' },
+  { label: 'Total', value: 124, tone: 'info' },
+  { label: 'Assigned', value: 98, tone: 'info' },
+  { label: 'In Stock', value: 22, tone: 'info' },
+  { label: 'Disposed', value: 4, tone: 'danger' },
 ];
 
 const ASSETS = [
-  {
-    id: 'AST-001',
-    name: 'MacBook Pro 14"',
-    status: 'Assigned',
-    assignee: 'Alex Chen',
-    category: 'Laptop',
-    icon: 'laptop',
-  },
-  {
-    id: 'AST-042',
-    name: 'iPhone 13 Pro',
-    status: 'Assigned',
-    assignee: 'Sarah Jenkins',
-    category: 'Phone',
-    icon: 'phone',
-  },
-  {
-    id: 'AST-085',
-    name: 'Dell 27" Monitor',
-    status: 'In Stock',
-    assignee: 'Unassigned',
-    category: 'Monitor',
-    icon: 'monitor',
-  },
-  {
-    id: 'AST-012',
-    name: 'MacBook Air M2',
-    status: 'Returned',
-    assignee: 'Unassigned',
-    category: 'Laptop',
-    icon: 'laptop',
-  },
+  { id: 'AST-001', name: 'MacBook Pro 14"', status: 'Assigned', assignee: 'Alex Chen', category: 'Laptop', icon: 'laptop' },
+  { id: 'AST-042', name: 'iPhone 13 Pro', status: 'Assigned', assignee: 'Sarah Jenkins', category: 'Phone', icon: 'phone' },
+  { id: 'AST-085', name: 'Dell 27" Monitor', status: 'In Stock', assignee: 'Unassigned', category: 'Monitor', icon: 'monitor' },
+  { id: 'AST-012', name: 'MacBook Air M2', status: 'Returned', assignee: 'Unassigned', category: 'Laptop', icon: 'laptop' },
 ];
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 function getAssetIcon(icon, size, color) {
   switch (icon) {
-    case 'laptop':
-      return <Icon icon="material-community:laptop" size={size} color={color} />;
-    case 'phone':
-      return <Icon icon="material-community:cellphone" size={size} color={color} />;
-    case 'monitor':
-      return <Icon icon="material-community:monitor" size={size} color={color} />;
-    default:
-      return <Icon icon="material-community:package-variant-closed" size={size} color={color} />;
+    case 'laptop':   return <Icon icon="material-community:laptop" size={size} color={color} />;
+    case 'phone':    return <Icon icon="material-community:cellphone" size={size} color={color} />;
+    case 'monitor':  return <Icon icon="material-community:monitor" size={size} color={color} />;
+    default:         return <Icon icon="material-community:package-variant-closed" size={size} color={color} />;
   }
 }
 
-// ─── Main Screen ─────────────────────────────────────────────────────────────
+const STATUS_TONES = {
+  Assigned: { bg: 'rgba(59,130,246,0.10)', text: '#3B82F6' },
+  'In Stock': { bg: 'rgba(16,185,129,0.10)', text: '#10B981' },
+  Returned: { bg: 'rgba(115,118,134,0.10)', text: '#737686' },
+};
+
 export default function AssetManagement() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
-
-  const statusBadgeStyle = (status) => {
-    if (status === 'Assigned') {
-      return {
-        bg: colors.primaryFixed,
-        text: colors.onPrimaryFixed,
-      };
-    }
-    // In Stock, Returned
-    return {
-      bg: colors.surfaceVariant,
-      text: colors.onSurfaceVariant,
-    };
-  };
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* TopAppBar */}
-      <TopAppBar
-        title="Assets"
-        onMenuPress={() => {}}
-        onNotificationPress={() => {}}
-      />
+      <ScreenHeader variant="stack" title="Assets" />
 
-      {/* Main scrollable content */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 16 }}
       >
-        <View className="px-4 py-4 gap-4">
-          {/* Page Title */}
-          <View className="gap-1">
-            <Text
-              className="font-bold"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontSize: 32, lineHeight: 40, color: colors.onSurface, letterSpacing: -0.4 }}
-            >
-              Assets
-            </Text>
-            <Text
-              style={{ fontSize: 16, lineHeight: 24, color: colors.onSurfaceVariant }}
-            >
-              Track and manage company assets and equipment.
-            </Text>
-          </View>
-
-          {/* ── Stats Horizontal Scroll ── */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 12, paddingHorizontal: 0, paddingBottom: 4 }}
+        {/* Page Title */}
+        <View style={{ gap: 4 }}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ fontSize: 32, lineHeight: 40, color: colors.textPrimary, letterSpacing: -0.4, fontWeight: '700' }}
           >
-            {STATS.map((stat) => {
-              const statColor = stat.colorKey === 'error' ? colors.error : colors.primary;
-              return (
-                <View
-                  key={stat.label}
-                  className="border rounded-xl p-4 items-center"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                    minWidth: 100,
-                  }}
-                >
-                  <Text
-                    className="font-bold"
-                    style={{ fontSize: 24, lineHeight: 32, color: statColor }}
-                  >
-                    {stat.value}
-                  </Text>
-                  <Text
-                    className="font-medium"
-                    style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant, marginTop: 4 }}
-                  >
-                    {stat.label}
-                  </Text>
-                </View>
-              );
-            })}
-          </ScrollView>
+            Assets
+          </Text>
+          <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textSecondary }}>
+            Track and manage company assets and equipment.
+          </Text>
+        </View>
 
-          {/* ── Search + Filter ── */}
-          <View className="flex-row items-center gap-3">
-            <View
-              className="flex-1 flex-row items-center rounded-xl border px-3"
-              style={{
-                height: 44,
-                backgroundColor: colors.surfaceContainerLowest,
-                borderColor: colors.outlineVariant,
-              }}
-            >
-              <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
-              <TextInput
-                placeholder="Search assets..."
-                placeholderTextColor={hexToRgba(colors.onSurfaceVariant, 0.5)}
-                className="flex-1 ml-2"
+        {/* ── Stats Horizontal Scroll ── */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+        >
+          {STATS.map((stat) => {
+            const statColor = stat.tone === 'danger' ? colors.statusDanger : colors.primary;
+            return (
+              <Card
+                key={stat.label}
                 style={{
-                  fontSize: 14,
-                  color: colors.onSurface,
-                  height: 44,
-                  paddingVertical: 0,
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: colors.surfaceBorder,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 16,
+                  alignItems: 'center',
+                  minWidth: 100,
                 }}
-              />
-            </View>
-            <Pressable
-              className="items-center justify-center rounded-xl border active:opacity-80"
+              >
+                <Text style={{ fontSize: 24, lineHeight: 32, color: statColor, fontWeight: '700' }}>
+                  {stat.value}
+                </Text>
+                <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary, fontWeight: '500', marginTop: 4 }}>
+                  {stat.label}
+                </Text>
+              </Card>
+            );
+          })}
+        </ScrollView>
+
+        {/* ── Search + Filter ── */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 12,
+              borderWidth: 1,
+              paddingHorizontal: 12,
+              height: 44,
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.surfaceBorder,
+            }}
+          >
+            <Icon icon="material-community:magnify" size={18} color={colors.onSurfaceVariant} />
+            <TextInput
+              placeholder="Search assets..."
+              placeholderTextColor={colors.outlineVariant}
               style={{
-                width: 44,
+                flex: 1,
+                marginLeft: 8,
+                fontSize: 14,
+                color: colors.textPrimary,
                 height: 44,
-                backgroundColor: colors.surfaceContainerLowest,
-                borderColor: colors.outlineVariant,
+                paddingVertical: 0,
               }}
-              hitSlop={8}
-            >
-              <Icon icon="material-community:tune" size={18} color={colors.onSurfaceVariant} />
-            </Pressable>
+            />
           </View>
+          <Pressable
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 12,
+              borderWidth: 1,
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.surfaceBorder,
+              opacity: pressed ? 0.8 : 1,
+            })}
+            hitSlop={8}
+          >
+            <Icon icon="material-community:tune" size={18} color={colors.onSurfaceVariant} />
+          </Pressable>
+        </View>
 
-          {/* ── Asset Cards ── */}
-          <View className="gap-3">
-            {ASSETS.map((asset) => {
-              const badge = statusBadgeStyle(asset.status);
-              return (
-                <View
-                  key={asset.id}
-                  className="border rounded-xl p-4 gap-3"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                  }}
-                >
-                  {/* Top row: Icon + Name + Status Badge */}
-                  <View className="flex-row items-center gap-3">
-                    {/* Category Icon */}
-                    <View
-                      className="items-center justify-center rounded-xl"
-                      style={{
-                        width: 44,
-                        height: 44,
-                        backgroundColor: hexToRgba(colors.primary, 0.12),
-                      }}
-                    >
-                      {getAssetIcon(asset.icon, 22, colors.primary)}
-                    </View>
-
-                    {/* Name + ID */}
-                    <View className="flex-1 gap-0.5">
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 16, lineHeight: 22, color: colors.onSurface }}
-                      >
-                        {asset.name}
-                      </Text>
-                      <Text
-                        style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}
-                      >
-                        {asset.id}
-                      </Text>
-                    </View>
-
-                    {/* Status Badge */}
-                    <View
-                      className="rounded-full px-3 py-1"
-                      style={{ backgroundColor: badge.bg }}
-                    >
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 12, lineHeight: 16, color: badge.text }}
-                      >
-                        {asset.status}
-                      </Text>
-                    </View>
+        {/* ── Asset Cards ── */}
+        <View style={{ gap: 12 }}>
+          {ASSETS.map((asset) => {
+            const badge = STATUS_TONES[asset.status] || STATUS_TONES.Returned;
+            return (
+              <Card
+                key={asset.id}
+                style={{
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: colors.surfaceBorder,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 16,
+                  gap: 12,
+                }}
+              >
+                {/* Top row: Icon + Name + Status Badge */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: 'rgba(0, 74, 198, 0.10)',
+                    }}
+                  >
+                    {getAssetIcon(asset.icon, 22, colors.primary)}
                   </View>
 
-                  {/* Bottom row: Category + Assignee */}
-                  <View className="flex-row items-center justify-between">
-                    <Text
-                      style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                    >
-                      {asset.category}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontSize: 16, lineHeight: 22, color: colors.textPrimary, fontWeight: '600' }}>
+                      {asset.name}
                     </Text>
-                    <View className="flex-row items-center gap-1.5">
-                      <Icon icon="material-community:account-outline" size={14} color={colors.onSurfaceVariant} />
-                      <Text
-                        style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                      >
-                        {asset.assignee}
-                      </Text>
-                    </View>
+                    <Text style={{ fontSize: 12, lineHeight: 16, color: colors.textSecondary, letterSpacing: 0.05, fontWeight: '500' }}>
+                      {asset.id}
+                    </Text>
+                  </View>
+
+                  <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: badge.bg }}>
+                    <Text style={{ fontSize: 12, lineHeight: 16, color: badge.text, fontWeight: '600' }}>
+                      {asset.status}
+                    </Text>
                   </View>
                 </View>
-              );
-            })}
-          </View>
+
+                {/* Bottom row: Category + Assignee */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                    {asset.category}
+                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon icon="material-community:account-outline" size={14} color={colors.textSecondary} />
+                    <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                      {asset.assignee}
+                    </Text>
+                  </View>
+                </View>
+              </Card>
+            );
+          })}
         </View>
       </ScrollView>
 
       {/* FAB — bottom-right */}
-      <View
-        className="absolute right-6 bottom-24 z-40"
-        style={{ elevation: 8 }}
-      >
+      <View style={{ position: 'absolute', right: 20, bottom: 24, zIndex: 40, elevation: 8 }}>
         <Pressable
           onPress={() => {}}
-          className="w-14 h-14 rounded-full items-center justify-center active:opacity-80"
           style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            alignItems: 'center',
+            justifyContent: 'center',
             backgroundColor: colors.primaryContainer,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 4 },

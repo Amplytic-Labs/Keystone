@@ -22,7 +22,7 @@ import { ThemeProvider, useTheme } from "../lib/theme-context";
 function RootStack() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const backgroundColor = isDark ? "#191c1c" : "#f8f9f9";
+  const backgroundColor = isDark ? "#0f1419" : "#f7f9fb";
 
   return (
     <Stack
@@ -52,7 +52,7 @@ function ThemeAwareRoot() {
 
   return (
     <GestureHandlerRootView
-      style={{ flex: 1, backgroundColor: isDark ? "#191c1c" : "#f8f9f9" }}
+      style={{ flex: 1, backgroundColor: isDark ? "#0f1419" : "#f7f9fb" }}
     >
       <RootStack />
       <PortalHost />

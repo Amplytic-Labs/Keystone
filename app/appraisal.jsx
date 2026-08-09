@@ -1,12 +1,9 @@
 import React from 'react';
-import {  SafeAreaView } from 'react-native-safe-area-context';
-import { Text, View, ScrollView, Pressable } from 'react-native';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, View, ScrollView } from 'react-native';
+import { Card, Avatar, Button } from 'heroui-native';
 import { useTheme } from '@/lib/theme-context';
-import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
-import { hexToRgba } from '@/lib/color-utils';
-import { TopAppBar } from '@/components/blocks/TopAppBar';
+import { PrecisionLight, PrecisionDark } from '@/constants/precision';
+import { ScreenHeader } from '@/components/blocks/ScreenHeader';
 import { Icon } from '@/components/ui/icon';
 
 // ─── Mock Data ───────────────────────────────────────────────────────────────
@@ -81,315 +78,269 @@ function StarRating({ rating, maxRating, size = 18, activeColor = '#eab308', ina
       />
     );
   }
-  return <View className="flex-row items-center gap-0.5">{stars}</View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{stars}</View>;
 }
 
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 export default function PerformanceAppraisal() {
   const { isDark } = useTheme();
-  const colors = isDark ? EmeraldDark : EmeraldLight;
-  const insets = useSafeAreaInsets();
+  const colors = isDark ? PrecisionDark : PrecisionLight;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* TopAppBar */}
-      <TopAppBar
-        onMenuPress={() => {}}
-        onNotificationPress={() => {}}
-      />
+      <ScreenHeader variant="stack" title="Performance Appraisal" />
 
-      {/* Main scrollable content */}
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 16 }}
       >
-        <View className="px-4 py-4 gap-4">
-
-          {/* ── Appraisal Header ── */}
-          <View className="gap-2">
-            <Text
-              className="font-bold"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontSize: 28, lineHeight: 36, color: colors.onSurface, letterSpacing: -0.4 }}
-            >
-              {REVIEW_TITLE}
+        {/* ── Appraisal Header ── */}
+        <View style={{ gap: 8 }}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ fontSize: 28, lineHeight: 36, color: colors.textPrimary, letterSpacing: -0.4, fontWeight: '700' }}
+          >
+            {REVIEW_TITLE}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon icon="material-community:account-outline" size={16} color={colors.textSecondary} />
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
+              Employee: {EMPLOYEE_NAME}
             </Text>
-            <View className="flex-row items-center gap-2">
-              <Icon icon="material-community:account-outline" size={16} color={colors.onSurfaceVariant} />
-              <Text style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}>
-                Employee: {EMPLOYEE_NAME}
-              </Text>
-            </View>
-            {/* RATED Badge */}
-            <View
-              className="self-start flex-row items-center rounded-full px-3 py-1"
-              style={{
-                backgroundColor: hexToRgba(colors.primary, 0.1),
-                borderWidth: 1,
-                borderColor: hexToRgba(colors.primary, 0.2),
-              }}
-            >
-              <Text
-                className="font-semibold uppercase"
-                style={{ fontSize: 11, letterSpacing: 0.08, color: colors.primary }}
-              >
-                RATED
-              </Text>
-            </View>
           </View>
-
-          {/* ── Overall Rating Card ── */}
           <View
-            className="border rounded-xl p-5 gap-3"
             style={{
-              backgroundColor: colors.surfaceContainerLowest,
-              borderColor: colors.outlineVariant,
+              alignSelf: 'flex-start',
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 4,
+              backgroundColor: 'rgba(0, 74, 198, 0.10)',
+              borderWidth: 1,
+              borderColor: 'rgba(0, 74, 198, 0.20)',
             }}
           >
             <Text
-              className="font-semibold uppercase"
-              style={{ fontSize: 11, letterSpacing: 0.1, color: colors.onSurfaceVariant }}
+              style={{
+                fontSize: 11,
+                lineHeight: 16,
+                fontWeight: '700',
+                letterSpacing: 0.08,
+                color: colors.primary,
+                textTransform: 'uppercase',
+              }}
             >
-              FINAL RATING
+              RATED
             </Text>
-            <View className="flex-row items-baseline gap-2">
-              <Text
-                className="font-bold"
-                style={{ fontSize: 40, lineHeight: 48, color: colors.onSurface }}
-              >
-                {OVERALL_RATING}
-              </Text>
-              <Text
-                style={{ fontSize: 20, lineHeight: 28, color: colors.onSurfaceVariant }}
-              >
-                / {MAX_RATING}
-              </Text>
-            </View>
-            <StarRating
-              rating={Math.round(OVERALL_RATING)}
-              maxRating={5}
-              size={20}
-              inactiveColor={colors.outlineVariant}
-            />
+          </View>
+        </View>
+
+        {/* ── Overall Rating Card ── */}
+        <Card
+          style={{
+            backgroundColor: colors.surfaceContainerLowest,
+            borderColor: colors.surfaceBorder,
+            borderWidth: 1,
+            borderRadius: 12,
+            padding: 20,
+            gap: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              lineHeight: 16,
+              fontWeight: '700',
+              letterSpacing: 0.1,
+              color: colors.textSecondary,
+              textTransform: 'uppercase',
+            }}
+          >
+            FINAL RATING
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Text style={{ fontSize: 40, lineHeight: 48, color: colors.textPrimary, fontWeight: '700' }}>
+              {OVERALL_RATING}
+            </Text>
+            <Text style={{ fontSize: 20, lineHeight: 28, color: colors.textSecondary }}>
+              / {MAX_RATING}
+            </Text>
+          </View>
+          <StarRating
+            rating={Math.round(OVERALL_RATING)}
+            maxRating={5}
+            size={20}
+            inactiveColor={colors.outlineVariant}
+          />
+        </Card>
+
+        {/* ── Goals Section ── */}
+        <View style={{ gap: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon icon="material-community:clipboard-check-outline" size={20} color={colors.primary} />
+            <Text style={{ fontSize: 18, lineHeight: 28, color: colors.textPrimary, fontWeight: '600' }}>
+              Goals
+            </Text>
           </View>
 
-          {/* ── Goals Section ── */}
-          <View className="gap-4">
-            <View className="flex-row items-center gap-2">
-              <Icon icon="material-community:clipboard-check-outline" size={20} color={colors.primary} />
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 18, lineHeight: 28, color: colors.onSurface }}
+          <View style={{ gap: 12 }}>
+            {GOALS.map((goal) => (
+              <Card
+                key={goal.id}
+                style={{
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: colors.surfaceBorder,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 16,
+                  gap: 12,
+                }}
               >
-                Goals
-              </Text>
-            </View>
-
-            <View className="gap-3">
-              {GOALS.map((goal) => (
-                <View
-                  key={goal.id}
-                  className="border rounded-xl p-4 gap-3"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                  }}
-                >
-                  {/* Title + Weight Badge */}
-                  <View className="flex-row items-center justify-between">
-                    <Text
-                      className="font-semibold flex-1"
-                      style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface }}
-                    >
-                      {goal.title}
-                    </Text>
-                    <View
-                      className="rounded-full px-2.5 py-0.5"
-                      style={{ backgroundColor: colors.primaryFixed }}
-                    >
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 11, lineHeight: 16, color: colors.onPrimaryFixed }}
-                      >
-                        {goal.weight}%
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Description */}
-                  <Text
-                    style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                  >
-                    {goal.description}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ fontSize: 16, lineHeight: 24, color: colors.textPrimary, fontWeight: '600', flex: 1 }}>
+                    {goal.title}
                   </Text>
-
-                  {/* Rating Row */}
-                  <View className="flex-row items-center justify-between">
-                    <StarRating
-                      rating={Math.round(goal.rating)}
-                      maxRating={5}
-                      size={16}
-                      inactiveColor={colors.outlineVariant}
-                    />
-                    <Text
-                      className="font-bold"
-                      style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                    >
-                      {goal.rating} / {goal.maxRating}
+                  <View
+                    style={{
+                      borderRadius: 999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 2,
+                      backgroundColor: colors.primaryFixed,
+                    }}
+                  >
+                    <Text style={{ fontSize: 11, lineHeight: 16, color: colors.onPrimaryFixed, fontWeight: '600' }}>
+                      {goal.weight}%
                     </Text>
                   </View>
                 </View>
-              ))}
-            </View>
-          </View>
 
-          {/* ── Weighted Calculation Card ── */}
-          <View
-            className="border rounded-xl p-4 gap-2"
-            style={{
-              backgroundColor: hexToRgba(colors.primary, 0.05),
-              borderColor: hexToRgba(colors.primary, 0.2),
-            }}
-          >
-            <Text
-              className="font-semibold uppercase"
-              style={{ fontSize: 11, letterSpacing: 0.1, color: colors.primary }}
-            >
-              Weighted Calculation
-            </Text>
-            {WEIGHTED_CALC.map((row, idx) => (
-              <View key={idx} className="flex-row justify-between">
-                <Text
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant }}
-                >
-                  {row.label}
+                <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                  {goal.description}
                 </Text>
-                <Text
-                  className="font-semibold"
-                  style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                >
-                  = {row.value}
-                </Text>
-              </View>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <StarRating
+                    rating={Math.round(goal.rating)}
+                    maxRating={5}
+                    size={16}
+                    inactiveColor={colors.outlineVariant}
+                  />
+                  <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '700' }}>
+                    {goal.rating} / {goal.maxRating}
+                  </Text>
+                </View>
+              </Card>
             ))}
-            {/* Divider */}
-            <View
-              className="w-full h-px my-1"
-              style={{ backgroundColor: hexToRgba(colors.primary, 0.2) }}
-            />
-            <View className="flex-row justify-between">
-              <Text
-                className="font-bold"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-              >
-                Total
+          </View>
+        </View>
+
+        {/* ── Weighted Calculation Card ── */}
+        <Card
+          style={{
+            backgroundColor: 'rgba(0, 74, 198, 0.05)',
+            borderColor: 'rgba(0, 74, 198, 0.20)',
+            borderWidth: 1,
+            borderRadius: 12,
+            padding: 16,
+            gap: 8,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              lineHeight: 16,
+              fontWeight: '700',
+              letterSpacing: 0.1,
+              color: colors.primary,
+              textTransform: 'uppercase',
+            }}
+          >
+            Weighted Calculation
+          </Text>
+          {WEIGHTED_CALC.map((row, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
+                {row.label}
               </Text>
-              <Text
-                className="font-bold"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.primary }}
-              >
-                = {TOTAL_WEIGHTED}
+              <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                = {row.value}
               </Text>
             </View>
+          ))}
+          <View style={{ width: '100%', height: 1, marginVertical: 4, backgroundColor: 'rgba(0, 74, 198, 0.20)' }} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '700' }}>
+              Total
+            </Text>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.primary, fontWeight: '700' }}>
+              = {TOTAL_WEIGHTED}
+            </Text>
+          </View>
+        </Card>
+
+        {/* ── Comments Section ── */}
+        <View style={{ gap: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon icon="material-community:message-text-outline" size={20} color={colors.primary} />
+            <Text style={{ fontSize: 18, lineHeight: 28, color: colors.textPrimary, fontWeight: '600' }}>
+              Comments
+            </Text>
           </View>
 
-          {/* ── Comments Section ── */}
-          <View className="gap-4">
-            <View className="flex-row items-center gap-2">
-              <Icon icon="material-community:message-text-outline" size={20} color={colors.primary} />
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 18, lineHeight: 28, color: colors.onSurface }}
+          <View style={{ gap: 12 }}>
+            {COMMENTS.map((comment, idx) => (
+              <Card
+                key={idx}
+                style={{
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: colors.surfaceBorder,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  padding: 16,
+                  gap: 8,
+                }}
               >
-                Comments
-              </Text>
-            </View>
-
-            <View className="gap-3">
-              {COMMENTS.map((comment, idx) => (
-                <View
-                  key={idx}
-                  className="border rounded-xl p-4 gap-2"
-                  style={{
-                    backgroundColor: colors.surfaceContainerLowest,
-                    borderColor: colors.outlineVariant,
-                  }}
-                >
-                  {/* Author Row */}
-                  <View className="flex-row items-center gap-2">
-                    <View
-                      className="items-center justify-center rounded-full"
-                      style={{
-                        width: 32,
-                        height: 32,
-                        backgroundColor: colors.secondaryContainer,
-                      }}
-                    >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Avatar size="sm" color="default">
+                    <Avatar.Image source={undefined} />
+                    <Avatar.Fallback style={{ backgroundColor: colors.secondaryContainer }}>
                       <Icon icon="material-community:account-outline" size={16} color={colors.onSecondaryContainer} />
-                    </View>
-                    <View className="flex-1">
-                      <Text
-                        className="font-semibold"
-                        style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-                      >
-                        {comment.author}
-                      </Text>
-                      <Text
-                        style={{ fontSize: 11, lineHeight: 16, color: colors.onSurfaceVariant }}
-                      >
-                        {comment.role}
-                      </Text>
-                    </View>
+                    </Avatar.Fallback>
+                  </Avatar>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textPrimary, fontWeight: '600' }}>
+                      {comment.author}
+                    </Text>
+                    <Text style={{ fontSize: 11, lineHeight: 16, color: colors.textSecondary }}>
+                      {comment.role}
+                    </Text>
                   </View>
-                  {/* Comment Text */}
-                  <Text
-                    style={{ fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant }}
-                  >
-                    {comment.text}
-                  </Text>
                 </View>
-              ))}
-            </View>
+                <Text style={{ fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>
+                  {comment.text}
+                </Text>
+              </Card>
+            ))}
           </View>
+        </View>
 
-          {/* ── Action Buttons ── */}
-          <View className="gap-3">
-            {/* Acknowledge Review */}
-            <Pressable
-              onPress={() => {}}
-              className="rounded-xl py-3.5 items-center justify-center active:opacity-80"
-              style={{ backgroundColor: colors.primaryContainer }}
-            >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onPrimaryContainer }}
-              >
-                Acknowledge Review
-              </Text>
-            </Pressable>
+        {/* ── Action Buttons ── */}
+        <View style={{ gap: 12 }}>
+          <Button variant="primary" size="lg" onPress={() => {}} style={{ borderRadius: 10, backgroundColor: colors.primaryContainer }}>
+            <Button.Label style={{ fontSize: 14, fontWeight: '600', color: colors.onPrimaryContainer }}>
+              Acknowledge Review
+            </Button.Label>
+          </Button>
 
-            {/* Download PDF Report */}
-            <Pressable
-              onPress={() => {}}
-              className="rounded-xl py-3.5 flex-row items-center justify-center gap-2 active:opacity-80"
-              style={{
-                backgroundColor: 'transparent',
-                borderWidth: 1,
-                borderColor: colors.outline,
-              }}
-            >
-              <Icon icon="material-community:download" size={18} color={colors.onSurface} />
-              <Text
-                className="font-semibold"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.onSurface }}
-              >
-                Download PDF Report
-              </Text>
-            </Pressable>
-          </View>
-
+          <Button variant="outline" size="lg" onPress={() => {}} style={{ borderRadius: 10, borderColor: colors.outline }}>
+            <Icon icon="material-community:download" size={18} color={colors.textPrimary} />
+            <Button.Label style={{ fontSize: 14, fontWeight: '600', color: colors.textPrimary }}>
+              Download PDF Report
+            </Button.Label>
+          </Button>
         </View>
       </ScrollView>
     </View>
