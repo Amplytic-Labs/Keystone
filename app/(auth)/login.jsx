@@ -8,6 +8,7 @@ import { Uniwind, useUniwind } from 'uniwind';
 import {
   Avatar,
   Button,
+  Checkbox,
   Chip,
   ControlField,
   Description,
@@ -17,9 +18,7 @@ import {
   PressableFeedback,
   Separator,
   Spinner,
-  Switch,
   TextField,
-  useThemeColor,
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
@@ -39,7 +38,6 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useUniwind();
   const prevTheme = useRef(theme);
-  const [mutedThemeColor, accentThemeColor] = useThemeColor(['muted', 'accent']);
 
   // Force dark theme while on auth screens — the premium dark look is the
   // whole point of the design. Restore previous theme on blur.
@@ -224,30 +222,14 @@ export default function LoginScreen() {
                   onSelectedChange={setRememberMe}
                   style={styles.controlField}
                 >
+                  <ControlField.Indicator>
+                    {/* Checkbox inherits Precision HR Action Blue automatically
+                        when checked — no manual color wiring needed. */}
+                    <Checkbox />
+                  </ControlField.Indicator>
                   <Label>
                     <Label.Text style={styles.rememberText}>Remember me</Label.Text>
                   </Label>
-                  <ControlField.Indicator>
-                    <Switch
-                      className="w-10"
-                      animation={{
-                        backgroundColor: {
-                          // OFF → muted (dark navy in dark theme)
-                          // ON  → accent (Precision HR Action Blue)
-                          value: [mutedThemeColor, accentThemeColor],
-                        },
-                      }}
-                    >
-                      <Switch.Thumb
-                        className="size-5"
-                        animation={{
-                          // Thumb stays white in both states — high contrast
-                          // against both the muted-off and accent-on backgrounds.
-                          backgroundColor: { value: ['#ffffff', '#ffffff'] },
-                        }}
-                      />
-                    </Switch>
-                  </ControlField.Indicator>
                 </ControlField>
                 <Pressable hitSlop={8} onPress={() => {}}>
                   <Text style={styles.forgotText}>Forgot password?</Text>
