@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Icon } from '@/components/ui/icon';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SIDEBAR_WIDTH = SCREEN_WIDTH * 0.8;
@@ -170,6 +171,25 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
                 </Text>
               </Pressable>
             ))}
+          </View>
+
+          {/* Theme toggle — pinned at the bottom of the sidebar.
+              Uses the HeroUI Switch-based ThemeToggle so the sun/moon glyphs
+              + colored track match the rest of the HeroUI Native aesthetic. */}
+          <View style={{ marginTop: 'auto', paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Icon
+                  icon={isDark ? 'material-community:moon-waning-crescent' : 'material-community:white-balance-sunny'}
+                  size={20}
+                  color={colors.onSurfaceVariant}
+                />
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.onSurface }}>
+                  {isDark ? 'Dark mode' : 'Light mode'}
+                </Text>
+              </View>
+              <ThemeToggle size="md" />
+            </View>
           </View>
         </View>
       </SafeAreaView>
