@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, SafeAreaView } from 'react-native-safe-area-context';
+import {  SafeAreaView } from 'react-native-safe-area-context';
 import { Text, View, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
@@ -60,7 +60,7 @@ export default function PayrollRun() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* TopAppBar */}
       <TopAppBar
         onMenuPress={() => {}}
@@ -358,6 +358,6 @@ export default function PayrollRun() {
           </View>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -9,6 +9,8 @@ import { QuickActionButton } from '@/components/blocks/QuickActionButton';
 import { UpcomingEventCard } from '@/components/blocks/UpcomingEventCard';
 import { AnnouncementCard } from '@/components/blocks/AnnouncementCard';
 import { PayslipTable } from '@/components/blocks/PayslipTable';
+import { ClockInOut } from '@/components/blocks/ClockInOut';
+import { GlanceWidget } from '@/components/blocks/GlanceWidget';
 import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
 import { Icon } from '@/components/ui/icon';
 
@@ -21,9 +23,16 @@ const MOCK_PAYSLIPS = [
 // Time-based greeting
 function getGreeting() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning, Alex';
-  if (hour < 18) return 'Good Afternoon, Alex';
-  return 'Good Evening, Alex';
+  if (hour < 12) return 'Good morning, Alex.';
+  if (hour < 18) return 'Good afternoon, Alex.';
+  return 'Good evening, Alex.';
+}
+
+function getDateString() {
+  const now = new Date();
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
 }
 
 export default function EmployeePortalDashboard() {
@@ -46,6 +55,7 @@ export default function EmployeePortalDashboard() {
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="px-4 py-4 gap-5">
+          {/* Greeting */}
           {/* Welcome Header */}
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-0.5">
@@ -70,6 +80,98 @@ export default function EmployeePortalDashboard() {
               <Text style={{ fontSize: 16, color: colors.primary, fontWeight: '700' }}>A</Text>
             </View>
           </View>
+
+          {/* Quick Actions (Bento Style) */}
+          <View className="gap-4">
+            <ClockInOut onPress={() => {}} />
+            <View className="gap-4 flex-row">
+              <Pressable
+                onPress={() => router.push('/leave-apply')}
+                className="flex-1 border rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
+                style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+              >
+                <Icon icon="material-community:palm-tree" size={24} color={colors.secondary} />
+                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Apply Leave</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/appraisal')}
+                className="flex-1 border rounded-xl p-4 flex-col items-start gap-2 active:opacity-80"
+                style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+              >
+                <Icon icon="material-community:clipboard-check-outline" size={24} color={colors.primary} />
+                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Appraisal</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* At a Glance — Horizontal Scroll */}
+          <View className="gap-2">
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>At a Glance</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 16, paddingBottom: 4 }}
+            >
+              <GlanceWidget
+                icon={<Icon icon="material-community:fire" size={16} color={colors.primary} />}
+                label="Streak"
+                value="12"
+                unit="Days"
+                bottomContent={
+                  <View className="w-full h-1 rounded-full mt-2" style={{ backgroundColor: colors.surfaceVariant }}>
+                    <View className="h-full rounded-full" style={{ width: '75%', backgroundColor: colors.primary }} />
+                  </View>
+                }
+              />
+              <GlanceWidget
+                icon={<Icon icon="material-community:calendar-check" size={16} color={colors.primary} />}
+                label="PTO Left"
+                value="8.5"
+                unit="Days"
+                bottomContent={
+                  <Text className="mt-2" style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>Resets Jan 1</Text>
+                }
+              />
+              <GlanceWidget
+                icon={<Icon icon="material-community:party-popper" size={16} color={colors.tertiary} />}
+                label="Next Hol"
+                value="Thanksgiving"
+                iconColor={colors.tertiary}
+                bottomContent={
+                  <Text className="mt-2" style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>Nov 23</Text>
+                }
+              />
+            </ScrollView>
+          </View>
+
+          {/* Up Next */}
+          <View className="gap-2">
+            <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Up Next</Text>
+            <View
+              className="border rounded-xl p-4 flex-row items-center gap-4"
+              style={{ backgroundColor: colors.surfaceContainerLowest, borderColor: colors.outlineVariant }}
+            >
+              <View
+                className="rounded-lg p-2 items-center justify-center"
+                style={{ backgroundColor: colors.secondaryContainer, minWidth: 64 }}
+              >
+                <Text style={{ fontSize: 11, letterSpacing: 0.08, color: colors.onSecondaryContainer, fontWeight: '700' }}>OCT</Text>
+                <Text style={{ fontSize: 24, lineHeight: 32, color: colors.onSecondaryContainer, fontWeight: '600' }}>27</Text>
+              </View>
+              <View className="flex-1 gap-1">
+                <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Q3 Performance Review</Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon icon="material-community:clock-outline" size={14} color={colors.onSurfaceVariant} />
+                  <Text style={{ fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant }}>10:00 AM - 11:00 AM</Text>
+                </View>
+              </View>
+              <Pressable className="p-2 rounded-full active:opacity-70" hitSlop={8}>
+                <Icon icon="material-community:chevron-right" size={20} color={colors.primary} />
+              </Pressable>
+            </View>
+          </View>
+
+          
 
           {/* Quick Stats Grid */}
           <View className="gap-3">
@@ -149,7 +251,6 @@ export default function EmployeePortalDashboard() {
             <Text style={{ fontSize: 16, lineHeight: 24, color: colors.onSurface, fontWeight: '600' }}>Navigate</Text>
             <View className="gap-2 flex-row flex-wrap">
               {[
-                { label: 'Dashboard', route: '/dashboard' },
                 { label: 'Leave Mgmt', route: '/(tabs)/leave' },
                 { label: 'Apply Leave', route: '/leave-apply' },
                 { label: 'Submitted', route: '/leave-submitted' },

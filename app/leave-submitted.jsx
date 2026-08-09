@@ -236,6 +236,6 @@ export default function RequestSubmitted() {
 
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

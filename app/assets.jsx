@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, ScrollView, Pressable, TextInput } from 'react-native';
+import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
@@ -87,7 +87,7 @@ export default function AssetManagement() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* TopAppBar */}
       <TopAppBar
         title="Assets"
@@ -289,6 +289,6 @@ export default function AssetManagement() {
           <Icon icon="material-community:plus" size={24} color={colors.onPrimaryContainer} />
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

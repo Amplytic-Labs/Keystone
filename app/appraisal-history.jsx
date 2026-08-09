@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, ScrollView, Pressable, TextInput } from 'react-native';
+import { View, ScrollView, Pressable, TextInput,Text } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
@@ -50,7 +50,7 @@ export default function AppraisalHistory() {
   const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* TopAppBar */}
       <TopAppBar
         title="Appraisal History"
@@ -390,6 +390,6 @@ export default function AppraisalHistory() {
 
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { useTheme } from "../lib/theme-context";
-import { Button } from "@/components/ui/button";
+import { Button } from "heroui-native";
 import { Icon } from "@/components/ui/icon";
 import { View } from "react-native";
 
@@ -10,8 +10,8 @@ export function ThemeToggle({ className }) {
   return (
     <Button
       onPress={toggleTheme}
-      variant="outline"
-      size="icon"
+      variant="flat"
+      size="sm"
       className={className}
     >
       {isDark ? (

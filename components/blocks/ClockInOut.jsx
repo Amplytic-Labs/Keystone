@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Pressable } from 'react-native';
-import { Text } from '../ui/text';
+import { Text } from 'react-native';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Icon } from '@/components/ui/icon';

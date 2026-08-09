@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { TextField } from 'heroui-native';
+import { Switch } from 'heroui-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
@@ -313,8 +313,8 @@ export default function ApplyForLeave() {
                 </Text>
               </View>
               <Switch
-                checked={halfDay}
-                onCheckedChange={setHalfDay}
+                isSelected={halfDay}
+                onValueChange={setHalfDay}
               />
             </View>
 
@@ -326,7 +326,7 @@ export default function ApplyForLeave() {
               >
                 Reason
               </Text>
-              <Input
+              <TextField
                 multiline
                 numberOfLines={4}
                 placeholder="Enter reason for leave"

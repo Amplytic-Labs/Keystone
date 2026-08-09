@@ -1,117 +1,74 @@
 /**
- * Icon — Unified Iconify-style icon component
+ * Icon Component
  *
- * Uses @react-native-vector-icons scoped packages (modern Expo Go way).
- * Each icon pack loads its font dynamically at runtime via expo-font —
- * no native build or linking required.
- *
- * Usage:
- *   <Icon icon="material-community:home" size={24} color="#333" />
- *   <Icon icon="material:arrow-back" size={20} />
- *   <Icon icon="ion:notifications" size={20} />
- *   <Icon icon="feather:menu" />
- *   <Icon icon="fa:rocket" />
- *   <Icon icon="home" />  ← defaults to material-community
- *
- * Supported providers (colon-separated prefix):
- *   material            → MaterialIcons
- *   material-community  → MaterialDesignIcons  (DEFAULT)
- *   mdi                 → MaterialDesignIcons  (alias)
- *   fa                  → FontAwesome
- *   fa5                 → FontAwesome5
- *   fa6                 → FontAwesome6
- *   ion                 → Ionicons
- *   feather             → Feather
- *   ant                 → AntDesign
- *   entypo              → Entypo
- *   foundation          → Foundation
- *   evil                → EvilIcons
- *   oct                 → Octicons
- *   simple-line         → SimpleLineIcons
- *   fontisto            → Fontisto
+ * A wrapper component for displaying icons from various libraries.
+ * Supports:
+ * - Material Design (via @react-native-vector-icons)
+ * - Any other icon library
  *
  * Props:
- *   icon   — "provider:name" or just "name" (defaults to material-community)
- *   size   — icon size in px (default 24)
- *   color  — icon color string
- *   ...rest — passed to the underlying vector icon component
+ *   icon   - string, icon identifier in format "library:name"
+ *   size   - number, icon size
+ *   color  - string, icon color (default: 'currentColor')
+ *   className - string, additional Tailwind classes
  */
 
 import React from 'react';
-
-// ─── All icon families — @react-native-vector-icons scoped packages ───────
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import { FontAwesome6 } from '@react-native-vector-icons/fontawesome6';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { Feather } from '@react-native-vector-icons/feather';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Entypo } from '@react-native-vector-icons/entypo';
 import { Foundation } from '@react-native-vector-icons/foundation';
+import { Entypo } from '@react-native-vector-icons/entypo';
 import { EvilIcons } from '@react-native-vector-icons/evil-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { Octicons } from '@react-native-vector-icons/octicons';
 import { SimpleLineIcons } from '@react-native-vector-icons/simple-line-icons';
 import { Fontisto } from '@react-native-vector-icons/fontisto';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
 
-// ─── Provider registry ──────────────────────────────────────────────────────
-const PROVIDERS = {
-  'material':            MaterialIcons,
-  'material-community':  MaterialDesignIcons,
-  'mdi':                 MaterialDesignIcons,
-  'fa':                  FontAwesome,
-  'fa5':                 FontAwesome5,
-  'fa6':                 FontAwesome6,
-  'ion':                 Ionicons,
-  'ionicons':            Ionicons,
-  'feather':             Feather,
-  'ant':                 AntDesign,
-  'antdesign':           AntDesign,
-  'entypo':              Entypo,
-  'foundation':          Foundation,
-  'evil':                EvilIcons,
-  'oct':                 Octicons,
-  'octicon':             Octicons,
-  'simple-line':         SimpleLineIcons,
-  'fontisto':            Fontisto,
-};
+export function Icon({ icon, size = 20, color = 'currentColor', className = '' }) {
+  // Parse icon identifier in format "library:name"
+  const [library, iconName] = icon.split(':');
 
-const DEFAULT_PROVIDER = 'material-community';
+  // Get the icon component based on library
+  const IconComponent = getIconComponent(library);
 
-// ─── Parse "provider:name" string ───────────────────────────────────────────
-function parseIconString(iconStr) {
-  const colonIndex = iconStr.indexOf(':');
-  if (colonIndex === -1) {
-    return { provider: DEFAULT_PROVIDER, name: iconStr };
+  if (!IconComponent) {
+    console.warn(`Icon library "${library}" not supported`);
+    return null;
   }
-  return {
-    provider: iconStr.slice(0, colonIndex).toLowerCase(),
-    name: iconStr.slice(colonIndex + 1),
+
+  return (
+    <IconComponent
+      name={iconName}
+      size={size}
+      color={color}
+      className={className}
+    />
+  );
+}
+
+/**
+ * Get the appropriate icon component based on library name
+ */
+function getIconComponent(library) {
+  const iconLibraries = {
+    'material-community': MaterialDesignIcons,
+    'material-icons': MaterialIcons,
+    'ionicons': Ionicons,
+    'fontawesome5': FontAwesome5,
+    'fontawesome6': FontAwesome6,
+    'feather': Feather,
+    'foundation': Foundation,
+    'entypo': Entypo,
+    'evil-icons': EvilIcons,
+    'octicons': Octicons,
+    'simple-line-icons': SimpleLineIcons,
+    'fontisto': Fontisto,
+    'ant-design': AntDesign,
   };
+
+  return iconLibraries[library] || null;
 }
-
-// ─── Icon Component ─────────────────────────────────────────────────────────
-function Icon({ icon, size = 24, color, ...rest }) {
-  if (!icon) return null;
-
-  const { provider, name } = parseIconString(icon);
-  const ProviderComp = PROVIDERS[provider];
-
-  if (!ProviderComp) {
-    console.warn(
-      `[Icon] provider "${provider}" not found. Available: ${Object.keys(PROVIDERS).join(', ')}`
-    );
-    return (
-      <MaterialDesignIcons
-        name="help-circle-outline"
-        size={size}
-        color={color}
-      />
-    );
-  }
-
-  return <ProviderComp name={name} size={size} color={color} {...rest} />;
-}
-
-export { Icon };

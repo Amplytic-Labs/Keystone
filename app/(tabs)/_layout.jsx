@@ -43,6 +43,7 @@ function FloatingTabBar({ state, navigation }) {
         alignSelf: 'center',
         borderRadius: 20,
         overflow: 'hidden',
+        backgroundColor: colors.surfaceContainerHighest,
         // Shadow
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -56,16 +57,15 @@ function FloatingTabBar({ state, navigation }) {
           : colors.outlineVariant,
       }}
     >
-      {/* Blur background */}
-      <BlurView
-        intensity={isDark ? 40 : 60}
-        tint={isDark ? 'dark' : 'light'}
+      {/* Opacity background - theme compatible */}
+      <View
         style={{
           paddingVertical: 8,
           paddingHorizontal: 8,
           flexDirection: 'row',
           justifyContent: 'space-around',
           alignItems: 'center',
+          opacity: 0.85,
         }}
       >
         {TAB_ITEMS.map((tab) => {
@@ -127,7 +127,7 @@ function FloatingTabBar({ state, navigation }) {
             </Pressable>
           );
         })}
-      </BlurView>
+      </View>
     </View>
   );
 }
@@ -159,7 +159,6 @@ export default function TabLayout() {
       />
 
       {/* Hidden flat screens — navigable via router.push() but not in tab bar */}
-      <Tabs.Screen name="dashboard" options={{ href: null }} />
       <Tabs.Screen name="org-chart" options={{ href: null }} />
     </Tabs>
   );

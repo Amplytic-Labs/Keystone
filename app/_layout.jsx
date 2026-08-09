@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { PortalHost } from "@rn-primitives/portal";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { HeroUINativeProvider } from "heroui-native";
 import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
@@ -76,7 +77,9 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <ThemeAwareRoot />
+      <HeroUINativeProvider>
+        <ThemeAwareRoot />
+      </HeroUINativeProvider>
     </ThemeProvider>
   );
 }
