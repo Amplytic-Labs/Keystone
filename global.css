@@ -8,104 +8,101 @@
  * Precision HR — HeroUI Native Theme
  * Brand: Utilitarian, Disciplined, Trustworthy.
  * Palette: Action Blue + Soft Grays + Status-Driven accents.
- * Typography: Inter (loaded via Almarai for parity in the Expo app).
+ * Typography: Almarai (loaded in app/_layout.jsx).
+ *
+ * NOTE: All base color tokens (--background, --foreground, --accent, etc.)
+ * are defined as RAW hex/oklch values (not as hsl(var(...)) wrappers).
+ * This is critical because HeroUI's theme.css uses color-mix(in oklab, ...)
+ * to derive hover/soft/shade variants, and color-mix requires resolved
+ * color values — wrapping them in hsl() breaks the mix on Android JSC.
  */
 
 @theme {
   /* HeroUI / shadcn-style base variables */
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--danger-foreground);
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover: var(--overlay);
+  --color-popover-foreground: var(--overlay-foreground);
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card: var(--surface);
+  --color-card-foreground: var(--surface-foreground);
 
-  /* HeroUI Native semantic tokens */
-  --color-surface: hsl(var(--surface));
-  --color-surface-foreground: hsl(var(--surface-foreground));
-  --color-surface-secondary: hsl(var(--surface-secondary));
-  --color-surface-secondary-foreground: hsl(var(--surface-secondary-foreground));
-  --color-surface-tertiary: hsl(var(--surface-tertiary));
-  --color-surface-tertiary-foreground: hsl(var(--surface-tertiary-foreground));
-  --color-overlay: hsl(var(--overlay));
-  --color-overlay-foreground: hsl(var(--overlay-foreground));
-  --color-default: hsl(var(--default));
-  --color-default-foreground: hsl(var(--default-foreground));
+  /* Material-style surface containers (used heavily by HRMS blocks).
+     These are aliased to HeroUI's surface-* tokens so dark/light both
+     stay in sync. */
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--surface-foreground);
+  --color-on-surface-variant: var(--surface-secondary-foreground);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-surface-tint: var(--accent);
+  --color-surface-variant: var(--surface-tertiary);
+  --color-surface-border: var(--border);
 
-  /* Material-style surface containers (used heavily by HRMS blocks) */
-  --color-surface-dim: hsl(var(--surface-dim));
-  --color-surface-bright: hsl(var(--surface-bright));
-  --color-surface-container-lowest: hsl(var(--surface-container-lowest));
-  --color-surface-container-low: hsl(var(--surface-container-low));
-  --color-surface-container: hsl(var(--surface-container));
-  --color-surface-container-high: hsl(var(--surface-container-high));
-  --color-surface-container-highest: hsl(var(--surface-container-highest));
-  --color-on-surface: hsl(var(--on-surface));
-  --color-on-surface-variant: hsl(var(--on-surface-variant));
-  --color-inverse-surface: hsl(var(--inverse-surface));
-  --color-inverse-on-surface: hsl(var(--inverse-on-surface));
-  --color-surface-tint: hsl(var(--surface-tint));
-  --color-surface-variant: hsl(var(--surface-variant));
-  --color-surface-border: hsl(var(--surface-border));
+  --color-primary-container: var(--accent);
+  --color-on-primary-container: var(--accent-foreground);
+  --color-primary-fixed: var(--accent);
+  --color-primary-fixed-dim: var(--accent);
+  --color-on-primary-fixed: var(--accent-foreground);
+  --color-on-primary-fixed-variant: var(--accent-foreground);
 
-  /* Containers */
-  --color-primary-container: hsl(var(--primary-container));
-  --color-on-primary-container: hsl(var(--on-primary-container));
-  --color-primary-fixed: hsl(var(--primary-fixed));
-  --color-primary-fixed-dim: hsl(var(--primary-fixed-dim));
-  --color-on-primary-fixed: hsl(var(--on-primary-fixed));
-  --color-on-primary-fixed-variant: hsl(var(--on-primary-fixed-variant));
+  --color-secondary-container: var(--secondary);
+  --color-on-secondary-container: var(--secondary-foreground);
+  --color-secondary-fixed: var(--secondary);
+  --color-secondary-fixed-dim: var(--secondary);
+  --color-on-secondary-fixed: var(--secondary-foreground);
+  --color-on-secondary-fixed-variant: var(--secondary-foreground);
 
-  --color-secondary-container: hsl(var(--secondary-container));
-  --color-on-secondary-container: hsl(var(--on-secondary-container));
-  --color-secondary-fixed: hsl(var(--secondary-fixed));
-  --color-secondary-fixed-dim: hsl(var(--secondary-fixed-dim));
-  --color-on-secondary-fixed: hsl(var(--on-secondary-fixed));
-  --color-on-secondary-fixed-variant: hsl(var(--on-secondary-fixed-variant));
+  --color-tertiary: var(--warning);
+  --color-tertiary-container: var(--warning);
+  --color-on-tertiary: var(--warning-foreground);
+  --color-on-tertiary-container: var(--warning-foreground);
+  --color-tertiary-fixed: var(--warning);
+  --color-tertiary-fixed-dim: var(--warning);
+  --color-on-tertiary-fixed: var(--warning-foreground);
+  --color-on-tertiary-fixed-variant: var(--warning-foreground);
 
-  --color-tertiary: hsl(var(--tertiary));
-  --color-tertiary-container: hsl(var(--tertiary-container));
-  --color-on-tertiary: hsl(var(--on-tertiary));
-  --color-on-tertiary-container: hsl(var(--on-tertiary-container));
-  --color-tertiary-fixed: hsl(var(--tertiary-fixed));
-  --color-tertiary-fixed-dim: hsl(var(--tertiary-fixed-dim));
-  --color-on-tertiary-fixed: hsl(var(--on-tertiary-fixed));
-  --color-on-tertiary-fixed-variant: hsl(var(--on-tertiary-fixed-variant));
+  --color-error: var(--danger);
+  --color-error-container: var(--danger);
+  --color-on-error: var(--danger-foreground);
+  --color-on-error-container: var(--danger-foreground);
 
-  --color-error-container: hsl(var(--error-container));
-  --color-on-error-container: hsl(var(--on-error-container));
+  --color-outline: var(--border);
+  --color-outline-variant: var(--separator);
+  --color-inverse-primary: var(--accent);
 
-  --color-outline: hsl(var(--outline));
-  --color-outline-variant: hsl(var(--outline-variant));
-  --color-inverse-primary: hsl(var(--inverse-primary));
+  /* Status tokens — used by HRMS for success/danger/info badges */
+  --color-status-success: var(--success);
+  --color-status-warning: var(--warning);
+  --color-status-danger: var(--danger);
+  --color-status-info: var(--accent);
 
-  /* Status tokens */
-  --color-status-success: hsl(var(--status-success));
-  --color-status-warning: hsl(var(--status-warning));
-  --color-status-danger: hsl(var(--status-danger));
-  --color-status-info: hsl(var(--status-info));
-
-  /* Typography (mapped to Almarai for parity with existing app) */
+  /* Typography (Almarai loaded in app/_layout.jsx) */
   --font-sans: 'Almarai-Regular', sans-serif;
   --font-regular: 'Almarai-Regular', sans-serif;
   --font-medium: 'Almarai-Regular', sans-serif;
@@ -129,196 +126,141 @@
 @layer theme {
   :root {
     @variant light {
-      /* HeroUI base */
-      --background: 215 25% 98%;
-      --foreground: 215 35% 12%;
-      --card: 0 0% 100%;
-      --card-foreground: 215 35% 12%;
-      --popover: 0 0% 100%;
-      --popover-foreground: 215 35% 12%;
+      /* ─── Base ────────────────────────────────────────────────────────── */
+      --background: #f7f9fb;
+      --foreground: #0f172a;
 
-      /* Accent — Action Blue */
-      --accent: 220 84% 40%;
-      --accent-foreground: 220 100% 98%;
+      /* ─── Surface (HeroUI semantic) ──────────────────────────────────── */
+      --surface: #ffffff;
+      --surface-foreground: #0f172a;
+      --surface-secondary: #f2f4f6;
+      --surface-secondary-foreground: #0f172a;
+      --surface-tertiary: #eceef0;
+      --surface-tertiary-foreground: #0f172a;
 
-      --primary: 220 84% 40%;
-      --primary-foreground: 220 100% 98%;
-      --primary-container: 220 84% 50%;
-      --on-primary-container: 220 100% 98%;
+      /* ─── Overlay (dialogs/popovers/menus) ───────────────────────────── */
+      --overlay: #ffffff;
+      --overlay-foreground: #0f172a;
+      --backdrop: rgba(0, 0, 0, 0.32);
 
-      --secondary: 215 20% 92%;
-      --secondary-foreground: 215 30% 25%;
-      --secondary-container: 215 60% 90%;
-      --on-secondary-container: 215 30% 30%;
+      /* ─── Muted (used for inactive icons, placeholder text) ─────────── */
+      --muted: #64748b;
+      --muted-foreground: #475569;
 
-      --muted: 215 15% 94%;
-      --muted-foreground: 215 12% 45%;
+      /* ─── Default (neutral chips, secondary buttons) ─────────────────── */
+      --default: #e6e8ea;
+      --default-foreground: #0f172a;
 
-      --destructive: 0 84% 60%;
-      --destructive-foreground: 0 0% 98%;
+      /* ─── Accent — Action Blue (Precision HR brand) ──────────────────── */
+      --accent: #004ac6;
+      --accent-foreground: #ffffff;
 
-      --border: 215 25% 90%;
-      --input: 215 25% 90%;
-      --ring: 220 84% 40%;
+      /* ─── Status ─────────────────────────────────────────────────────── */
+      --success: #10b981;
+      --success-foreground: #ffffff;
+      --warning: #f59e0b;
+      --warning-foreground: #1f2937;
+      --danger: #ef4444;
+      --danger-foreground: #ffffff;
 
-      /* HeroUI semantic */
-      --surface: 215 25% 98%;
-      --surface-foreground: 215 35% 12%;
-      --surface-secondary: 215 20% 95%;
-      --surface-secondary-foreground: 215 35% 12%;
-      --surface-tertiary: 215 18% 92%;
-      --surface-tertiary-foreground: 215 35% 12%;
-      --overlay: 0 0% 100%;
-      --overlay-foreground: 215 35% 12%;
-      --default: 215 20% 94%;
-      --default-foreground: 215 35% 12%;
+      /* ─── Component ──────────────────────────────────────────────────── */
+      --segment: #eceef0;
+      --segment-foreground: #0f172a;
 
-      /* Material surface containers */
-      --surface-dim: 215 18% 86%;
-      --surface-bright: 215 25% 98%;
-      --surface-container-lowest: 0 0% 100%;
-      --surface-container-low: 215 20% 95%;
-      --surface-container: 215 18% 92%;
-      --surface-container-high: 215 16% 89%;
-      --surface-container-highest: 215 14% 86%;
-      --on-surface: 215 35% 12%;
-      --on-surface-variant: 220 14% 30%;
-      --inverse-surface: 215 25% 18%;
-      --inverse-on-surface: 215 25% 96%;
-      --surface-tint: 220 90% 48%;
-      --surface-variant: 220 14% 88%;
-      --surface-border: 215 30% 90%;
+      /* ─── Misc ───────────────────────────────────────────────────────── */
+      --border: #e2e8f0;
+      --separator: #cbd5e1;
+      --focus: #004ac6;
+      --link: #004ac6;
 
-      /* Primary fixed */
-      --primary-fixed: 220 100% 92%;
-      --primary-fixed-dim: 220 80% 78%;
-      --on-primary-fixed: 220 100% 8%;
-      --on-primary-fixed-variant: 220 90% 28%;
+      /* ─── Secondary (legacy — kept for back-compat with HRMS blocks) ── */
+      --secondary: #e6e8ea;
+      --secondary-foreground: #0f172a;
 
-      --secondary-fixed: 215 60% 90%;
-      --secondary-fixed-dim: 215 30% 80%;
-      --on-secondary-fixed: 215 60% 12%;
-      --on-secondary-fixed-variant: 215 30% 28%;
+      /* ─── Material surface containers ────────────────────────────────── */
+      --surface-dim: #d8dadc;
+      --surface-bright: #f7f9fb;
+      --surface-container-lowest: #ffffff;
+      --surface-container-low: #f2f4f6;
+      --surface-container: #eceef0;
+      --surface-container-high: #e6e8ea;
+      --surface-container-highest: #e0e3e5;
+      --inverse-surface: #1e293b;
+      --inverse-on-surface: #f1f5f9;
 
-      --tertiary: 22 90% 35%;
-      --tertiary-container: 22 90% 45%;
-      --on-tertiary: 22 100% 98%;
-      --on-tertiary-container: 22 100% 96%;
-      --tertiary-fixed: 22 100% 85%;
-      --tertiary-fixed-dim: 22 100% 70%;
-      --on-tertiary-fixed: 22 100% 12%;
-      --on-tertiary-fixed-variant: 22 90% 28%;
-
-      --error: 0 70% 50%;
-      --error-container: 0 80% 90%;
-      --on-error-container: 0 90% 18%;
-
-      --outline: 220 12% 45%;
-      --outline-variant: 220 18% 78%;
-      --inverse-primary: 220 80% 78%;
-
-      /* Status colors */
-      --status-success: 160 84% 39%;
-      --status-warning: 38 92% 50%;
-      --status-danger: 0 84% 60%;
-      --status-info: 217 91% 60%;
+      /* ─── Input/ring ─────────────────────────────────────────────────── */
+      --input: #e2e8f0;
+      --ring: #004ac6;
 
       --radius: 0.5rem;
     }
 
     @variant dark {
-      /* HeroUI base — deep twilight navy */
-      --background: 215 35% 7%;
-      --foreground: 215 30% 95%;
-      --card: 215 30% 10%;
-      --card-foreground: 215 30% 95%;
-      --popover: 215 30% 10%;
-      --popover-foreground: 215 30% 95%;
+      /* ─── Base — deep twilight navy ──────────────────────────────────── */
+      --background: #0f1419;
+      --foreground: #e2e8f0;
 
-      /* Accent — bright azure glow */
-      --accent: 220 85% 65%;
-      --accent-foreground: 220 100% 8%;
+      /* ─── Surface ────────────────────────────────────────────────────── */
+      --surface: #161b22;
+      --surface-foreground: #e2e8f0;
+      --surface-secondary: #1c2230;
+      --surface-secondary-foreground: #e2e8f0;
+      --surface-tertiary: #232a3a;
+      --surface-tertiary-foreground: #e2e8f0;
 
-      --primary: 220 85% 65%;
-      --primary-foreground: 220 100% 8%;
-      --primary-container: 220 80% 45%;
-      --on-primary-container: 220 100% 92%;
+      /* ─── Overlay ────────────────────────────────────────────────────── */
+      --overlay: #1c2230;
+      --overlay-foreground: #e2e8f0;
+      --backdrop: rgba(0, 0, 0, 0.6);
 
-      --secondary: 215 25% 16%;
-      --secondary-foreground: 215 25% 88%;
-      --secondary-container: 215 25% 22%;
-      --on-secondary-container: 215 30% 88%;
+      /* ─── Muted ──────────────────────────────────────────────────────── */
+      --muted: #94a3b8;
+      --muted-foreground: #cbd5e1;
 
-      --muted: 215 25% 14%;
-      --muted-foreground: 215 18% 65%;
+      /* ─── Default ────────────────────────────────────────────────────── */
+      --default: #232a3a;
+      --default-foreground: #e2e8f0;
 
-      --destructive: 0 70% 55%;
-      --destructive-foreground: 0 0% 98%;
+      /* ─── Accent — bright azure glow on dark ─────────────────────────── */
+      --accent: #3b82f6;
+      --accent-foreground: #ffffff;
 
-      --border: 215 25% 18%;
-      --input: 215 25% 18%;
-      --ring: 220 85% 65%;
+      /* ─── Status (brighter on dark) ──────────────────────────────────── */
+      --success: #34d399;
+      --success-foreground: #052e1d;
+      --warning: #fbbf24;
+      --warning-foreground: #1f2937;
+      --danger: #f87171;
+      --danger-foreground: #2a0a0a;
 
-      /* HeroUI semantic */
-      --surface: 215 30% 10%;
-      --surface-foreground: 215 30% 95%;
-      --surface-secondary: 215 28% 14%;
-      --surface-secondary-foreground: 215 30% 95%;
-      --surface-tertiary: 215 26% 18%;
-      --surface-tertiary-foreground: 215 30% 95%;
-      --overlay: 215 30% 12%;
-      --overlay-foreground: 215 30% 95%;
-      --default: 215 25% 18%;
-      --default-foreground: 215 30% 95%;
+      /* ─── Component ──────────────────────────────────────────────────── */
+      --segment: #232a3a;
+      --segment-foreground: #e2e8f0;
 
-      /* Material surface containers */
-      --surface-dim: 215 35% 5%;
-      --surface-bright: 215 30% 14%;
-      --surface-container-lowest: 215 40% 4%;
-      --surface-container-low: 215 32% 9%;
-      --surface-container: 215 30% 12%;
-      --surface-container-high: 215 28% 17%;
-      --surface-container-highest: 215 26% 22%;
-      --on-surface: 215 30% 93%;
-      --on-surface-variant: 215 18% 70%;
-      --inverse-surface: 215 25% 96%;
-      --inverse-on-surface: 215 35% 12%;
-      --surface-tint: 220 80% 78%;
-      --surface-variant: 215 26% 22%;
-      --surface-border: 215 28% 18%;
+      /* ─── Misc ───────────────────────────────────────────────────────── */
+      --border: #2a3142;
+      --separator: #3a4255;
+      --focus: #3b82f6;
+      --link: #60a5fa;
 
-      --primary-fixed: 220 100% 92%;
-      --primary-fixed-dim: 220 80% 78%;
-      --on-primary-fixed: 220 100% 8%;
-      --on-primary-fixed-variant: 220 90% 28%;
+      /* ─── Secondary ──────────────────────────────────────────────────── */
+      --secondary: #232a3a;
+      --secondary-foreground: #e2e8f0;
 
-      --secondary-fixed: 215 60% 90%;
-      --secondary-fixed-dim: 215 30% 80%;
-      --on-secondary-fixed: 215 60% 12%;
-      --on-secondary-fixed-variant: 215 30% 28%;
+      /* ─── Material surface containers ────────────────────────────────── */
+      --surface-dim: #0a0e13;
+      --surface-bright: #1c2230;
+      --surface-container-lowest: #0a0e13;
+      --surface-container-low: #161b22;
+      --surface-container: #1c2230;
+      --surface-container-high: #232a3a;
+      --surface-container-highest: #2a3142;
+      --inverse-surface: #e2e8f0;
+      --inverse-on-surface: #161b22;
 
-      --tertiary: 22 90% 60%;
-      --tertiary-container: 22 80% 40%;
-      --on-tertiary: 22 100% 96%;
-      --on-tertiary-container: 22 100% 92%;
-      --tertiary-fixed: 22 100% 85%;
-      --tertiary-fixed-dim: 22 100% 70%;
-      --on-tertiary-fixed: 22 100% 12%;
-      --on-tertiary-fixed-variant: 22 90% 28%;
-
-      --error: 0 70% 60%;
-      --error-container: 0 80% 25%;
-      --on-error-container: 0 90% 88%;
-
-      --outline: 215 18% 55%;
-      --outline-variant: 215 22% 28%;
-      --inverse-primary: 220 84% 40%;
-
-      /* Status colors (brighter on dark) */
-      --status-success: 160 70% 55%;
-      --status-warning: 38 92% 58%;
-      --status-danger: 0 80% 65%;
-      --status-info: 217 91% 68%;
+      /* ─── Input/ring ─────────────────────────────────────────────────── */
+      --input: #2a3142;
+      --ring: #3b82f6;
 
       --radius: 0.5rem;
     }
