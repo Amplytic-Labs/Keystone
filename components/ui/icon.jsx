@@ -11,6 +11,9 @@
  *   size   - number, icon size
  *   color  - string, icon color (default: 'currentColor')
  *   className - string, additional Tailwind classes
+ *   brand  - boolean, FontAwesome5/6 only — selects the BRAND icon set
+ *            (required for company logos like google / microsoft / apple /
+ *            github / twitter, which do NOT exist in the 'regular' set).
  */
 
 import React from 'react';
@@ -28,7 +31,7 @@ import { SimpleLineIcons } from '@react-native-vector-icons/simple-line-icons';
 import { Fontisto } from '@react-native-vector-icons/fontisto';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 
-export function Icon({ icon, size = 20, color = 'currentColor', className = '' }) {
+export function Icon({ icon, size = 20, color = 'currentColor', className = '', brand = false }) {
   // Parse icon identifier in format "library:name"
   const [library, iconName] = icon.split(':');
 
@@ -40,12 +43,21 @@ export function Icon({ icon, size = 20, color = 'currentColor', className = '' }
     return null;
   }
 
+  // FontAwesome5/6 ship brand icons (google / microsoft / apple / github / etc.)
+  // in a separate glyph set. They render as "noSuchGlyph" warnings unless the
+  // `brand` prop is set — this is exactly what was happening on the SSO row.
+  const librarySpecificProps = {};
+  if (brand && (library === 'fontawesome5' || library === 'fontawesome6')) {
+    librarySpecificProps.brand = true;
+  }
+
   return (
     <IconComponent
       name={iconName}
       size={size}
       color={color}
       className={className}
+      {...librarySpecificProps}
     />
   );
 }

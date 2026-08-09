@@ -1,12 +1,11 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { StyleSheet, View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Uniwind, useUniwind } from 'uniwind';
+import { Uniwind, useUniwind, withUniwind } from 'uniwind';
 import {
-  Avatar,
   Button,
   Checkbox,
   Chip,
@@ -18,26 +17,34 @@ import {
   Separator,
   Spinner,
   TextField,
+  useThemeColor,
 } from 'heroui-native';
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
-import { Icon } from '@/components/ui/icon';
 
 /**
  * Register screen — visual sibling of Login.
  *
- * Same blurred-premium-background language, same frosted-glass form card.
- * Fields: full name, work email, employee ID, password, invite code.
- * Includes password strength meter and terms-of-service agreement checkbox
- * (both HeroUI components used directly).
+ * Same blurred-premium-background language, same frosted-glass form card,
+ * same GREEN brand color discipline (button gradient, Chip, links), same
+ * HeroUI theme tokens via className for all text/surface colors.
+ *
+ * Fields: full name, work email, employee ID, password (with strength meter),
+ * invite code (optional), terms-of-service agreement checkbox.
  */
+const StyledFeather = withUniwind(Feather);
+
+// Brand gradient — emerald family, same as login.
+const BRAND_GRADIENT = ['#10b981', '#047857'];
+
 export default function RegisterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useUniwind();
   const prevTheme = useRef(theme);
 
-  // Force dark theme while on auth screens — matches login.
   useFocusEffect(
     useCallback(() => {
       prevTheme.current = theme;
@@ -46,6 +53,9 @@ export default function RegisterScreen() {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   );
+
+  const mutedFg = useThemeColor('muted-foreground');
+  const accent = useThemeColor('accent');
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -101,377 +111,378 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={styles.root}>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <AuthBackground />
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-        keyboardVerticalOffset={insets.top}
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: insets.bottom + 24 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          contentContainerStyle={[
-            styles.scroll,
-            { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* ── Brand mark + tagline ─────────────────────────────────────────── */}
-          <Animated.View entering={FadeIn.duration(900)} style={styles.brand}>
-            <Pressable
-              onPress={() => router.back()}
-              hitSlop={16}
-              style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.6 : 1 }]}
-            >
-              <Icon icon="feather:chevron-left" size={26} color="#f9fafb" />
-            </Pressable>
+        {/* ── Brand mark + tagline ─────────────────────────────────────────── */}
+        <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
+          {/* Register IS pushed from login, so router.back() is safe here
+              (unlike on login which is the auth stack root). */}
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={16}
+            className="absolute top-0 left-0 p-2 rounded-full"
+            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+          >
+            <StyledFeather name="chevron-left" size={26} className="text-default-foreground" />
+          </Pressable>
 
-            <View style={styles.logoRow}>
-              <View style={styles.logoMark}>
-                <LinearGradient
-                  colors={['#3b82f6', '#1d4ed8']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={StyleSheet.absoluteFill}
+          <View className="flex-row items-center gap-2.5">
+            <View style={styles.logoMark}>
+              <LinearGradient
+                colors={BRAND_GRADIENT}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <StyledFeather name="shield" size={20} className="text-white" />
+            </View>
+            <Animated.Text
+              className="text-xl font-bold text-default-foreground"
+              style={{ letterSpacing: -0.3 }}
+            >
+              Loomis HRMS
+            </Animated.Text>
+          </View>
+
+          <Chip
+            size="sm"
+            className="self-center mt-3 bg-accent-soft border border-accent/30"
+          >
+            <Chip.Label className="text-accent uppercase font-semibold tracking-widest text-[10px]">
+              New Account · Setup
+            </Chip.Label>
+          </Chip>
+        </Animated.View>
+
+        {/* ── Headline ─────────────────────────────────────────────────────── */}
+        <Animated.View
+          entering={FadeInUp.duration(700).delay(150)}
+          className="items-center mb-6 gap-2"
+        >
+          <Animated.Text className="text-3xl font-bold text-default-foreground text-center" style={{ letterSpacing: -0.5 }}>
+            Create your account.
+          </Animated.Text>
+          <Animated.Text className="text-sm text-muted-foreground text-center" style={{ maxWidth: 300 }}>
+            Join your team on Loomis HRMS — set up your workspace in under a minute.
+          </Animated.Text>
+        </Animated.View>
+
+        {/* ── Frosted glass form card ──────────────────────────────────────── */}
+        <Animated.View
+          entering={FadeInDown.duration(700).delay(350).springify().damping(18)}
+          className="mb-6"
+        >
+          <FrostedCard style={styles.card}>
+            {/* Full name */}
+            <View className="mb-4">
+              <TextField isInvalid={!!errors.fullName}>
+                <Label>
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Full Name
+                  </Label.Text>
+                </Label>
+                <Input
+                  placeholder="Alex Chen"
+                  placeholderTextColor={mutedFg}
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  value={fullName}
+                  onChangeText={(v) => {
+                    setFullName(v);
+                    if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
+                  }}
+                  className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
                 />
-                <Icon icon="material-community:shield-check-outline" size={22} color="#ffffff" />
-              </View>
-              <Text style={styles.logoText}>Loomis HRMS</Text>
+                {errors.fullName ? (
+                  <FieldError className="text-xs mt-1.5">{errors.fullName}</FieldError>
+                ) : (
+                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                    As it appears on your company ID.
+                  </Description>
+                )}
+              </TextField>
             </View>
 
-            <Chip size="sm" className="self-center mt-3 bg-emerald-500/20 border border-emerald-400/30">
-              <Chip.Label className="text-emerald-200 uppercase font-semibold tracking-widest text-[10px]">
-                New Account · Setup
-              </Chip.Label>
-            </Chip>
-          </Animated.View>
+            {/* Email */}
+            <View className="mb-4">
+              <TextField isInvalid={!!errors.email}>
+                <Label>
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Work Email
+                  </Label.Text>
+                </Label>
+                <Input
+                  placeholder="you@company.com"
+                  placeholderTextColor={mutedFg}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={email}
+                  onChangeText={(v) => {
+                    setEmail(v);
+                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
+                  }}
+                  className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                  inputMode="email"
+                />
+                {errors.email ? (
+                  <FieldError className="text-xs mt-1.5">{errors.email}</FieldError>
+                ) : null}
+              </TextField>
+            </View>
 
-          {/* ── Headline ─────────────────────────────────────────────────────── */}
-          <Animated.View
-            entering={FadeInUp.duration(700).delay(150)}
-            style={styles.headlineWrap}
-          >
-            <Text style={styles.headline}>Create your account.</Text>
-            <Text style={styles.subheadline}>
-              Join your team on Loomis HRMS — set up your workspace in under a minute.
-            </Text>
-          </Animated.View>
-
-          {/* ── Frosted glass form card ──────────────────────────────────────── */}
-          <Animated.View
-            entering={FadeInDown.duration(700).delay(350).springify().damping(18)}
-            style={styles.cardWrap}
-          >
-            <FrostedCard style={styles.card}>
-              {/* Full name */}
-              <View style={styles.fieldGap}>
-                <TextField isInvalid={!!errors.fullName}>
+            {/* Employee ID + Invite code (two-up) */}
+            <View className="flex-row gap-3 mb-4">
+              <View className="flex-1">
+                <TextField isInvalid={!!errors.employeeId}>
                   <Label>
-                    <Label.Text style={styles.labelText}>Full Name</Label.Text>
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Employee ID
+                    </Label.Text>
                   </Label>
                   <Input
-                    placeholder="Alex Chen"
-                    placeholderTextColor="rgba(226,232,240,0.45)"
-                    autoCapitalize="words"
+                    placeholder="EMP-1024"
+                    placeholderTextColor={mutedFg}
+                    autoCapitalize="characters"
                     autoCorrect={false}
-                    value={fullName}
+                    value={employeeId}
                     onChangeText={(v) => {
-                      setFullName(v);
-                      if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
+                      setEmployeeId(v);
+                      if (errors.employeeId) setErrors((p) => ({ ...p, employeeId: undefined }));
                     }}
-                    style={styles.input}
+                    className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
                   />
-                  {errors.fullName ? (
-                    <FieldError style={styles.errorText}>{errors.fullName}</FieldError>
-                  ) : (
-                    <Description style={styles.descriptionText}>
-                      As it appears on your company ID.
-                    </Description>
-                  )}
+                  {errors.employeeId ? (
+                    <FieldError className="text-xs mt-1.5">{errors.employeeId}</FieldError>
+                  ) : null}
                 </TextField>
               </View>
-
-              {/* Email */}
-              <View style={styles.fieldGap}>
-                <TextField isInvalid={!!errors.email}>
+              <View className="flex-1">
+                <TextField>
                   <Label>
-                    <Label.Text style={styles.labelText}>Work Email</Label.Text>
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Invite Code
+                    </Label.Text>
                   </Label>
                   <Input
-                    placeholder="you@company.com"
-                    placeholderTextColor="rgba(226,232,240,0.45)"
-                    keyboardType="email-address"
+                    placeholder="LOOMIS-XXXX"
+                    placeholderTextColor={mutedFg}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    value={inviteCode}
+                    onChangeText={setInviteCode}
+                    className="h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                  />
+                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                    Optional · from your HR
+                  </Description>
+                </TextField>
+              </View>
+            </View>
+
+            {/* Password + strength meter */}
+            <View className="mb-4">
+              <TextField isInvalid={!!errors.password}>
+                <Label>
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Password
+                  </Label.Text>
+                </Label>
+                <View className="flex-row items-center relative">
+                  <Input
+                    placeholder="At least 6 characters"
+                    placeholderTextColor={mutedFg}
+                    secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    value={email}
+                    value={password}
                     onChangeText={(v) => {
-                      setEmail(v);
-                      if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
+                      setPassword(v);
+                      if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
                     }}
-                    style={styles.input}
-                    inputMode="email"
+                    className="flex-1 h-12 rounded-xl bg-surface/60 border border-border/60 text-default-foreground px-3.5"
+                    style={{ paddingRight: 44 }}
                   />
-                  {errors.email ? (
-                    <FieldError style={styles.errorText}>{errors.email}</FieldError>
-                  ) : null}
-                </TextField>
-              </View>
-
-              {/* Employee ID + Invite code (two-up) */}
-              <View style={styles.rowGap}>
-                <View style={{ flex: 1 }}>
-                  <TextField isInvalid={!!errors.employeeId}>
-                    <Label>
-                      <Label.Text style={styles.labelText}>Employee ID</Label.Text>
-                    </Label>
-                    <Input
-                      placeholder="EMP-1024"
-                      placeholderTextColor="rgba(226,232,240,0.45)"
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                      value={employeeId}
-                      onChangeText={(v) => {
-                        setEmployeeId(v);
-                        if (errors.employeeId) setErrors((p) => ({ ...p, employeeId: undefined }));
-                      }}
-                      style={styles.input}
+                  <Pressable
+                    onPress={() => setShowPassword((s) => !s)}
+                    hitSlop={10}
+                    className="absolute right-2.5 top-0 bottom-0 justify-center px-2"
+                  >
+                    <StyledFeather
+                      name={showPassword ? 'eye-off' : 'eye'}
+                      size={18}
+                      className="text-muted-foreground"
                     />
-                    {errors.employeeId ? (
-                      <FieldError style={styles.errorText}>{errors.employeeId}</FieldError>
-                    ) : null}
-                  </TextField>
+                  </Pressable>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <TextField>
-                    <Label>
-                      <Label.Text style={styles.labelText}>Invite Code</Label.Text>
-                    </Label>
-                    <Input
-                      placeholder="LOOMIS-XXXX"
-                      placeholderTextColor="rgba(226,232,240,0.45)"
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                      value={inviteCode}
-                      onChangeText={setInviteCode}
-                      style={styles.input}
-                    />
-                    <Description style={styles.descriptionText}>
-                      Optional · from your HR
-                    </Description>
-                  </TextField>
-                </View>
-              </View>
 
-              {/* Password + strength meter */}
-              <View style={styles.fieldGap}>
-                <TextField isInvalid={!!errors.password}>
-                  <Label>
-                    <Label.Text style={styles.labelText}>Password</Label.Text>
-                  </Label>
-                  <View style={styles.inputRow}>
-                    <Input
-                      placeholder="At least 6 characters"
-                      placeholderTextColor="rgba(226,232,240,0.45)"
-                      secureTextEntry={!showPassword}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      value={password}
-                      onChangeText={(v) => {
-                        setPassword(v);
-                        if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
-                      }}
-                      style={[styles.input, { flex: 1, paddingRight: 44 }]}
-                    />
-                    <Pressable
-                      onPress={() => setShowPassword((s) => !s)}
-                      hitSlop={10}
-                      style={styles.eyeBtn}
-                    >
-                      <Icon
-                        icon={showPassword ? 'feather:eye-off' : 'feather:eye'}
-                        size={18}
-                        color="rgba(226,232,240,0.7)"
-                      />
-                    </Pressable>
-                  </View>
-
-                  {/* Strength meter — 5 segments */}
-                  {password.length > 0 && (
-                    <View style={styles.strengthWrap}>
-                      <View style={styles.strengthBars}>
-                        {[0, 1, 2, 3, 4].map((i) => (
-                          <View
-                            key={i}
-                            style={[
-                              styles.strengthBar,
-                              {
-                                backgroundColor:
-                                  i < strength.score ? strength.color : 'rgba(226,232,240,0.12)',
-                              },
-                            ]}
-                          />
-                        ))}
-                      </View>
-                      <Text style={[styles.strengthLabel, { color: strength.color }]}>
-                        {strength.label}
-                      </Text>
+                {/* Strength meter — 5 segments */}
+                {password.length > 0 && (
+                  <View className="flex-row items-center gap-2.5 mt-2">
+                    <View className="flex-1 flex-row gap-1">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <View
+                          key={i}
+                          className="flex-1 h-1 rounded-full"
+                          style={{
+                            backgroundColor:
+                              i < strength.score ? strength.color : 'rgba(226,232,240,0.12)',
+                          }}
+                        />
+                      ))}
                     </View>
-                  )}
-
-                  {errors.password ? (
-                    <FieldError style={styles.errorText}>{errors.password}</FieldError>
-                  ) : null}
-                </TextField>
-              </View>
-
-              {/* Terms checkbox */}
-              <View style={styles.termsRow}>
-                <Checkbox
-                  isSelected={agreeToTerms}
-                  onSelectedChange={setAgreeToTerms}
-                />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.termsText}>
-                    I agree to the{' '}
-                    <Text style={styles.termsLink}>Terms of Service</Text>
-                    {' '}and{' '}
-                    <Text style={styles.termsLink}>Privacy Policy</Text>.
-                  </Text>
-                  {errors.terms ? (
-                    <Text style={styles.errorText}>{errors.terms}</Text>
-                  ) : null}
-                </View>
-              </View>
-
-              {/* Primary register button */}
-              <Button
-                size="lg"
-                feedbackVariant="scale"
-                isDisabled={isSubmitting}
-                onPress={handleRegister}
-                style={styles.submitBtn}
-              >
-                <LinearGradient
-                  colors={['#3b82f6', '#1d4ed8']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                />
-                <PressableFeedback.Ripple
-                  animation={{
-                    backgroundColor: { value: 'white' },
-                    opacity: { value: [0, 0.4, 0] },
-                  }}
-                />
-                {isSubmitting ? (
-                  <>
-                    <Spinner color="white" size="sm" />
-                    <Button.Label style={styles.submitLabel}>Creating account…</Button.Label>
-                  </>
-                ) : (
-                  <>
-                    <Button.Label style={styles.submitLabel}>Create account</Button.Label>
-                    <Icon icon="feather:arrow-right" size={18} color="#ffffff" />
-                  </>
+                    <Animated.Text
+                      className="text-[11px] font-bold uppercase tracking-wide"
+                      style={{ color: strength.color }}
+                    >
+                      {strength.label}
+                    </Animated.Text>
+                  </View>
                 )}
-              </Button>
-            </FrostedCard>
-          </Animated.View>
 
-          {/* ── SSO divider ──────────────────────────────────────────────────── */}
-          <Animated.View entering={FadeInDown.duration(600).delay(550)} style={styles.ssoWrap}>
-            <View style={styles.ssoDividerRow}>
-              <Separator className="flex-1 bg-white/10" />
-              <Text style={styles.ssoDividerText}>OR SIGN UP WITH</Text>
-              <Separator className="flex-1 bg-white/10" />
+                {errors.password ? (
+                  <FieldError className="text-xs mt-1.5">{errors.password}</FieldError>
+                ) : null}
+              </TextField>
             </View>
 
-            <View style={styles.ssoRow}>
-              <Pressable
-                onPress={() => {}}
-                style={({ pressed }) => [styles.ssoBtn, { opacity: pressed ? 0.7 : 1 }]}
-              >
-                <FrostedCard style={styles.ssoCard} intensity={50}>
-                  <Avatar size="sm" color="default">
-                    <Avatar.Fallback style={styles.ssoAvatarFallback}>
-                      <Text style={styles.ssoLetter}>G</Text>
-                    </Avatar.Fallback>
-                  </Avatar>
-                  <Text style={styles.ssoLabel}>Google</Text>
-                </FrostedCard>
-              </Pressable>
-
-              <Pressable
-                onPress={() => {}}
-                style={({ pressed }) => [styles.ssoBtn, { opacity: pressed ? 0.7 : 1 }]}
-              >
-                <FrostedCard style={styles.ssoCard} intensity={50}>
-                  <Avatar size="sm" color="default">
-                    <Avatar.Fallback style={[styles.ssoAvatarFallback, { backgroundColor: '#0078d4' }]}>
-                      <Icon icon="fontawesome5:microsoft" size={16} color="#ffffff" />
-                    </Avatar.Fallback>
-                  </Avatar>
-                  <Text style={styles.ssoLabel}>Microsoft</Text>
-                </FrostedCard>
-              </Pressable>
-
-              <Pressable
-                onPress={() => {}}
-                style={({ pressed }) => [styles.ssoBtn, { opacity: pressed ? 0.7 : 1 }]}
-              >
-                <FrostedCard style={styles.ssoCard} intensity={50}>
-                  <Avatar size="sm" color="default">
-                    <Avatar.Fallback style={[styles.ssoAvatarFallback, { backgroundColor: '#000000' }]}>
-                      <Icon icon="fontawesome5:apple" size={16} color="#ffffff" />
-                    </Avatar.Fallback>
-                  </Avatar>
-                  <Text style={styles.ssoLabel}>Apple</Text>
-                </FrostedCard>
-              </Pressable>
+            {/* Terms checkbox */}
+            <View className="flex-row items-start gap-2.5 mb-5">
+              <Checkbox
+                isSelected={agreeToTerms}
+                onSelectedChange={setAgreeToTerms}
+              />
+              <View className="flex-1 gap-0.5">
+                <Animated.Text className="text-[13px] leading-[19px] text-muted-foreground">
+                  <Animated.Text>I agree to the </Animated.Text>
+                  <Animated.Text className="font-semibold" style={{ color: accent }}>
+                    Terms of Service
+                  </Animated.Text>
+                  <Animated.Text> and </Animated.Text>
+                  <Animated.Text className="font-semibold" style={{ color: accent }}>
+                    Privacy Policy
+                  </Animated.Text>
+                  <Animated.Text>.</Animated.Text>
+                </Animated.Text>
+                {errors.terms ? (
+                  <Animated.Text className="text-xs text-danger mt-0.5">
+                    {errors.terms}
+                  </Animated.Text>
+                ) : null}
+              </View>
             </View>
-          </Animated.View>
 
-          {/* ── Footer — switch to login ─────────────────────────────────────── */}
-          <Animated.View entering={FadeIn.duration(700).delay(800)} style={styles.footer}>
-            <View style={styles.footerRow}>
-              <Text style={styles.footerText}>Already have an account?</Text>
-              <Pressable onPress={() => router.push('/(auth)/login')} hitSlop={8}>
-                <Text style={styles.footerLink}> Sign in</Text>
-              </Pressable>
-            </View>
-          </Animated.View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+            {/* Primary register button — green gradient */}
+            <Button
+              size="lg"
+              feedbackVariant="scale"
+              isDisabled={isSubmitting}
+              onPress={handleRegister}
+              className="rounded-2xl overflow-hidden h-[52px]"
+              style={{ backgroundColor: 'transparent' }}
+            >
+              <LinearGradient
+                colors={BRAND_GRADIENT}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <PressableFeedback.Ripple
+                animation={{
+                  backgroundColor: { value: 'white' },
+                  opacity: { value: [0, 0.4, 0] },
+                }}
+              />
+              {isSubmitting ? (
+                <>
+                  <Spinner color="white" size="sm" />
+                  <Button.Label className="text-base font-bold text-white mx-2">
+                    Creating account…
+                  </Button.Label>
+                </>
+              ) : (
+                <>
+                  <Button.Label className="text-base font-bold text-white mx-2">
+                    Create account
+                  </Button.Label>
+                  <StyledFeather name="arrow-right" size={18} className="text-white" />
+                </>
+              )}
+            </Button>
+          </FrostedCard>
+        </Animated.View>
+
+        {/* ── SSO divider ──────────────────────────────────────────────────── */}
+        <Animated.View entering={FadeInDown.duration(600).delay(550)} className="mb-7">
+          <View className="flex-row items-center mb-4 gap-3">
+            <Separator className="flex-1 bg-border/40" />
+            <Animated.Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+              Or sign up with
+            </Animated.Text>
+            <Separator className="flex-1 bg-border/40" />
+          </View>
+
+          <View className="flex-row gap-3">
+            <SsoButton name="google" label="Google" />
+            <SsoButton name="microsoft" label="Microsoft" />
+            <SsoButton name="apple" label="Apple" />
+          </View>
+        </Animated.View>
+
+        {/* ── Footer — switch to login ─────────────────────────────────────── */}
+        <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center">
+          <View className="flex-row items-center">
+            <Animated.Text className="text-sm text-muted-foreground">
+              Already have an account?
+            </Animated.Text>
+            <Pressable onPress={() => router.push('/(auth)/login')} hitSlop={8}>
+              <Animated.Text className="text-sm font-bold" style={{ color: accent }}>
+                {' '}Sign in
+              </Animated.Text>
+            </Pressable>
+          </View>
+        </Animated.View>
+      </ScrollView>
     </View>
   );
 }
 
+/**
+ * SsoButton — single frosted-glass pill for a social sign-in provider.
+ * Uses FontAwesome5 brand icons (google / microsoft / apple) — the `brand`
+ * prop is required so the glyphs render instead of "noSuchGlyph" warnings.
+ */
+function SsoButton({ name, label, tintColor = '#ffffff' }) {
+  return (
+    <Pressable
+      onPress={() => {}}
+      className="flex-1"
+      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+    >
+      <FrostedCard style={styles.ssoCard} intensity={60}>
+        <FontAwesome5 name={name} brand size={16} color={tintColor} />
+        <Animated.Text className="text-[13px] font-semibold text-default-foreground">
+          {label}
+        </Animated.Text>
+      </FrostedCard>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#070b18',
-  },
   scroll: {
     paddingHorizontal: 24,
     flexGrow: 1,
-  },
-  brand: {
-    alignItems: 'center',
-    marginBottom: 28,
-  },
-  backBtn: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    padding: 8,
-    borderRadius: 999,
-  },
-  logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 12,
   },
   logoMark: {
     width: 36,
@@ -481,198 +492,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  logoText: {
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-    color: '#f9fafb',
-  },
-  headlineWrap: {
-    alignItems: 'center',
-    marginBottom: 24,
-    gap: 8,
-  },
-  headline: {
-    fontSize: 30,
-    lineHeight: 38,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    color: '#ffffff',
-    textAlign: 'center',
-  },
-  subheadline: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: 'rgba(226,232,240,0.7)',
-    textAlign: 'center',
-    maxWidth: 300,
-  },
-  cardWrap: {
-    marginBottom: 24,
-  },
   card: {
     padding: 20,
     borderRadius: 24,
-  },
-  fieldGap: {
-    marginBottom: 16,
-  },
-  rowGap: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
-  },
-  labelText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(226,232,240,0.85)',
-    letterSpacing: 0.1,
-    marginBottom: 6,
-  },
-  input: {
-    height: 48,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: '#f9fafb',
-    backgroundColor: 'rgba(15,23,42,0.55)',
-    borderColor: 'rgba(255,255,255,0.10)',
-    borderWidth: 1,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  eyeBtn: {
-    position: 'absolute',
-    right: 10,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  errorText: {
-    fontSize: 12,
-    color: '#fca5a5',
-    marginTop: 6,
-  },
-  descriptionText: {
-    fontSize: 12,
-    color: 'rgba(226,232,240,0.55)',
-    marginTop: 6,
-  },
-  strengthWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 8,
-  },
-  strengthBars: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 4,
-  },
-  strengthBar: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-  },
-  strengthLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  termsRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 20,
-  },
-  termsText: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: 'rgba(226,232,240,0.75)',
-  },
-  termsLink: {
-    color: '#60a5fa',
-    fontWeight: '600',
-  },
-  submitBtn: {
-    borderRadius: 14,
-    overflow: 'hidden',
-    height: 52,
-    backgroundColor: 'transparent',
-  },
-  submitLabel: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: 0.1,
-    marginHorizontal: 8,
-  },
-  ssoWrap: {
-    marginBottom: 28,
-  },
-  ssoDividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    gap: 12,
-  },
-  ssoDividerText: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    color: 'rgba(226,232,240,0.5)',
-  },
-  ssoRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  ssoBtn: {
-    flex: 1,
   },
   ssoCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
     paddingVertical: 14,
     borderRadius: 16,
-  },
-  ssoAvatarFallback: {
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ssoLetter: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2563eb',
-  },
-  ssoLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#f9fafb',
-  },
-  footer: {
-    marginTop: 'auto',
-    alignItems: 'center',
-    gap: 14,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 14,
-    color: 'rgba(226,232,240,0.7)',
-  },
-  footerLink: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#60a5fa',
   },
 });
