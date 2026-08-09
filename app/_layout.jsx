@@ -31,6 +31,9 @@ function RootStack() {
         contentStyle: { backgroundColor },
       }}
     >
+      {/* Auth flow — login & register (no tab bar, dark premium theme) */}
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+
       {/* Tab navigator — shows floating tab bar */}
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
