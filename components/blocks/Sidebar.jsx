@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { View, Pressable, TouchableOpacity, Animated, Easing, Dimensions } from 'react-native';
+import React, { createContext, useContext, useRef, useState } from 'react';
+import { View, Pressable, TouchableOpacity, Animated, Easing, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,11 +23,20 @@ const SIDEBAR_ITEMS = [
   { label: 'Profile', icon: 'material-community:account-circle-outline', route: '/(tabs)/profile' },
 ];
 
-/**
- * useSidebar — Hook that provides sidebar state and toggle function.
- * Returns { isSidebarOpen, toggleSidebar, sidebarPosition }.
- */
-export function useSidebar() {
+// ───────────────────────────────────────────────────────────────────────────
+// SidebarContext — provides toggleSidebar to any descendant (e.g. ScreenHeader).
+//
+// The SidebarProvider is rendered at the (tabs) layout level, as a SIBLING of
+// <Tabs>. This means the Sidebar + Overlay are NOT nested inside any tab
+// screen's content view — they sit at the layout root, above the tab bar in
+// the stacking order. This fixes the z-index issue where the tab bar was
+// appearing on top of the sidebar.
+// ───────────────────────────────────────────────────────────────────────────
+const SidebarContext = createContext({ toggleSidebar: () => {} });
+
+export const useSidebarContext = () => useContext(SidebarContext);
+
+export function SidebarProvider({ children }) {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const sidebarPosition = useRef(new Animated.Value(-SIDEBAR_WIDTH)).current;
 
@@ -41,11 +50,18 @@ export function useSidebar() {
     setSidebarOpen(!isSidebarOpen);
   };
 
-  return { isSidebarOpen, toggleSidebar, sidebarPosition };
+  return (
+    <SidebarContext.Provider value={{ toggleSidebar, isSidebarOpen, sidebarPosition }}>
+      {children}
+      <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
+      <Sidebar sidebarPosition={sidebarPosition} toggleSidebar={toggleSidebar} />
+    </SidebarContext.Provider>
+  );
 }
 
 /**
  * SidebarOverlay — Semi-transparent backdrop behind the sidebar.
+ * z-index: 90 — below the sidebar (100) but above the tab bar (1).
  */
 export function SidebarOverlay({ visible, onPress }) {
   if (!visible) return null;
@@ -60,7 +76,8 @@ export function SidebarOverlay({ visible, onPress }) {
         right: 0,
         bottom: 0,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        zIndex: 10,
+        zIndex: 90,
+        elevation: 90,
       }}
     />
   );
@@ -68,9 +85,23 @@ export function SidebarOverlay({ visible, onPress }) {
 
 /**
  * Sidebar — Animated sidebar that slides in from the left edge.
+ *
+ * z-index: 100 — higher than the FloatingTabBar (z-index: 1) and the
+ * SidebarOverlay (z-index: 90). Rendered at the (tabs) layout level
+ * (sibling of <Tabs>) so it's not trapped inside a tab screen's stacking
+ * context.
+ *
+ * Changes from the old version:
+ *   • Uses useTheme() internally — no more isDark/colors props passed in.
+ *   • Reduced vertical gap among nav buttons (gap: 2, padding: 10).
+ *   • Navigation list is wrapped in a ScrollView so it scrolls if the
+ *     list grows beyond the available height.
+ *   • Theme toggle pinned at the bottom (outside the ScrollView).
  */
-export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
+export function Sidebar({ sidebarPosition, toggleSidebar }) {
   const router = useRouter();
+  const { isDark } = useTheme();
+  const colors = isDark ? EmeraldDark : EmeraldLight;
 
   return (
     <Animated.View
@@ -81,18 +112,22 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
         width: SIDEBAR_WIDTH,
         height: '100%',
         backgroundColor: isDark ? colors.surfaceContainerHigh : colors.surfaceContainerLowest,
-        zIndex: 20,
+        zIndex: 100,
+        elevation: 100,
         transform: [{ translateX: sidebarPosition }],
         shadowColor: '#000',
         shadowOffset: { width: 2, height: 0 },
         shadowOpacity: 0.25,
         shadowRadius: 5,
-        elevation: 15,
+        elevation: 100,
         borderTopRightRadius: 20,
         borderBottomRightRadius: 20,
       }}
     >
-      <SafeAreaView style={{ flex: 1 }}>
+      {/* SafeAreaView ensures the sidebar content respects notches / status
+          bars / home indicators. edges={['top', 'bottom']} on iOS, and
+          padding on Android. */}
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={{ padding: 20, flex: 1 }}>
           {/* Header with close button */}
           <View
@@ -100,7 +135,7 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 30,
+              marginBottom: 20,
             }}
           >
             <TouchableOpacity
@@ -121,8 +156,8 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              marginBottom: 30,
-              paddingBottom: 20,
+              marginBottom: 16,
+              paddingBottom: 16,
               borderBottomWidth: 1,
               borderBottomColor: colors.outlineVariant,
             }}
@@ -149,8 +184,13 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
             </View>
           </View>
 
-          {/* Sidebar Navigation */}
-          <View style={{ gap: 8 }}>
+          {/* Scrollable navigation — reduces gap (gap: 2) and scrolls if
+              the list overflows. The theme toggle stays pinned below. */}
+          <ScrollView
+            style={{ flex: 1 }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ gap: 2, paddingBottom: 8 }}
+          >
             {SIDEBAR_ITEMS.map((item) => (
               <Pressable
                 key={item.route}
@@ -158,12 +198,16 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
                   toggleSidebar();
                   setTimeout(() => router.push(item.route), 300);
                 }}
-                style={{
+                style={({ pressed }) => ({
                   flexDirection: 'row',
                   alignItems: 'center',
-                  padding: 12,
+                  paddingVertical: 10,
+                  paddingHorizontal: 12,
                   borderRadius: 12,
-                }}
+                  backgroundColor: pressed
+                    ? (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)')
+                    : 'transparent',
+                })}
               >
                 <Icon icon={item.icon} size={22} color={colors.onSurfaceVariant} />
                 <Text style={{ fontSize: 16, marginLeft: 12, color: colors.onSurface }}>
@@ -171,12 +215,11 @@ export function Sidebar({ isDark, colors, sidebarPosition, toggleSidebar }) {
                 </Text>
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
 
-          {/* Theme toggle — pinned at the bottom of the sidebar.
-              Uses the HeroUI Switch-based ThemeToggle so the sun/moon glyphs
-              + colored track match the rest of the HeroUI Native aesthetic. */}
-          <View style={{ marginTop: 'auto', paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
+          {/* Theme toggle — pinned at the bottom of the sidebar, OUTSIDE
+              the ScrollView so it's always visible. */}
+          <View style={{ paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Icon

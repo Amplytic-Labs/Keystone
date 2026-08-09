@@ -38,18 +38,21 @@ import { FrostedCard } from '@/components/auth/FrostedCard';
  *
  * No back button. No chip. No improvisation.
  *
- * Theme: the global uniwind theme is set to 'dark' synchronously at module
- * scope in lib/theme-context.js, so the first paint is already dark — no
- * white flash, no per-screen useFocusEffect theme-forcing needed.
+ * Theme: the (auth) route group forces DARK theme at module scope in
+ * (auth)/_layout.jsx (Uniwind.setTheme('dark')). This runs before any auth
+ * screen renders, so the first paint is dark — no flash. When the user
+ * navigates to (tabs), the tab layout restores the saved theme.
  *
- * Text color discipline:
- *   • Headline + subheadline + logo text → hardcoded DARK (text-gray-900 /
- *     text-gray-700) because they sit over the BRIGHT/white part of the
- *     paywall background image. The paywall itself uses LogoDark (dark logo)
- *     at the top for the same reason.
- *   • Card content (labels, inputs, descriptions) → white/white-60 because
- *     the frosted glass card sits over the darker part of the image.
- *   • Footer text → white/70 because it's at the bottom (darker area).
+ * Text color discipline (per user clarification):
+ *   • ONLY the "Welcome back" headline + subtext are hardcoded DARK
+ *     (text-gray-900 / text-gray-700) because they sit over the BRIGHT/white
+ *     part of the paywall background image.
+ *   • EVERYTHING ELSE uses theme tokens (text-foreground, text-muted-
+ *     foreground, text-accent, etc.) so the colors are theme-compatible.
+ *     Since the auth flow forces dark theme, these tokens resolve to the
+ *     dark-theme values (snow white, light gray, emerald).
+ *   • The logo text uses text-foreground + a subtle text shadow so it's
+ *     visible even over the brighter part of the image.
  */
 const StyledFeather = withUniwind(Feather);
 
@@ -62,13 +65,14 @@ export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  // useThemeColor('muted') — NOT 'muted-foreground'. HeroUI's variables.css
-  // only declares --color-muted (no -foreground). We added the --color-muted-
-  // foreground alias in global.css for className consumers, but for
-  // placeholderTextColor we want a token that's guaranteed to resolve.
-  // --muted in dark theme is oklch(68% 0.014 155) — a medium-light gray
-  // that's clearly visible against the bg-black/40 input fill.
-  const mutedFg = useThemeColor('muted');
+  // Theme tokens — resolved against the DARK theme (forced by (auth)/_layout).
+  // These replace the previous hardcoded white/white-opacity colors so the
+  // screen is fully theme-compatible.
+  //   • foreground  → snow (white) in dark theme — for primary text
+  //   • muted-foreground → light gray in dark theme — for labels, descriptions
+  //   • accent → emerald green — for links, brand accents
+  const foreground = useThemeColor('foreground');
+  const mutedFg = useThemeColor('muted-foreground');
   const accent = useThemeColor('accent');
 
   const [email, setEmail] = useState('');
@@ -119,10 +123,19 @@ export default function LoginScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            {/* Hardcoded dark — the top of the paywall image is bright/white.
-                The paywall showcase itself uses LogoDark (dark logo) at the
-                top for exactly this reason. */}
-            <Text className="text-xl font-bold text-gray-900" style={{ letterSpacing: -0.3 }}>
+            {/* Logo text — theme token (text-foreground) + subtle shadow so
+                it's visible even over the brighter part of the paywall image.
+                Per user clarification, ONLY the Welcome back headline + subtext
+                are hardcoded dark; the logo uses a theme token. */}
+            <Text
+              className="text-xl font-bold text-foreground"
+              style={{
+                letterSpacing: -0.3,
+                textShadowColor: 'rgba(0,0,0,0.25)',
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 3,
+              }}
+            >
               Loomis HRMS
             </Text>
           </View>
@@ -151,7 +164,7 @@ export default function LoginScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.email}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Work Email
                   </Label.Text>
                 </Label>
@@ -166,13 +179,13 @@ export default function LoginScreen() {
                     setEmail(v);
                     if (errors.email) setErrors((p) => ({ ...p, email: '' }));
                   }}
-                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
                   inputMode="email"
                 />
                 {errors.email ? (
                   <FieldError className="text-xs mt-1.5">{errors.email}</FieldError>
                 ) : (
-                  <Description className="text-xs mt-1.5 text-white/50">
+                  <Description className="text-xs mt-1.5 text-muted-foreground">
                     Use your company-issued email address.
                   </Description>
                 )}
@@ -183,7 +196,7 @@ export default function LoginScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.password}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Password
                   </Label.Text>
                 </Label>
@@ -199,7 +212,7 @@ export default function LoginScreen() {
                       setPassword(v);
                       if (errors.password) setErrors((p) => ({ ...p, password: '' }));
                     }}
-                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
+                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
                     style={{ paddingRight: 44 }}
                   />
                   <Pressable
@@ -210,7 +223,7 @@ export default function LoginScreen() {
                     <StyledFeather
                       name={showPassword ? 'eye-off' : 'eye'}
                       size={18}
-                      className="text-white/60"
+                      className="text-muted-foreground"
                     />
                   </Pressable>
                 </View>
@@ -232,7 +245,7 @@ export default function LoginScreen() {
                   <Checkbox />
                 </ControlField.Indicator>
                 <Label>
-                  <Label.Text className="text-sm text-white font-medium">
+                  <Label.Text className="text-sm text-foreground font-medium">
                     Remember me
                   </Label.Text>
                 </Label>
@@ -291,11 +304,11 @@ export default function LoginScreen() {
         {/* ── SSO row — Ionicons logo glyphs (regular set, no brand prop) ─── */}
         <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
           <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-white/15" />
-            <Text className="text-[10px] font-bold tracking-widest text-white/50 uppercase">
+            <Separator className="flex-1 bg-separator" />
+            <Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
               Or continue with
             </Text>
-            <Separator className="flex-1 bg-white/15" />
+            <Separator className="flex-1 bg-separator" />
           </View>
 
           <View className="flex-row gap-3">
@@ -308,7 +321,7 @@ export default function LoginScreen() {
         {/* ── Footer — switch to register + legal ─────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center gap-3.5">
           <View className="flex-row items-center">
-            <Text className="text-sm text-white/70">Don't have an account?</Text>
+            <Text className="text-sm text-muted-foreground">Don't have an account?</Text>
             <Pressable onPress={() => router.push('/(auth)/register')} hitSlop={8}>
               <Text className="text-sm font-bold" style={{ color: accent }}>
                 {' '}Create one
@@ -318,15 +331,15 @@ export default function LoginScreen() {
 
           <View className="flex-row items-center gap-1.5">
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-white/50">Terms of Use</Text>
+              <Text className="text-[11px] text-muted-foreground">Terms of Use</Text>
             </Pressable>
-            <Text className="text-white/40">·</Text>
+            <Text className="text-muted-foreground">·</Text>
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-white/50">Privacy Policy</Text>
+              <Text className="text-[11px] text-muted-foreground">Privacy Policy</Text>
             </Pressable>
-            <Text className="text-white/40">·</Text>
+            <Text className="text-muted-foreground">·</Text>
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-white/50">Need help?</Text>
+              <Text className="text-[11px] text-muted-foreground">Need help?</Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -341,8 +354,13 @@ export default function LoginScreen() {
  * Ionicons ships google/microsoft/apple as `logo-google` / `logo-microsoft` /
  * `logo-apple` in the REGULAR icon set — no `brand` prop needed, no missing
  * glyph warnings. This is the correct icon library for SSO logos in RN.
+ *
+ * Theme-compatible: uses useThemeColor('foreground') for the icon + label
+ * color instead of hardcoded #ffffff. Since the auth flow forces dark theme,
+ * foreground resolves to snow (white) — same visual result, but theme-aware.
  */
 function SsoButton({ icon, label }) {
+  const foreground = useThemeColor('foreground');
   return (
     <Pressable
       onPress={() => {}}
@@ -350,8 +368,8 @@ function SsoButton({ icon, label }) {
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <FrostedCard style={styles.ssoCard} intensity={60}>
-        <Ionicons name={icon} size={16} color="#ffffff" />
-        <Text className="text-[13px] font-semibold text-white">{label}</Text>
+        <Ionicons name={icon} size={16} color={foreground} />
+        <Text className="text-[13px] font-semibold text-foreground">{label}</Text>
       </FrostedCard>
     </Pressable>
   );

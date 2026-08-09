@@ -51,8 +51,18 @@ function RootStack() {
 }
 
 function ThemeAwareRoot() {
-  const { theme } = useTheme();
+  const { theme, themeLoaded } = useTheme();
   const isDark = theme === "dark";
+
+  // Wait for BOTH fonts AND theme to be loaded before hiding the splash
+  // screen. This prevents the white flash that happens when the saved theme
+  // is dark but the app starts on light (the default) and switches after
+  // AsyncStorage loads. The splash screen covers the switch.
+  useEffect(() => {
+    if (themeLoaded) {
+      SplashScreen.hideAsync();
+    }
+  }, [themeLoaded]);
 
   return (
     <GestureHandlerRootView
@@ -73,11 +83,9 @@ export default function RootLayout() {
     "Almarai-ExtraBold": require("../assets/fonts/Almarai-ExtraBold.ttf"),
   });
 
-  useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
+  // NOTE: Splash screen hiding is now handled inside ThemeAwareRoot,
+  // which waits for BOTH fontsLoaded AND themeLoaded. This ensures the
+  // splash screen covers the theme-loading period (AsyncStorage read).
 
   return (
     <ThemeProvider>

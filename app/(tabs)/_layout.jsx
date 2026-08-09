@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme-context';
 import { EmeraldLight, EmeraldDark } from '@/constants/emerald';
 import { Icon } from '@/components/ui/icon';
-import { BlurView } from 'expo-blur';
+import { SidebarProvider } from '@/components/blocks/Sidebar';
 
 /**
  * Tab layout — 4 visible tab bar screens + hidden flat screens.
@@ -14,6 +14,15 @@ import { BlurView } from 'expo-blur';
  * have been moved to app/ root as Stack screens — they do NOT show
  * the tab bar. Flat non-tab screens (dashboard, org-chart) stay here
  * with href:null so they're navigable but hidden from the tab bar.
+ *
+ * Sidebar: rendered at THIS level (wrapping <Tabs>) via SidebarProvider.
+ * This ensures the Sidebar sits ABOVE the tab bar in the stacking order —
+ * previously the Sidebar was nested inside each tab screen's ScreenHeader,
+ * which trapped it below the tab bar's stacking context.
+ *
+ * Theme restoration: when the user navigates from auth (which forces dark)
+ * to tabs, we restore the saved theme so the tab screens respect the user's
+ * preference instead of staying dark.
  */
 
 const TAB_ITEMS = [
@@ -26,6 +35,9 @@ const TAB_ITEMS = [
 /**
  * Custom floating tab bar with blur background.
  * Receives { state, descriptors, navigation } from React Navigation.
+ *
+ * z-index: 1 — explicitly low so the Sidebar (z-index: 100) and
+ * SidebarOverlay (z-index: 90) always render above it.
  */
 function FloatingTabBar({ state, navigation }) {
   const { isDark } = useTheme();
@@ -44,6 +56,8 @@ function FloatingTabBar({ state, navigation }) {
         borderRadius: 20,
         overflow: 'hidden',
         backgroundColor: colors.surfaceContainerHighest,
+        zIndex: 1,
+        elevation: 1,
         // Shadow
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -132,34 +146,50 @@ function FloatingTabBar({ state, navigation }) {
   );
 }
 
+/**
+ * ThemeRestorer — tiny component that restores the saved theme when the
+ * tab layout mounts. The auth flow forces dark theme (via setRuntimeTheme);
+ * when the user navigates to tabs, we restore their saved preference.
+ */
+function ThemeRestorer() {
+  const { restoreSavedTheme } = useTheme();
+  useEffect(() => {
+    restoreSavedTheme();
+  }, []);
+  return null;
+}
+
 export default function TabLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-      }}
-      tabBar={(props) => <FloatingTabBar {...props} />}
-    >
-      {/* 4 visible tab bar screens */}
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Dashboard' }}
-      />
-      <Tabs.Screen
-        name="leave"
-        options={{ title: 'Leave' }}
-      />
-      <Tabs.Screen
-        name="recruit"
-        options={{ title: 'Recruit' }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ title: 'Profile' }}
-      />
+    <SidebarProvider>
+      <ThemeRestorer />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+        }}
+        tabBar={(props) => <FloatingTabBar {...props} />}
+      >
+        {/* 4 visible tab bar screens */}
+        <Tabs.Screen
+          name="index"
+          options={{ title: 'Dashboard' }}
+        />
+        <Tabs.Screen
+          name="leave"
+          options={{ title: 'Leave' }}
+        />
+        <Tabs.Screen
+          name="recruit"
+          options={{ title: 'Recruit' }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{ title: 'Profile' }}
+        />
 
-      {/* Hidden flat screens — navigable via router.push() but not in tab bar */}
-      <Tabs.Screen name="org-chart" options={{ href: null }} />
-    </Tabs>
+        {/* Hidden flat screens — navigable via router.push() but not in tab bar */}
+        <Tabs.Screen name="org-chart" options={{ href: null }} />
+      </Tabs>
+    </SidebarProvider>
   );
 }

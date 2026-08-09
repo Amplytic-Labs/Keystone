@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '@/lib/theme-context';
 import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 import { Icon } from '@/components/ui/icon';
-import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar';
+import { useSidebarContext } from '@/components/blocks/Sidebar';
 
 /**
  * ScreenHeader — the ONE header used by every HRMS screen.
@@ -13,7 +13,7 @@ import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar
  * Two variants, both fully wired internally so callers don't need to
  * pass callbacks or import SafeAreaView/Sidebar/router themselves:
  *
- *   variant="root"   → hamburger icon → opens sidebar
+ *   variant="root"   → hamburger icon → opens sidebar (via SidebarContext)
  *                      notification bell → onNotificationPress
  *                      optional title (defaults to "Loomis HRMS")
  *
@@ -30,8 +30,10 @@ import { useSidebar, SidebarOverlay, Sidebar } from '@/components/blocks/Sidebar
  *                            icon (used for stack screens that don't have
  *                            a parent route, e.g. modal-style roots)
  *
- * For "root" variant, the sidebar + overlay are rendered automatically
- * by this component — screens no longer need to wire those up themselves.
+ * IMPORTANT: The sidebar is no longer rendered by this component. It is
+ * rendered at the (tabs) layout level via <SidebarProvider>. This header
+ * only calls `toggleSidebar` from the SidebarContext. The SidebarProvider
+ * must be an ancestor (it is — it wraps <Tabs> in (tabs)/_layout.jsx).
  */
 export function ScreenHeader({
   variant = 'root',
@@ -43,7 +45,7 @@ export function ScreenHeader({
   const { isDark } = useTheme();
   const colors = isDark ? PrecisionDark : PrecisionLight;
   const router = useRouter();
-  const { isSidebarOpen, toggleSidebar, sidebarPosition } = useSidebar();
+  const { toggleSidebar } = useSidebarContext();
 
   const isRoot = variant === 'root';
   const displayTitle = title ?? (isRoot ? 'Loomis HRMS' : '');
@@ -65,7 +67,7 @@ export function ScreenHeader({
   const leftIconColor = isRoot ? colors.primary : colors.onSurfaceVariant;
   const titleColor = isRoot ? colors.primary : colors.textPrimary;
 
-  const content = (
+  return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: colors.surface }}>
       <View
         style={{
@@ -139,30 +141,4 @@ export function ScreenHeader({
       </View>
     </SafeAreaView>
   );
-
-  // Root screens render the sidebar + overlay alongside the header.
-  // Stack screens don't get a sidebar.
-  if (isRoot) {
-    return (
-      <>
-        {content}
-        <SidebarOverlay visible={isSidebarOpen} onPress={toggleSidebar} />
-        <Sidebar
-          isDark={isDark}
-          colors={colors}
-          sidebarPosition={sidebarPosition}
-          toggleSidebar={toggleSidebar}
-        />
-      </>
-    );
-  }
-
-  return content;
 }
-
-/**
- * useSidebarState — exported so root screens that need to control the
- * sidebar externally (e.g. open from a button elsewhere) can grab the
- * same state object the header uses. Most screens won't need this.
- */
-export { useSidebar };

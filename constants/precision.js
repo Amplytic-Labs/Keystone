@@ -3,9 +3,15 @@
  * Source: stitch_minimalist_hrms_design/precision_hr/DESIGN.md
  *
  * Brand personality: Utilitarian, Disciplined, Trustworthy.
- * Style: Minimalist / Modern Corporate — Action Blue + Soft Grays.
+ * Style: Minimalist / Modern Corporate — Action Emerald + Soft Grays.
+ *
+ * BRAND DIRECTIVE (client-mandated): GREEN is the brand accent across the
+ * entire HRMS experience. All primary / container / tint tokens use the
+ * emerald family (matching the oklch accent in global.css). The previous
+ * blue palette has been fully retired — no blue tokens remain.
+ *
  * These hex values mirror the CSS vars in global.css so that inline
- * styles can use the same palette as NativeWind classes.
+ * styles can use the same palette as uniwind classes.
  */
 
 export const PrecisionLight = {
@@ -23,7 +29,7 @@ export const PrecisionLight = {
   onSurfaceVariant: '#434655',
   inverseSurface: '#2d3133',
   inverseOnSurface: '#eff1f3',
-  surfaceTint: '#0053db',
+  surfaceTint: '#10b981',  // emerald-500 — matches oklch(58% 0.158 150) accent
   surfaceVariant: '#e0e3e5',
   surfaceBorder: '#E2E8F0',
 
@@ -31,23 +37,23 @@ export const PrecisionLight = {
   textPrimary: '#0F172A',
   textSecondary: '#475569',
 
-  // Primary (Action Blue)
-  primary: '#004ac6',
-  primaryContainer: '#2563eb',
+  // Primary — BRAND GREEN (emerald family, matches global.css --accent)
+  primary: '#059669',         // emerald-600 — the brand action color
+  primaryContainer: '#10b981', // emerald-500 — slightly brighter for containers
   onPrimary: '#ffffff',
-  onPrimaryContainer: '#eeefff',
-  primaryFixed: '#dbe1ff',
-  primaryFixedDim: '#b4c5ff',
-  onPrimaryFixed: '#00174b',
-  onPrimaryFixedVariant: '#003ea8',
+  onPrimaryContainer: '#064e3b', // emerald-900 — dark text on green container
+  primaryFixed: '#d1fae5',    // emerald-100
+  primaryFixedDim: '#a7f3d0', // emerald-200
+  onPrimaryFixed: '#064e3b',  // emerald-900
+  onPrimaryFixedVariant: '#047857', // emerald-700
 
-  // Secondary (Soft Slate Blue)
+  // Secondary (Soft Slate — neutral, NOT blue)
   secondary: '#505f76',
-  secondaryContainer: '#d0e1fb',
+  secondaryContainer: '#e2e8f0', // neutral slate
   onSecondary: '#ffffff',
   onSecondaryContainer: '#54647a',
-  secondaryFixed: '#d3e4fe',
-  secondaryFixedDim: '#b7c8e1',
+  secondaryFixed: '#e2e8f0',
+  secondaryFixedDim: '#cbd5e1',
   onSecondaryFixed: '#0b1c30',
   onSecondaryFixedVariant: '#38485d',
 
@@ -72,12 +78,12 @@ export const PrecisionLight = {
   outlineVariant: '#c3c6d7',
 
   // Status colors (functional signals)
-  statusSuccess: '#10B981',
+  statusSuccess: '#10B981',  // emerald-500
   statusWarning: '#F59E0B',
   statusDanger: '#EF4444',
-  statusInfo: '#3B82F6',
+  statusInfo: '#059669',     // was blue #3B82F6 — now brand emerald
 
-  inversePrimary: '#b4c5ff',
+  inversePrimary: '#a7f3d0', // emerald-200
 };
 
 export const PrecisionDark = {
@@ -95,7 +101,7 @@ export const PrecisionDark = {
   onSurfaceVariant: '#a3b1c4',
   inverseSurface: '#f7f9fb',
   inverseOnSurface: '#191c1e',
-  surfaceTint: '#b4c5ff',
+  surfaceTint: '#34d399',  // emerald-400 — dark mode surface tint
   surfaceVariant: '#2a3647',
   surfaceBorder: '#222c3d',
 
@@ -103,23 +109,23 @@ export const PrecisionDark = {
   textPrimary: '#F1F5F9',
   textSecondary: '#94a3b8',
 
-  // Primary — bright azure glow
-  primary: '#5b8def',
-  primaryContainer: '#1d4ed8',
-  onPrimary: '#00174b',
-  onPrimaryContainer: '#dbe5ff',
-  primaryFixed: '#dbe1ff',
-  primaryFixedDim: '#b4c5ff',
-  onPrimaryFixed: '#00174b',
-  onPrimaryFixedVariant: '#003ea8',
+  // Primary — BRAND GREEN (brighter emerald for dark mode)
+  primary: '#34d399',         // emerald-400 — glows against charcoal
+  primaryContainer: '#047857', // emerald-700 — deep green container
+  onPrimary: '#064e3b',       // emerald-900
+  onPrimaryContainer: '#d1fae5', // emerald-100 — light text on green
+  primaryFixed: '#d1fae5',
+  primaryFixedDim: '#a7f3d0',
+  onPrimaryFixed: '#064e3b',
+  onPrimaryFixedVariant: '#047857',
 
-  // Secondary
+  // Secondary (neutral slate — NOT blue)
   secondary: '#a8b9d0',
   secondaryContainer: '#2c3a4f',
   onSecondary: '#0b1c30',
   onSecondaryContainer: '#c3d4ee',
-  secondaryFixed: '#d3e4fe',
-  secondaryFixedDim: '#b7c8e1',
+  secondaryFixed: '#e2e8f0',
+  secondaryFixedDim: '#cbd5e1',
   onSecondaryFixed: '#0b1c30',
   onSecondaryFixedVariant: '#38485d',
 
@@ -144,12 +150,12 @@ export const PrecisionDark = {
   outlineVariant: '#44505f',
 
   // Status colors (slightly brighter for dark mode)
-  statusSuccess: '#34D399',
+  statusSuccess: '#34D399',  // emerald-400
   statusWarning: '#FBBF24',
   statusDanger: '#F87171',
-  statusInfo: '#60A5FA',
+  statusInfo: '#34D399',     // was blue #60A5FA — now brand emerald
 
-  inversePrimary: '#004ac6',
+  inversePrimary: '#059669', // emerald-600
 };
 
 // Backward compatibility aliases — keep emerald import path working.
