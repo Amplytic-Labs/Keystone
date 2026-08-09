@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,13 +16,11 @@ import { SidebarProvider } from '@/components/blocks/Sidebar';
  * with href:null so they're navigable but hidden from the tab bar.
  *
  * Sidebar: rendered at THIS level (wrapping <Tabs>) via SidebarProvider.
- * This ensures the Sidebar sits ABOVE the tab bar in the stacking order —
- * previously the Sidebar was nested inside each tab screen's ScreenHeader,
- * which trapped it below the tab bar's stacking context.
+ * This ensures the Sidebar sits ABOVE the tab bar in the stacking order.
  *
- * Theme restoration: when the user navigates from auth (which forces dark)
- * to tabs, we restore the saved theme so the tab screens respect the user's
- * preference instead of staying dark.
+ * Theme: the tab screens use the global theme (whatever the user chose
+ * via the ThemeToggle). No theme-forcing or theme-restoring here — the
+ * ThemeToggle is the ONLY thing that decides the theme, app-wide.
  */
 
 const TAB_ITEMS = [
@@ -146,23 +144,9 @@ function FloatingTabBar({ state, navigation }) {
   );
 }
 
-/**
- * ThemeRestorer — tiny component that restores the saved theme when the
- * tab layout mounts. The auth flow forces dark theme (via setRuntimeTheme);
- * when the user navigates to tabs, we restore their saved preference.
- */
-function ThemeRestorer() {
-  const { restoreSavedTheme } = useTheme();
-  useEffect(() => {
-    restoreSavedTheme();
-  }, []);
-  return null;
-}
-
 export default function TabLayout() {
   return (
     <SidebarProvider>
-      <ThemeRestorer />
       <Tabs
         screenOptions={{
           headerShown: false,

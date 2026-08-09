@@ -18,7 +18,6 @@ import {
   Separator,
   Spinner,
   TextField,
-  useThemeColor,
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
@@ -30,16 +29,27 @@ import { FrostedCard } from '@/components/auth/FrostedCard';
  * bg-black root). Same GREEN brand. Same Ionicons SSO glyphs. No back
  * button. No chip. Card enters with FadeIn (no slide, no spring).
  *
- * Theme: the (auth) route group forces DARK theme at module scope in
- * (auth)/_layout.jsx — no per-screen theme forcing needed.
+ * THEME DISCIPLINE (critical):
+ * This screen does NOT force the global theme. It uses HARDCODED dark
+ * colors (white-family text, white/60 labels) because it always sits on
+ * the dark paywall background image. The global uniwind theme stays
+ * whatever the user chose via the ThemeToggle — so navigating to auth
+ * and back does NOT leak a theme change.
+ *
+ * The ThemeToggle is the ONLY thing that decides the theme. This screen
+ * just happens to look dark because its content is hardcoded for the
+ * dark paywall image, regardless of the global theme.
  *
  * Text color discipline (per user clarification):
  *   • ONLY the "Create your account" headline + subtext are hardcoded DARK
  *     (text-gray-900 / text-gray-700) because they sit over the BRIGHT/white
  *     part of the paywall background image.
- *   • EVERYTHING ELSE uses theme tokens (text-foreground, text-muted-
- *     foreground, text-accent) so the colors are theme-compatible.
- *   • The logo text uses text-foreground + a subtle text shadow.
+ *   • EVERYTHING ELSE is hardcoded white-family (text-white, text-white/60,
+ *     text-white/50, text-white/70) because it sits over the DARKER part of
+ *     the paywall image.
+ *   • The logo text uses text-white + a subtle text shadow.
+ *   • Accent green (#10b981) is used for Terms of Service / Privacy Policy
+ *     links and the "Sign in" link.
  */
 const StyledFeather = withUniwind(Feather);
 
@@ -49,10 +59,12 @@ export default function RegisterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  // Theme tokens — resolved against the DARK theme (forced by (auth)/_layout).
-  const foreground = useThemeColor('foreground');
-  const mutedFg = useThemeColor('muted-foreground');
-  const accent = useThemeColor('accent');
+  // Hardcoded dark colors — this screen always sits on the dark paywall
+  // background image, so white-family colors are correct regardless of the
+  // global theme. The ThemeToggle is the ONLY thing that decides the global
+  // theme; this screen doesn't touch it.
+  const PLACEHOLDER = 'rgba(255,255,255,0.4)';
+  const ACCENT = '#10b981';
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -128,10 +140,10 @@ export default function RegisterScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            {/* Logo text — theme token + subtle shadow for visibility over
-                the brighter part of the image. */}
+            {/* Logo text — hardcoded white + subtle shadow for visibility
+                over the brighter part of the image. */}
             <Text
-              className="text-xl font-bold text-foreground"
+              className="text-xl font-bold text-white"
               style={{
                 letterSpacing: -0.3,
                 textShadowColor: 'rgba(0,0,0,0.25)',
@@ -167,13 +179,13 @@ export default function RegisterScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.fullName}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Full Name
                   </Label.Text>
                 </Label>
                 <Input
                   placeholder="Alex Chen"
-                  placeholderTextColor={mutedFg}
+                  placeholderTextColor={PLACEHOLDER}
                   autoCapitalize="words"
                   autoCorrect={false}
                   value={fullName}
@@ -181,12 +193,12 @@ export default function RegisterScreen() {
                     setFullName(v);
                     if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
                   }}
-                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                 />
                 {errors.fullName ? (
                   <FieldError className="text-xs mt-1.5">{errors.fullName}</FieldError>
                 ) : (
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                  <Description className="text-xs mt-1.5 text-white/50">
                     As it appears on your company ID.
                   </Description>
                 )}
@@ -197,13 +209,13 @@ export default function RegisterScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.email}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Work Email
                   </Label.Text>
                 </Label>
                 <Input
                   placeholder="you@company.com"
-                  placeholderTextColor={mutedFg}
+                  placeholderTextColor={PLACEHOLDER}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -212,7 +224,7 @@ export default function RegisterScreen() {
                     setEmail(v);
                     if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                   }}
-                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
+                  className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   inputMode="email"
                 />
                 {errors.email ? (
@@ -226,13 +238,13 @@ export default function RegisterScreen() {
               <View className="flex-1">
                 <TextField isInvalid={!!errors.employeeId}>
                   <Label>
-                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                       Employee ID
                     </Label.Text>
                   </Label>
                   <Input
                     placeholder="EMP-1024"
-                    placeholderTextColor={mutedFg}
+                    placeholderTextColor={PLACEHOLDER}
                     autoCapitalize="characters"
                     autoCorrect={false}
                     value={employeeId}
@@ -240,7 +252,7 @@ export default function RegisterScreen() {
                       setEmployeeId(v);
                       if (errors.employeeId) setErrors((p) => ({ ...p, employeeId: undefined }));
                     }}
-                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
+                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   />
                   {errors.employeeId ? (
                     <FieldError className="text-xs mt-1.5">{errors.employeeId}</FieldError>
@@ -250,20 +262,20 @@ export default function RegisterScreen() {
               <View className="flex-1">
                 <TextField>
                   <Label>
-                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                       Invite Code
                     </Label.Text>
                   </Label>
                   <Input
                     placeholder="LOOMIS-XXXX"
-                    placeholderTextColor={mutedFg}
+                    placeholderTextColor={PLACEHOLDER}
                     autoCapitalize="characters"
                     autoCorrect={false}
                     value={inviteCode}
                     onChangeText={setInviteCode}
-                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
+                    className="h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                   />
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                  <Description className="text-xs mt-1.5 text-white/50">
                     Optional · from your HR
                   </Description>
                 </TextField>
@@ -274,14 +286,14 @@ export default function RegisterScreen() {
             <View className="mb-4">
               <TextField isInvalid={!!errors.password}>
                 <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     Password
                   </Label.Text>
                 </Label>
                 <View className="flex-row items-center relative">
                   <Input
                     placeholder="At least 6 characters"
-                    placeholderTextColor={mutedFg}
+                    placeholderTextColor={PLACEHOLDER}
                     secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -290,7 +302,7 @@ export default function RegisterScreen() {
                       setPassword(v);
                       if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
                     }}
-                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-foreground px-3.5"
+                    className="flex-1 h-12 rounded-xl bg-black/40 border border-white/10 text-white px-3.5"
                     style={{ paddingRight: 44 }}
                   />
                   <Pressable
@@ -301,7 +313,7 @@ export default function RegisterScreen() {
                     <StyledFeather
                       name={showPassword ? 'eye-off' : 'eye'}
                       size={18}
-                      className="text-muted-foreground"
+                      className="text-white/60"
                     />
                   </Pressable>
                 </View>
@@ -342,13 +354,13 @@ export default function RegisterScreen() {
                 onSelectedChange={setAgreeToTerms}
               />
               <View className="flex-1 gap-0.5">
-                <Text className="text-[13px] leading-[19px] text-muted-foreground">
+                <Text className="text-[13px] leading-[19px] text-white/70">
                   <Text>I agree to the </Text>
-                  <Text className="font-semibold" style={{ color: accent }}>
+                  <Text className="font-semibold" style={{ color: ACCENT }}>
                     Terms of Service
                   </Text>
                   <Text> and </Text>
-                  <Text className="font-semibold" style={{ color: accent }}>
+                  <Text className="font-semibold" style={{ color: ACCENT }}>
                     Privacy Policy
                   </Text>
                   <Text>.</Text>
@@ -402,11 +414,11 @@ export default function RegisterScreen() {
         {/* ── SSO divider — Ionicons logo glyphs ───────────────────────────── */}
         <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
           <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-separator" />
-            <Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            <Separator className="flex-1 bg-white/15" />
+            <Text className="text-[10px] font-bold tracking-widest text-white/50 uppercase">
               Or sign up with
             </Text>
-            <Separator className="flex-1 bg-separator" />
+            <Separator className="flex-1 bg-white/15" />
           </View>
 
           <View className="flex-row gap-3">
@@ -419,9 +431,9 @@ export default function RegisterScreen() {
         {/* ── Footer — switch to login ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center">
           <View className="flex-row items-center">
-            <Text className="text-sm text-muted-foreground">Already have an account?</Text>
+            <Text className="text-sm text-white/70">Already have an account?</Text>
             <Pressable onPress={() => router.push('/(auth)/login')} hitSlop={8}>
-              <Text className="text-sm font-bold" style={{ color: accent }}>
+              <Text className="text-sm font-bold" style={{ color: ACCENT }}>
                 {' '}Sign in
               </Text>
             </Pressable>
@@ -434,10 +446,9 @@ export default function RegisterScreen() {
 
 /**
  * SsoButton — frosted glass pill with an Ionicons logo glyph.
- * Theme-compatible: uses useThemeColor('foreground') for icon + label.
+ * Colors are hardcoded white because the pill sits on the dark paywall bg.
  */
 function SsoButton({ icon, label }) {
-  const foreground = useThemeColor('foreground');
   return (
     <Pressable
       onPress={() => {}}
@@ -445,8 +456,8 @@ function SsoButton({ icon, label }) {
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <FrostedCard style={styles.ssoCard} intensity={60}>
-        <Ionicons name={icon} size={16} color={foreground} />
-        <Text className="text-[13px] font-semibold text-foreground">{label}</Text>
+        <Ionicons name={icon} size={16} color="#ffffff" />
+        <Text className="text-[13px] font-semibold text-white">{label}</Text>
       </FrostedCard>
     </Pressable>
   );
