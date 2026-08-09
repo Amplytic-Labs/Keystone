@@ -39,7 +39,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useUniwind();
   const prevTheme = useRef(theme);
-  const [mutedThemeColor] = useThemeColor(['muted']);
+  const [mutedThemeColor, accentThemeColor] = useThemeColor(['muted', 'accent']);
 
   // Force dark theme while on auth screens — the premium dark look is the
   // whole point of the design. Restore previous theme on blur.
@@ -230,12 +230,20 @@ export default function LoginScreen() {
                   <ControlField.Indicator>
                     <Switch
                       className="w-10"
-                      animation={{ backgroundColor: { value: ['rgba(255,255,255,0.85)', 'rgba(255,255,255,0.85)'] } }}
+                      animation={{
+                        backgroundColor: {
+                          // OFF → muted (dark navy in dark theme)
+                          // ON  → accent (Precision HR Action Blue)
+                          value: [mutedThemeColor, accentThemeColor],
+                        },
+                      }}
                     >
                       <Switch.Thumb
                         className="size-5"
                         animation={{
-                          backgroundColor: { value: [mutedThemeColor ?? '#475569', '#0f172a'] },
+                          // Thumb stays white in both states — high contrast
+                          // against both the muted-off and accent-on backgrounds.
+                          backgroundColor: { value: ['#ffffff', '#ffffff'] },
                         }}
                       />
                     </Switch>
