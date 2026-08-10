@@ -111,7 +111,7 @@ export default function LoginScreen() {
   // Stable bottom inset for the detached sheet — frozen after first
   // measurement, immune to later safe-area re-emissions.
   const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) + 12;
+    (frozenBottomInsetRef.current ?? insets.bottom) +12;
   // ═══════════════════════════════════════════════════════════════════════
 
   // Theme tokens — resolved from the global theme (whatever the user chose

@@ -101,7 +101,7 @@ export default function AdminRegisterScreen() {
     }
   }, [insets.bottom]);
   const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) + 12;
+    (frozenBottomInsetRef.current ?? insets.bottom) ;
   // ═══════════════════════════════════════════════════════════════════════
 
   const accent = useThemeColor('accent');
@@ -214,7 +214,7 @@ export default function AdminRegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" >
+    <View className="flex-1 " >
       <AuthBackground />
 
       <ScrollView
