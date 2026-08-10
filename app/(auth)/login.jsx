@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// NOTE on `StyleSheet`: we keep the import ONLY for the built-in
+// `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
+// parent with an absolutely-positioned child). We do NOT declare a
+// `StyleSheet.create({...})` block anywhere in this file — every
+// other style is expressed via Tailwind className strings or inline
+// style objects. This keeps styling co-located with the JSX that
+// uses it, which is easier to maintain and audit.
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
@@ -150,14 +157,18 @@ export default function LoginScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerClassName="px-6 flex-grow"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* ── Brand mark — themed text + subtle shadow for legibility ──────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
-            <View style={styles.logoMark}>
+            {/* Logo mark tile — 36×36 rounded-[10px] filled with the
+                GREEN brand gradient. `overflow-hidden` clips the gradient
+                to the rounded corners. */}
+            <View className="w-9 h-9 rounded-[10px] items-center justify-center overflow-hidden">
               <LinearGradient
                 colors={BRAND_GRADIENT}
                 start={{ x: 0, y: 0 }}
@@ -200,7 +211,10 @@ export default function LoginScreen() {
 
         {/* ── Frosted glass form card — FadeIn, no slide, no spring ───────── */}
         <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
-          <FrostedCard style={styles.card}>
+          {/* Frosted glass form card — 20px padding, 24px radius.
+              The card's visual treatment (blur + hairline border) is
+              owned by <FrostedCard>; we only pass layout values here. */}
+          <FrostedCard className="p-5 rounded-3xl">
             {/* Email */}
             <View className="mb-4">
               <TextField isInvalid={!!errors.email}>
@@ -376,22 +390,72 @@ export default function LoginScreen() {
         </Animated.View>
       </ScrollView>
 
-      {/* ── Register picker — detached bottom sheet ─────────────────────────
-          Lifted directly from HeroUI's `multi-step-detached.tsx` example.
-          `detached` makes the sheet float with a margin; `bottomInset` lifts
-          it above the safe area; `backgroundClassName="rounded-4xl"` gives
-          it the pill-shaped rounded corners. Two vertically-stacked options
-          route to the two register screens.
-
-          CONDITIONAL MOUNT: the entire <BottomSheet> is gated by
-          `shouldRenderRegisterSheet`. This is necessary because gorhom's
-          detached mode leaves a thin sliver of the sheet visible at the
-          bottom edge when closed (`index={-1}`) — with the handle notch
-          visible (`handleIndicatorClassName="h-1"`), that sliver shows.
-          By only mounting the sheet when the user actually asks for it,
-          nothing is rendered — and nothing is visible — until invoked.
-          The `shouldRender` flag stays true for 500ms after close so the
-          close animation can play out before unmount. */}
+      {/* ════════════════════════════════════════════════════════════════════
+       * REGISTER PICKER — DETACHED BOTTOM SHEET
+       * ════════════════════════════════════════════════════════════════════
+       *
+       * WHAT
+       *   A floating, detached HeroUI BottomSheet that asks the user which
+       *   kind of account they want to register:
+       *     1. "I am an invited Employee" → /(auth)/employee-register
+       *     2. "I am an owner / Admin"      → /(auth)/admin-register
+       *
+       * INVOCATION
+       *   Triggered by `openRegisterSheet()` — bound to the "Create one"
+       *   Pressable in the footer above. NOT mounted by default.
+       *
+       * ANATOMY (HeroUI BottomSheet primitive tree)
+       *   <BottomSheet isOpen onOpenChange>            ← controlled open state
+       *     <BottomSheet.Portal>                       ← lifts children into HeroUI's internal PortalHost
+       *       <BottomSheet.Overlay />                  ← dimmed backdrop, tap to dismiss
+       *       <BottomSheet.Content
+       *         detached                               ← floats with a margin (vs. edge-to-edge)
+       *         bottomInset={insets.bottom + 12}       ← lifts above the safe area
+       *         className="mx-4"                       ← horizontal margin around the floating sheet
+       *         backgroundClassName="rounded-4xl"      ← pill-shaped corners on the sheet background
+       *         contentContainerClassName="pb-4 pt-0" ← padding inside the sheet content
+       *         handleIndicatorClassName="h-1"        ← thin notch pill on top (default would be taller)
+       *       >
+       *         <BottomSheet.Title>Choose your account type</BottomSheet.Title>
+       *         <RegisterOptionCard ... />             ← see component below
+       *         <RegisterOptionCard ... />
+       *       </BottomSheet.Content>
+       *     </BottomSheet.Portal>
+       *   </BottomSheet>
+       *
+       * STATE MACHINE
+       *   • shouldRenderRegisterSheet — gates whether <BottomSheet> is mounted
+       *     at all. Default false. Flipped to true by openRegisterSheet(),
+       *     flipped back to false 500ms AFTER the sheet closes (so the close
+       *     animation can play out before unmount).
+       *   • isRegisterSheetOpen — the controlled `isOpen` prop. Default false.
+       *     Set true by openRegisterSheet(), set false by
+       *     handleRegisterSheetOpenChange(false).
+       *   • openRegisterSheet() — convenience method. Sets both flags to true.
+       *   • handleRegisterSheetOpenChange(open) — the onOpenChange handler.
+       *     When open flips to false, schedules shouldRender=false after 500ms.
+       *
+       * WHY CONDITIONAL MOUNT (IMPORTANT)
+       *   gorhom's detached mode leaves a thin sliver of the sheet visible
+       *   at the bottom edge when `index={-1}` (closed). With the handle
+       *   notch visible (`handleIndicatorClassName="h-1"`), that sliver
+       *   shows as a small floating bar at the bottom of the screen — the
+       *   user sees the sheet "already opened a bit" even though they never
+       *   invoked it. By gating the entire <BottomSheet> behind
+       *   `shouldRenderRegisterSheet`, nothing is mounted — and therefore
+       *   nothing is visible — until the user actually asks for it.
+       *
+       * ROUTING ON SELECT
+       *   Each RegisterOptionCard's `onPress` calls
+       *   `handleRegisterSheetOpenChange(false)` first (closes the sheet,
+       *   starts the 500ms unmount timer) and then `router.push()`es to
+       *   the chosen register screen. The 500ms unmount delay is invisible
+       *   to the user because the screen transition covers it.
+       *
+       * REFERENCE
+       *   Pattern lifted from HeroUI's `multi-step-detached.tsx` example
+       *   (heroui-native/example/src/components/bottom-sheet/).
+       * ════════════════════════════════════════════════════════════════════ */}
       {shouldRenderRegisterSheet && (
         <BottomSheet
           isOpen={isRegisterSheetOpen}
@@ -434,12 +498,51 @@ export default function LoginScreen() {
 }
 
 /**
- * RegisterOptionCard — one option in the register picker bottom sheet.
+ * RegisterOptionCard
+ * ════════════════════════════════════════════════════════════════════════
+ * A single selectable row in the register picker bottom sheet.
  *
- * A themed Pressable card with a green brand-gradient icon tile on the
- * left, title + subtitle in the middle, and a chevron on the right.
- * Uses theme tokens (text-foreground / text-muted-foreground) so it
- * follows whatever theme the user chose.
+ * USAGE
+ *   <RegisterOptionCard
+ *     icon="user-check"                                    ← Feather icon name
+ *     title="I am an invited Employee"
+ *     subtitle="You received an invite email from your HR team."
+ *     onPress={() => router.push('/(auth)/employee-register')}
+ *   />
+ *
+ * ANATOMY (visual layout, left → right)
+ *   ┌───────────────────────────────────────────────────────────────────┐
+ *   │  ┌──────┐                                                │   ›   │
+ *   │  │ ICON │   Title (text-foreground, font-bold)            │       │
+ *   │  │ TILE │   Subtitle (text-muted-foreground, text-xs)     │       │
+ *   │  └──────┘                                                │       │
+ *   └───────────────────────────────────────────────────────────────────┘
+ *
+ *   • Outer    — Pressable, themed surface (bg-surface-secondary) +
+ *                 hairline border (border-border), rounded-3xl, p-4.
+ *                 Follows the global theme via theme tokens.
+ *   • Icon tile — 40×40 rounded-xl filled with the GREEN brand gradient
+ *                 (BRAND_GRADIENT). overflow-hidden clips the gradient.
+ *                 The Feather glyph on top is text-white.
+ *   • Text     — title (text-foreground, text-[15px], font-bold) above
+ *                 subtitle (text-muted-foreground, text-xs, leading-[16px]).
+ *   • Chevron  — Feather `chevron-right`, text-muted-foreground.
+ *
+ * THEME DISCIPLINE
+ *   Every color is a theme token — the card follows the global theme
+ *   automatically. The ONLY hardcoded color is the GREEN brand gradient
+ *   on the icon tile, which is non-negotiable across both themes (client
+ *   brand mandate: GREEN = #10b981 → #047857).
+ *
+ * FEEDBACK
+ *   Pressable opacity drops to 0.7 when pressed. No ripple, no haptic —
+ *   the brand-gradient tile is the visual affordance, so additional
+ *   feedback would be noise.
+ *
+ * WHERE IT'S USED
+ *   Only inside the register picker bottom sheet in this file (see the
+ *   BottomSheet.Content block above). Not exported.
+ * ════════════════════════════════════════════════════════════════════════
  */
 function RegisterOptionCard({ icon, title, subtitle, onPress }) {
   return (
@@ -448,7 +551,10 @@ function RegisterOptionCard({ icon, title, subtitle, onPress }) {
       className="flex-row items-center gap-3.5 p-4 rounded-3xl bg-surface-secondary border border-border"
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={styles.optionIconTile}>
+      {/* Icon tile — 40×40 rounded-xl filled with the GREEN brand
+          gradient. overflow-hidden clips the gradient to the rounded
+          corners. Same tile treatment as the logo mark above. */}
+      <View className="w-10 h-10 rounded-xl items-center justify-center overflow-hidden">
         <LinearGradient
           colors={BRAND_GRADIENT}
           start={{ x: 0, y: 0 }}
@@ -465,30 +571,3 @@ function RegisterOptionCard({ icon, title, subtitle, onPress }) {
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: {
-    paddingHorizontal: 24,
-    flexGrow: 1,
-  },
-  logoMark: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  card: {
-    padding: 20,
-    borderRadius: 24,
-  },
-  optionIconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-});

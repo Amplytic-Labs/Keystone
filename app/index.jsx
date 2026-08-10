@@ -1,5 +1,12 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// NOTE on `StyleSheet`: we keep the import ONLY for the built-in
+// `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
+// parent with an absolutely-positioned child). We do NOT declare a
+// `StyleSheet.create({...})` block anywhere in this file — every
+// other style is expressed via Tailwind className strings or inline
+// style objects. This keeps styling co-located with the JSX that
+// uses it, which is easier to maintain and audit.
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
@@ -66,19 +73,20 @@ export default function IndexLauncher() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={[
-          styles.scroll,
-          {
-            paddingTop: insets.top + 32,
-            paddingBottom: insets.bottom + 32,
-          },
-        ]}
+        className="flex-1"
+        contentContainerClassName="px-[22px] flex-grow"
+        contentContainerStyle={{
+          paddingTop: insets.top + 32,
+          paddingBottom: insets.bottom + 32,
+        }}
         showsVerticalScrollIndicator={false}
       >
         {/* ── Brand mark + headline ───────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700)} className="items-center mb-3">
-          <View style={styles.logoMark}>
+          {/* Logo mark tile — 56×56 rounded-2xl filled with the GREEN
+              brand gradient. Larger than the auth screens' 36×36 mark
+              because this is the launcher screen's hero brand mark. */}
+          <View className="w-14 h-14 rounded-2xl items-center justify-center overflow-hidden">
             <LinearGradient
               colors={BRAND_GRADIENT}
               start={{ x: 0, y: 0 }}
@@ -127,8 +135,19 @@ export default function IndexLauncher() {
               <Pressable
                 onPress={() => router.push(card.route)}
                 style={({ pressed }) => [
-                  styles.launchCard,
                   {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 14,
+                    padding: 16,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    // subtle elevation to feel tappable
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.04,
+                    shadowRadius: 2,
+                    elevation: 1,
                     backgroundColor: colors.surfaceContainerLowest,
                     borderColor: colors.surfaceBorder,
                     opacity: pressed ? 0.85 : 1,
@@ -139,7 +158,7 @@ export default function IndexLauncher() {
                     brand visible on this launcher screen too, since the
                     PrecisionLight primary is blue and we must not regress
                     on the client-mandated GREEN brand. */}
-                <View style={styles.iconTile}>
+                <View className="w-12 h-12 rounded-xl items-center justify-center overflow-hidden">
                   <LinearGradient
                     colors={BRAND_GRADIENT}
                     start={{ x: 0, y: 0 }}
@@ -178,7 +197,10 @@ export default function IndexLauncher() {
 
                 {/* Chevron — uses the brand green so the action affordance
                     reads as "branded CTA" rather than a neutral arrow. */}
-                <View style={styles.chevronWrap}>
+                <View
+                  className="w-8 h-8 rounded-full items-center justify-center overflow-hidden"
+                  style={{ backgroundColor: '#10b981' }}
+                >
                   <StyledFeather
                     name="arrow-right"
                     size={18}
@@ -209,49 +231,3 @@ export default function IndexLauncher() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: {
-    paddingHorizontal: 22,
-    flexGrow: 1,
-  },
-  logoMark: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  launchCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-    // subtle elevation to feel tappable
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  iconTile: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  chevronWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    backgroundColor: '#10b981', // brand green dot — matches the gradient tiles
-  },
-});

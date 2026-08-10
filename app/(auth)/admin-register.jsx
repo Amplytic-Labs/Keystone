@@ -1,5 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// NOTE on `StyleSheet`: we keep the import ONLY for the built-in
+// `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
+// parent with an absolutely-positioned child). We do NOT declare a
+// `StyleSheet.create({...})` block anywhere in this file — every
+// other style is expressed via Tailwind className strings or inline
+// style objects. This keeps styling co-located with the JSX that
+// uses it, which is easier to maintain and audit.
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
@@ -182,14 +189,18 @@ export default function AdminRegisterScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerClassName="px-6 flex-grow"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* ── Brand mark ──────────────────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
-            <View style={styles.logoMark}>
+            {/* Logo mark tile — 36×36 rounded-[10px] filled with the
+                GREEN brand gradient. `overflow-hidden` clips the gradient
+                to the rounded corners. */}
+            <View className="w-9 h-9 rounded-[10px] items-center justify-center overflow-hidden">
               <LinearGradient
                 colors={BRAND_GRADIENT}
                 start={{ x: 0, y: 0 }}
@@ -230,7 +241,10 @@ export default function AdminRegisterScreen() {
 
         {/* ── Frosted glass form card ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
-          <FrostedCard style={styles.card}>
+          {/* Frosted glass form card — 20px padding, 24px radius.
+              The card's visual treatment (blur + hairline border) is
+              owned by <FrostedCard>; we only pass layout values here. */}
+          <FrostedCard className="p-5 rounded-3xl">
             {/* Full name + User name (two-up) */}
             <View className="flex-column gap-3 mb-4">
               <View className="flex-1">
@@ -461,9 +475,54 @@ export default function AdminRegisterScreen() {
         </Animated.View>
       </ScrollView>
 
-      {/* ── OTP bottom sheet — opens after the loading toast flips to
-          "OTP send". Copied + adapted from HeroUI's with-otp-input.tsx.
-          On successful verification → router.replace('/(tabs)'). */}
+      {/* ════════════════════════════════════════════════════════════════════
+       * OTP VERIFICATION — BOTTOM SHEET
+       * ════════════════════════════════════════════════════════════════════
+       *
+       * WHAT
+       *   A HeroUI BottomSheet that collects the 6-digit email verification
+       *   code after the admin-register API call returns. Contains:
+       *     • Avatar + "Verify your email" label + destination email
+       *     • InputOTP (6 digits, two groups of 3 + separator)
+       *     • Verify button + Resend row + 60s resend timer
+       *     • Success / warning toasts on verify / resend
+       *
+       * INVOCATION
+       *   Opened programmatically by `handleCreateAccount` AFTER the
+       *   loading toast flips to its success state ("OTP send"). The
+       *   sheet itself is the LAST step in the submit flow:
+       *     1. User taps "Create account"
+       *     2. Persistent loading toast appears ("Creating Account")
+       *     3. After ~2s simulated API call, toast flips to success
+       *        ("OTP send"), auto-hides after 750ms
+       *     4. THIS sheet opens ← you are here
+       *     5. User types 6-digit code → success toast → redirect to /(tabs)
+       *
+       * CONTROLLED STATE
+       *   • isOtpSheetOpen — controlled `isOpen` prop. Set true at step 4
+       *     above. Set false by `handleOtpVerified` after successful
+       *     verification (which also calls router.replace('/(tabs)')).
+       *
+       * COMPONENT CONTRACT (OtpBottomSheet)
+       *   <OtpBottomSheet
+       *     isOpen={boolean}                        ← controlled open state
+       *     onOpenChange={(open) => ...}            ← required by HeroUI BottomSheet
+       *     email={adminEmail}                      ← shown as the destination
+       *     onVerified={() => router.replace(...)}  ← fired after OTP verifies
+       *   />
+       *
+       * The component itself handles:
+       *   • Internal shouldRender flag (same conditional-mount pattern as the
+       *     register picker in login.jsx — gates the entire <BottomSheet>
+       *     behind a 500ms-delayed unmount so gorhom's detached sliver isn't
+       *     visible before invocation).
+       *   • The OTP input state, the 60s resend timer, the success/warning
+       *     toasts on verify/resend, and the navigation callback.
+       *
+       * REFERENCE
+       *   Copied + adapted from HeroUI's `with-otp-input.tsx` example
+       *   (heroui-native/example/src/components/bottom-sheet/).
+       * ════════════════════════════════════════════════════════════════════ */}
       <OtpBottomSheet
         isOpen={isOtpSheetOpen}
         onOpenChange={setIsOtpSheetOpen}
@@ -473,22 +532,3 @@ export default function AdminRegisterScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: {
-    paddingHorizontal: 24,
-    flexGrow: 1,
-  },
-  logoMark: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  card: {
-    padding: 20,
-    borderRadius: 24,
-  },
-});
