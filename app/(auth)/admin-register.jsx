@@ -184,18 +184,18 @@ export default function AdminRegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" style={{ paddingTop: insets.top+10 }}>
+    <View className="flex-1 bg-black" >
       <AuthBackground />
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-6 flex-grow"
+        contentContainerClassName="px-6 flex-grow pt-5"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* ── Brand mark ──────────────────────────────────────────────────── */}
-        <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
+        <Animated.View entering={FadeIn.duration(900)} className="items-center mb-4">
           <View className="flex-row items-center gap-2.5">
             {/* Logo mark tile — 36×36 rounded-[10px] filled with the
                 GREEN brand gradient. `overflow-hidden` clips the gradient
