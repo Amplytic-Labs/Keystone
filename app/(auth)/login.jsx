@@ -82,7 +82,38 @@ export default function LoginScreen() {
 
   // Register picker bottom sheet (detached). Opens when user taps
   // "Create one" — replaced the old direct navigation to /(auth)/register.
+  //
+  // Two pieces of state drive the sheet:
+  //   • shouldRenderRegisterSheet — gates whether the <BottomSheet> is
+  //     mounted at all. We keep this true for ~500ms AFTER the sheet
+  //     closes so the close animation can finish before unmount.
+  //   • isRegisterSheetOpen — the controlled `isOpen` prop.
+  //
+  // WHY: gorhom's detached mode leaves a small sliver of the sheet
+  // visible at the bottom edge when `index={-1}` (closed). With the
+  // handle notch visible (handleIndicatorClassName="h-1"), that sliver
+  // is visible. Conditionally rendering the whole sheet means nothing
+  // is mounted — and therefore nothing is visible — until the user
+  // actually asks for it.
   const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
+  const [shouldRenderRegisterSheet, setShouldRenderRegisterSheet] =
+    useState(false);
+
+  const openRegisterSheet = () => {
+    setShouldRenderRegisterSheet(true);
+    setIsRegisterSheetOpen(true);
+  };
+
+  const handleRegisterSheetOpenChange = (open) => {
+    if (open) {
+      setIsRegisterSheetOpen(true);
+    } else {
+      setIsRegisterSheetOpen(false);
+      // Keep the sheet mounted briefly so gorhom's close animation
+      // can play out before we unmount the portal content.
+      setTimeout(() => setShouldRenderRegisterSheet(false), 500);
+    }
+  };
 
   const validate = () => {
     const next = { email: '', password: '' };
@@ -104,12 +135,12 @@ export default function LoginScreen() {
   };
 
   const goToEmployeeRegister = () => {
-    setIsRegisterSheetOpen(false);
+    handleRegisterSheetOpenChange(false);
     router.push('/(auth)/employee-register');
   };
 
   const goToAdminRegister = () => {
-    setIsRegisterSheetOpen(false);
+    handleRegisterSheetOpenChange(false);
     router.push('/(auth)/admin-register');
   };
 
@@ -320,7 +351,7 @@ export default function LoginScreen() {
           <View className="flex-row items-center">
             <Text className="text-sm text-[#fff]">Don't have an account?</Text>
             <Pressable
-              onPress={() => setIsRegisterSheetOpen(true)}
+              onPress={openRegisterSheet}
               hitSlop={8}
             >
               <Text className="text-sm font-bold" style={{ color: accent }}>
@@ -350,44 +381,54 @@ export default function LoginScreen() {
           `detached` makes the sheet float with a margin; `bottomInset` lifts
           it above the safe area; `backgroundClassName="rounded-4xl"` gives
           it the pill-shaped rounded corners. Two vertically-stacked options
-          route to the two register screens. */}
-      <BottomSheet
-        isOpen={isRegisterSheetOpen}
-        onOpenChange={setIsRegisterSheetOpen}
-      >
-        
-        <BottomSheet.Portal>
+          route to the two register screens.
 
-          <BottomSheet.Overlay />
-          <BottomSheet.Content
-            detached
-            bottomInset={insets.bottom + 12}
-            className="mx-4"
-            backgroundClassName="rounded-4xl"
-            contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-1"
-          >
-            <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
-            
-            <View className="gap-3 mt-5"> 
-              <RegisterOptionCard
-                icon="user-check"
-                title="I am an invited Employee"
-                subtitle="You received an invite email from your HR team."
-                onPress={goToEmployeeRegister}
-              />
-              <RegisterOptionCard
-                icon="briefcase"
-                title="I am an owner / Admin"
-                subtitle="Set up your company workspace and invite your team."
-                onPress={goToAdminRegister}
-              />
-            </View>
+          CONDITIONAL MOUNT: the entire <BottomSheet> is gated by
+          `shouldRenderRegisterSheet`. This is necessary because gorhom's
+          detached mode leaves a thin sliver of the sheet visible at the
+          bottom edge when closed (`index={-1}`) — with the handle notch
+          visible (`handleIndicatorClassName="h-1"`), that sliver shows.
+          By only mounting the sheet when the user actually asks for it,
+          nothing is rendered — and nothing is visible — until invoked.
+          The `shouldRender` flag stays true for 500ms after close so the
+          close animation can play out before unmount. */}
+      {shouldRenderRegisterSheet && (
+        <BottomSheet
+          isOpen={isRegisterSheetOpen}
+          onOpenChange={handleRegisterSheetOpenChange}
+        >
+          <BottomSheet.Portal>
+            <BottomSheet.Overlay />
+            <BottomSheet.Content
+              detached
+              bottomInset={insets.bottom + 12}
+              className="mx-4"
+              backgroundClassName="rounded-4xl"
+              contentContainerClassName="pb-4 pt-0"
+              handleIndicatorClassName="h-1"
+            >
+              <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
 
-            
-          </BottomSheet.Content>
-        </BottomSheet.Portal>
-      </BottomSheet>
+              <View className="gap-3 mt-5">
+                <RegisterOptionCard
+                  icon="user-check"
+                  title="I am an invited Employee"
+                  subtitle="You received an invite email from your HR team."
+                  onPress={goToEmployeeRegister}
+                />
+                <RegisterOptionCard
+                  icon="briefcase"
+                  title="I am an owner / Admin"
+                  subtitle="Set up your company workspace and invite your team."
+                  onPress={goToAdminRegister}
+                />
+              </View>
+
+
+            </BottomSheet.Content>
+          </BottomSheet.Portal>
+        </BottomSheet>
+      )}
     </View>
   );
 }
