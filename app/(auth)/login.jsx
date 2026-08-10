@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 // NOTE on `StyleSheet`: we keep the import ONLY for the built-in
 // `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
@@ -73,6 +73,46 @@ const BRAND_GRADIENT = ['#10b981', '#047857'];
 export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // FROZEN BOTTOM INSET FOR THE DETACHED REGISTER SHEET
+  // ═══════════════════════════════════════════════════════════════════════
+  // `useSafeAreaInsets()` can transiently re-emit during the brief layout
+  // glitch that fires when the user toggles the theme on the (tabs) screen
+  // (ThemeToggle → Uniwind.setTheme → SafeAreaProvider re-measures, layout
+  // briefly crosses the safe-area boundary, then settles). This screen
+  // stays mounted in memory while the user is on (tabs) — so the always-
+  // mounted detached <BottomSheet> below would receive a transiently-
+  // changed `bottomInset`, gorhom would recompute its snap points, and
+  // the closed sheet would briefly slide on-screen. When the glitch
+  // settled, the sheet was left in a partially-visible state — which is
+  // what the user saw when navigating back to the auth screen.
+  //
+  // FIX: capture the first measured (non-zero) `insets.bottom` once, then
+  // freeze it forever in a ref. After that, theme-toggle glitches can no
+  // longer flow through to the sheet's `bottomInset`. The ScrollView's
+  // `paddingBottom: insets.bottom + 24` is left live — it's a content
+  // padding, not a gorhom snap point, so it can't cause the sheet to
+  // appear; freezing it would just leave content oddly inset if the
+  // device rotated.
+  //
+  // While we haven't captured a non-zero measurement yet (typically only
+  // the very first render, before SafeAreaProvider has emitted), we fall
+  // back to the live value. This means the very first paint uses
+  // `insets.bottom + 12` (which may be `0 + 12 = 12`) — fine, because
+  // the sheet is closed at that point and `index={-1}` keeps it
+  // off-screen regardless of `bottomInset`.
+  const frozenBottomInsetRef = useRef(null);
+  useEffect(() => {
+    if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
+      frozenBottomInsetRef.current = insets.bottom;
+    }
+  }, [insets.bottom]);
+  // Stable bottom inset for the detached sheet — frozen after first
+  // measurement, immune to later safe-area re-emissions.
+  const sheetBottomInset =
+    (frozenBottomInsetRef.current ?? insets.bottom) + 12;
+  // ═══════════════════════════════════════════════════════════════════════
 
   // Theme tokens — resolved from the global theme (whatever the user chose
   // via the ThemeToggle). This screen does NOT force any theme; it just
@@ -388,7 +428,7 @@ export default function LoginScreen() {
           <BottomSheet.Overlay />
           <BottomSheet.Content
             detached
-            bottomInset={insets.bottom + 12}
+            bottomInset={sheetBottomInset}
             className="mx-4"
             backgroundClassName="rounded-4xl"
             contentContainerClassName="pb-4 pt-0"
