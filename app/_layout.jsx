@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { PortalHost } from "@rn-primitives/portal";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { HeroUINativeProvider } from "heroui-native";
 import {
@@ -69,7 +68,23 @@ function ThemeAwareRoot() {
       style={{ flex: 1, backgroundColor: isDark ? "#0f1419" : "#f7f9fb" }}
     >
       <RootStack />
-      <PortalHost />
+      {/*
+        NOTE: HeroUINativeProvider renders its OWN <PortalHost /> internally
+        (as a sibling of `children`). That internal PortalHost is what
+        `BottomSheet.Portal`, `Dialog.Portal`, `Popover.Portal`, etc. use —
+        NOT `@rn-primitives/portal`.
+
+        For the gesture-driven content (gorhom BottomSheet) lifted into that
+        PortalHost to find a GestureHandlerRootView ancestor, the provider
+        must live INSIDE GestureHandlerRootView. That is why this component
+        (ThemeAwareRoot) wraps RootStack in GestureHandlerRootView, and the
+        outer RootLayout wraps ThemeAwareRoot in HeroUINativeProvider — the
+        provider's internal PortalHost then ends up inside the
+        GestureHandlerRootView and BottomSheet gestures work.
+
+        We do NOT add a separate <PortalHost /> here: the wrong one from
+        `@rn-primitives/portal` is unused by HeroUI and only confuses things.
+      */}
     </GestureHandlerRootView>
   );
 }
@@ -89,17 +104,28 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <HeroUINativeProvider
-        config={{
-          devInfo: {
-            // Silence the "HeroUI Native Styling Principles" console info
-            // that fires on every reload. We know the rules already.
-            stylingPrinciples: false,
-          },
-        }}
-      >
-        <ThemeAwareRoot />
-      </HeroUINativeProvider>
+      {/*
+        GestureHandlerRootView must wrap HeroUINativeProvider (not the other
+        way around) so that the provider's internal <PortalHost /> — which
+        BottomSheet.Portal, Dialog.Portal, etc. render into — is a descendant
+        of GestureHandlerRootView. Without this nesting, @gorhom/bottom-sheet
+        throws "GestureDetector must be used as a descendant of
+        GestureHandlerRootView" the moment a portal lifts sheet content
+        out of the main React tree.
+      */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <HeroUINativeProvider
+          config={{
+            devInfo: {
+              // Silence the "HeroUI Native Styling Principles" console info
+              // that fires on every reload. We know the rules already.
+              stylingPrinciples: false,
+            },
+          }}
+        >
+          <ThemeAwareRoot />
+        </HeroUINativeProvider>
+      </GestureHandlerRootView>
     </ThemeProvider>
   );
 }
