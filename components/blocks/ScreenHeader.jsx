@@ -15,7 +15,7 @@ import { useSidebarContext } from '@/components/blocks/Sidebar';
  *
  *   variant="root"   → hamburger icon → opens sidebar (via SidebarContext)
  *                      notification bell → onNotificationPress
- *                      optional title (defaults to "Loomis HRMS")
+ *                      optional title (defaults to "UniferaHR")
  *
  *   variant="stack"  → back arrow → router.back()
  *                      title is REQUIRED
@@ -48,7 +48,7 @@ export function ScreenHeader({
   const { toggleSidebar } = useSidebarContext();
 
   const isRoot = variant === 'root';
-  const displayTitle = title ?? (isRoot ? 'Loomis HRMS' : '');
+  const displayTitle = title ?? (isRoot ? 'UniferaHR' : '');
 
   const handleLeftPress = () => {
     if (isRoot) {

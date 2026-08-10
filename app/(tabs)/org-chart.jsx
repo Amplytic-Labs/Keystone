@@ -15,7 +15,7 @@ import { Icon } from '@/components/ui/icon';
 
 const SEGMENTS = ['People View', 'Department View'];
 
-const BREADCRUMBS = ['Loomis Corp', 'Operations', 'Alexander Mercer'];
+const BREADCRUMBS = ['Unifera Corp', 'Operations', 'Alexander Mercer'];
 
 const REPORTING_TO = {
   name: 'Elena Rodriguez',

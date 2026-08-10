@@ -90,7 +90,7 @@ export default function EmployeeProfile1() {
               editLabel="Edit"
               onEdit={() => {}}
               rows={[
-                { label: 'Email (Work)', value: 'alex.chen@loomis.io' },
+                { label: 'Email (Work)', value: 'alex.chen@unifera.io' },
                 { label: 'Phone (Mobile)', value: '+1 (555) 019-2834' },
                 { label: 'Location', value: 'San Francisco, CA Office' },
               ]}

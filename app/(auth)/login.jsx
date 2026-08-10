@@ -29,6 +29,11 @@ import {
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
+// SVG logo — imported directly as a React component via
+// `react-native-svg-transformer` (see metro.config.js). Scales crisply
+// at any size, unlike a PNG/raster. The official UniferaHR mark: an
+// indigo rounded-square tile with a white "U" monogram + dot + stem.
+import LogoMark from '@/assets/Unifera.svg';
 
 /**
  * Login screen — Precision HR.
@@ -195,19 +200,12 @@ export default function LoginScreen() {
         {/* ── Brand mark — themed text + subtle shadow for legibility ──────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
-            {/* Logo mark tile — 36×36 rounded-[10px] filled with the
-                GREEN brand gradient. `overflow-hidden` clips the gradient
-                to the rounded corners. */}
-            <View className="w-9 h-9 rounded-[10px] items-center justify-center overflow-hidden">
-              <LinearGradient
-                colors={BRAND_GRADIENT}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
-              <StyledFeather name="shield" size={20} className="text-white" />
-            </View>
-            {/* Logo text — themed (text-foreground) + subtle shadow so it
+            {/* Logo mark — 36×36 SVG. Replaces the previous gradient-tile +
+                feather-shield construction. The SVG already encodes the
+                indigo tile + white "U" monogram + dot + stem, so all we do
+                here is size it. Scales crisply at any size. */}
+            <LogoMark width={36} height={36} />
+            {/* Wordmark — themed (text-foreground) + subtle shadow so it
                 stays legible on either theme's paywall image. */}
             <Text
               className="text-xl font-bold text-foreground"
@@ -218,7 +216,7 @@ export default function LoginScreen() {
                 textShadowRadius: 3,
               }}
             >
-              Loomis HRMS
+              UniferaHR
             </Text>
           </View>
         </Animated.View>

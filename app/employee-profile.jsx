@@ -198,7 +198,7 @@ export default function EmployeeProfile2() {
             editLabel="Edit"
             onEdit={() => {}}
             rows={[
-              { label: 'Email', value: 'alexander.mercer@loomis.io' },
+              { label: 'Email', value: 'alexander.mercer@unifera.io' },
               { label: 'Phone', value: '+1 (555) 234-5678' },
               { label: 'Date of Birth', value: 'March 22, 1988' },
               { label: 'Gender', value: 'Male' },

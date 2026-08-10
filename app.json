@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "HRMS",
-    "slug": "HRMS",
+    "name": "UniferaHR",
+    "slug": "uniferahr",
     "scheme": [
-      "hrms"
+      "uniferahr"
     ],
     "version": "1.0.0",
     "orientation": "portrait",

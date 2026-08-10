@@ -16,6 +16,10 @@ import Feather from '@react-native-vector-icons/feather';
 import { useTheme } from '@/lib/theme-context';
 import { PrecisionLight, PrecisionDark } from '@/constants/precision';
 import { Icon } from '@/components/ui/icon';
+// SVG logo — imported directly as a React component via
+// `react-native-svg-transformer` (see metro.config.js). Scales crisply
+// at any size, unlike a PNG/raster.
+import LogoMark from '@/assets/Unifera.svg';
 
 /**
  * Root index — UI LAUNCHER (UI-only build).
@@ -83,18 +87,12 @@ export default function IndexLauncher() {
       >
         {/* ── Brand mark + headline ───────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700)} className="items-center mb-3">
-          {/* Logo mark tile — 56×56 rounded-2xl filled with the GREEN
-              brand gradient. Larger than the auth screens' 36×36 mark
-              because this is the launcher screen's hero brand mark. */}
-          <View className="w-14 h-14 rounded-2xl items-center justify-center overflow-hidden">
-            <LinearGradient
-              colors={BRAND_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <StyledFeather name="shield" size={26} className="text-white" />
-          </View>
+          {/* Logo mark — 56×56 SVG. Larger than the auth screens' 36×36 mark
+              because this is the launcher screen's hero brand mark. The SVG
+              already encodes the indigo tile + white "U" monogram + dot +
+              stem — replaces the previous gradient-tile + feather-shield
+              construction. */}
+          <LogoMark width={56} height={56} />
         </Animated.View>
 
         <Animated.View
@@ -110,7 +108,7 @@ export default function IndexLauncher() {
               color: colors.textPrimary,
             }}
           >
-            Loomis HRMS
+            UniferaHR
           </Text>
           <Text
             style={{
