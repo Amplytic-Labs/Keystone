@@ -512,12 +512,12 @@ export default function AdminRegisterScreen() {
        *   />
        *
        * The component itself handles:
-       *   • Internal shouldRender flag (same conditional-mount pattern as the
-       *     register picker in login.jsx — gates the entire <BottomSheet>
-       *     behind a 500ms-delayed unmount so gorhom's detached sliver isn't
-       *     visible before invocation).
        *   • The OTP input state, the 60s resend timer, the success/warning
        *     toasts on verify/resend, and the navigation callback.
+       *   • The <BottomSheet> is always mounted (matches the HeroUI
+       *     `with-otp-input.tsx` example — no `shouldRender` flag, no
+       *     delayed-unmount timer). `isOpen` controls visibility; the
+       *     sheet sits off-screen at `index={-1}` until invoked.
        *
        * REFERENCE
        *   Copied + adapted from HeroUI's `with-otp-input.tsx` example

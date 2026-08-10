@@ -87,40 +87,27 @@ export default function LoginScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({ email: '', password: '' });
 
-  // Register picker bottom sheet (detached). Opens when user taps
-  // "Create one" — replaced the old direct navigation to /(auth)/register.
+  // Register picker bottom sheet (detached). State is a single boolean —
+  // matches the HeroUI example pattern exactly (see `multi-step-detached.tsx`:
+  // `const [isOpen, setIsOpen] = useState(false)`).
   //
-  // Two pieces of state drive the sheet:
-  //   • shouldRenderRegisterSheet — gates whether the <BottomSheet> is
-  //     mounted at all. We keep this true for ~500ms AFTER the sheet
-  //     closes so the close animation can finish before unmount.
-  //   • isRegisterSheetOpen — the controlled `isOpen` prop.
+  // NO conditional mount / no `shouldRender` flag. The <BottomSheet> is
+  // always mounted in the React tree; `isOpen` controls whether it's
+  // visibly open. When `isOpen=false` the sheet sits at `index={-1}`
+  // (off-screen), and the handle indicator is hidden via
+  // `handleIndicatorClassName="h-0"` — so nothing is visible to the user
+  // until they tap "Create one".
   //
-  // WHY: gorhom's detached mode leaves a small sliver of the sheet
-  // visible at the bottom edge when `index={-1}` (closed). With the
-  // handle notch visible (handleIndicatorClassName="h-1"), that sliver
-  // is visible. Conditionally rendering the whole sheet means nothing
-  // is mounted — and therefore nothing is visible — until the user
-  // actually asks for it.
+  // WHY NO CONDITIONAL RENDER
+  //   Previously this file gated the whole <BottomSheet> behind a
+  //   `shouldRenderRegisterSheet` flag (delayed-unmount after close).
+  //   That was a workaround for the sheet appearing "a bit" on screen
+  //   entry. The actual cause turned out to be `handleIndicatorClassName`
+  //   being changed from `h-0` (hidden, matches HeroUI example) to `h-1`
+  //   (visible 1px notch) — the detached-mode closed sliver showed that
+  //   1px notch. Reverting to `h-0` removes the visible sliver without
+  //   needing any conditional render.
   const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
-  const [shouldRenderRegisterSheet, setShouldRenderRegisterSheet] =
-    useState(false);
-
-  const openRegisterSheet = () => {
-    setShouldRenderRegisterSheet(true);
-    setIsRegisterSheetOpen(true);
-  };
-
-  const handleRegisterSheetOpenChange = (open) => {
-    if (open) {
-      setIsRegisterSheetOpen(true);
-    } else {
-      setIsRegisterSheetOpen(false);
-      // Keep the sheet mounted briefly so gorhom's close animation
-      // can play out before we unmount the portal content.
-      setTimeout(() => setShouldRenderRegisterSheet(false), 500);
-    }
-  };
 
   const validate = () => {
     const next = { email: '', password: '' };
@@ -141,13 +128,16 @@ export default function LoginScreen() {
     }, 900);
   };
 
+  // Routing helpers — close the sheet, then push the chosen register
+  // screen. The close animation runs while the screen transition is in
+  // flight, so the user never sees a half-closed sheet.
   const goToEmployeeRegister = () => {
-    handleRegisterSheetOpenChange(false);
+    setIsRegisterSheetOpen(false);
     router.push('/(auth)/employee-register');
   };
 
   const goToAdminRegister = () => {
-    handleRegisterSheetOpenChange(false);
+    setIsRegisterSheetOpen(false);
     router.push('/(auth)/admin-register');
   };
 
@@ -365,7 +355,7 @@ export default function LoginScreen() {
           <View className="flex-row items-center">
             <Text className="text-sm text-[#fff]">Don't have an account?</Text>
             <Pressable
-              onPress={openRegisterSheet}
+              onPress={() => setIsRegisterSheetOpen(true)}
               hitSlop={8}
             >
               <Text className="text-sm font-bold" style={{ color: accent }}>
@@ -400,99 +390,89 @@ export default function LoginScreen() {
        *     1. "I am an invited Employee" → /(auth)/employee-register
        *     2. "I am an owner / Admin"      → /(auth)/admin-register
        *
-       * INVOCATION
-       *   Triggered by `openRegisterSheet()` — bound to the "Create one"
-       *   Pressable in the footer above. NOT mounted by default.
+       * STRUCTURE — matches HeroUI's `multi-step-detached.tsx` example
+       *   exactly (no conditional render, no `shouldRender` flag, no
+       *   delayed-unmount timer). The <BottomSheet> is always mounted;
+       *   `isOpen={isRegisterSheetOpen}` controls visibility. The sheet
+       *   starts at `index={-1}` (off-screen) and animates in when
+       *   `isOpen` flips to true.
+       *
+       * WHY `handleIndicatorClassName="h-0"` (CRITICAL)
+       *   In detached mode, gorhom leaves a thin sliver of the sheet
+       *   visible at the bottom edge when closed (`index={-1}`). The
+       *   handle indicator (the notch/pill on top of the sheet) is the
+       *   only visible element on that sliver. Setting its height to 0
+       *   (`h-0`) makes the indicator invisible, so the closed sliver has
+       *   no visible element — the sheet is effectively invisible until
+       *   the user invokes it.
+       *
+       *   DO NOT change `h-0` to `h-1` or any other height. A previous
+       *   commit (`3acc674`) changed it to `h-1` and that was the cause
+       *   of the "bottom sheet appears a bit on screen entry" bug. The
+       *   fix is `h-0`, NOT conditional rendering.
        *
        * ANATOMY (HeroUI BottomSheet primitive tree)
-       *   <BottomSheet isOpen onOpenChange>            ← controlled open state
-       *     <BottomSheet.Portal>                       ← lifts children into HeroUI's internal PortalHost
-       *       <BottomSheet.Overlay />                  ← dimmed backdrop, tap to dismiss
+       *   <BottomSheet isOpen onOpenChange>             ← controlled open state
+       *     <BottomSheet.Portal>                        ← lifts children into HeroUI's internal PortalHost
+       *       <BottomSheet.Overlay />                   ← dimmed backdrop, tap to dismiss
        *       <BottomSheet.Content
-       *         detached                               ← floats with a margin (vs. edge-to-edge)
-       *         bottomInset={insets.bottom + 12}       ← lifts above the safe area
-       *         className="mx-4"                       ← horizontal margin around the floating sheet
-       *         backgroundClassName="rounded-4xl"      ← pill-shaped corners on the sheet background
-       *         contentContainerClassName="pb-4 pt-0" ← padding inside the sheet content
-       *         handleIndicatorClassName="h-1"        ← thin notch pill on top (default would be taller)
+       *         detached                                ← floats with a margin (vs. edge-to-edge)
+       *         bottomInset={insets.bottom + 12}        ← lifts above the safe area
+       *         className="mx-4"                        ← horizontal margin around the floating sheet
+       *         backgroundClassName="rounded-4xl"       ← pill-shaped corners on the sheet background
+       *         contentContainerClassName="pb-4 pt-0"  ← padding inside the sheet content
+       *         handleIndicatorClassName="h-0"         ← HIDES the handle indicator (see WHY above)
        *       >
        *         <BottomSheet.Title>Choose your account type</BottomSheet.Title>
-       *         <RegisterOptionCard ... />             ← see component below
+       *         <RegisterOptionCard ... />              ← see component below
        *         <RegisterOptionCard ... />
        *       </BottomSheet.Content>
        *     </BottomSheet.Portal>
        *   </BottomSheet>
        *
-       * STATE MACHINE
-       *   • shouldRenderRegisterSheet — gates whether <BottomSheet> is mounted
-       *     at all. Default false. Flipped to true by openRegisterSheet(),
-       *     flipped back to false 500ms AFTER the sheet closes (so the close
-       *     animation can play out before unmount).
-       *   • isRegisterSheetOpen — the controlled `isOpen` prop. Default false.
-       *     Set true by openRegisterSheet(), set false by
-       *     handleRegisterSheetOpenChange(false).
-       *   • openRegisterSheet() — convenience method. Sets both flags to true.
-       *   • handleRegisterSheetOpenChange(open) — the onOpenChange handler.
-       *     When open flips to false, schedules shouldRender=false after 500ms.
-       *
-       * WHY CONDITIONAL MOUNT (IMPORTANT)
-       *   gorhom's detached mode leaves a thin sliver of the sheet visible
-       *   at the bottom edge when `index={-1}` (closed). With the handle
-       *   notch visible (`handleIndicatorClassName="h-1"`), that sliver
-       *   shows as a small floating bar at the bottom of the screen — the
-       *   user sees the sheet "already opened a bit" even though they never
-       *   invoked it. By gating the entire <BottomSheet> behind
-       *   `shouldRenderRegisterSheet`, nothing is mounted — and therefore
-       *   nothing is visible — until the user actually asks for it.
-       *
        * ROUTING ON SELECT
-       *   Each RegisterOptionCard's `onPress` calls
-       *   `handleRegisterSheetOpenChange(false)` first (closes the sheet,
-       *   starts the 500ms unmount timer) and then `router.push()`es to
-       *   the chosen register screen. The 500ms unmount delay is invisible
-       *   to the user because the screen transition covers it.
+       *   Each RegisterOptionCard's `onPress` calls `setIsRegisterSheetOpen(false)`
+       *   (closes the sheet) and then `router.push()`es to the chosen
+       *   register screen. The close animation runs while the screen
+       *   transition is in flight, so the user never sees a half-closed
+       *   sheet.
        *
        * REFERENCE
-       *   Pattern lifted from HeroUI's `multi-step-detached.tsx` example
-       *   (heroui-native/example/src/components/bottom-sheet/).
+       *   heroui-native/example/src/components/bottom-sheet/multi-step-detached.tsx
        * ════════════════════════════════════════════════════════════════════ */}
-      {shouldRenderRegisterSheet && (
-        <BottomSheet
-          isOpen={isRegisterSheetOpen}
-          onOpenChange={handleRegisterSheetOpenChange}
-        >
-          <BottomSheet.Portal>
-            <BottomSheet.Overlay />
-            <BottomSheet.Content
-              detached
-              bottomInset={insets.bottom + 12}
-              className="mx-4"
-              backgroundClassName="rounded-4xl"
-              contentContainerClassName="pb-4 pt-0"
-              handleIndicatorClassName="h-1"
-            >
-              <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
+      <BottomSheet
+        isOpen={isRegisterSheetOpen}
+        onOpenChange={setIsRegisterSheetOpen}
+      >
+        <BottomSheet.Portal>
+          <BottomSheet.Overlay />
+          <BottomSheet.Content
+            detached
+            bottomInset={insets.bottom + 12}
+            className="mx-4"
+            backgroundClassName="rounded-4xl"
+            contentContainerClassName="pb-4 pt-0"
+            handleIndicatorClassName="h-0"
+          >
+            <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
 
-              <View className="gap-3 mt-5">
-                <RegisterOptionCard
-                  icon="user-check"
-                  title="I am an invited Employee"
-                  subtitle="You received an invite email from your HR team."
-                  onPress={goToEmployeeRegister}
-                />
-                <RegisterOptionCard
-                  icon="briefcase"
-                  title="I am an owner / Admin"
-                  subtitle="Set up your company workspace and invite your team."
-                  onPress={goToAdminRegister}
-                />
-              </View>
-
-
-            </BottomSheet.Content>
-          </BottomSheet.Portal>
-        </BottomSheet>
-      )}
+            <View className="gap-3 mt-5">
+              <RegisterOptionCard
+                icon="user-check"
+                title="I am an invited Employee"
+                subtitle="You received an invite email from your HR team."
+                onPress={goToEmployeeRegister}
+              />
+              <RegisterOptionCard
+                icon="briefcase"
+                title="I am an owner / Admin"
+                subtitle="Set up your company workspace and invite your team."
+                onPress={goToAdminRegister}
+              />
+            </View>
+          </BottomSheet.Content>
+        </BottomSheet.Portal>
+      </BottomSheet>
     </View>
   );
 }

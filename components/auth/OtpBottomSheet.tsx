@@ -276,13 +276,19 @@ const OTPBottomSheetContent = ({
  * `onOpenChange`, the destination `email`, and `onVerified` (fired when
  * the OTP verifies successfully). Everything else is handled internally.
  *
- * CONDITIONAL MOUNT: the entire <BottomSheet> is gated by an internal
- * `shouldRender` flag. This is necessary because gorhom leaves a thin
- * sliver of the sheet visible at the bottom edge when closed
- * (`index={-1}`). By only mounting the sheet when the user actually
- * asks for it, nothing is rendered — and nothing is visible — until
- * invoked. The `shouldRender` flag stays true for 500ms after close so
- * the close animation can play out before unmount.
+ * STRUCTURE — matches HeroUI's `with-otp-input.tsx` example exactly
+ * (no conditional render, no `shouldRender` flag, no delayed-unmount
+ * timer). The <BottomSheet> is always mounted; `isOpen` controls
+ * visibility. The sheet sits at `index={-1}` (off-screen) when closed.
+ *
+ * NO HANDLE INDICATOR NEEDED HERE
+ *   This sheet is NOT in detached mode — it slides up from the bottom
+ *   edge edge-to-edge. gorhom's closed sliver issue only affects
+ *   detached sheets (where a margin leaves the closed sheet's outline
+ *   visible). For a non-detached sheet, when `isOpen=false` the sheet
+ *   is fully off-screen, so there's nothing to hide. The default
+ *   handle indicator is fine — it's only visible when the sheet is
+ *   actually open (which is what we want).
  */
 export const OtpBottomSheet = ({
   isOpen,
@@ -295,29 +301,6 @@ export const OtpBottomSheet = ({
   email: string;
   onVerified: () => void;
 }) => {
-  const [shouldRender, setShouldRender] = useState(false);
-
-  // Sync shouldRender with the parent's isOpen:
-  //   • When isOpen flips to true → mount the sheet immediately so it
-  //     can animate open.
-  //   • When isOpen flips to false → keep the sheet mounted for 500ms
-  //     so gorhom's close animation can play out, then unmount.
-  // This handles BOTH close paths — user dismissal (which calls
-  // onOpenChange(false)) AND programmatic close (parent sets isOpen
-  // to false directly, e.g. after OTP verification).
-  useEffect(() => {
-    if (isOpen && !shouldRender) {
-      setShouldRender(true);
-    } else if (!isOpen && shouldRender) {
-      const timer = setTimeout(() => setShouldRender(false), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, shouldRender]);
-
-  if (!shouldRender) {
-    return null;
-  }
-
   return (
     <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
       <BottomSheet.Portal>
