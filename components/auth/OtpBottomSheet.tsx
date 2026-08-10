@@ -1,6 +1,6 @@
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View , Text} from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 import Feather from '@react-native-vector-icons/feather';
@@ -59,15 +59,17 @@ const BottomSheetInputOTP = memo(
     return (
       <View className="gap-6 items-center">
         <Avatar
-          size="lg"
-          color="accent"
-          variant="soft"
-          alt="Verification icon"
-        >
-          <Avatar.Fallback>
-            <StyledFeather name="check" size={28} className="text-foreground" />
-          </Avatar.Fallback>
-        </Avatar>
+                  size="lg"
+                  color="accent"
+                  variant="soft"
+                  alt={`Verification icon`}
+                >
+                  <Avatar.Fallback>
+                    <Text className="text-2xl text-foreground font-semibold">
+                      ✓
+                    </Text>
+                  </Avatar.Fallback>
+                </Avatar>
 
         <View className="gap-1 items-center px-2">
           <Label className="text-2xl font-semibold text-center">
@@ -100,7 +102,7 @@ const BottomSheetInputOTP = memo(
               <InputOTP.Slot index={1} />
               <InputOTP.Slot index={2} />
             </InputOTP.Group>
-            <InputOTP.Separator />
+            <InputOTP.Separator  />
             <InputOTP.Group>
               <InputOTP.Slot index={3} />
               <InputOTP.Slot index={4} />
@@ -258,10 +260,10 @@ const OTPBottomSheetContent = ({
             </Button>
           </View>
         </View>
-        <View className="mt-8 px-2">
+        <View className="mt-4 px-2 mb-4">
           <Description className="text-xs text-center leading-5 text-muted">
             By continuing, you agree to receive verification emails. The code
-            expires after 10 minutes.
+            expires after 1 hour.
           </Description>
         </View>
       </BottomSheetScrollView>

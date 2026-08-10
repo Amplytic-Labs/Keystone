@@ -18,7 +18,6 @@ import {
   TextField,
   useThemeColor,
   useToast,
-  type ToastComponentProps,
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
@@ -126,7 +125,7 @@ export default function AdminRegisterScreen() {
    * without the extra dependency.
    */
   const renderCreatingAccountToast = useCallback(
-    (isLoading: boolean) => (props: ToastComponentProps) => (
+    (isLoading) => (props) => (
       <CreatingAccountToast {...props} isLoading={isLoading} />
     ),
     []
@@ -178,7 +177,7 @@ export default function AdminRegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top+10 }}>
       <AuthBackground />
 
       <ScrollView
@@ -233,7 +232,7 @@ export default function AdminRegisterScreen() {
         <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
           <FrostedCard style={styles.card}>
             {/* Full name + User name (two-up) */}
-            <View className="flex-row gap-3 mb-4">
+            <View className="flex-column gap-3 mb-4">
               <View className="flex-1">
                 <TextField isInvalid={!!errors.fullName}>
                   <Label>

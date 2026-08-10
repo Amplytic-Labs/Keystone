@@ -114,7 +114,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top+10 }}>
       <AuthBackground />
 
       <ScrollView
@@ -318,7 +318,7 @@ export default function LoginScreen() {
             sheet (rendered below) with two register paths. */}
         <Animated.View entering={FadeIn.duration(700).delay(550)} className="items-center gap-3.5">
           <View className="flex-row items-center">
-            <Text className="text-sm text-muted-foreground">Don't have an account?</Text>
+            <Text className="text-sm text-[#fff]">Don't have an account?</Text>
             <Pressable
               onPress={() => setIsRegisterSheetOpen(true)}
               hitSlop={8}
@@ -331,15 +331,15 @@ export default function LoginScreen() {
 
           <View className="flex-row items-center gap-1.5">
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-muted-foreground">Terms of Use</Text>
+              <Text className="text-[11px] text-[#fff]">Terms of Use</Text>
             </Pressable>
             <Text className="text-muted-foreground">·</Text>
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-muted-foreground">Privacy Policy</Text>
+              <Text className="text-[11px] text-[#fff]">Privacy Policy</Text>
             </Pressable>
             <Text className="text-muted-foreground">·</Text>
             <Pressable onPress={() => {}}>
-              <Text className="text-[11px] text-muted-foreground">Need help?</Text>
+              <Text className="text-[11px] text-[#fff]">Need help?</Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -355,7 +355,9 @@ export default function LoginScreen() {
         isOpen={isRegisterSheetOpen}
         onOpenChange={setIsRegisterSheetOpen}
       >
+        
         <BottomSheet.Portal>
+
           <BottomSheet.Overlay />
           <BottomSheet.Content
             detached
@@ -363,14 +365,11 @@ export default function LoginScreen() {
             className="mx-4"
             backgroundClassName="rounded-4xl"
             contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-0"
+            handleIndicatorClassName="h-1"
           >
-            <BottomSheet.Title>Choose your account type</BottomSheet.Title>
-            <BottomSheet.Description>
-              Are you joining an existing workspace, or creating a new one?
-            </BottomSheet.Description>
-
-            <View className="gap-3 mt-5">
+            <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
+            
+            <View className="gap-3 mt-5"> 
               <RegisterOptionCard
                 icon="user-check"
                 title="I am an invited Employee"
@@ -385,11 +384,7 @@ export default function LoginScreen() {
               />
             </View>
 
-            <View className="mt-5">
-              <Button variant="tertiary" onPress={() => setIsRegisterSheetOpen(false)}>
-                Cancel
-              </Button>
-            </View>
+            
           </BottomSheet.Content>
         </BottomSheet.Portal>
       </BottomSheet>
@@ -409,7 +404,7 @@ function RegisterOptionCard({ icon, title, subtitle, onPress }) {
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3.5 p-4 rounded-2xl bg-surface-secondary border border-border"
+      className="flex-row items-center gap-3.5 p-4 rounded-3xl bg-surface-secondary border border-border"
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <View style={styles.optionIconTile}>

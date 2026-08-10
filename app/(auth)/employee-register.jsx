@@ -18,7 +18,6 @@ import {
   Spinner,
   TextField,
   useThemeColor,
-  type InputOTPRef,
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
@@ -60,7 +59,7 @@ export default function EmployeeRegisterScreen() {
   const [otp, setOtp] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({ email: '', otp: '' });
-  const otpRef = useRef<InputOTPRef>(null);
+  const otpRef = useRef(null);
 
   const validate = () => {
     const next = { email: '', otp: '' };
@@ -81,7 +80,7 @@ export default function EmployeeRegisterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top+10 }}>
       <AuthBackground />
 
       <ScrollView
@@ -188,17 +187,18 @@ export default function EmployeeRegisterScreen() {
                     setOtp(v);
                     if (errors.otp) setErrors((p) => ({ ...p, otp: '' }));
                   }}
-                  placeholder="——————"
                   isInvalid={!!errors.otp}
                 >
                   <InputOTP.Group>
-                    {({ slots }) => (
-                      <>
-                        {slots.map((slot) => (
-                          <InputOTP.Slot key={slot.index} index={slot.index} />
-                        ))}
-                      </>
-                    )}
+                    <InputOTP.Slot index={0} />
+                    <InputOTP.Slot index={1} />
+                    <InputOTP.Slot index={2} />
+                  </InputOTP.Group>
+                  <InputOTP.Separator />
+                  <InputOTP.Group>
+                    <InputOTP.Slot index={3} />
+                    <InputOTP.Slot index={4} />
+                    <InputOTP.Slot index={5} />
                   </InputOTP.Group>
                 </InputOTP>
               </View>
