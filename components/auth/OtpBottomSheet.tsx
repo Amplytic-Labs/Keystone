@@ -130,9 +130,11 @@ const BottomSheetInputOTP = memo(
 const OTPBottomSheetContent = ({
   email,
   onVerified,
+  bottomInset,
 }: {
   email: string;
   onVerified: () => void;
+  bottomInset: number;
 }) => {
   const otpRef = useRef<InputOTPRef>(null);
   const [otpValue, setOtpValue] = useState('');
@@ -219,6 +221,10 @@ const OTPBottomSheetContent = ({
 
   return (
     <BottomSheet.Content
+      // Frozen `bottomInset` from the parent — decouples gorhom's snap
+      // points from `useSafeAreaInsets()` so theme-toggle glitches on
+      // (tabs) can't slide the closed sheet on-screen.
+      bottomInset={bottomInset}
       onClose={() => {
         setOtpValue('');
         setResendTimer(0);
@@ -227,7 +233,14 @@ const OTPBottomSheetContent = ({
       <BottomSheetScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="pb-safe-offset-3"
+        // Was `pb-safe-offset-3` — that class reads from SafeAreaProvider,
+        // which transiently re-emits during the theme-toggle glitch,
+        // causing the content height to change → gorhom recomputes snap
+        // points → closed sheet briefly slides. Replaced with a stable
+        // `pb-3` (12px) — the sheet is already shifted up by `bottomInset`
+        // above, so we just need a small visual breathing room at the
+        // bottom of the scrollable content.
+        contentContainerClassName="pb-3"
       >
         <BottomSheetInputOTP
           otpRef={otpRef}
@@ -273,13 +286,24 @@ const OTPBottomSheetContent = ({
 
 /**
  * OtpBottomSheet — exported wrapper. The parent passes `isOpen`,
- * `onOpenChange`, the destination `email`, and `onVerified` (fired when
- * the OTP verifies successfully). Everything else is handled internally.
+ * `onOpenChange`, the destination `email`, `onVerified` (fired when the
+ * OTP verifies successfully), and `bottomInset` (frozen bottom safe-area
+ * inset for the sheet — see admin-register.jsx for why this is frozen).
+ * Everything else is handled internally.
  *
- * STRUCTURE — matches HeroUI's `with-otp-input.tsx` example exactly
- * (no conditional render, no `shouldRender` flag, no delayed-unmount
- * timer). The <BottomSheet> is always mounted; `isOpen` controls
- * visibility. The sheet sits at `index={-1}` (off-screen) when closed.
+ * STRUCTURE — matches HeroUI's `with-otp-input.tsx` example, with the
+ * `bottomInset` addition for the theme-toggle glitch fix (no conditional
+ * render, no `shouldRender` flag, no delayed-unmount timer). The
+ * <BottomSheet> is always mounted; `isOpen` controls visibility. The
+ * sheet sits at `index={-1}` (off-screen) when closed.
+ *
+ * `bottomInset` IS FROZEN BY THE CALLER
+ *   The parent (admin-register.jsx) captures the first non-zero
+ *   `useSafeAreaInsets().bottom` measurement in a ref and passes the
+ *   frozen value here. This decouples the sheet's snap points from
+ *   `useSafeAreaInsets()` so that theme-toggle glitches on the (tabs)
+ *   screen can't perturb the sheet's geometry. See admin-register.jsx
+ *   for the full rationale.
  *
  * NO HANDLE INDICATOR NEEDED HERE
  *   This sheet is NOT in detached mode — it slides up from the bottom
@@ -295,11 +319,13 @@ export const OtpBottomSheet = ({
   onOpenChange,
   email,
   onVerified,
+  bottomInset,
 }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   email: string;
   onVerified: () => void;
+  bottomInset: number;
 }) => {
   return (
     <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -308,7 +334,15 @@ export const OtpBottomSheet = ({
         <BottomSheet.Title className="sr-only">
           Email Verification
         </BottomSheet.Title>
-        <OTPBottomSheetContent email={email} onVerified={onVerified} />
+        {/* `bottomInset` is the frozen safe-area value from the parent.
+            Passing it explicitly here means gorhom uses our frozen value
+            instead of its own internal safe-area lookup — so theme-toggle
+            glitches on (tabs) can't recompute the sheet's snap points. */}
+        <OTPBottomSheetContent
+          email={email}
+          onVerified={onVerified}
+          bottomInset={bottomInset}
+        />
       </BottomSheet.Portal>
     </BottomSheet>
   );

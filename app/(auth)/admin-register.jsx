@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 // NOTE on `StyleSheet`: we keep the import ONLY for the built-in
 // `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
@@ -73,6 +73,36 @@ export default function AdminRegisterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { toast } = useToast();
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // FROZEN BOTTOM INSET FOR THE OTP BOTTOM SHEET
+  // ═══════════════════════════════════════════════════════════════════════
+  // Same theme-toggle glitch as login.jsx: `useSafeAreaInsets()` transiently
+  // re-emits when the user toggles theme on (tabs) (ThemeToggle →
+  // Uniwind.setTheme → SafeAreaProvider re-measures). This screen stays
+  // mounted in memory while the user is on (tabs), so the always-mounted
+  // <OtpBottomSheet> below would receive a transiently-changed bottom
+  // inset → gorhom recomputes snap points → the closed sheet briefly
+  // slides on-screen → after the glitch settles the sheet is left
+  // partially visible.
+  //
+  // FIX: capture the first measured (non-zero) `insets.bottom` once, then
+  // freeze it forever in a ref. The frozen value is passed to
+  // <OtpBottomSheet> as `bottomInset`, which forwards it to
+  // <BottomSheet.Content>. The ScrollView's `paddingBottom` is left live
+  // (content padding, not a gorhom snap point).
+  //
+  // While we haven't captured a non-zero measurement yet, we fall back to
+  // the live value — fine because the sheet is closed at that point.
+  const frozenBottomInsetRef = useRef(null);
+  useEffect(() => {
+    if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
+      frozenBottomInsetRef.current = insets.bottom;
+    }
+  }, [insets.bottom]);
+  const sheetBottomInset =
+    (frozenBottomInsetRef.current ?? insets.bottom) + 12;
+  // ═══════════════════════════════════════════════════════════════════════
 
   const accent = useThemeColor('accent');
   const placeholderColor = useThemeColor('field-placeholder');
@@ -528,6 +558,7 @@ export default function AdminRegisterScreen() {
         onOpenChange={setIsOtpSheetOpen}
         email={adminEmail}
         onVerified={handleOtpVerified}
+        bottomInset={sheetBottomInset}
       />
     </View>
   );
