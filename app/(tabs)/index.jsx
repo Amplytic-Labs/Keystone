@@ -241,7 +241,7 @@ export default function EmployeePortalDashboard() {
               <View style={{ flex: 1 }}>
                 <QuickActionButton
                   icon={<Icon icon="material-community:calendar-clock" size={24} color={colors.primary} />}
-                  label="Request Leave"
+                  label={`Request\nLeave`}
                   onPress={() => router.push('/leave-apply')}
                 />
               </View>
