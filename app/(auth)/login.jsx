@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { withUniwind } from 'uniwind';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Feather from '@react-native-vector-icons/feather';
 import {
+  BottomSheet,
   Button,
   Checkbox,
   ControlField,
@@ -16,7 +16,6 @@ import {
   Input,
   Label,
   PressableFeedback,
-  Separator,
   Spinner,
   TextField,
   useThemeColor,
@@ -33,29 +32,29 @@ import { FrostedCard } from '@/components/auth/FrostedCard';
  *   • card: frosted GlassView
  *   • card entrance: FadeIn (no slide, no spring)
  *   • primary action: filled green button with scale feedback
- *   • SSO row: frosted glass pills with Ionicons logo glyphs (regular set —
- *     no brand prop needed, no missing-glyph warnings)
  *
- * No back button. No chip. No improvisation.
+ * OAuth / SSO has been REMOVED from every screen — the OAuth flow is no
+ * longer in the product plan, so login.jsx no longer renders the Google /
+ * Microsoft / Apple SSO row.
+ *
+ * "Create one" (the register entry point) no longer navigates to a single
+ * register screen. Instead, it opens a DETACHED bottom sheet (HeroUI
+ * pattern — see `multi-step-detached.tsx` in the HeroUI example repo) with
+ * two vertically-stacked options:
+ *   1. I am an invited Employee → /(auth)/employee-register
+ *   2. I am an owner/Admin       → /(auth)/admin-register
  *
  * THEME DISCIPLINE (critical):
- * This screen does NOT touch the global theme. NOT AT ALL. No setTheme, no
- * Uniwind.setTheme, no forceDarkScope — nothing. The theme stays whatever
- * the user chose via the ThemeToggle, and this screen FOLLOWS it by using
- * theme tokens (text-foreground, text-muted-foreground, text-accent,
- * bg-surface-secondary, border-border, bg-separator) for every color.
- *
- * Light theme → labels render in dark gray on light surfaces. Dark theme →
- * labels render in light gray on dark surfaces. Flexible, not forced. The
- * ThemeToggle is the ONLY thing that decides the theme.
+ * This screen does NOT touch the global theme. NOT AT ALL. The theme stays
+ * whatever the user chose via the ThemeToggle, and this screen FOLLOWS it
+ * by using theme tokens (text-foreground, text-muted-foreground,
+ * text-accent, bg-surface-secondary, border-border) for every color.
  *
  * The ONLY hardcoded colors that remain are:
  *   • "Welcome back." headline + subtext — `text-gray-900` / `text-gray-700`
- *     because they sit over the BRIGHT/white part of the paywall image
- *     (user explicitly approved this).
+ *     because they sit over the BRIGHT/white part of the paywall image.
  *   • Primary button labels — `text-white` because they sit on the GREEN
  *     brand gradient (white-on-green is the intentional brand treatment).
- *   • Strength-meter semantic palette — red→green is intentional semantics.
  */
 const StyledFeather = withUniwind(Feather);
 
@@ -71,10 +70,8 @@ export default function LoginScreen() {
   // Theme tokens — resolved from the global theme (whatever the user chose
   // via the ThemeToggle). This screen does NOT force any theme; it just
   // reads the current one and adapts.
-  const foreground = useThemeColor('foreground');
   const accent = useThemeColor('accent');
   const placeholderColor = useThemeColor('field-placeholder');
-  const separatorColor = useThemeColor('separator');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -82,6 +79,10 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({ email: '', password: '' });
+
+  // Register picker bottom sheet (detached). Opens when user taps
+  // "Create one" — replaced the old direct navigation to /(auth)/register.
+  const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
 
   const validate = () => {
     const next = { email: '', password: '' };
@@ -100,6 +101,16 @@ export default function LoginScreen() {
       setIsSubmitting(false);
       router.replace('/(tabs)');
     }, 900);
+  };
+
+  const goToEmployeeRegister = () => {
+    setIsRegisterSheetOpen(false);
+    router.push('/(auth)/employee-register');
+  };
+
+  const goToAdminRegister = () => {
+    setIsRegisterSheetOpen(false);
+    router.push('/(auth)/admin-register');
   };
 
   return (
@@ -302,28 +313,16 @@ export default function LoginScreen() {
           </FrostedCard>
         </Animated.View>
 
-        {/* ── SSO row — Ionicons logo glyphs (regular set, no brand prop) ─── */}
-        <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
-          <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-separator" />
-            <Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
-              Or continue with
-            </Text>
-            <Separator className="flex-1 bg-separator" />
-          </View>
-
-          <View className="flex-row gap-3">
-            <SsoButton icon="logo-google" label="Google" foreground={foreground} />
-            <SsoButton icon="logo-microsoft" label="Microsoft" foreground={foreground} />
-            <SsoButton icon="logo-apple" label="Apple" foreground={foreground} />
-          </View>
-        </Animated.View>
-
-        {/* ── Footer — switch to register + legal ─────────────────────────── */}
-        <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center gap-3.5">
+        {/* ── Footer — switch to register + legal ───────────────────────────
+            "Create one" no longer navigates. It opens a detached bottom
+            sheet (rendered below) with two register paths. */}
+        <Animated.View entering={FadeIn.duration(700).delay(550)} className="items-center gap-3.5">
           <View className="flex-row items-center">
             <Text className="text-sm text-muted-foreground">Don't have an account?</Text>
-            <Pressable onPress={() => router.push('/(auth)/register')} hitSlop={8}>
+            <Pressable
+              onPress={() => setIsRegisterSheetOpen(true)}
+              hitSlop={8}
+            >
               <Text className="text-sm font-bold" style={{ color: accent }}>
                 {' '}Create one
               </Text>
@@ -345,32 +344,88 @@ export default function LoginScreen() {
           </View>
         </Animated.View>
       </ScrollView>
+
+      {/* ── Register picker — detached bottom sheet ─────────────────────────
+          Lifted directly from HeroUI's `multi-step-detached.tsx` example.
+          `detached` makes the sheet float with a margin; `bottomInset` lifts
+          it above the safe area; `backgroundClassName="rounded-4xl"` gives
+          it the pill-shaped rounded corners. Two vertically-stacked options
+          route to the two register screens. */}
+      <BottomSheet
+        isOpen={isRegisterSheetOpen}
+        onOpenChange={setIsRegisterSheetOpen}
+      >
+        <BottomSheet.Portal>
+          <BottomSheet.Overlay />
+          <BottomSheet.Content
+            detached
+            bottomInset={insets.bottom + 12}
+            className="mx-4"
+            backgroundClassName="rounded-4xl"
+            contentContainerClassName="pb-4 pt-0"
+            handleIndicatorClassName="h-0"
+          >
+            <BottomSheet.Title>Choose your account type</BottomSheet.Title>
+            <BottomSheet.Description>
+              Are you joining an existing workspace, or creating a new one?
+            </BottomSheet.Description>
+
+            <View className="gap-3 mt-5">
+              <RegisterOptionCard
+                icon="user-check"
+                title="I am an invited Employee"
+                subtitle="You received an invite email from your HR team."
+                onPress={goToEmployeeRegister}
+              />
+              <RegisterOptionCard
+                icon="briefcase"
+                title="I am an owner / Admin"
+                subtitle="Set up your company workspace and invite your team."
+                onPress={goToAdminRegister}
+              />
+            </View>
+
+            <View className="mt-5">
+              <Button variant="tertiary" onPress={() => setIsRegisterSheetOpen(false)}>
+                Cancel
+              </Button>
+            </View>
+          </BottomSheet.Content>
+        </BottomSheet.Portal>
+      </BottomSheet>
     </View>
   );
 }
 
 /**
- * SsoButton — frosted glass pill with an Ionicons logo glyph.
+ * RegisterOptionCard — one option in the register picker bottom sheet.
  *
- * Ionicons ships google/microsoft/apple as `logo-google` / `logo-microsoft` /
- * `logo-apple` in the REGULAR icon set — no `brand` prop needed, no missing
- * glyph warnings. This is the correct icon library for SSO logos in RN.
- *
- * The icon + label colors come from the `foreground` theme token (passed in
- * by the parent), so they follow whatever the user chose via the ThemeToggle.
- * No hardcoded white anywhere.
+ * A themed Pressable card with a green brand-gradient icon tile on the
+ * left, title + subtitle in the middle, and a chevron on the right.
+ * Uses theme tokens (text-foreground / text-muted-foreground) so it
+ * follows whatever theme the user chose.
  */
-function SsoButton({ icon, label, foreground }) {
+function RegisterOptionCard({ icon, title, subtitle, onPress }) {
   return (
     <Pressable
-      onPress={() => {}}
-      className="flex-1"
+      onPress={onPress}
+      className="flex-row items-center gap-3.5 p-4 rounded-2xl bg-surface-secondary border border-border"
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
-      <FrostedCard style={styles.ssoCard} intensity={60}>
-        <Ionicons name={icon} size={16} color={foreground} />
-        <Text className="text-[13px] font-semibold text-foreground">{label}</Text>
-      </FrostedCard>
+      <View style={styles.optionIconTile}>
+        <LinearGradient
+          colors={BRAND_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <StyledFeather name={icon} size={20} className="text-white" />
+      </View>
+      <View className="flex-1 gap-0.5">
+        <Text className="text-[15px] font-bold text-foreground">{title}</Text>
+        <Text className="text-xs text-muted-foreground leading-[16px]">{subtitle}</Text>
+      </View>
+      <StyledFeather name="chevron-right" size={20} className="text-muted-foreground" />
     </Pressable>
   );
 }
@@ -392,12 +447,12 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 24,
   },
-  ssoCard: {
-    flexDirection: 'row',
+  optionIconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 16,
+    overflow: 'hidden',
   },
 });

@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { withUniwind } from 'uniwind';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Feather from '@react-native-vector-icons/feather';
 import {
   Button,
@@ -15,65 +14,75 @@ import {
   Input,
   Label,
   PressableFeedback,
-  Separator,
   Spinner,
   TextField,
   useThemeColor,
+  useToast,
+  type ToastComponentProps,
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
+import { CreatingAccountToast } from '@/components/auth/CreatingAccountToast';
+import { OtpBottomSheet } from '@/components/auth/OtpBottomSheet';
 
 /**
- * Register screen — visual sibling of Login.
+ * Admin register screen — for an owner/admin creating a new company
+ * workspace.
  *
- * Same exact background as HeroUI's paywall (same image, same blur, same
- * bg-black root). Same GREEN brand. Same Ionicons SSO glyphs. No back
- * button. No chip. Card enters with FadeIn (no slide, no spring).
+ * Visual sibling of the old register screen (same paywall background,
+ * same frosted card, same GREEN brand). Fields:
+ *   • Full Name    — Input
+ *   • User Name    — Input (auto-capitalize none)
+ *   • Admin Email  — Input (email keyboard)
+ *   • Password     — Input (secure entry + eye toggle, strength meter)
  *
- * THEME DISCIPLINE (critical):
- * This screen does NOT touch the global theme. No setTheme, no
- * Uniwind.setTheme, no forceDarkScope — nothing. The theme stays whatever
- * the user chose via the ThemeToggle, and this screen FOLLOWS it by using
- * theme tokens (text-foreground, text-muted-foreground, text-accent,
- * bg-surface-secondary, border-border, bg-separator) for every color.
+ * No OAuth. No SSO row.
  *
- * Light theme → labels render in dark gray on light surfaces. Dark theme →
- * labels render in light gray on dark surfaces. Flexible, not forced. The
- * ThemeToggle is the ONLY thing that decides the theme.
+ * SUBMIT FLOW (the main reason this screen exists):
+ *   1. User fills all 4 fields + accepts terms → taps "Create account".
+ *   2. We show a LOADING TOAST at the top — uses the
+ *      `CreatingAccountToast` component (adapted from HeroUI's
+ *      `loading-toast.tsx`). Loading state shows "Creating Account" +
+ *      spinner. This toast is `duration: 'persistent'` so it stays
+ *      visible during the simulated API call.
+ *   3. After ~2s (simulated API), we flip the toast to its success
+ *      state — label becomes "OTP send" + green checkmark. The toast
+ *      auto-hides after 750ms (same as the upstream example).
+ *   4. Simultaneously, we open the OTP bottom sheet (`OtpBottomSheet`,
+ *      adapted from HeroUI's `with-otp-input.tsx`). It shows the admin
+ *      email, the InputOTP, the resend timer (60s), and the success /
+ *      warning toasts on verify / resend.
+ *   5. On successful OTP verification, we redirect to `/(tabs)`.
  *
- * The ONLY hardcoded colors that remain are:
- *   • "Create your account." headline + subtext — `text-gray-900` /
- *     `text-gray-700` because they sit over the BRIGHT/white part of the
- *     paywall image (user explicitly approved this).
- *   • Primary button labels — `text-white` because they sit on the GREEN
- *     brand gradient (white-on-green is the intentional brand treatment).
- *   • Strength-meter semantic palette — red→green is intentional semantics.
+ * THEME DISCIPLINE: same as login — no theme forcing, all colors via
+ * theme tokens. Only the headline + subtext are hardcoded dark.
  */
 const StyledFeather = withUniwind(Feather);
 
 const BRAND_GRADIENT = ['#10b981', '#047857'];
 
-export default function RegisterScreen() {
+const CREATING_ACCOUNT_TOAST_ID = 'creating-account-toast';
+
+export default function AdminRegisterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { toast } = useToast();
 
-  // Theme tokens — resolved from the global theme (whatever the user chose
-  // via the ThemeToggle). This screen does NOT force any theme; it just
-  // reads the current one and adapts.
-  const foreground = useThemeColor('foreground');
   const accent = useThemeColor('accent');
   const placeholderColor = useThemeColor('field-placeholder');
   const separatorColor = useThemeColor('separator');
 
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [employeeId, setEmployeeId] = useState('');
+  const [userName, setUserName] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+
+  // OTP bottom sheet — opens after the loading toast flips to "OTP send".
+  const [isOtpSheetOpen, setIsOtpSheetOpen] = useState(false);
 
   const calcStrength = (pw) => {
     if (!pw) return { score: 0, label: 'Empty', color: separatorColor };
@@ -98,9 +107,9 @@ export default function RegisterScreen() {
   const validate = () => {
     const next = {};
     if (!fullName.trim()) next.fullName = 'Full name is required';
-    if (!email) next.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email';
-    if (!employeeId.trim()) next.employeeId = 'Employee ID is required';
+    if (!userName.trim()) next.userName = 'User name is required';
+    if (!adminEmail) next.adminEmail = 'Admin email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) next.adminEmail = 'Enter a valid email';
     if (!password) next.password = 'Password is required';
     else if (password.length < 6) next.password = 'Min 6 characters';
     if (!agreeToTerms) next.terms = 'Please accept the terms to continue';
@@ -108,13 +117,64 @@ export default function RegisterScreen() {
     return Object.keys(next).length === 0;
   };
 
-  const handleRegister = () => {
+  /**
+   * Renders the creating-account toast with the current loading state.
+   * The `isLoading` flag is captured in the closure at the moment
+   * `toast.show` is called — so we re-call `toast.show` with a fresh
+   * component closure whenever the loading state flips. This mirrors
+   * the upstream example's `useLoadingState` shared-state approach but
+   * without the extra dependency.
+   */
+  const renderCreatingAccountToast = useCallback(
+    (isLoading: boolean) => (props: ToastComponentProps) => (
+      <CreatingAccountToast {...props} isLoading={isLoading} />
+    ),
+    []
+  );
+
+  /**
+   * Submit flow — see the docstring at the top of this file for the
+   * full state machine. Briefly:
+   *   1. Show persistent loading toast ("Creating Account")
+   *   2. Simulate API call (~2s)
+   *   3. Flip toast to success state ("OTP send") — auto-hides 750ms later
+   *   4. Open the OTP bottom sheet
+   */
+  const handleCreateAccount = async () => {
     if (!validate()) return;
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      router.replace('/(tabs)');
-    }, 1100);
+
+    // 1. Show persistent loading toast at the TOP.
+    toast.show({
+      id: CREATING_ACCOUNT_TOAST_ID,
+      placement: 'top',
+      duration: 'persistent',
+      component: renderCreatingAccountToast(true),
+    });
+
+    // 2. Simulate the API call.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
+    // 3. Flip the toast to its success state. The CreatingAccountToast
+    //    component reads `isLoading` from props — passing false here
+    //    re-renders it with the "OTP send" label + green checkmark, and
+    //    its internal useEffect auto-hides it after 750ms.
+    toast.show({
+      id: CREATING_ACCOUNT_TOAST_ID,
+      placement: 'top',
+      duration: 'persistent',
+      component: renderCreatingAccountToast(false),
+    });
+
+    setIsSubmitting(false);
+    // 4. Open the OTP bottom sheet. The user types the 6-digit code
+    //    from their email → handleVerified fires → router.replace.
+    setIsOtpSheetOpen(true);
+  };
+
+  const handleOtpVerified = () => {
+    setIsOtpSheetOpen(false);
+    router.replace('/(tabs)');
   };
 
   return (
@@ -127,7 +187,7 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Brand mark — themed text + subtle shadow ─────────────────────── */}
+        {/* ── Brand mark ──────────────────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
             <View style={styles.logoMark}>
@@ -139,7 +199,6 @@ export default function RegisterScreen() {
               />
               <StyledFeather name="shield" size={20} className="text-white" />
             </View>
-            {/* Logo text — themed (text-foreground) + subtle shadow. */}
             <Text
               className="text-xl font-bold text-foreground"
               style={{
@@ -154,7 +213,7 @@ export default function RegisterScreen() {
           </View>
         </Animated.View>
 
-        {/* ── Headline — DARK text (over bright image area) ────────────────── */}
+        {/* ── Headline ────────────────────────────────────────────────────── */}
         <Animated.View
           entering={FadeInUp.duration(700).delay(150)}
           className="items-center mb-6 gap-2"
@@ -163,121 +222,102 @@ export default function RegisterScreen() {
             className="text-3xl font-bold text-gray-900 text-center"
             style={{ letterSpacing: -0.5 }}
           >
-            Create your account.
+            Create your workspace.
           </Text>
           <Text className="text-sm text-gray-700 text-center" style={{ maxWidth: 300 }}>
-            Join your team on Loomis HRMS — set up your workspace in under a minute.
+            You're the owner — set up your admin account and we'll send a verification code.
           </Text>
         </Animated.View>
 
-        {/* ── Frosted glass form card — FadeIn, no slide, no spring ───────── */}
+        {/* ── Frosted glass form card ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
           <FrostedCard style={styles.card}>
-            {/* Full name */}
-            <View className="mb-4">
-              <TextField isInvalid={!!errors.fullName}>
-                <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Full Name
-                  </Label.Text>
-                </Label>
-                <Input
-                  placeholder="Alex Chen"
-                  placeholderTextColor={placeholderColor}
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                  value={fullName}
-                  onChangeText={(v) => {
-                    setFullName(v);
-                    if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
-                  }}
-                  className="h-12 rounded-xl bg-surface-secondary border border-border text-foreground px-3.5"
-                />
-                {errors.fullName ? (
-                  <FieldError className="text-xs mt-1.5">{errors.fullName}</FieldError>
-                ) : (
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
-                    As it appears on your company ID.
-                  </Description>
-                )}
-              </TextField>
-            </View>
-
-            {/* Email */}
-            <View className="mb-4">
-              <TextField isInvalid={!!errors.email}>
-                <Label>
-                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Work Email
-                  </Label.Text>
-                </Label>
-                <Input
-                  placeholder="you@company.com"
-                  placeholderTextColor={placeholderColor}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  value={email}
-                  onChangeText={(v) => {
-                    setEmail(v);
-                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
-                  }}
-                  className="h-12 rounded-xl bg-surface-secondary border border-border text-foreground px-3.5"
-                  inputMode="email"
-                />
-                {errors.email ? (
-                  <FieldError className="text-xs mt-1.5">{errors.email}</FieldError>
-                ) : null}
-              </TextField>
-            </View>
-
-            {/* Employee ID + Invite code (two-up) */}
+            {/* Full name + User name (two-up) */}
             <View className="flex-row gap-3 mb-4">
               <View className="flex-1">
-                <TextField isInvalid={!!errors.employeeId}>
+                <TextField isInvalid={!!errors.fullName}>
                   <Label>
                     <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Employee ID
+                      Full Name
                     </Label.Text>
                   </Label>
                   <Input
-                    placeholder="EMP-1024"
+                    placeholder="Alex Chen"
                     placeholderTextColor={placeholderColor}
-                    autoCapitalize="characters"
+                    autoCapitalize="words"
                     autoCorrect={false}
-                    value={employeeId}
+                    value={fullName}
                     onChangeText={(v) => {
-                      setEmployeeId(v);
-                      if (errors.employeeId) setErrors((p) => ({ ...p, employeeId: undefined }));
+                      setFullName(v);
+                      if (errors.fullName) setErrors((p) => ({ ...p, fullName: undefined }));
                     }}
                     className="h-12 rounded-xl bg-surface-secondary border border-border text-foreground px-3.5"
                   />
-                  {errors.employeeId ? (
-                    <FieldError className="text-xs mt-1.5">{errors.employeeId}</FieldError>
+                  {errors.fullName ? (
+                    <FieldError className="text-xs mt-1.5">{errors.fullName}</FieldError>
                   ) : null}
                 </TextField>
               </View>
               <View className="flex-1">
-                <TextField>
+                <TextField isInvalid={!!errors.userName}>
                   <Label>
                     <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Invite Code
+                      User Name
                     </Label.Text>
                   </Label>
                   <Input
-                    placeholder="LOOMIS-XXXX"
+                    placeholder="alexchen"
                     placeholderTextColor={placeholderColor}
-                    autoCapitalize="characters"
+                    autoCapitalize="none"
                     autoCorrect={false}
-                    value={inviteCode}
-                    onChangeText={setInviteCode}
+                    value={userName}
+                    onChangeText={(v) => {
+                      setUserName(v);
+                      if (errors.userName) setErrors((p) => ({ ...p, userName: undefined }));
+                    }}
                     className="h-12 rounded-xl bg-surface-secondary border border-border text-foreground px-3.5"
                   />
-                  <Description className="text-xs mt-1.5 text-muted-foreground">
-                    Optional · from your HR
-                  </Description>
+                  {errors.userName ? (
+                    <FieldError className="text-xs mt-1.5">{errors.userName}</FieldError>
+                  ) : (
+                    <Description className="text-xs mt-1.5 text-muted-foreground">
+                      Your login handle.
+                    </Description>
+                  )}
                 </TextField>
               </View>
+            </View>
+
+            {/* Admin email */}
+            <View className="mb-4">
+              <TextField isInvalid={!!errors.adminEmail}>
+                <Label>
+                  <Label.Text className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Admin Email
+                  </Label.Text>
+                </Label>
+                <Input
+                  placeholder="admin@company.com"
+                  placeholderTextColor={placeholderColor}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={adminEmail}
+                  onChangeText={(v) => {
+                    setAdminEmail(v);
+                    if (errors.adminEmail) setErrors((p) => ({ ...p, adminEmail: undefined }));
+                  }}
+                  className="h-12 rounded-xl bg-surface-secondary border border-border text-foreground px-3.5"
+                  inputMode="email"
+                />
+                {errors.adminEmail ? (
+                  <FieldError className="text-xs mt-1.5">{errors.adminEmail}</FieldError>
+                ) : (
+                  <Description className="text-xs mt-1.5 text-muted-foreground">
+                    We'll send a 6-digit verification code here.
+                  </Description>
+                )}
+              </TextField>
             </View>
 
             {/* Password + strength meter */}
@@ -369,14 +409,12 @@ export default function RegisterScreen() {
               </View>
             </View>
 
-            {/* Primary register button.
-                Button labels stay text-white because they sit on the GREEN
-                brand gradient (intentional white-on-green brand treatment). */}
+            {/* Primary register button */}
             <Button
               size="lg"
               feedbackVariant="scale"
               isDisabled={isSubmitting}
-              onPress={handleRegister}
+              onPress={handleCreateAccount}
               className="rounded-2xl overflow-hidden h-[52px]"
               style={{ backgroundColor: 'transparent' }}
             >
@@ -411,23 +449,6 @@ export default function RegisterScreen() {
           </FrostedCard>
         </Animated.View>
 
-        {/* ── SSO divider — Ionicons logo glyphs ───────────────────────────── */}
-        <Animated.View entering={FadeIn.duration(600).delay(550)} className="mb-7">
-          <View className="flex-row items-center mb-4 gap-3">
-            <Separator className="flex-1 bg-separator" />
-            <Text className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
-              Or sign up with
-            </Text>
-            <Separator className="flex-1 bg-separator" />
-          </View>
-
-          <View className="flex-row gap-3">
-            <SsoButton icon="logo-google" label="Google" foreground={foreground} />
-            <SsoButton icon="logo-microsoft" label="Microsoft" foreground={foreground} />
-            <SsoButton icon="logo-apple" label="Apple" foreground={foreground} />
-          </View>
-        </Animated.View>
-
         {/* ── Footer — switch to login ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center">
           <View className="flex-row items-center">
@@ -440,29 +461,17 @@ export default function RegisterScreen() {
           </View>
         </Animated.View>
       </ScrollView>
-    </View>
-  );
-}
 
-/**
- * SsoButton — frosted glass pill with an Ionicons logo glyph.
- *
- * The icon + label colors come from the `foreground` theme token (passed in
- * by the parent), so they follow whatever the user chose via the ThemeToggle.
- * No hardcoded white anywhere.
- */
-function SsoButton({ icon, label, foreground }) {
-  return (
-    <Pressable
-      onPress={() => {}}
-      className="flex-1"
-      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-    >
-      <FrostedCard style={styles.ssoCard} intensity={60}>
-        <Ionicons name={icon} size={16} color={foreground} />
-        <Text className="text-[13px] font-semibold text-foreground">{label}</Text>
-      </FrostedCard>
-    </Pressable>
+      {/* ── OTP bottom sheet — opens after the loading toast flips to
+          "OTP send". Copied + adapted from HeroUI's with-otp-input.tsx.
+          On successful verification → router.replace('/(tabs)'). */}
+      <OtpBottomSheet
+        isOpen={isOtpSheetOpen}
+        onOpenChange={setIsOtpSheetOpen}
+        email={adminEmail}
+        onVerified={handleOtpVerified}
+      />
+    </View>
   );
 }
 
@@ -482,13 +491,5 @@ const styles = StyleSheet.create({
   card: {
     padding: 20,
     borderRadius: 24,
-  },
-  ssoCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 16,
   },
 });
