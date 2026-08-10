@@ -142,12 +142,12 @@ export default function LoginScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black" style={{ paddingTop: insets.top+10 }}>
+    <View className="flex-1 bg-black h-full " >
       <AuthBackground />
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-6 flex-grow"
+        contentContainerClassName="px-6 flex-grow pt-20"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -380,66 +380,6 @@ export default function LoginScreen() {
         </Animated.View>
       </ScrollView>
 
-      {/* ════════════════════════════════════════════════════════════════════
-       * REGISTER PICKER — DETACHED BOTTOM SHEET
-       * ════════════════════════════════════════════════════════════════════
-       *
-       * WHAT
-       *   A floating, detached HeroUI BottomSheet that asks the user which
-       *   kind of account they want to register:
-       *     1. "I am an invited Employee" → /(auth)/employee-register
-       *     2. "I am an owner / Admin"      → /(auth)/admin-register
-       *
-       * STRUCTURE — matches HeroUI's `multi-step-detached.tsx` example
-       *   exactly (no conditional render, no `shouldRender` flag, no
-       *   delayed-unmount timer). The <BottomSheet> is always mounted;
-       *   `isOpen={isRegisterSheetOpen}` controls visibility. The sheet
-       *   starts at `index={-1}` (off-screen) and animates in when
-       *   `isOpen` flips to true.
-       *
-       * WHY `handleIndicatorClassName="h-0"` (CRITICAL)
-       *   In detached mode, gorhom leaves a thin sliver of the sheet
-       *   visible at the bottom edge when closed (`index={-1}`). The
-       *   handle indicator (the notch/pill on top of the sheet) is the
-       *   only visible element on that sliver. Setting its height to 0
-       *   (`h-0`) makes the indicator invisible, so the closed sliver has
-       *   no visible element — the sheet is effectively invisible until
-       *   the user invokes it.
-       *
-       *   DO NOT change `h-0` to `h-1` or any other height. A previous
-       *   commit (`3acc674`) changed it to `h-1` and that was the cause
-       *   of the "bottom sheet appears a bit on screen entry" bug. The
-       *   fix is `h-0`, NOT conditional rendering.
-       *
-       * ANATOMY (HeroUI BottomSheet primitive tree)
-       *   <BottomSheet isOpen onOpenChange>             ← controlled open state
-       *     <BottomSheet.Portal>                        ← lifts children into HeroUI's internal PortalHost
-       *       <BottomSheet.Overlay />                   ← dimmed backdrop, tap to dismiss
-       *       <BottomSheet.Content
-       *         detached                                ← floats with a margin (vs. edge-to-edge)
-       *         bottomInset={insets.bottom + 12}        ← lifts above the safe area
-       *         className="mx-4"                        ← horizontal margin around the floating sheet
-       *         backgroundClassName="rounded-4xl"       ← pill-shaped corners on the sheet background
-       *         contentContainerClassName="pb-4 pt-0"  ← padding inside the sheet content
-       *         handleIndicatorClassName="h-0"         ← HIDES the handle indicator (see WHY above)
-       *       >
-       *         <BottomSheet.Title>Choose your account type</BottomSheet.Title>
-       *         <RegisterOptionCard ... />              ← see component below
-       *         <RegisterOptionCard ... />
-       *       </BottomSheet.Content>
-       *     </BottomSheet.Portal>
-       *   </BottomSheet>
-       *
-       * ROUTING ON SELECT
-       *   Each RegisterOptionCard's `onPress` calls `setIsRegisterSheetOpen(false)`
-       *   (closes the sheet) and then `router.push()`es to the chosen
-       *   register screen. The close animation runs while the screen
-       *   transition is in flight, so the user never sees a half-closed
-       *   sheet.
-       *
-       * REFERENCE
-       *   heroui-native/example/src/components/bottom-sheet/multi-step-detached.tsx
-       * ════════════════════════════════════════════════════════════════════ */}
       <BottomSheet
         isOpen={isRegisterSheetOpen}
         onOpenChange={setIsRegisterSheetOpen}
@@ -452,7 +392,7 @@ export default function LoginScreen() {
             className="mx-4"
             backgroundClassName="rounded-4xl"
             contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-0"
+            handleIndicatorClassName="h-1"
           >
             <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
 
