@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View,TouchableOpacity } from 'react-native';
 // NOTE on `StyleSheet`: we keep the import ONLY for the built-in
 // `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
 // parent with an absolutely-positioned child). We do NOT declare a
@@ -209,6 +209,13 @@ export default function IndexLauncher() {
             </Animated.View>
           ))}
         </View>
+        <TouchableOpacity
+        onPress={() => router.push('/calendar-showcase')}
+        >
+          <Text>
+            calendar showcase
+          </Text>
+        </TouchableOpacity>
 
         {/* ── Hint footer ────────────────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(700)} style={{ marginTop: 28 }}>

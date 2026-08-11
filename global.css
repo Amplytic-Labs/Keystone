@@ -13,7 +13,7 @@
  *
  * Palette philosophy
  *  • Brand accent — saturated emerald green (hue ~150 in oklch)
- *  • Surface — cool neutral grays with a faint teal undertone
+ *  • Surface — cool neutral grays with a faint teal undertone (hue 155)
  *  • Status — success (green family) / warning (amber) / danger (red)
  *
  * Why this structure (and why NOT the previous one)
@@ -58,12 +58,53 @@
  *   --surface-shadow, --overlay-shadow, --field-shadow
  *   --radius, --field-radius (optional — defaults to calc(var(--radius) * 1.75))
  *   --border-width, --field-border-width (optional — see variables.css)
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ *  FIX HISTORY (global.css)
+ * ─────────────────────────────────────────────────────────────────────────
+ *  V1 (rushed): --eclipse inherited HeroUI's default oklch(21.03% 0.0059 285.89)
+ *  — a near-BLACK with a PURPLE-blue hue (285) and near-zero chroma (0.0059).
+ *  Because --foreground, --surface-foreground, --default-foreground,
+ *  --segment-foreground, --field-foreground, --overlay-foreground, and all
+ *  three --surface-*-foreground tokens in light mode reference var(--eclipse),
+ *  every primary text element in the app resolved to purple-near-black
+ *  instead of brand green. This is why calendar in-month dates (which use
+ *  text-foreground) appeared "fixed black" while out-of-month dates (which
+ *  use text-muted-foreground at hue 155) appeared correctly green-tinted.
+ *
+ *  V2 (this file): --eclipse redefined to oklch(21% 0.018 155) — same
+ *  darkness (21% lightness, preserves AAA contrast on paper-white surfaces)
+ *  but green hue 155 (matching the rest of the neutral palette) and chroma
+ *  0.018 (enough to be perceptibly green-tinted, not so much that it looks
+ *  saturated). One-line change; all 8 downstream foreground tokens update
+ *  automatically. No structural changes — token set is identical to HeroUI's
+ *  variables.css (verified via diff against heroui-native-ref/src/styles/
+ *  variables.css).
+ * ─────────────────────────────────────────────────────────────────────────
  */
 
 @theme {
   /* ─── Cross-theme primitives (do not change between light & dark) ──────── */
-  --snow: oklch(99.11% 0 0);          /* near-white, used for foreground-on-accent */
-  --eclipse: oklch(21.03% 0.0059 285.89); /* near-black with subtle warm undertone */
+
+  /* snow — near-white, used as accent-foreground (white-on-emerald) and as
+   * the dark-mode foreground. Pure neutral (hue 0) at 99% lightness — the
+   * hue is imperceptible at this lightness, so it reads as plain white. */
+  --snow: oklch(99.11% 0 0);
+
+  /* eclipse — the "ink" primitive. Source for 8 foreground tokens in light
+   * mode (--foreground, --surface-*-foreground, --overlay-foreground,
+   * --default-foreground, --segment-foreground, --field-foreground).
+   *
+   * MUST be green-tinted to match the brand. Same lightness as HeroUI's
+   * default (21% — very dark, AAA contrast on 97%+ backgrounds) but hue 155
+   * (green, matching --muted / --muted-foreground / --border / --separator)
+   * and chroma 0.018 (perceptibly green when sat next to a pure gray, not
+   * so saturated it competes with --accent).
+   *
+   * DO NOT revert to HeroUI's default oklch(21.03% 0.0059 285.89) — that is
+   * purple-near-black and will make every text-foreground element look
+   * black instead of brand green. See FIX HISTORY above. */
+  --eclipse: oklch(21% 0.018 155);
 
   /* Border widths */
   --border-width: 1px;
@@ -99,11 +140,13 @@
     /* ══════════════════════════════════════════════════════════════════════
      *  LIGHT THEME — Precision HR daytime
      *  Cool paper-white surfaces, emerald accent pops against neutrals.
+     *  All neutrals share hue 155 (faint teal-green undertone) so the
+     *  entire chrome reads as one cohesive green family.
      * ══════════════════════════════════════════════════════════════════════ */
     @variant light {
       /* ─── Base ─────────────────────────────────────────────────────────── */
       --background: oklch(97.50% 0.005 155.00);
-      --foreground: var(--eclipse);
+      --foreground: var(--eclipse);              /* green-tinted dark ink */
 
       /* ─── Surface (cards, accordions, disclosure groups) ───────────────── */
       --surface: var(--snow);
@@ -120,7 +163,13 @@
       --overlay-foreground: var(--eclipse);
       --backdrop: oklch(0% 0 0 / 32%);
 
-      /* ─── Muted (inactive icons, placeholder text) ─────────────────────── */
+      /* ─── Muted (inactive icons, placeholder text, dimmed secondary text)
+       *   Lightness ramp (lower = more visible on light bg):
+       *     foreground    21%  — primary text
+       *     muted-fg      42%  — secondary text / out-of-month dates
+       *     muted         55%  — tertiary text (HeroUI's .text--color-muted)
+       *                           AND muted chip backgrounds
+       * ──────────────────────────────────────────────────────────────────── */
       --muted: oklch(55.17% 0.013 155.00);
       --muted-foreground: oklch(42.00% 0.012 155.00);
 
@@ -133,7 +182,11 @@
        * decisive on a paper-white surface, not so neon it strains the eye
        * during long HR data sessions. Foreground is snow-white for AAA
        * contrast on the emerald fill.
-       * ──────────────────────────────────────────────────────────────────── */
+       *
+       * Note: accent uses hue 150 while neutrals use hue 155. The 5° shift
+       * is intentional — accent reads as a slightly warmer emerald (more
+       * yellow-green), neutrals read as a slightly cooler teal-green. This
+       * separation keeps the brand color distinct from the chrome. */
       --accent: oklch(58.00% 0.158 150.00);
       --accent-foreground: var(--snow);
 
@@ -150,8 +203,13 @@
       --field-placeholder: var(--muted);
       --field-border: transparent;  /* no visible border by default; ring on focus */
 
-      /* ─── Status ───────────────────────────────────────────────────────── */
-      --success: oklch(70.00% 0.165 150.00);  /* slightly cooler green than accent */
+      /* ─── Status ─────────────────────────────────────────────────────────
+       * success — slightly brighter + more saturated than accent so status
+       *           badges pop against both neutral surfaces and accent fills.
+       *           Same hue 150 (emerald) — reads as "the brand, but a status".
+       * warning — amber (hue 72). Dark foreground (eclipse) for contrast.
+       * danger  — red (hue 25). White foreground for max contrast on red. */
+      --success: oklch(70.00% 0.165 150.00);
       --success-foreground: var(--snow);
 
       --warning: oklch(78.19% 0.1585 72.33);
@@ -170,7 +228,11 @@
       --focus: var(--accent);
       --link: var(--accent);
 
-      /* ─── Shadows ──────────────────────────────────────────────────────── */
+      /* ─── Shadows ────────────────────────────────────────────────────────
+       * Dark slate-blue shadow (Tailwind gray-900 RGB) at very low opacity.
+       * The hue is imperceptible at 4-6% opacity; using a neutral dark
+       * shadow instead of a green-tinted one keeps shadows feeling natural
+       * (real shadows aren't green). */
       --surface-shadow:
         0 2px 4px 0 rgba(15, 23, 42, 0.04),
         0 1px 2px 0 rgba(15, 23, 42, 0.06),
@@ -210,7 +272,11 @@
       --overlay-foreground: var(--snow);
       --backdrop: oklch(0% 0 0 / 60%);
 
-      /* ─── Muted ────────────────────────────────────────────────────────── */
+      /* ─── Muted ──────────────────────────────────────────────────────────
+       *   Lightness ramp (higher = more visible on dark bg):
+       *     foreground    99%  — primary text (snow)
+       *     muted-fg      80%  — secondary text
+       *     muted         68%  — tertiary text / muted chip bg */
       --muted: oklch(68.00% 0.014 155.00);
       --muted-foreground: oklch(80.00% 0.012 155.00);
 
@@ -222,7 +288,9 @@
        * Lightness bumped from 58% → 70% and chroma from 0.158 → 0.170 so
        * the brand reads as the same green on dark surfaces instead of
        * appearing muddy against the charcoal background.
-       * ──────────────────────────────────────────────────────────────────── */
+       * Foreground is a very dark green (15% lightness, hue 150) instead
+       * of white — dark text on a bright emerald fill gives better contrast
+       * in dark mode than white-on-emerald (which can glare). */
       --accent: oklch(70.00% 0.170 150.00);
       --accent-foreground: oklch(15.00% 0.030 150.00);
 
@@ -232,7 +300,11 @@
       --field-placeholder: var(--muted);
       --field-border: transparent;
 
-      /* ─── Status (brighter on dark) ────────────────────────────────────── */
+      /* ─── Status (brighter on dark) ──────────────────────────────────────
+       * success/warning use dark-tinted foregrounds (15% lightness, matching
+       * hue) so bright status badges have ink-on-glow contrast. danger keeps
+       * white foreground — red has less lightness range than green/amber, so
+       * white-on-red is more legible than dark-red-on-bright-red. */
       --success: oklch(75.00% 0.180 150.00);
       --success-foreground: oklch(15.00% 0.030 150.00);
 

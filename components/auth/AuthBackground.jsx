@@ -1,39 +1,36 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-
-// EXACT same image HeroUI's paywall showcase uses — copied verbatim from
-// heroui-native/example/assets/images/paywall-showcase-bg.jpeg.
-const BG = require('@/assets/auth/paywall-bg.jpeg');
+import { LinearGradient } from 'expo-linear-gradient';
 
 /**
  * AuthBackground — full-bleed premium background shared by login & register.
  *
- * Mirrors HeroUI's paywall showcase EXACTLY:
- *   <View className="flex-1 bg-black">
- *     <Animated.View style={StyleSheet.absoluteFill} entering={FadeInUp.duration(1000)}>
- *       <Image source={BG} style={StyleSheet.absoluteFill} blurRadius={50} />
- *     </Animated.View>
- *     ...content
- *   </View>
- *
- * Same image. Same blur radius. Same entrance animation. Same root `bg-black`.
- * No gradient overlays. No vignette. No scrim. Nothing improvised.
+ * Uses expo-linear-gradient to simulate the curated radial gradient look.
  */
 export function AuthBackground() {
   return (
     <Animated.View
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, { backgroundColor: '#000000', overflow: 'hidden' }]}
       entering={FadeInUp.duration(1000)}
       pointerEvents="none"
     >
-      <Image
-        source={BG}
-        style={StyleSheet.absoluteFill}
-        blurRadius={50}
-        contentFit="cover"
-      />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            transform: [{ scale: 1.1 }],
+          },
+        ]}
+      >
+        <LinearGradient
+          colors={['#ffffff', '#ecfdf5', '#10b981', '#044e39', '#021a13', '#000000']}
+          locations={[0, 0.2, 0.4, 0.6, 0.8, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
     </Animated.View>
   );
 }

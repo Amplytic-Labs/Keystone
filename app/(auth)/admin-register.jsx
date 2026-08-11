@@ -492,7 +492,7 @@ export default function AdminRegisterScreen() {
         {/* ── Footer — switch to login ─────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(700).delay(800)} className="items-center">
           <View className="flex-row items-center">
-            <Text className="text-sm text-muted-foreground">Already have an account?</Text>
+            <Text className="text-sm text-[#fff]">Already have an account?</Text>
             <Pressable onPress={() => router.push('/(auth)/login')} hitSlop={8}>
               <Text className="text-sm font-bold" style={{ color: accent }}>
                 {' '}Sign in
