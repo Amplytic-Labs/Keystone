@@ -82,41 +82,67 @@ export default function LoginScreen() {
   // ═══════════════════════════════════════════════════════════════════════
   // FROZEN BOTTOM INSET FOR THE DETACHED REGISTER SHEET
   // ═══════════════════════════════════════════════════════════════════════
-  // `useSafeAreaInsets()` can transiently re-emit during the brief layout
-  // glitch that fires when the user toggles the theme on the (tabs) screen
-  // (ThemeToggle → Uniwind.setTheme → SafeAreaProvider re-measures, layout
-  // briefly crosses the safe-area boundary, then settles). This screen
-  // stays mounted in memory while the user is on (tabs) — so the always-
-  // mounted detached <BottomSheet> below would receive a transiently-
-  // changed `bottomInset`, gorhom would recompute its snap points, and
-  // the closed sheet would briefly slide on-screen. When the glitch
-  // settled, the sheet was left in a partially-visible state — which is
-  // what the user saw when navigating back to the auth screen.
+  // Two problems to solve:
   //
-  // FIX: capture the first measured (non-zero) `insets.bottom` once, then
-  // freeze it forever in a ref. After that, theme-toggle glitches can no
-  // longer flow through to the sheet's `bottomInset`. The ScrollView's
-  // `paddingBottom: insets.bottom + 24` is left live — it's a content
-  // padding, not a gorhom snap point, so it can't cause the sheet to
-  // appear; freezing it would just leave content oddly inset if the
-  // device rotated.
+  // 1. INSET NOT YET MEASURED ON FIRST RENDER
+  //    Before SafeAreaProvider has emitted, `insets.bottom` can be 0.
+  //    With edge-to-edge enabled, it will report the real nav bar height
+  //    shortly after — but on the very first frame it may still be 0.
+  //    If we pass `bottomInset = 0 + 12 = 12`, the detached sheet sits
+  //    only 12px from the screen bottom, and even at index={-1} the
+  //    handle + a sliver of background peeks above the edge.
   //
-  // While we haven't captured a non-zero measurement yet (typically only
-  // the very first render, before SafeAreaProvider has emitted), we fall
-  // back to the live value. This means the very first paint uses
-  // `insets.bottom + 12` (which may be `0 + 12 = 12`) — fine, because
-  // the sheet is closed at that point and `index={-1}` keeps it
-  // off-screen regardless of `bottomInset`.
+  // 2. THEME TOGGLE GLITCH
+  //    `useSafeAreaInsets()` can transiently re-emit when the user toggles
+  //    the theme on the (tabs) screen (ThemeToggle → Uniwind.setTheme →
+  //    SafeAreaProvider re-measures). This screen stays mounted in memory
+  //    while the user is on (tabs), so the always-mounted detached sheet
+  //    would receive a transiently-changed `bottomInset`, gorhom would
+  //    recompute snap points, and the closed sheet would briefly slide
+  //    on-screen.
+  //
+  // FIX:
+  //  - Capture the first measured (non-zero) `insets.bottom` once, then
+  //    freeze it forever in a ref. After that, theme-toggle glitches can
+  //    no longer flow through to `bottomInset`.
+  //  - Until we capture a real value, use a HARD MINIMUM of 34 (typical
+  //    Android nav bar height). This guarantees the sheet sits far enough
+  //    below the screen edge that nothing peeks, even on the first frame
+  //    when insets.bottom hasn't been measured yet. Once the real inset
+  //    arrives, it replaces the minimum.
+  const MIN_BOTTOM_INSET = 34; // typical Android navigation bar height
   const frozenBottomInsetRef = useRef(null);
   useEffect(() => {
     if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
       frozenBottomInsetRef.current = insets.bottom;
+      console.log('[LoginSheet] 🔒 Frozen bottom inset captured:', insets.bottom);
     }
   }, [insets.bottom]);
   // Stable bottom inset for the detached sheet — frozen after first
-  // measurement, immune to later safe-area re-emissions.
+  // measurement, immune to later safe-area re-emissions. Uses a hard
+  // minimum so the sheet never peeks on first render.
+  const rawBottomInset = frozenBottomInsetRef.current ?? insets.bottom;
   const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) +12;
+    Math.max(rawBottomInset, MIN_BOTTOM_INSET) + 12;
+
+  // ── Debug logging: safe area insets + sheet bottomInset ──
+  // Helps diagnose the peeking issue across Android versions.
+  // Check Metro/adb logcat for [LoginSheet] prefixed logs.
+  useEffect(() => {
+    console.log('[LoginSheet] Safe area insets:', {
+      top: insets.top,
+      bottom: insets.bottom,
+      left: insets.left,
+      right: insets.right,
+    });
+    console.log('[LoginSheet] bottomInset calc:', {
+      rawBottomInset,
+      frozenRef: frozenBottomInsetRef.current,
+      liveInsetBottom: insets.bottom,
+      minBottomInset: MIN_BOTTOM_INSET,
+      finalSheetBottomInset: sheetBottomInset,
+    });
+  }, [insets.top, insets.bottom, insets.left, insets.right, sheetBottomInset]);
   // ═══════════════════════════════════════════════════════════════════════
 
   // Theme tokens — resolved from the global theme (whatever the user chose
@@ -430,7 +456,7 @@ export default function LoginScreen() {
             className="mx-4"
             backgroundClassName="rounded-4xl"
             contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-1"
+            handleIndicatorClassName="h-0"
           >
             <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
 

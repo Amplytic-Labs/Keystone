@@ -1,6 +1,5 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 
 /**
  * (auth) route group — Login & Register screens.
@@ -18,25 +17,22 @@ import { StatusBar } from 'expo-status-bar';
  * global theme is. Light theme → light-themed auth screen. Dark theme →
  * dark-themed auth screen. Flexible, not forced.
  *
- * StatusBar style is 'light' because the paywall image is dark in BOTH
- * themes (it's a dark image), so white status bar icons read better
- * against it regardless of the theme.
+ * NO StatusBar — removed because it was inconsistently enforcing safe area
+ * across Android versions (12 vs 16), causing the bottom sheet peeking
+ * issue. Edge-to-edge in app.json now handles inset reporting consistently.
  */
 export default function AuthLayout() {
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: '#070b18' },
-          animation: 'slide_from_right',
-        }}
-      >
-        <Stack.Screen name="login" />
-        <Stack.Screen name="admin-register" />
-        <Stack.Screen name="employee-register" />
-      </Stack>
-    </>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: '#070b18' },
+        animation: 'slide_from_right',
+      }}
+    >
+      <Stack.Screen name="login" />
+      <Stack.Screen name="admin-register" />
+      <Stack.Screen name="employee-register" />
+    </Stack>
   );
 }
