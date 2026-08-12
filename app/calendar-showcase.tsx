@@ -378,7 +378,7 @@ export function CalendarShowcase() {
             <BottomSheet.Overlay />
             <BottomSheet.Content
               detached
-              bottomInset={24}
+              bottomInset={24 + 25} // +25: Expo Go detached sheet peeking offset
               className="mx-4"
               backgroundClassName="rounded-4xl"
               contentContainerClassName="pb-4 pt-0"

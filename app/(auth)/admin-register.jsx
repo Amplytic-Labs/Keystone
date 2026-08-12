@@ -105,7 +105,7 @@ export default function AdminRegisterScreen() {
     }
   }, [insets.bottom]);
   const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) ;
+    (frozenBottomInsetRef.current ?? insets.bottom) + 25; // +25: Expo Go detached sheet peeking offset
   // ═══════════════════════════════════════════════════════════════════════
 
   const accent = useThemeColor('accent');
