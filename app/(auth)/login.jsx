@@ -162,23 +162,30 @@ export default function LoginScreen() {
   // matches the HeroUI example pattern exactly (see `multi-step-detached.tsx`:
   // `const [isOpen, setIsOpen] = useState(false)`).
   //
-  // NO conditional mount / no `shouldRender` flag. The <BottomSheet> is
-  // always mounted in the React tree; `isOpen` controls whether it's
-  // visibly open. When `isOpen=false` the sheet sits at `index={-1}`
-  // (off-screen), and the handle indicator is hidden via
-  // `handleIndicatorClassName="h-0"` — so nothing is visible to the user
-  // until they tap "Create one".
+  // CONDITIONAL MOUNT (lazy render):
+  // The <BottomSheet> is NOT in the React tree on first render.
+  // It only mounts when the user taps "Create one" for the first time.
+  // After mounting it stays in the tree so the close animation can play.
+  // It unmounts 400ms after close animation completes.
   //
-  // WHY NO CONDITIONAL RENDER
-  //   Previously this file gated the whole <BottomSheet> behind a
-  //   `shouldRenderRegisterSheet` flag (delayed-unmount after close).
-  //   That was a workaround for the sheet appearing "a bit" on screen
-  //   entry. The actual cause turned out to be `handleIndicatorClassName`
-  //   being changed from `h-0` (hidden, matches HeroUI example) to `h-1`
-  //   (visible 1px notch) — the detached-mode closed sliver showed that
-  //   1px notch. Reverting to `h-0` removes the visible sliver without
-  //   needing any conditional render.
+  // WHY: In Expo Go, the detached gorhom BottomSheet at index={-1} still
+  // renders a visible sliver proportional to bottomInset, regardless of
+  // handleIndicatorClassName or bottomInset value. Dev builds don't have
+  // this issue. The only reliable fix across both is to not have the
+  // sheet in the tree until it's actually needed.
   const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
+  const [shouldRenderSheet, setShouldRenderSheet] = useState(false);
+
+  // Mount the sheet on first open, unmount after close animation
+  const handleRegisterSheetOpenChange = (open) => {
+    setIsRegisterSheetOpen(open);
+    if (open) {
+      setShouldRenderSheet(true);
+    } else {
+      // Delay unmount to let gorhom close animation finish (~300ms)
+      setTimeout(() => setShouldRenderSheet(false), 400);
+    }
+  };
 
   const validate = () => {
     const next = { email: '', password: '' };
@@ -203,12 +210,12 @@ export default function LoginScreen() {
   // screen. The close animation runs while the screen transition is in
   // flight, so the user never sees a half-closed sheet.
   const goToEmployeeRegister = () => {
-    setIsRegisterSheetOpen(false);
+    handleRegisterSheetOpenChange(false);
     router.push('/(auth)/employee-register');
   };
 
   const goToAdminRegister = () => {
-    setIsRegisterSheetOpen(false);
+    handleRegisterSheetOpenChange(false);
     router.push('/(auth)/admin-register');
   };
 
@@ -419,7 +426,10 @@ export default function LoginScreen() {
           <View className="flex-row items-center">
             <Text className="text-sm text-[#fff]">Don't have an account?</Text>
             <Pressable
-              onPress={() => setIsRegisterSheetOpen(true)}
+              onPress={() => {
+                setShouldRenderSheet(true);
+                setIsRegisterSheetOpen(true);
+              }}
               hitSlop={8}
             >
               <Text className="text-sm font-bold" style={{ color: accent }}>
@@ -444,9 +454,10 @@ export default function LoginScreen() {
         </Animated.View>
       </ScrollView>
 
+      {shouldRenderSheet && (
       <BottomSheet
         isOpen={isRegisterSheetOpen}
-        onOpenChange={setIsRegisterSheetOpen}
+        onOpenChange={handleRegisterSheetOpenChange}
       >
         <BottomSheet.Portal>
           <BottomSheet.Overlay />
@@ -477,6 +488,7 @@ export default function LoginScreen() {
           </BottomSheet.Content>
         </BottomSheet.Portal>
       </BottomSheet>
+      )}
     </View>
   );
 }
