@@ -95,9 +95,11 @@ const OTPBottomSheetContent = memo(
   ({
     email,
     onVerified,
+    onCancel,
   }: {
     email: string;
     onVerified: () => void;
+    onCancel: () => void;
   }) => {
     const otpRef = useRef<InputOTPRef>(null);
     const [otpValue, setOtpValue] = useState('');
@@ -159,6 +161,15 @@ const OTPBottomSheetContent = memo(
       }
     }, [otpValue, handleComplete, toast]);
 
+    // Cancel — the user wants to close the sheet to change the email
+    // (or back out entirely). We clear the in-progress OTP value so the
+    // next time the sheet opens it starts fresh.
+    const handleCancel = useCallback(() => {
+      setOtpValue('');
+      otpRef.current?.clear();
+      onCancel();
+    }, [onCancel]);
+
     return (
       <BottomSheetView style={{ flex: 1 }}>
         <BottomSheetScrollView
@@ -175,13 +186,34 @@ const OTPBottomSheetContent = memo(
           />
 
           <View style={{ marginTop: 32, gap: 12, maxWidth: 320, alignSelf: 'center' }}>
-            <Button
-              variant="primary"
-              onPress={handleVerify}
-              isDisabled={isVerifying || otpValue.length !== 6}
-            >
-              {isVerifying ? 'Verifying...' : 'Verify Code'}
-            </Button>
+            {/*
+              Verify + Cancel — side by side.
+
+              The sheet has `enablePanDownToClose={false}` so the user
+              can't dismiss it by swiping down or tapping the backdrop.
+              The only way out (short of completing verification) is the
+              Cancel button — placed beside Verify so the user can bail
+              out to change the email without first having to enter a
+              valid code.
+            */}
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button
+                variant="bordered"
+                onPress={handleCancel}
+                isDisabled={isVerifying}
+                style={{ flex: 1 }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onPress={handleVerify}
+                isDisabled={isVerifying || otpValue.length !== 6}
+                style={{ flex: 1 }}
+              >
+                {isVerifying ? 'Verifying...' : 'Verify Code'}
+              </Button>
+            </View>
 
             <View
               style={{
@@ -238,17 +270,36 @@ export const OtpBottomSheet = ({
 
   const backgroundColor = isDark ? '#1a1a1a' : '#ffffff';
 
+  // Cancel — invoked by the Cancel button inside the sheet. Just flips
+  // the controlled open state to false; the parent decides what that
+  // means (typically: keep them on the registration form so they can
+  // edit the email and re-submit).
+  const handleCancel = useCallback(() => {
+    onOpenChange(false);
+  }, [onOpenChange]);
+
   return (
     <BottomSheet
       index={isOpen ? 0 : -1}
       onChange={(index) => {
+        // The user managed to dismiss the sheet (Android back gesture,
+        // etc.). Keep our controlled state in sync.
         if (index === -1) onOpenChange(false);
       }}
       enableDynamicSizing={true}
-      enablePanDownToClose
+      // Block swipe-down-to-close — the user must explicitly tap Verify
+      // (to complete verification) or Cancel (to go back and change the
+      // email). This matches the user's request: "dont let user close
+      // otp bottom sheet untill he has clicked verify but he may want
+      // to cancle it so put a cancle button beside it".
+      enablePanDownToClose={false}
       backgroundStyle={{ backgroundColor }}
     >
-      <OTPBottomSheetContent email={email} onVerified={onVerified} />
+      <OTPBottomSheetContent
+        email={email}
+        onVerified={onVerified}
+        onCancel={handleCancel}
+      />
     </BottomSheet>
   );
 };
