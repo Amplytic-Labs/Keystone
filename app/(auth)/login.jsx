@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { withUniwind } from 'uniwind';
 import Feather from '@react-native-vector-icons/feather';
 import {
-  BottomSheet,
   Button,
   Checkbox,
   ControlField,
@@ -22,6 +21,7 @@ import {
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
+import { DetachedBottomSheet } from '@/components/ui/DetachedBottomSheet';
 import LogoMark from '@/assets/Unifera.svg';
 const StyledFeather = withUniwind(Feather);
 
@@ -31,33 +31,6 @@ export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const MIN_BOTTOM_INSET = 34; // typical Android navigation bar height
-  const frozenBottomInsetRef = useRef(null);
-  useEffect(() => {
-    if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
-      frozenBottomInsetRef.current = insets.bottom;
-      console.log('[LoginSheet] 🔒 Frozen bottom inset captured:', insets.bottom);
-    }
-  }, [insets.bottom]);
-  const rawBottomInset = frozenBottomInsetRef.current ?? insets.bottom;
-  const sheetBottomInset =
-    Math.max(rawBottomInset, MIN_BOTTOM_INSET) + 12;
-
-  useEffect(() => {
-    console.log('[LoginSheet] Safe area insets:', {
-      top: insets.top,
-      bottom: insets.bottom,
-      left: insets.left,
-      right: insets.right,
-    });
-    console.log('[LoginSheet] bottomInset calc:', {
-      rawBottomInset,
-      frozenRef: frozenBottomInsetRef.current,
-      liveInsetBottom: insets.bottom,
-      minBottomInset: MIN_BOTTOM_INSET,
-      finalSheetBottomInset: sheetBottomInset,
-    });
-  }, [insets.top, insets.bottom, insets.left, insets.right, sheetBottomInset]);
   // ═══════════════════════════════════════════════════════════════════════
 
   const accent = useThemeColor('accent');
@@ -69,7 +42,6 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({ email: '', password: '' });
-  const EXPO_GO_INSET_OFFSET = 25;
   const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
 
   const validate = () => {
@@ -321,39 +293,29 @@ export default function LoginScreen() {
         </Animated.View>
       </ScrollView>
 
-      <BottomSheet
+      <DetachedBottomSheet
         isOpen={isRegisterSheetOpen}
         onOpenChange={setIsRegisterSheetOpen}
       >
-        <BottomSheet.Portal>
-          <BottomSheet.Overlay />
-          <BottomSheet.Content
-            detached
-            bottomInset={sheetBottomInset + EXPO_GO_INSET_OFFSET}
-            className="mx-4"
-            backgroundClassName="rounded-4xl"
-            contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-0"
-          >
-            <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
+        <Text className="text-center text-xl font-almarai-semibold text-foreground">
+          Choose your account type
+        </Text>
 
-            <View className="gap-3 mt-5">
-              <RegisterOptionCard
-                icon="user-check"
-                title="I am an invited Employee"
-                subtitle="You received an invite email from your HR team."
-                onPress={goToEmployeeRegister}
-              />
-              <RegisterOptionCard
-                icon="briefcase"
-                title="I am an owner / Admin"
-                subtitle="Set up your company workspace and invite your team."
-                onPress={goToAdminRegister}
-              />
-            </View>
-          </BottomSheet.Content>
-        </BottomSheet.Portal>
-      </BottomSheet>
+        <View className="gap-3 mt-5">
+          <RegisterOptionCard
+            icon="user-check"
+            title="I am an invited Employee"
+            subtitle="You received an invite email from your HR team."
+            onPress={goToEmployeeRegister}
+          />
+          <RegisterOptionCard
+            icon="briefcase"
+            title="I am an owner / Admin"
+            subtitle="Set up your company workspace and invite your team."
+            onPress={goToAdminRegister}
+          />
+        </View>
+      </DetachedBottomSheet>
     </View>
   );
 }

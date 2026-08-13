@@ -48,6 +48,7 @@ import {
   Switch,
   Label,
 } from "heroui-native";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 
 import {
   Calendar,
@@ -370,36 +371,24 @@ export function CalendarShowcase() {
 
       {/* --- Add-holiday DETACHED sheet (manager only) --- */}
       {isManager && (
-        <BottomSheet
+        <DetachedBottomSheet
           isOpen={addState !== null}
           onOpenChange={handleAddOpenChange}
         >
-          <BottomSheet.Portal>
-            <BottomSheet.Overlay />
-            <BottomSheet.Content
-              detached
-              bottomInset={24 + 25} // +25: Expo Go detached sheet peeking offset
-              className="mx-4"
-              backgroundClassName="rounded-4xl"
-              contentContainerClassName="pb-4 pt-0"
-              handleIndicatorClassName="h-0"
-            >
-              {addState !== null && (
-                <AddSheet
-                  startDate={addState.startDate}
-                  endDate={addState.endDate}
-                  existingStarts={holidays.map((h) => h.date)}
-                  canSubmitRef={canSubmitRef}
-                  cancelRef={cancelRef}
-                  onPickStart={setStartDate}
-                  onPickEnd={setEndDate}
-                  onCancel={closeAdd}
-                  onSubmit={submitAdd}
-                />
-              )}
-            </BottomSheet.Content>
-          </BottomSheet.Portal>
-        </BottomSheet>
+          {addState !== null && (
+            <AddSheet
+              startDate={addState.startDate}
+              endDate={addState.endDate}
+              existingStarts={holidays.map((h) => h.date)}
+              canSubmitRef={canSubmitRef}
+              cancelRef={cancelRef}
+              onPickStart={setStartDate}
+              onPickEnd={setEndDate}
+              onCancel={closeAdd}
+              onSubmit={submitAdd}
+            />
+          )}
+        </DetachedBottomSheet>
       )}
     </View>
   );
