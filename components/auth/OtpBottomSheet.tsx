@@ -268,7 +268,14 @@ export const OtpBottomSheet = ({
 }) => {
   const { isDark } = useTheme();
 
-  const backgroundColor = isDark ? '#1a1a1a' : '#ffffff';
+  // HeroUI's `--color-surface` token, resolved via the theme context
+  // (NOT `useThemeColor('surface')` — that returns raw `oklch(...)`
+  // strings in dark mode that RN's `backgroundColor` cannot parse,
+  // causing the sheet to silently render transparent).
+  //   light: `var(--white)` = `#ffffff`
+  //   dark:  `oklch(0.2103 0.0059 285.89)` ≈ `#18181b` (RGB 24,24,27)
+  // Same values used by `DetachedBottomSheet` so both sheets match.
+  const backgroundColor = isDark ? '#18181b' : '#ffffff';
 
   // Cancel — invoked by the Cancel button inside the sheet. Just flips
   // the controlled open state to false; the parent decides what that

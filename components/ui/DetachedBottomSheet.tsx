@@ -21,15 +21,19 @@
  *   3. Use dynamic sizing (no `snapPoints`) so the sheet fits its content —
  *      matching `enableDynamicSizing` default behavior.
  *   4. Render a **fully-themed inner card** inside `BottomSheetView` that
- *      replicates HeroUI's `bottom-sheet__content-background` styles:
+ *      replicates HeroUI's surface styles (we use the `--color-surface`
+ *      token, NOT `--color-overlay` — the surface token is the correct
+ *      one for a solid sheet surface in HeroUI's design system):
  *        - `backgroundColor`: theme-compatible surface color
- *          (`#ffffff` light / `#1a1a1a` dark — same token values used by
- *          the OTP sheet and by HeroUI's `--color-overlay`). We resolve
- *          via `useTheme().isDark` instead of `useThemeColor('overlay')`
- *          because the latter returns raw CSS color strings (e.g.
- *          `oklch(0.2103 0.0059 285.89)`) which React Native cannot parse
- *          into a `backgroundColor` — that was the previous bug that made
- *          the card render transparent.
+ *          (`#ffffff` light / `#18181b` dark — the actual hex values of
+ *          HeroUI's `--color-surface` token:
+ *            light: `var(--white)` = `#ffffff`
+ *            dark:  `oklch(0.2103 0.0059 285.89)` ≈ `#18181b` (RGB 24,24,27)
+ *          ). We resolve via `useTheme().isDark` instead of
+ *          `useThemeColor('surface')` because the latter returns raw CSS
+ *          color strings (e.g. `oklch(0.2103 0.0059 285.89)`) which React
+ *          Native cannot parse into a `backgroundColor` — that was the
+ *          previous bug that made the card render transparent.
  *        - `borderRadius: 32` (= `var(--radius-4xl)`) on all four corners,
  *          since the sheet is no longer anchored to the screen bottom.
  *        - `box-shadow: var(--shadow-overlay)` (light: subtle drop shadow,
@@ -49,9 +53,10 @@
  * The visible sheet surface color comes from `useTheme()` (our app's
  * ThemeProvider at `@/lib/theme-context`), which stays in sync with
  * uniwind's theme via `Uniwind.setTheme()` whenever the user toggles
- * light/dark. The values (`#ffffff` / `#1a1a1a`) are the same hex
- * fallbacks used by `OtpBottomSheet` — so the detached sheet and the
- * OTP sheet always show the same surface color in any theme.
+ * light/dark. The values (`#ffffff` / `#18181b`) are the converted hex
+ * values of HeroUI's `--color-surface` token — the same surface values
+ * used by `OtpBottomSheet`, so the detached sheet and the OTP sheet
+ * always show the same surface color in any theme.
  *
  * Props
  * -----
@@ -121,19 +126,19 @@ const CONTENT_PADDING_BOTTOM_SAFE_AREA = 12;
 /**
  * Theme-compatible surface colors for the detached card.
  *
- * These mirror the values used by `OtpBottomSheet` and HeroUI's
- * `--color-overlay` token:
- *   - light: `var(--white)` = `#ffffff`
- *   - dark:  `oklch(0.2103 0.0059 285.89)` ≈ `#1a1a1a` (we use the same
- *            hex fallback as the OTP sheet so both sheets always match).
+ * These mirror HeroUI's `--color-surface` token (from
+ * `node_modules/heroui-native/.../variables.css`):
+ *   - light: `--surface: var(--white)` = `#ffffff`
+ *   - dark:  `--surface: oklch(0.2103 0.0059 285.89)` ≈ `#18181b`
+ *            (RGB 24, 24, 27 — accurately converted from OKLCH).
  *
- * We use hex strings instead of `useThemeColor('overlay')` because RN's
+ * We use hex strings instead of `useThemeColor('surface')` because RN's
  * `backgroundColor` does not parse `oklch(...)` color strings — that was
  * the bug that made the previous detached sheet render transparent in
  * dark mode.
  */
 const SURFACE_LIGHT = '#ffffff';
-const SURFACE_DARK = '#1a1a1a';
+const SURFACE_DARK = '#18181b';
 
 export interface DetachedBottomSheetProps {
   /** Controlled open state. */
@@ -229,10 +234,10 @@ export function DetachedBottomSheet({
 
   // ── Theme-aware card styling ────────────────────────────────────────
   // Resolve the surface color directly from the theme context — NOT from
-  // `useThemeColor('overlay')`, which returns raw `oklch(...)` strings in
+  // `useThemeColor('surface')`, which returns raw `oklch(...)` strings in
   // dark mode that RN's `backgroundColor` cannot parse (causing the card
   // to silently render transparent). Same hex values as `OtpBottomSheet`.
-  const overlayColor = isDark ? SURFACE_DARK : SURFACE_LIGHT;
+  const surfaceColor = isDark ? SURFACE_DARK : SURFACE_LIGHT;
   const shadowStyle = useDetachedCardShadow(isDark);
 
   // HeroUI's `bottom-sheet__content-container` defaults to
@@ -279,7 +284,7 @@ export function DetachedBottomSheet({
           style={[
             styles.card,
             {
-              backgroundColor: overlayColor,
+              backgroundColor: surfaceColor,
               marginBottom: resolvedBottomInset,
               marginHorizontal: HORIZONTAL_MARGIN,
               borderRadius: RADIUS_4XL,
