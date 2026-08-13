@@ -196,9 +196,9 @@ const OTPBottomSheetContent = memo(
               out to change the email without first having to enter a
               valid code.
             */}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View className='w-full' style={{ flexDirection: 'row', gap: 8 }}>
               <Button
-                variant="bordered"
+                variant="outline"
                 onPress={handleCancel}
                 isDisabled={isVerifying}
                 style={{ flex: 1 }}

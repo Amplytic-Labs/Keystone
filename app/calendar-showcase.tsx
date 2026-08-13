@@ -273,7 +273,7 @@ export function CalendarShowcase() {
   return (
     <View
       style={styles.screen}
-      // @ts-expect-error — className exists on View at runtime with uniwind
+      
       className="bg-background flex-1"
     >
       <ScrollView
@@ -285,12 +285,12 @@ export function CalendarShowcase() {
         <View style={styles.header}>
           <Text
             style={styles.title}
-            // @ts-expect-error — className exists on Text at runtime with uniwind
+            
             className="text-foreground"
           >Company Yearly Timeline</Text>
           <Text
             style={styles.subtitle}
-            // @ts-expect-error — className exists on Text at runtime with uniwind
+            
             className="text-muted-foreground"
           >
             {isManager ? "Manager — build the year" : "Employee — read only"}
@@ -325,7 +325,6 @@ export function CalendarShowcase() {
         {isManager && (
           <Pressable
             style={styles.plusBtn}
-            // @ts-expect-error — className exists on Pressable at runtime with uniwind
             className="bg-accent items-center"
             onPress={() => openAdd()}
             accessibilityRole="button"
@@ -333,7 +332,6 @@ export function CalendarShowcase() {
           >
             <Text
               style={styles.plusText}
-              // @ts-expect-error — className exists on Text at runtime with uniwind
               className="text-accent-foreground"
             >＋ Add holiday</Text>
           </Pressable>
@@ -410,14 +408,14 @@ function RoleButton({
   return (
     <Pressable
       onPress={onPress}
-      // @ts-expect-error — className exists on Pressable at runtime with uniwind
+      
       className={active ? "border border-accent bg-accent" : "border border-border bg-surface"}
       style={styles.roleBtn}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
     >
       <Text
-        // @ts-expect-error — className exists on Text at runtime with uniwind
+        
         className={active ? "text-accent-foreground" : "text-foreground"}
         style={styles.roleBtnText}
       >
@@ -437,7 +435,7 @@ function LegendDot({ color, label }: { color: string; label: string }) {
       <View style={[styles.legendSwatch, { backgroundColor: color }]} />
       <Text
         style={styles.legendText}
-        // @ts-expect-error — className exists on Text at runtime with uniwind
+        
         className="text-muted-foreground"
       >{label}</Text>
     </View>
@@ -466,12 +464,12 @@ function DetailSheet({
     <View style={styles.sheetBody}>
       <Text
         style={styles.sheetTitle}
-        // @ts-expect-error — className exists on Text at runtime with uniwind
+        
         className="text-foreground"
       >{fmtHuman(date)}</Text>
       <Text
         style={styles.sheetSub}
-        // @ts-expect-error — className exists on Text at runtime with uniwind
+        
         className="text-muted-foreground"
       >
         {count === 0
@@ -532,14 +530,14 @@ function HolidayChip({
   return (
     <View
       style={styles.chip}
-      // @ts-expect-error — className exists on View at runtime with uniwind
+      
       className="border border-border bg-surface"
     >
       <View style={[styles.chipBar, { backgroundColor: holiday.color }]} />
       <View style={styles.chipBody}>
         <Text
           style={styles.chipName}
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           className="text-foreground"
           numberOfLines={1}
         >
@@ -547,7 +545,7 @@ function HolidayChip({
         </Text>
         <Text
           style={styles.chipSummary}
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           className="text-muted-foreground"
           numberOfLines={1}
         >
@@ -559,14 +557,14 @@ function HolidayChip({
           onPress={onRemove}
           hitSlop={8}
           style={styles.chipRemove}
-          // @ts-expect-error — className exists on Pressable at runtime with uniwind
+          
           className="bg-surface-secondary"
           accessibilityRole="button"
           accessibilityLabel={`Remove ${holiday.Name}`}
         >
           <Text
             style={styles.chipRemoveText}
-            // @ts-expect-error — className exists on Text at runtime with uniwind
+            
             className="text-danger"
           >×</Text>
         </Pressable>
@@ -653,7 +651,7 @@ function AddSheet({
     <View style={styles.sheetBody}>
       <Text
         style={styles.sheetTitle}
-        // @ts-expect-error — className exists on Text at runtime with uniwind
+        
         className="text-foreground"
       >Add holiday</Text>
 
@@ -664,7 +662,7 @@ function AddSheet({
           value={name}
           onChangeText={setName}
           placeholder="e.g. Summer break"
-          // @ts-expect-error — className exists on TextInput at runtime with uniwind
+          
           className="border border-border bg-surface text-foreground placeholder:text-muted-foreground"
           style={styles.textInput}
         />
@@ -690,7 +688,7 @@ function AddSheet({
             value={employeeId}
             onChangeText={setEmployeeId}
             placeholder="Employee ID"
-            // @ts-expect-error — className exists on TextInput at runtime with uniwind
+            
             className="border border-border bg-surface text-foreground placeholder:text-muted-foreground"
             style={[styles.textInput, { marginTop: 8 }]}
             inputMode="numeric"
@@ -732,14 +730,14 @@ function AddSheet({
       {!noClash && startValid && (
         <Text
           style={styles.hint}
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           className="text-danger"
         >A holiday starting on this date already exists.</Text>
       )}
       {multi && startValid && endValid && !rangeValid && (
         <Text
           style={styles.hint}
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           className="text-danger"
         >End date must be on or after the start date.</Text>
       )}
@@ -747,7 +745,7 @@ function AddSheet({
       {/* Actions: Submit + Cancel side by side */}
       <View style={styles.sheetActions}>
         <Button
-          variant="bordered"
+          variant="outline"
           onPress={handleCancel}
           style={styles.cancelBtn}
         >
@@ -794,7 +792,7 @@ function DatePickRow({
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <Popover.Trigger asChild>
         <Pressable
-          // @ts-expect-error — className exists on Pressable at runtime with uniwind
+          
           className="border border-border bg-surface"
           style={({ pressed }: { pressed: boolean }) => [
             styles.datePickRow,
@@ -802,7 +800,7 @@ function DatePickRow({
           ]}
         >
           <Text
-            // @ts-expect-error — className exists on Text at runtime with uniwind
+            
             className={iso ? "text-foreground" : "text-muted-foreground"}
             style={styles.datePickValue}
             numberOfLines={1}
@@ -810,7 +808,7 @@ function DatePickRow({
             {iso ? fmtHuman(iso) : placeholder}
           </Text>
           <Text
-            // @ts-expect-error — className exists on Text at runtime with uniwind
+            
             className="text-muted-foreground"
             style={styles.datePickChevron}
           >›</Text>

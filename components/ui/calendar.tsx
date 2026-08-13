@@ -284,7 +284,7 @@ function Chevron({
 }) {
   return (
     <Text
-      // @ts-expect-error — className exists on Text at runtime with uniwind
+      
       className="text-foreground"
       style={{
         fontSize: size,
@@ -471,7 +471,7 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
        *  theme automatically (dark text on light bg, light text on dark bg). */}
       {showTodayBg && (
         <View
-          // @ts-expect-error — className exists on View at runtime with uniwind
+          
           className="bg-foreground/10"
           style={[
             styles.stripLayer,
@@ -501,7 +501,7 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
         android_ripple={{ color: "rgba(128,128,128,0.12)", borderless: true, radius: 24 }}
       >
         <Text
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           // CRITICAL: the className MUST be a literal string (or a ternary of
           // literal strings) here at the attribute. uniwind's babel plugin
           // extracts literal className strings at build time to build its style
@@ -830,7 +830,7 @@ export function Calendar({
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Previous month"
-          // @ts-expect-error — className exists on Pressable at runtime with uniwind
+          
           className="items-center justify-center rounded-xl"
           style={({ pressed }) => [
             styles.navButton,
@@ -841,7 +841,7 @@ export function Calendar({
         </Pressable>
 
         <Text
-          // @ts-expect-error — className exists on Text at runtime with uniwind
+          
           className="text-foreground"
           style={{
             fontSize: HEADING_SIZE,
@@ -857,7 +857,7 @@ export function Calendar({
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Next month"
-          // @ts-expect-error — className exists on Pressable at runtime with uniwind
+          
           className="items-center justify-center rounded-xl"
           style={({ pressed }) => [
             styles.navButton,
@@ -873,7 +873,7 @@ export function Calendar({
         {wdLabels.map((label, i) => (
           <View key={i} style={styles.weekdayCell}>
             <Text
-              // @ts-expect-error — className exists on Text at runtime with uniwind
+              
               className="text-muted-foreground"
               style={{
                 fontSize: WEEKDAY_SIZE,

@@ -1,142 +1,23 @@
-/**
- * DetachedBottomSheet
- * -------------------
- * A drop-in replacement for HeroUI's `BottomSheet` used in `detached` mode,
- * backed by **Expo UI's** `@expo/ui/community/bottom-sheet` (native modal
- * sheet on iOS / Android, vaul drawer on web).
- *
- * Why this exists
- * ---------------
- * Expo UI's BottomSheet is a *modal* native sheet. Unlike `@gorhom/bottom-sheet`
- * (which HeroUI wraps), it does NOT support the `detached` prop — native
- * sheets always anchor to the bottom of the safe area. To reproduce HeroUI's
- * detached look we:
- *
- *   1. Make the native sheet background **transparent** via
- *      `backgroundStyle={{ backgroundColor: 'transparent' }}`. On iOS this
- *      calls `.presentationBackground(.clear)`, on Android the
- *      `containerColor` becomes transparent. This hides the system sheet
- *      chrome so the inner card can define the visible surface.
- *   2. Hide the native drag indicator via `handleComponent={null}`.
- *   3. Use dynamic sizing (no `snapPoints`) so the sheet fits its content —
- *      matching `enableDynamicSizing` default behavior.
- *   4. Render a **fully-themed inner card** inside `BottomSheetView` that
- *      replicates HeroUI's surface styles (we use the `--color-surface`
- *      token, NOT `--color-overlay` — the surface token is the correct
- *      one for a solid sheet surface in HeroUI's design system):
- *        - `backgroundColor`: theme-compatible surface color
- *          (`#ffffff` light / `#18181b` dark — the actual hex values of
- *          HeroUI's `--color-surface` token:
- *            light: `var(--white)` = `#ffffff`
- *            dark:  `oklch(0.2103 0.0059 285.89)` ≈ `#18181b` (RGB 24,24,27)
- *          ). We resolve via `useTheme().isDark` instead of
- *          `useThemeColor('surface')` because the latter returns raw CSS
- *          color strings (e.g. `oklch(0.2103 0.0059 285.89)`) which React
- *          Native cannot parse into a `backgroundColor` — that was the
- *          previous bug that made the card render transparent.
- *        - `borderRadius: 32` (= `var(--radius-4xl)`) on all four corners,
- *          since the sheet is no longer anchored to the screen bottom.
- *        - `box-shadow: var(--shadow-overlay)` (light: subtle drop shadow,
- *          dark: 1px inner white ring) — driven by `isDark`.
- *        - Horizontal margin `mx-4` (16px).
- *        - Bottom margin = `bottomInset` (lifts the card above the screen
- *          bottom, matching gorhom's `bottomInset` semantics).
- *   5. Apply HeroUI's default content-container padding
- *      (`padding: calc(var(--spacing) * 5)` = 20px) and the
- *      `contentContainerClassName="pb-4 pt-0"` overrides used everywhere
- *      detached sheets appear in this app (16px bottom + 12px safe-area
- *      bottom from `pb-safe-offset-3` → 28px effective bottom padding,
- *      0px top padding).
- *
- * Theme compatibility
- * -------------------
- * The visible sheet surface color comes from `useTheme()` (our app's
- * ThemeProvider at `@/lib/theme-context`), which stays in sync with
- * uniwind's theme via `Uniwind.setTheme()` whenever the user toggles
- * light/dark. The values (`#ffffff` / `#18181b`) are the converted hex
- * values of HeroUI's `--color-surface` token — the same surface values
- * used by `OtpBottomSheet`, so the detached sheet and the OTP sheet
- * always show the same surface color in any theme.
- *
- * Props
- * -----
- * - `isOpen`           — controlled open state
- * - `onOpenChange`     — callback when the user dismisses (swipe-down /
- *   backdrop tap / Android back)
- * - `bottomInset`      — optional override; defaults to
- *   `max(safeArea.bottom, 34) + 12`, the same formula used by the login
- *   screen. The `+12` mirrors HeroUI's `pb-safe-offset-3` extra.
- * - `contentContainerClassName` — pass-through className for the inner
- *   content wrapper (defaults to `"pb-4 pt-0"` to match HeroUI's detached
- *   pattern; override if you need different inner padding).
- * - `style`            — pass-through style for the inner content wrapper.
- * - `children`         — sheet body
- *
- * Usage
- * -----
- * ```tsx
- * <DetachedBottomSheet
- *   isOpen={isOpen}
- *   onOpenChange={setIsOpen}
- * >
- *   <Text>Card content — theme-aware</Text>
- * </DetachedBottomSheet>
- * ```
- */
-
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import { useTheme } from '@/lib/theme-context';
 
-/** Android navigation-bar height fallback when safe-area inset is 0. */
-const MIN_BOTTOM_INSET = 34;
+const MIN_BOTTOM_INSET = 0;
 
-/**
- * Extra gap above the safe-area bottom — mirrors HeroUI's
- * `pb-safe-offset-3` (3 * 4px = 12px) so the card visually floats
- * above the home indicator / nav bar instead of touching it.
- */
 const DETACHED_BOTTOM_GAP = 12;
 
-/** `var(--radius-4xl)` = calc(var(--radius) * 4) = 4 * 8px = 32px. */
 const RADIUS_4XL = 32;
 
-/** `mx-4` = 4 * 4px = 16px horizontal margin. */
 const HORIZONTAL_MARGIN = 16;
 
-/**
- * HeroUI's default content-container padding: `calc(var(--spacing) * 5)`.
- * With the default `--spacing: 4px`, that's 20px on every side.
- */
 const CONTENT_PADDING = 20;
 
-/**
- * HeroUI's `contentContainerClassName="pb-4 pt-0"` overrides:
- *   padding-top: 0
- *   padding-bottom: 16  (pb-4 = 4 * 4px)
- * `pb-safe-offset-3` adds another 12px of safe-area bottom padding on top,
- * for an effective 28px bottom padding.
- */
-const CONTENT_PADDING_TOP_OVERRIDE = 0;
-const CONTENT_PADDING_BOTTOM_OVERRIDE = 16;
+const CONTENT_PADDING_TOP_OVERRIDE = 20;
+const CONTENT_PADDING_BOTTOM_OVERRIDE = 10;
 const CONTENT_PADDING_BOTTOM_SAFE_AREA = 12;
 
-/**
- * Theme-compatible surface colors for the detached card.
- *
- * These mirror HeroUI's `--color-surface` token (from
- * `node_modules/heroui-native/.../variables.css`):
- *   - light: `--surface: var(--white)` = `#ffffff`
- *   - dark:  `--surface: oklch(0.2103 0.0059 285.89)` ≈ `#18181b`
- *            (RGB 24, 24, 27 — accurately converted from OKLCH).
- *
- * We use hex strings instead of `useThemeColor('surface')` because RN's
- * `backgroundColor` does not parse `oklch(...)` color strings — that was
- * the bug that made the previous detached sheet render transparent in
- * dark mode.
- */
 const SURFACE_LIGHT = '#ffffff';
 const SURFACE_DARK = '#18181b';
 
@@ -145,11 +26,6 @@ export interface DetachedBottomSheetProps {
   isOpen: boolean;
   /** Called with `false` when the sheet is dismissed by the user. */
   onOpenChange: (open: boolean) => void;
-  /**
-   * Optional override for the bottom gap (distance from the card's bottom
-   * edge to the screen bottom). Defaults to the same frozen-inset formula
-   * used elsewhere in the app: `max(safeArea.bottom, 34) + 12`.
-   */
   bottomInset?: number;
   /**
    * className for the inner content wrapper. Defaults to `"pb-4 pt-0"` to
@@ -285,7 +161,7 @@ export function DetachedBottomSheet({
             styles.card,
             {
               backgroundColor: surfaceColor,
-              marginBottom: resolvedBottomInset,
+              marginBottom: resolvedBottomInset-40,
               marginHorizontal: HORIZONTAL_MARGIN,
               borderRadius: RADIUS_4XL,
             },
