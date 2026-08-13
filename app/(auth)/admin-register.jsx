@@ -8,7 +8,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 // style objects. This keeps styling co-located with the JSX that
 // uses it, which is easier to maintain and audit.
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { withUniwind } from 'uniwind';
@@ -75,38 +74,8 @@ const CREATING_ACCOUNT_TOAST_ID = 'creating-account-toast';
 
 export default function AdminRegisterScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { toast } = useToast();
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // FROZEN BOTTOM INSET FOR THE OTP BOTTOM SHEET
-  // ═══════════════════════════════════════════════════════════════════════
-  // Same theme-toggle glitch as login.jsx: `useSafeAreaInsets()` transiently
-  // re-emits when the user toggles theme on (tabs) (ThemeToggle →
-  // Uniwind.setTheme → SafeAreaProvider re-measures). This screen stays
-  // mounted in memory while the user is on (tabs), so the always-mounted
-  // <OtpBottomSheet> below would receive a transiently-changed bottom
-  // inset → gorhom recomputes snap points → the closed sheet briefly
-  // slides on-screen → after the glitch settles the sheet is left
-  // partially visible.
-  //
-  // FIX: capture the first measured (non-zero) `insets.bottom` once, then
-  // freeze it forever in a ref. The frozen value is passed to
-  // <OtpBottomSheet> as `bottomInset`, which forwards it to
-  // <BottomSheet.Content>. The ScrollView's `paddingBottom` is left live
-  // (content padding, not a gorhom snap point).
-  //
-  // While we haven't captured a non-zero measurement yet, we fall back to
-  // the live value — fine because the sheet is closed at that point.
-  const frozenBottomInsetRef = useRef(null);
-  useEffect(() => {
-    if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
-      frozenBottomInsetRef.current = insets.bottom;
-    }
-  }, [insets.bottom]);
-  const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) ;
-  // ═══════════════════════════════════════════════════════════════════════
 
   const accent = useThemeColor('accent');
   const placeholderColor = useThemeColor('field-placeholder');
@@ -157,14 +126,6 @@ export default function AdminRegisterScreen() {
     return Object.keys(next).length === 0;
   };
 
-  /**
-   * Renders the creating-account toast with the current loading state.
-   * The `isLoading` flag is captured in the closure at the moment
-   * `toast.show` is called — so we re-call `toast.show` with a fresh
-   * component closure whenever the loading state flips. This mirrors
-   * the upstream example's `useLoadingState` shared-state approach but
-   * without the extra dependency.
-   */
   const renderCreatingAccountToast = useCallback(
     (isLoading) => (props) => (
       <CreatingAccountToast {...props} isLoading={isLoading} />
@@ -172,14 +133,6 @@ export default function AdminRegisterScreen() {
     []
   );
 
-  /**
-   * Submit flow — see the docstring at the top of this file for the
-   * full state machine. Briefly:
-   *   1. Show persistent loading toast ("Creating Account")
-   *   2. Simulate API call (~2s)
-   *   3. Flip toast to success state ("OTP send") — auto-hides 750ms later
-   *   4. Open the OTP bottom sheet
-   */
   const handleCreateAccount = async () => {
     if (!validate()) return;
     setIsSubmitting(true);
@@ -194,11 +147,6 @@ export default function AdminRegisterScreen() {
 
     // 2. Simulate the API call.
     await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // 3. Flip the toast to its success state. The CreatingAccountToast
-    //    component reads `isLoading` from props — passing false here
-    //    re-renders it with the "OTP send" label + green checkmark, and
-    //    its internal useEffect auto-hides it after 750ms.
     toast.show({
       id: CREATING_ACCOUNT_TOAST_ID,
       placement: 'top',
@@ -224,17 +172,12 @@ export default function AdminRegisterScreen() {
       <ScrollView
         className="flex-1"
         contentContainerClassName="px-6 flex-grow pt-5"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* ── Brand mark ──────────────────────────────────────────────────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-4">
           <View className="flex-row items-center gap-2.5">
-            {/* Logo mark — 36×36 SVG. Replaces the previous gradient-tile +
-                feather-shield construction. The SVG already encodes the
-                indigo tile + white "U" monogram + dot + stem, so all we do
-                here is size it. */}
             <LogoMark width={36} height={36} />
             <Text
               className="text-xl font-bold text-foreground"
@@ -501,61 +444,11 @@ export default function AdminRegisterScreen() {
           </View>
         </Animated.View>
       </ScrollView>
-
-      {/* ════════════════════════════════════════════════════════════════════
-       * OTP VERIFICATION — BOTTOM SHEET
-       * ════════════════════════════════════════════════════════════════════
-       *
-       * WHAT
-       *   A HeroUI BottomSheet that collects the 6-digit email verification
-       *   code after the admin-register API call returns. Contains:
-       *     • Avatar + "Verify your email" label + destination email
-       *     • InputOTP (6 digits, two groups of 3 + separator)
-       *     • Verify button + Resend row + 60s resend timer
-       *     • Success / warning toasts on verify / resend
-       *
-       * INVOCATION
-       *   Opened programmatically by `handleCreateAccount` AFTER the
-       *   loading toast flips to its success state ("OTP send"). The
-       *   sheet itself is the LAST step in the submit flow:
-       *     1. User taps "Create account"
-       *     2. Persistent loading toast appears ("Creating Account")
-       *     3. After ~2s simulated API call, toast flips to success
-       *        ("OTP send"), auto-hides after 750ms
-       *     4. THIS sheet opens ← you are here
-       *     5. User types 6-digit code → success toast → redirect to /(tabs)
-       *
-       * CONTROLLED STATE
-       *   • isOtpSheetOpen — controlled `isOpen` prop. Set true at step 4
-       *     above. Set false by `handleOtpVerified` after successful
-       *     verification (which also calls router.replace('/(tabs)')).
-       *
-       * COMPONENT CONTRACT (OtpBottomSheet)
-       *   <OtpBottomSheet
-       *     isOpen={boolean}                        ← controlled open state
-       *     onOpenChange={(open) => ...}            ← required by HeroUI BottomSheet
-       *     email={adminEmail}                      ← shown as the destination
-       *     onVerified={() => router.replace(...)}  ← fired after OTP verifies
-       *   />
-       *
-       * The component itself handles:
-       *   • The OTP input state, the 60s resend timer, the success/warning
-       *     toasts on verify/resend, and the navigation callback.
-       *   • The <BottomSheet> is always mounted (matches the HeroUI
-       *     `with-otp-input.tsx` example — no `shouldRender` flag, no
-       *     delayed-unmount timer). `isOpen` controls visibility; the
-       *     sheet sits off-screen at `index={-1}` until invoked.
-       *
-       * REFERENCE
-       *   Copied + adapted from HeroUI's `with-otp-input.tsx` example
-       *   (heroui-native/example/src/components/bottom-sheet/).
-       * ════════════════════════════════════════════════════════════════════ */}
       <OtpBottomSheet
         isOpen={isOtpSheetOpen}
         onOpenChange={setIsOtpSheetOpen}
         email={adminEmail}
         onVerified={handleOtpVerified}
-        bottomInset={sheetBottomInset}
       />
     </View>
   );

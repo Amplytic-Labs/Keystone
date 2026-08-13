@@ -1,12 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-// NOTE on `StyleSheet`: we keep the import ONLY for the built-in
-// `StyleSheet.absoluteFill` constant (the idiomatic RN way to fill a
-// parent with an absolutely-positioned child). We do NOT declare a
-// `StyleSheet.create({...})` block anywhere in this file — every
-// other style is expressed via Tailwind className strings or inline
-// style objects. This keeps styling co-located with the JSX that
-// uses it, which is easier to maintain and audit.
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
@@ -14,7 +7,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { withUniwind } from 'uniwind';
 import Feather from '@react-native-vector-icons/feather';
 import {
-  BottomSheet,
   Button,
   Checkbox,
   ControlField,
@@ -29,50 +21,10 @@ import {
 } from 'heroui-native';
 import { AuthBackground } from '@/components/auth/AuthBackground';
 import { FrostedCard } from '@/components/auth/FrostedCard';
-// SVG logo — imported directly as a React component via
-// `react-native-svg-transformer` (see metro.config.js). Scales crisply
-// at any size, unlike a PNG/raster. The official UniferaHR mark: an
-// indigo rounded-square tile with a white "U" monogram + dot + stem.
+import { DetachedBottomSheet } from '@/components/ui/DetachedBottomSheet';
 import LogoMark from '@/assets/Unifera.svg';
-
-/**
- * Login screen — Precision HR.
- *
- * Visual language mirrors HeroUI's paywall showcase EXACTLY:
- *   • root: bg-black
- *   • background: the paywall's own blurred image (paywall-bg.jpeg), blurRadius=50
- *   • card: frosted GlassView
- *   • card entrance: FadeIn (no slide, no spring)
- *   • primary action: filled green button with scale feedback
- *
- * OAuth / SSO has been REMOVED from every screen — the OAuth flow is no
- * longer in the product plan, so login.jsx no longer renders the Google /
- * Microsoft / Apple SSO row.
- *
- * "Create one" (the register entry point) no longer navigates to a single
- * register screen. Instead, it opens a DETACHED bottom sheet (HeroUI
- * pattern — see `multi-step-detached.tsx` in the HeroUI example repo) with
- * two vertically-stacked options:
- *   1. I am an invited Employee → /(auth)/employee-register
- *   2. I am an owner/Admin       → /(auth)/admin-register
- *
- * THEME DISCIPLINE (critical):
- * This screen does NOT touch the global theme. NOT AT ALL. The theme stays
- * whatever the user chose via the ThemeToggle, and this screen FOLLOWS it
- * by using theme tokens (text-foreground, text-muted-foreground,
- * text-accent, bg-surface-secondary, border-border) for every color.
- *
- * The ONLY hardcoded colors that remain are:
- *   • "Welcome back." headline + subtext — `text-gray-900` / `text-gray-700`
- *     because they sit over the BRIGHT/white part of the paywall image.
- *   • Primary button labels — `text-white` because they sit on the GREEN
- *     brand gradient (white-on-green is the intentional brand treatment).
- */
 const StyledFeather = withUniwind(Feather);
 
-// Brand gradient — emerald family. Matches the oklch(70% 0.170 150) accent
-// token in global.css dark theme so the button reads as the same GREEN as
-// the themed Checkbox / ControlField / links.
 const BRAND_GRADIENT = ['#10b981', '#047857'];
 
 export default function LoginScreen() {
@@ -80,48 +32,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
 
   // ═══════════════════════════════════════════════════════════════════════
-  // FROZEN BOTTOM INSET FOR THE DETACHED REGISTER SHEET
-  // ═══════════════════════════════════════════════════════════════════════
-  // `useSafeAreaInsets()` can transiently re-emit during the brief layout
-  // glitch that fires when the user toggles the theme on the (tabs) screen
-  // (ThemeToggle → Uniwind.setTheme → SafeAreaProvider re-measures, layout
-  // briefly crosses the safe-area boundary, then settles). This screen
-  // stays mounted in memory while the user is on (tabs) — so the always-
-  // mounted detached <BottomSheet> below would receive a transiently-
-  // changed `bottomInset`, gorhom would recompute its snap points, and
-  // the closed sheet would briefly slide on-screen. When the glitch
-  // settled, the sheet was left in a partially-visible state — which is
-  // what the user saw when navigating back to the auth screen.
-  //
-  // FIX: capture the first measured (non-zero) `insets.bottom` once, then
-  // freeze it forever in a ref. After that, theme-toggle glitches can no
-  // longer flow through to the sheet's `bottomInset`. The ScrollView's
-  // `paddingBottom: insets.bottom + 24` is left live — it's a content
-  // padding, not a gorhom snap point, so it can't cause the sheet to
-  // appear; freezing it would just leave content oddly inset if the
-  // device rotated.
-  //
-  // While we haven't captured a non-zero measurement yet (typically only
-  // the very first render, before SafeAreaProvider has emitted), we fall
-  // back to the live value. This means the very first paint uses
-  // `insets.bottom + 12` (which may be `0 + 12 = 12`) — fine, because
-  // the sheet is closed at that point and `index={-1}` keeps it
-  // off-screen regardless of `bottomInset`.
-  const frozenBottomInsetRef = useRef(null);
-  useEffect(() => {
-    if (frozenBottomInsetRef.current === null && insets.bottom > 0) {
-      frozenBottomInsetRef.current = insets.bottom;
-    }
-  }, [insets.bottom]);
-  // Stable bottom inset for the detached sheet — frozen after first
-  // measurement, immune to later safe-area re-emissions.
-  const sheetBottomInset =
-    (frozenBottomInsetRef.current ?? insets.bottom) +12;
-  // ═══════════════════════════════════════════════════════════════════════
 
-  // Theme tokens — resolved from the global theme (whatever the user chose
-  // via the ThemeToggle). This screen does NOT force any theme; it just
-  // reads the current one and adapts.
   const accent = useThemeColor('accent');
   const placeholderColor = useThemeColor('field-placeholder');
 
@@ -131,27 +42,6 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({ email: '', password: '' });
-
-  // Register picker bottom sheet (detached). State is a single boolean —
-  // matches the HeroUI example pattern exactly (see `multi-step-detached.tsx`:
-  // `const [isOpen, setIsOpen] = useState(false)`).
-  //
-  // NO conditional mount / no `shouldRender` flag. The <BottomSheet> is
-  // always mounted in the React tree; `isOpen` controls whether it's
-  // visibly open. When `isOpen=false` the sheet sits at `index={-1}`
-  // (off-screen), and the handle indicator is hidden via
-  // `handleIndicatorClassName="h-0"` — so nothing is visible to the user
-  // until they tap "Create one".
-  //
-  // WHY NO CONDITIONAL RENDER
-  //   Previously this file gated the whole <BottomSheet> behind a
-  //   `shouldRenderRegisterSheet` flag (delayed-unmount after close).
-  //   That was a workaround for the sheet appearing "a bit" on screen
-  //   entry. The actual cause turned out to be `handleIndicatorClassName`
-  //   being changed from `h-0` (hidden, matches HeroUI example) to `h-1`
-  //   (visible 1px notch) — the detached-mode closed sliver showed that
-  //   1px notch. Reverting to `h-0` removes the visible sliver without
-  //   needing any conditional render.
   const [isRegisterSheetOpen, setIsRegisterSheetOpen] = useState(false);
 
   const validate = () => {
@@ -173,9 +63,6 @@ export default function LoginScreen() {
     }, 900);
   };
 
-  // Routing helpers — close the sheet, then push the chosen register
-  // screen. The close animation runs while the screen transition is in
-  // flight, so the user never sees a half-closed sheet.
   const goToEmployeeRegister = () => {
     setIsRegisterSheetOpen(false);
     router.push('/(auth)/employee-register');
@@ -200,13 +87,7 @@ export default function LoginScreen() {
         {/* ── Brand mark — themed text + subtle shadow for legibility ──────── */}
         <Animated.View entering={FadeIn.duration(900)} className="items-center mb-7">
           <View className="flex-row items-center gap-2.5">
-            {/* Logo mark — 36×36 SVG. Replaces the previous gradient-tile +
-                feather-shield construction. The SVG already encodes the
-                indigo tile + white "U" monogram + dot + stem, so all we do
-                here is size it. Scales crisply at any size. */}
             <LogoMark width={36} height={36} />
-            {/* Wordmark — themed (text-foreground) + subtle shadow so it
-                stays legible on either theme's paywall image. */}
             <Text
               className="text-xl font-bold text-foreground"
               style={{
@@ -239,9 +120,6 @@ export default function LoginScreen() {
 
         {/* ── Frosted glass form card — FadeIn, no slide, no spring ───────── */}
         <Animated.View entering={FadeIn.duration(700).delay(350)} className="mb-6">
-          {/* Frosted glass form card — 20px padding, 24px radius.
-              The card's visual treatment (blur + hairline border) is
-              owned by <FrostedCard>; we only pass layout values here. */}
           <FrostedCard className="p-5 rounded-3xl">
             {/* Email */}
             <View className="mb-4">
@@ -386,9 +264,6 @@ export default function LoginScreen() {
           </FrostedCard>
         </Animated.View>
 
-        {/* ── Footer — switch to register + legal ───────────────────────────
-            "Create one" no longer navigates. It opens a detached bottom
-            sheet (rendered below) with two register paths. */}
         <Animated.View entering={FadeIn.duration(700).delay(550)} className="items-center gap-3.5">
           <View className="flex-row items-center">
             <Text className="text-sm text-[#fff]">Don't have an account?</Text>
@@ -418,90 +293,33 @@ export default function LoginScreen() {
         </Animated.View>
       </ScrollView>
 
-      <BottomSheet
+      <DetachedBottomSheet
         isOpen={isRegisterSheetOpen}
         onOpenChange={setIsRegisterSheetOpen}
       >
-        <BottomSheet.Portal>
-          <BottomSheet.Overlay />
-          <BottomSheet.Content
-            detached
-            bottomInset={sheetBottomInset}
-            className="mx-4"
-            backgroundClassName="rounded-4xl"
-            contentContainerClassName="pb-4 pt-0"
-            handleIndicatorClassName="h-1"
-          >
-            <BottomSheet.Title className="text-center text-xl font-almarai-semibold">Choose your account type</BottomSheet.Title>
+        <Text className="text-center text-xl font-almarai-semibold text-foreground">
+          Choose your account type
+        </Text>
 
-            <View className="gap-3 mt-5">
-              <RegisterOptionCard
-                icon="user-check"
-                title="I am an invited Employee"
-                subtitle="You received an invite email from your HR team."
-                onPress={goToEmployeeRegister}
-              />
-              <RegisterOptionCard
-                icon="briefcase"
-                title="I am an owner / Admin"
-                subtitle="Set up your company workspace and invite your team."
-                onPress={goToAdminRegister}
-              />
-            </View>
-          </BottomSheet.Content>
-        </BottomSheet.Portal>
-      </BottomSheet>
+        <View className="gap-3 mt-5">
+          <RegisterOptionCard
+            icon="user-check"
+            title="I am an invited Employee"
+            subtitle="You received an invite email from your HR team."
+            onPress={goToEmployeeRegister}
+          />
+          <RegisterOptionCard
+            icon="briefcase"
+            title="I am an owner / Admin"
+            subtitle="Set up your company workspace and invite your team."
+            onPress={goToAdminRegister}
+          />
+        </View>
+      </DetachedBottomSheet>
     </View>
   );
 }
 
-/**
- * RegisterOptionCard
- * ════════════════════════════════════════════════════════════════════════
- * A single selectable row in the register picker bottom sheet.
- *
- * USAGE
- *   <RegisterOptionCard
- *     icon="user-check"                                    ← Feather icon name
- *     title="I am an invited Employee"
- *     subtitle="You received an invite email from your HR team."
- *     onPress={() => router.push('/(auth)/employee-register')}
- *   />
- *
- * ANATOMY (visual layout, left → right)
- *   ┌───────────────────────────────────────────────────────────────────┐
- *   │  ┌──────┐                                                │   ›   │
- *   │  │ ICON │   Title (text-foreground, font-bold)            │       │
- *   │  │ TILE │   Subtitle (text-muted-foreground, text-xs)     │       │
- *   │  └──────┘                                                │       │
- *   └───────────────────────────────────────────────────────────────────┘
- *
- *   • Outer    — Pressable, themed surface (bg-surface-secondary) +
- *                 hairline border (border-border), rounded-3xl, p-4.
- *                 Follows the global theme via theme tokens.
- *   • Icon tile — 40×40 rounded-xl filled with the GREEN brand gradient
- *                 (BRAND_GRADIENT). overflow-hidden clips the gradient.
- *                 The Feather glyph on top is text-white.
- *   • Text     — title (text-foreground, text-[15px], font-bold) above
- *                 subtitle (text-muted-foreground, text-xs, leading-[16px]).
- *   • Chevron  — Feather `chevron-right`, text-muted-foreground.
- *
- * THEME DISCIPLINE
- *   Every color is a theme token — the card follows the global theme
- *   automatically. The ONLY hardcoded color is the GREEN brand gradient
- *   on the icon tile, which is non-negotiable across both themes (client
- *   brand mandate: GREEN = #10b981 → #047857).
- *
- * FEEDBACK
- *   Pressable opacity drops to 0.7 when pressed. No ripple, no haptic —
- *   the brand-gradient tile is the visual affordance, so additional
- *   feedback would be noise.
- *
- * WHERE IT'S USED
- *   Only inside the register picker bottom sheet in this file (see the
- *   BottomSheet.Content block above). Not exported.
- * ════════════════════════════════════════════════════════════════════════
- */
 function RegisterOptionCard({ icon, title, subtitle, onPress }) {
   return (
     <Pressable
