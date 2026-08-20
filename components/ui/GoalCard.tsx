@@ -2,14 +2,12 @@ import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   Pressable,
   Dimensions,
 } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
   withTiming,
   interpolate,
   Extrapolation,
@@ -103,8 +101,8 @@ const GoalCard: React.FC<GoalCardProps> = ({
       expandProgress.value = targetExpand;
       chevronRotation.value = targetRotation;
     } else {
-      expandProgress.value = withSpring(targetExpand, { dampingRatio: 0.9, stiffness: 100, mass: 1 });
-      chevronRotation.value = withSpring(targetRotation, { dampingRatio: 0.8, stiffness: 120 });
+      expandProgress.value = withTiming(targetExpand, { duration: 300 });
+      chevronRotation.value = withTiming(targetRotation, { duration: 300 });
     }
   }, [isExpanded, shouldReduceMotion]);
 
@@ -121,10 +119,10 @@ const GoalCard: React.FC<GoalCardProps> = ({
   const gesture = Gesture.Tap()
     .onBegin(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(0.98, { duration: 100 }); })
     .onEnd(() => {
-      if (!shouldReduceMotion) scaleValue.value = withSpring(1, { dampingRatio: 0.6, stiffness: 400 });
+      if (!shouldReduceMotion) scaleValue.value = withTiming(1, { duration: 150 });
       runOnJS(handlePress)();
     })
-    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withSpring(1); });
+    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(1, { duration: 150 }); });
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scaleValue.value }] }));
   const chevronAnimatedStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronRotation.value}deg` }] }));
@@ -142,13 +140,13 @@ const GoalCard: React.FC<GoalCardProps> = ({
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View testID={testID} style={[styles.container, { backgroundColor: theme.card, borderColor: theme.border, shadowColor: theme.foreground }, cardAnimatedStyle]}>
-        <View style={styles.header}>
-          <View style={styles.titleContainer}>
-            <Text style={[styles.title, { color: theme.foreground }]} numberOfLines={2}>{title}</Text>
-            <View style={[styles.statusBadge, { backgroundColor: statusConfig.bgColor }]}>
-              <View style={[styles.statusDot, { backgroundColor: statusConfig.color }]} />
-              <Text style={[styles.statusLabel, { color: statusConfig.color }]}>{statusConfig.label}</Text>
+      <Animated.View testID={testID} style={[{ borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3, backgroundColor: theme.card, borderColor: theme.border, shadowColor: theme.foreground }, cardAnimatedStyle]}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+          <View style={{ flex: 1, marginRight: 12 }}>
+            <Text style={{ fontSize: 17, fontWeight: '700', lineHeight: 22, marginBottom: 8, color: theme.foreground }} numberOfLines={2}>{title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: 'flex-start', backgroundColor: statusConfig.bgColor }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, marginRight: 6, backgroundColor: statusConfig.color }} />
+              <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.3, color: statusConfig.color }}>{statusConfig.label}</Text>
             </View>
           </View>
           <Animated.View style={chevronAnimatedStyle}>
@@ -156,36 +154,36 @@ const GoalCard: React.FC<GoalCardProps> = ({
           </Animated.View>
         </View>
 
-        {description && <Text style={[styles.description, { color: theme.mutedForeground }]} numberOfLines={isExpanded ? undefined : 2}>{description}</Text>}
+        {description && <Text style={{ fontSize: 14, lineHeight: 20, marginBottom: 16, color: theme.mutedForeground }} numberOfLines={isExpanded ? undefined : 2}>{description}</Text>}
 
-        <View style={styles.progressSection}>
-          <View style={styles.progressInfo}>
-            <Text style={[styles.progressLabel, { color: theme.mutedForeground }]}>Progress</Text>
-            <Text style={[styles.progressValue, { color: theme.foreground }]}>{Math.round(clampedProgress)}%</Text>
+        <View style={{ marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={{ fontSize: 13, fontWeight: '500', color: theme.mutedForeground }}>Progress</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: theme.foreground }}>{Math.round(clampedProgress)}%</Text>
           </View>
-          <View style={[styles.progressBar, { backgroundColor: theme.border }]}>
-            <Animated.View style={[styles.progressFill, { backgroundColor: progressColor, width: shouldReduceMotion ? `${clampedProgress}%` : undefined }]}>
+          <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: theme.border }}>
+            <Animated.View style={{ height: '100%', borderRadius: 4, overflow: 'hidden', backgroundColor: progressColor, width: shouldReduceMotion ? `${clampedProgress}%` : undefined }}>
               {!shouldReduceMotion && <Animated.View style={{ width: `${clampedProgress}%`, height: '100%', backgroundColor: progressColor }} />}
             </Animated.View>
           </View>
         </View>
 
-        {formattedDueDate && <View style={styles.dueDateRow}><Text style={[styles.dueDateLabel, { color: theme.mutedForeground }]}>Due: {formattedDueDate}</Text></View>}
+        {formattedDueDate && <View style={{ marginBottom: 8 }}><Text style={{ fontSize: 13, color: theme.mutedForeground }}>Due: {formattedDueDate}</Text></View>}
 
         {hasKeyResults && (
-          <Animated.View style={[styles.expandedContent, expandAnimatedStyle]}>
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
-            <Text style={[styles.keyResultsTitle, { color: theme.foreground }]}>Key Results ({keyResults!.length})</Text>
+          <Animated.View style={[{ overflow: 'hidden', marginTop: 16, paddingTop: 16 }, expandAnimatedStyle]}>
+            <View style={{ height: 1, marginBottom: 16, backgroundColor: theme.border }} />
+            <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 12, color: theme.foreground }}>Key Results ({keyResults!.length})</Text>
             {keyResults!.map((kr, index) => (
-              <View key={`kr-${index}`} style={styles.keyResultItem}>
-                <View style={styles.krHeader}>
-                  <Text style={[styles.krTitle, { color: theme.foreground }]} numberOfLines={1}>{kr.title}</Text>
-                  {kr.owner && <Text style={[styles.krOwner, { color: theme.mutedForeground }]}>{kr.owner}</Text>}
+              <View key={`kr-${index}`} style={{ marginBottom: 16 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '500', flex: 1, marginRight: 8, color: theme.foreground }} numberOfLines={1}>{kr.title}</Text>
+                  {kr.owner && <Text style={{ fontSize: 12, color: theme.mutedForeground }}>{kr.owner}</Text>}
                 </View>
-                <View style={[styles.krProgressBar, { backgroundColor: theme.border }]}>
-                  <View style={[styles.krProgressFill, { width: `${Math.min(100, Math.max(0, kr.progress))}%`, backgroundColor: kr.progress >= 100 ? theme.success : kr.progress >= 50 ? theme.primary : theme.warning }]} />
+                <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 4, backgroundColor: theme.border }}>
+                  <View style={{ height: '100%', borderRadius: 3, width: `${Math.min(100, Math.max(0, kr.progress))}%`, backgroundColor: kr.progress >= 100 ? theme.success : kr.progress >= 50 ? theme.primary : theme.warning }} />
                 </View>
-                <Text style={[styles.krProgress, { color: theme.mutedForeground }]}>{Math.round(kr.progress)}%</Text>
+                <Text style={{ fontSize: 12, textAlign: 'right', color: theme.mutedForeground }}>{Math.round(kr.progress)}%</Text>
               </View>
             ))}
           </Animated.View>
@@ -201,34 +199,6 @@ const ChevronIcon: React.FC<{ color: string; size: number }> = ({ color, size })
   </Svg>
 );
 
-const styles = StyleSheet.create({
-  container: { borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  titleContainer: { flex: 1, marginRight: 12 },
-  title: { fontSize: 17, fontWeight: '700', lineHeight: 22, marginBottom: 8 },
-  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: 'flex-start' },
-  statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
-  statusLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.3 },
-  description: { fontSize: 14, lineHeight: 20, marginBottom: 16 },
-  progressSection: { marginBottom: 12 },
-  progressInfo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  progressLabel: { fontSize: 13, fontWeight: '500' },
-  progressValue: { fontSize: 14, fontWeight: '700' },
-  progressBar: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 4, overflow: 'hidden' },
-  dueDateRow: { marginBottom: 8 },
-  dueDateLabel: { fontSize: 13 },
-  expandedContent: { overflow: 'hidden', marginTop: 16, paddingTop: 16 },
-  divider: { height: 1, marginBottom: 16 },
-  keyResultsTitle: { fontSize: 14, fontWeight: '600', marginBottom: 12 },
-  keyResultItem: { marginBottom: 16 },
-  krHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  krTitle: { fontSize: 14, fontWeight: '500', flex: 1, marginRight: 8 },
-  krOwner: { fontSize: 12 },
-  krProgressBar: { height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
-  krProgressFill: { height: '100%', borderRadius: 3 },
-  krProgress: { fontSize: 12, textAlign: 'right' },
-});
 
 export default GoalCard;
 export type { KeyResult };

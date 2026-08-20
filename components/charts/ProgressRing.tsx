@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, {
-  useSharedValue, useAnimatedStyle, useAnimatedProps, withTiming, withSpring, Easing, interpolate, useReducedMotion, ReduceMotion,
+  useSharedValue, useAnimatedStyle, useAnimatedProps, withTiming, Easing, interpolate, useReducedMotion, ReduceMotion,
 } from 'react-native-reanimated';
 import { useTheme } from '../../lib/theme';
 
@@ -41,7 +41,7 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
   useEffect(() => {
     const shouldAnimate = animated && reducedMotion === ReduceMotion.Never;
     if (shouldAnimate) {
-      scaleValue.value = withSpring(1, { duration: 400, dampingRatio: 1 });
+      scaleValue.value = withTiming(1, { duration: 400, easing: Easing.bezier(0.23, 1, 0.32, 1) });
       opacityValue.value = withTiming(1, { duration: 300, easing: Easing.bezier(0.23, 1, 0.32, 1) });
       progressValue.value = withTiming(clampedProgress, { duration: 600, easing: Easing.bezier(0.23, 1, 0.32, 1) });
     } else { scaleValue.value = 1; opacityValue.value = 1; progressValue.value = clampedProgress; }
@@ -54,8 +54,8 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
   return (
-    <View style={[styles.container, style]}>
-      <Animated.View style={[styles.animatedContainer, containerAnimatedStyle]}>
+    <View style={[{ justifyContent: 'center', alignItems: 'center' }, style]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, containerAnimatedStyle]}>
         <AnimatedSvg width={size} height={size}>
           <Defs>{gradient && gradient.length > 1 && (<LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">{gradient.map((gColor, index) => (<Stop key={`stop-${index}`} offset={`${(index / (gradient.length - 1)) * 100}%`} stopColor={gColor} stopOpacity="1" />))}</LinearGradient>)}</Defs>
           <Circle cx={center} cy={center} r={radius} fill="none" stroke={trackColor} strokeWidth={thickness} />
@@ -65,8 +65,6 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({ container: { justifyContent: 'center', alignItems: 'center' }, animatedContainer: { justifyContent: 'center', alignItems: 'center' } });
 
 export { ProgressRing };
 export default ProgressRing;

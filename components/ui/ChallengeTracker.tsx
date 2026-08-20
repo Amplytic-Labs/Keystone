@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withSpring, withTiming, interpolate, Extrapolation, runOnJS, useReducedMotion, ReduceMotion, Easing,
+  useSharedValue, useAnimatedStyle, withTiming, interpolate, Extrapolation, runOnJS, useReducedMotion, ReduceMotion, Easing,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Haptics, ImpactFeedbackStyle } from 'expo-haptics';
@@ -60,10 +60,10 @@ const BadgeIcon: React.FC<{ badge: ChallengeBadge; size: number; animatedScale: 
 };
 
 const PercentageDisplay: React.FC<{ progress: number; color: string; textColor: string }> = ({ progress, color, textColor }) => (
-  <View style={styles.percentageContainer}>
-    <Text style={[styles.percentageValue, { color: textColor }]}>{Math.round(progress)}%</Text>
-    <View style={[styles.percentageBar, { backgroundColor: `${color}20` }]}>
-      <View style={[styles.percentageFill, { backgroundColor: color, width: `${Math.min(100, progress)}%` }]} />
+  <View style={{ alignItems: 'center' }}>
+    <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 4, color: textColor }}>{Math.round(progress)}%</Text>
+    <View style={{ width: 44, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: `${color}20` }}>
+      <View style={{ height: '100%', borderRadius: 2, backgroundColor: color, width: `${Math.min(100, progress)}%` }} />
     </View>
   </View>
 );
@@ -73,7 +73,7 @@ const ShineEffect: React.FC<{ visible: boolean; color: string }> = ({ visible, c
   useEffect(() => { if (visible) shineOpacity.value = withTiming(1, { duration: 500 }); }, [visible]);
   const shineStyle = useAnimatedStyle(() => ({ opacity: shineOpacity.value }));
   if (!visible) return null;
-  return (<Animated.View style={[styles.shineOverlay, shineStyle, { shadowColor: color }]}><View style={[styles.shineLine, { backgroundColor: `${color}60` }]} /></Animated.View>);
+  return (<Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden', borderRadius: 16, shadowOpacity: 0.3, shadowRadius: 12, shadowColor: color }, shineStyle]}><View style={{ position: 'absolute', top: 0, left: '-50%', right: '-50%', height: '100%', transform: [{ skewX: '-15deg' }], backgroundColor: `${color}60` }} /></Animated.View>);
 };
 
 const CheckIcon: React.FC<{ size: number; color: string }> = ({ size, color }) => (
@@ -115,13 +115,13 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
 
   useEffect(() => {
     if (shouldReduceMotion) { progressWidth.value = clampedProgress; }
-    else progressWidth.value = withSpring(clampedProgress, { dampingRatio: 0.85, stiffness: 100, mass: 0.8 });
+    else progressWidth.value = withTiming(clampedProgress, { duration: 500 });
   }, [clampedProgress, shouldReduceMotion]);
 
   useEffect(() => {
     if (hasBadge) {
       if (shouldReduceMotion) { badgeScale.value = 1; badgeOpacity.value = 1; }
-      else setTimeout(() => { badgeScale.value = withSpring(1, { dampingRatio: 0.6, stiffness: 200, mass: 0.5 }); badgeOpacity.value = withTiming(1, { duration: 300 }); }, 200);
+      else setTimeout(() => { badgeScale.value = withTiming(1, { duration: 300 }); badgeOpacity.value = withTiming(1, { duration: 300 }); }, 200);
     }
   }, [hasBadge, shouldReduceMotion]);
 
@@ -131,7 +131,7 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
   const gesture = Gesture.Tap()
     .onBegin(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(0.97, { duration: 150 }); })
     .onEnd(() => { runOnJS(handlePress)(); })
-    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withSpring(1, { dampingRatio: 0.6, stiffness: 400 }); });
+    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(1, { duration: 150 }); });
 
   const containerAnimatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scaleValue.value }] }));
   const progressBarAnimatedStyle = useAnimatedStyle(() => ({ width: `${interpolate(progressWidth.value, [0, 100], [0, 100], Extrapolation.CLAMP)}%` }));
@@ -141,58 +141,35 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View testID={testID} style={[styles.container, { backgroundColor: theme.card, borderColor: isComplete ? `${theme.success}40` : theme.border, shadowColor: theme.foreground }, containerAnimatedStyle]}>
+      <Animated.View testID={testID} style={[{ borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3, overflow: 'hidden', position: 'relative', backgroundColor: theme.card, borderColor: isComplete ? `${theme.success}40` : theme.border, shadowColor: theme.foreground }, containerAnimatedStyle]}>
         <ShineEffect visible={isNearComplete || isComplete} color={progressColor} />
-        <View style={styles.mainRow}>
-          <View style={[styles.iconContainer, { borderColor: isComplete ? theme.success : isNearComplete ? theme.warning : accentColor }]}>
-            <Text style={styles.icon}>{icon}</Text>
-            {isComplete && <View style={[styles.completeOverlay, { backgroundColor: theme.success }]}><CheckIcon size={16} color="#FFFFFF" /></View>}
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ width: 56, height: 56, borderRadius: 16, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.5)', borderColor: isComplete ? theme.success : isNearComplete ? theme.warning : accentColor }}>
+            <Text style={{ fontSize: 26 }}>{icon}</Text>
+            {isComplete && <View style={{ position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, borderRadius: 11, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: theme.success }}><CheckIcon size={16} color="#FFFFFF" /></View>}
           </View>
-          <View style={[styles.infoSection, { flex: 1, marginHorizontal: 14 }]}>
-            <Text style={[styles.title, { color: theme.foreground }]} numberOfLines={1}>{title}</Text>
-            {description && <Text style={[styles.description, { color: theme.mutedForeground }]} numberOfLines={1}>{description}</Text>}
-            <Text style={[styles.progressText, { color: theme.mutedForeground }]}>{progressDisplay}</Text>
-            <View style={[styles.progressBar, { backgroundColor: theme.border }]}>
-              <Animated.View style={[styles.progressFill, { backgroundColor: progressColor }, progressBarAnimatedStyle]} />
+          <View style={{ flex: 1, marginHorizontal: 14, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 2, color: theme.foreground }} numberOfLines={1}>{title}</Text>
+            {description && <Text style={{ fontSize: 12, marginBottom: 6, color: theme.mutedForeground }} numberOfLines={1}>{description}</Text>}
+            <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: 8, color: theme.mutedForeground }}>{progressDisplay}</Text>
+            <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', position: 'relative', backgroundColor: theme.border }}>
+              <Animated.View style={{ height: '100%', borderRadius: 4, position: 'absolute', left: 0, top: 0, backgroundColor: progressColor, progressBarAnimatedStyle }} />
             </View>
           </View>
-          <View style={styles.rightSection}>
+          <View style={{ marginLeft: 12, alignItems: 'center', minWidth: 52 }}>
             {hasBadge ? <BadgeIcon badge={badge!} size={48} animatedScale={badgeScale} animatedOpacity={badgeOpacity} /> : <PercentageDisplay progress={clampedProgress} color={progressColor} textColor={theme.foreground} />}
           </View>
         </View>
         {participantDisplay && (
-          <View style={styles.footerRow}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.05)' }}>
             <ParticipantsIcon color={theme.mutedForeground} size={14} />
-            <Text style={[styles.participantsText, { color: theme.mutedForeground }]}>{participantDisplay}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '500', marginLeft: 6, color: theme.mutedForeground }}>{participantDisplay}</Text>
           </View>
         )}
       </Animated.View>
     </GestureDetector>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3, overflow: 'hidden', position: 'relative' },
-  mainRow: { flexDirection: 'row', alignItems: 'center' },
-  iconContainer: { width: 56, height: 56, borderRadius: 16, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.5)' },
-  icon: { fontSize: 26 },
-  completeOverlay: { position: 'absolute', bottom: -4, right: -4, width: 22, height: 22, borderRadius: 11, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
-  infoSection: { flex: 1, justifyContent: 'center' },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 2 },
-  description: { fontSize: 12, marginBottom: 6 },
-  progressText: { fontSize: 13, fontWeight: '600', marginBottom: 8 },
-  progressBar: { height: 8, borderRadius: 4, overflow: 'hidden', position: 'relative' },
-  progressFill: { height: '100%', borderRadius: 4, position: 'absolute', left: 0, top: 0 },
-  rightSection: { marginLeft: 12, alignItems: 'center', minWidth: 52 },
-  percentageContainer: { alignItems: 'center' },
-  percentageValue: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
-  percentageBar: { width: 44, height: 4, borderRadius: 2, overflow: 'hidden' },
-  percentageFill: { height: '100%', borderRadius: 2 },
-  footerRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.05)' },
-  participantsText: { fontSize: 12, fontWeight: '500', marginLeft: 6 },
-  shineOverlay: { ...StyleSheet.absoluteFillObject, overflow: 'hidden', borderRadius: 16, shadowOpacity: 0.3, shadowRadius: 12 },
-  shineLine: { position: 'absolute', top: 0, left: '-50%', right: '-50%', height: '100%', transform: [{ skewX: '-15deg' }] },
-});
 
 export default ChallengeTracker;
 export type { ChallengeBadge };

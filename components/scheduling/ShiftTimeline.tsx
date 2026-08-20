@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, withRepeat, withSequence, Easing, interpolate, runOnJS } from 'react-native-reanimated';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, withDelay, Easing, interpolate, runOnJS } from 'react-native-reanimated';
 import { GestureHandlerRootView, RectButton } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path, Defs, LinearGradient } from 'react-native-svg';
@@ -40,10 +40,10 @@ const ShiftBlock: React.FC<{ shift: ShiftData; x: number; width: number; y: numb
   const textColor = '#FFFFFF';
 
   return (
-    <Animated.View style={[styles.shiftBlock, { left: x, width, height, backgroundColor: bgColor, borderRadius: height / 2 }, animatedStyle]}>
-      <View style={styles.shiftContent}>
-        <Text style={[styles.shiftName, { color: textColor }]} numberOfLines={1}>{shift.employeeName}</Text>
-        {!shift.isBreak && <Text style={[styles.shiftTime, { color: textColor }]}>{shift.startTime} - {shift.endTime}</Text>}
+    <Animated.View style={[{ position: 'absolute', overflow: 'hidden', justifyContent: 'center', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.15, shadowRadius: 2, left: x, width, height, backgroundColor: bgColor, borderRadius: height / 2 }, animatedStyle]}>
+      <View style={{ paddingHorizontal: 10, alignItems: 'center' }}>
+        <Text style={{ fontSize: 11, fontWeight: '600', color: textColor }} numberOfLines={1}>{shift.employeeName}</Text>
+        {!shift.isBreak && <Text style={{ fontSize: 9, color: textColor }}>{shift.startTime} - {shift.endTime}</Text>}
       </View>
     </Animated.View>
   );
@@ -52,13 +52,13 @@ ShiftBlock.displayName = 'ShiftBlock';
 
 const CurrentTimeIndicator: React.FC<{ position: number; trackHeight: number; colors: any }> = ({ position, trackHeight, colors }) => {
   const pulseAnim = useSharedValue(1);
-  useEffect(() => { pulseAnim.value = withRepeat(withSequence(withTiming(1.05, { duration: 800 }), withTiming(1, { duration: 800 })), -1, true); }, []);
+  useEffect(() => { pulseAnim.value = withTiming(1.05, { duration: 800 }); }, []);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: pulseAnim.value }] }));
 
   return (
-    <Animated.View style={[styles.currentTimeIndicator, { left: position - 1, height: trackHeight + 16 }, animatedStyle]}>
-      <View style={[styles.currentTimeLine, { backgroundColor: colors.error }]} />
-      <Svg width={12} height={12} viewBox="0 0 24 24" style={styles.currentTimeIcon}><Circle cx="12" cy="12" r="10" fill={colors.error} /><Path d="M12 6v6l4 2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+    <Animated.View style={[{ position: 'absolute', top: -8, width: 3, zIndex: 10, alignItems: 'center', left: position - 1, height: trackHeight + 16 }, animatedStyle]}>
+      <View style={{ width: 2, height: '100%', borderRadius: 1, backgroundColor: colors.error }} />
+      <Svg width={12} height={12} viewBox="0 0 24 24" style={{ position: 'absolute', top: -12, left: -5 }}><Circle cx="12" cy="12" r="10" fill={colors.error} /><Path d="M12 6v6l4 2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
     </Animated.View>
   );
 };
@@ -91,20 +91,20 @@ export const ShiftTimeline: React.FC<ShiftTimelineProps> = ({
   const handleShiftPress = useCallback(async (shift: ShiftData) => { await triggerHaptic(); onShiftPress?.(shift); }, [onShiftPress]);
 
   return (
-    <GestureHandlerRootView style={[styles.container, style]}>
-      <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: theme.foreground }]}>Shift Schedule</Text>
-        <Text style={[styles.headerSub, { color: theme.mutedForeground }]}>{startTime} - {endTime}</Text>
+    <GestureHandlerRootView style={[{ paddingVertical: 12 }, style]}>
+      <View style={{ marginBottom: 16, paddingHorizontal: 4 }}>
+        <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 4, color: theme.foreground }}>Shift Schedule</Text>
+        <Text style={{ fontSize: 13, color: theme.mutedForeground }}>{startTime} - {endTime}</Text>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.timelineContainer}>
-          <View style={[styles.timeAxis, { borderBottomColor: theme.border }]}>
-            {timeMarkers.map((marker, idx) => (<View key={`marker-${idx}`} style={[styles.timeMarker, { left: marker.position }]}><Text style={[styles.timeMarkerText, { color: theme.mutedForeground }]}>{marker.time}</Text></View>))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8 }}>
+        <View style={{ minWidth: '100%', paddingBottom: 8 }}>
+          <View style={{ height: 24, marginBottom: 4, borderBottomWidth: 1, position: 'relative', borderBottomColor: theme.border }}>
+            {timeMarkers.map((marker, idx) => (<View key={`marker-${idx}`} style={[{ position: 'absolute', transform: [{ translateX: -25 }] }, { left: marker.position }]}><Text style={{ fontSize: 10, fontWeight: '500', color: theme.mutedForeground }}>{marker.time}</Text></View>))}
           </View>
 
-          <View style={[styles.trackArea, { height: 56 }]}>
-            <View style={[styles.trackBackground, { backgroundColor: theme.border, borderRadius: 28 }]} />
+          <View style={{ position: 'relative', height: 56 }}>
+            <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: 0.3, backgroundColor: theme.border, borderRadius: 28 }} />
             {sortedShifts.map((shift, index) => {
               const shiftStart = timeToMinutes(shift.startTime), shiftEnd = timeToMinutes(shift.endTime);
               const x = (shiftStart - startMinutes) * pixelsPerMinute, w = (shiftEnd - shiftStart) * pixelsPerMinute;
@@ -119,41 +119,16 @@ export const ShiftTimeline: React.FC<ShiftTimelineProps> = ({
         </View>
       </ScrollView>
 
-      <View style={styles.legend}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12, gap: 12, paddingHorizontal: 4 }}>
         {sortedShifts.filter(s => !s.isBreak).slice(0, 4).map((shift, idx) => (
-          <View key={`legend-${idx}`} style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: shift.color || theme.primary }]} />
-            <Text style={[styles.legendText, { color: theme.foreground }]} numberOfLines={1}>{shift.employeeName}</Text>
+          <View key={`legend-${idx}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: shift.color || theme.primary }} />
+            <Text style={{ fontSize: 12, fontWeight: '500', maxWidth: 100, color: theme.foreground }} numberOfLines={1}>{shift.employeeName}</Text>
           </View>
         ))}
       </View>
     </GestureHandlerRootView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { paddingVertical: 12 },
-  header: { marginBottom: 16, paddingHorizontal: 4 },
-  headerTitle: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
-  headerSub: { fontSize: 13 },
-  scrollContent: { paddingHorizontal: 8 },
-  timelineContainer: { minWidth: '100%', paddingBottom: 8 },
-  timeAxis: { height: 24, marginBottom: 4, borderBottomWidth: 1, position: 'relative' },
-  timeMarker: { position: 'absolute', transform: [{ translateX: -25 }] },
-  timeMarkerText: { fontSize: 10, fontWeight: '500' },
-  trackArea: { position: 'relative' },
-  trackBackground: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: 0.3 },
-  shiftBlock: { position: 'absolute', overflow: 'hidden', justifyContent: 'center', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.15, shadowRadius: 2 },
-  shiftContent: { paddingHorizontal: 10, alignItems: 'center' },
-  shiftName: { fontSize: 11, fontWeight: '600' },
-  shiftTime: { fontSize: 9 },
-  currentTimeIndicator: { position: 'absolute', top: -8, width: 3, zIndex: 10, alignItems: 'center' },
-  currentTimeLine: { width: 2, height: '100%', borderRadius: 1 },
-  currentTimeIcon: { position: 'absolute', top: -12, left: -5 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12, gap: 12, paddingHorizontal: 4 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendText: { fontSize: 12, fontWeight: '500', maxWidth: 100 },
-});
 
 export default ShiftTimeline;

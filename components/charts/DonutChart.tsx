@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop, Text as SvgText, G } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedProps, useAnimatedStyle, withTiming, withDelay, Easing, interpolate, useReducedMotion, ReduceMotion, SharedValue,
@@ -55,7 +55,7 @@ const DonutChart: React.FC<DonutChartProps> = ({
     let currentAngle = 0;
     return processedData.map((item, index) => {
       const percentage = (item.value / total) * 100;
-      const angleSpan = index < processedData.length - 1 ? angleSpan - segmentGap : angleSpan;
+      const angleSpan = (percentage / 100) * 360;
       const adjustedAngleSpan = index < processedData.length - 1 ? angleSpan - segmentGap : angleSpan;
       const startAngle = currentAngle;
       const endAngle = startAngle + adjustedAngleSpan;
@@ -83,8 +83,8 @@ const DonutChart: React.FC<DonutChartProps> = ({
   };
 
   return (
-    <View style={[styles.container, style]}>
-      <Animated.View style={[styles.animatedContainer, containerAnimatedStyle]}>
+    <View style={[{ justifyContent: 'center', alignItems: 'center' }, style]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, containerAnimatedStyle]}>
         <Svg width={size} height={size}>
           <Defs>{segments.map((segment, index) => (<LinearGradient key={`grad-${index}`} id={getGradientId(index)} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor={segment.color} stopOpacity="1" /><Stop offset="100%" stopColor={lightenColor(segment.color, 20)} stopOpacity="1" /></LinearGradient>))}</Defs>
           {segments.map((segment, index) => (<DonutSegmentPath key={`segment-${index}-${segment.label}`} d={segment.path} fill={`url(#${getGradientId(index)})`} index={index} animatedProgress={segmentAnimations} />))}
@@ -101,8 +101,6 @@ const DonutSegmentPath: React.FC<DonutSegmentPathProps> = ({ d, fill, index, ani
   const AnimatedPath = Animated.createAnimatedComponent(Path);
   return <AnimatedPath animatedProps={animatedProps} d={d} fill={fill} />;
 };
-
-const styles = StyleSheet.create({ container: { justifyContent: 'center', alignItems: 'center' }, animatedContainer: { justifyContent: 'center', alignItems: 'center' } });
 
 export { DonutChart };
 export default DonutChart;

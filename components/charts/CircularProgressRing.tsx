@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop, Text as SvgText } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, Easing, interpolate, useReducedMotion, ReduceMotion,
 } from 'react-native-reanimated';
 import { useTheme } from '../../lib/theme';
+
+const AnimatedSvg = Animated.createAnimatedComponent(Svg);
 
 export interface CircularProgressRingProps {
   progress: number;
@@ -51,8 +53,8 @@ const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
   const gradientId = `progress-gradient-${Math.random().toString(36).substr(2, 9)}`;
 
   return (
-    <View style={[styles.container, style]}>
-      <Animated.View style={[styles.animatedContainer, containerAnimatedStyle]}>
+    <View style={[{ justifyContent: 'center', alignItems: 'center' }, style]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, containerAnimatedStyle]}>
         <AnimatedSvg width={size} height={size}>
           <Defs>{useGradient && <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0%" stopColor={progressColor} stopOpacity="1" /><Stop offset="100%" stopColor={gradientEndColor || theme.chart5} stopOpacity="1" /></LinearGradient>}</Defs>
           <Circle cx={center} cy={center} r={radius} fill="none" stroke={trackColor} strokeWidth={strokeWidth} />
@@ -63,10 +65,6 @@ const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
     </View>
   );
 };
-
-const AnimatedSvg = Animated.createAnimatedComponent(Svg);
-
-const styles = StyleSheet.create({ container: { justifyContent: 'center', alignItems: 'center' }, animatedContainer: { justifyContent: 'center', alignItems: 'center' } });
 
 export { CircularProgressRing };
 export default CircularProgressRing;

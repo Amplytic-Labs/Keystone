@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Dimensions } from 'react-native';
+import { View, ViewStyle, Dimensions } from 'react-native';
 import Svg, { Path, Line, Circle as SvgCircle, Defs, LinearGradient, Stop, Text as SvgText, G, Rect } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedProps, useAnimatedStyle, withTiming, Easing, interpolate, useReducedMotion, ReduceMotion, SharedValue,
@@ -88,15 +88,15 @@ const LineChart: React.FC<LineChartProps> = ({
   const gradientId = `area-gradient-${Math.random().toString(36).substr(2, 9)}`;
 
   return (
-    <View style={[styles.container, style]}>
-      <Animated.View style={[styles.animatedContainer, containerAnimatedStyle]}>
+    <View style={[{ justifyContent: 'center', alignItems: 'center' }, style]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, containerAnimatedStyle]}>
         <Svg width={width} height={height}>
           <Defs><LinearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor={areaColor || lineColor} stopOpacity="0.4" /><Stop offset="100%" stopColor={areaColor || lineColor} stopOpacity="0.05" /></LinearGradient></Defs>
           {showGrid && (<G>{gridLinesData.map((line, index) => (<G key={`grid-${index}`}><Line x1={padding.left} y1={line.y} x2={width - (padding.right || 0)} y2={line.y} stroke={theme.border} strokeWidth={1} strokeDasharray="4,4" /><SvgText x={padding.left - 8} y={line.y} textAnchor="end" dominantBaseline="middle" fontSize={10} fill={theme.mutedForeground} fontFamily="System">{line.label}</SvgText></G>))}</G>)}
           {labels.length > 0 && (<G>{points.map((point, index) => (<SvgText key={`label-${index}`} x={point.x} y={height - (padding.bottom || 0) + 16} textAnchor="middle" dominantBaseline="hanging" fontSize={11} fill={theme.mutedForeground} fontFamily="System">{labels[index] || ''}</SvgText>))}</G>)}
           {showArea && areaPath && <AnimatedPath d={areaPath} fill={`url(#${gradientId})`} progress={progressValue} />}
           {linePath && <AnimatedPath d={linePath} fill="none" stroke={lineColor} strokeWidth={lineWidth} strokeLinecap="round" strokeLinejoin="round" progress={progressValue} />}
-          {showDots && points.map((point, index) => (<AnimatedDot key={`dot-${index}`} cx={point.x} cy={point.y} r={dotRadius} fill={lineColor} progress={progressValue} delay={index * 50} />))}
+          {showDots && points.map((point, index) => (<AnimatedDot key={`dot-${index}`} cx={point.x} cy={point.y} r={dotRadius} fill={lineColor} progress={progressValue} />))}
         </Svg>
       </Animated.View>
     </View>
@@ -110,19 +110,14 @@ const AnimatedPath: React.FC<AnimatedPathProps> = ({ d, fill, stroke, strokeWidt
   return <AnimatedPathComponent animatedProps={animatedProps} d={d} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap={strokeLinecap} strokeLinejoin={strokeLinejoin} />;
 };
 
-interface AnimatedDotProps { cx: number; cy: number; r: number; fill: string; progress: SharedValue<number>; delay?: number; }
-const AnimatedDot: React.FC<AnimatedDotProps> = ({ cx, cy, r, fill, progress, delay = 0 }) => {
-  const delayedProgress = useSharedValue(0);
-  useEffect(() => {}, []);
+interface AnimatedDotProps { cx: number; cy: number; r: number; fill: string; progress: SharedValue<number>; }
+const AnimatedDot: React.FC<AnimatedDotProps> = ({ cx, cy, r, fill, progress }) => {
   const animatedProps = useAnimatedProps(() => {
-    const effectiveProgress = Math.max(0, Math.min(1, (progress.value * 1.5) - (delay / 1000)));
-    return { opacity: effectiveProgress, scale: 0.5 + effectiveProgress * 0.5 };
+    return { opacity: progress.value, scale: 0.5 + progress.value * 0.5 };
   });
   const AnimatedCircle = Animated.createAnimatedComponent(SvgCircle);
   return <AnimatedCircle animatedProps={animatedProps} cx={cx} cy={cy} r={r} fill={fill} />;
 };
-
-const styles = StyleSheet.create({ container: { justifyContent: 'center', alignItems: 'center' }, animatedContainer: { justifyContent: 'center', alignItems: 'center' } });
 
 export { LineChart };
 export default LineChart;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Text, Dimensions } from 'react-native';
+import { View, ViewStyle, Text, Dimensions } from 'react-native';
 import Svg, { Rect, Defs, LinearGradient, Stop, ClipPath } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, Easing } from 'react-native-reanimated';
 import { useTheme } from '../../lib/theme';
@@ -43,13 +43,13 @@ const SegmentBlock: React.FC<{ segment: ProcessedSegment; index: number; totalSe
   const canShowLabel = showLabel && segment.width > 45 && segment.percentage > 8;
 
   return (
-    <Animated.View style={[styles.segmentContainer, { width: segment.width, height, overflow: 'hidden' }, animatedStyle]}>
+    <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, { width: segment.width, height, overflow: 'hidden' }, animatedStyle]}>
       <Svg width={segment.width} height={height}>
         <Defs><LinearGradient id={`segGrad_${index}`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0%" stopColor={segment.color} stopOpacity="1" /><Stop offset="100%" stopColor={segment.color} stopOpacity="0.85" /></LinearGradient></Defs>
         <Rect x={0} y={0} width={segment.width} height={height} rx={rx} ry={ry} fill={`url(#segGrad_${index})`} />
         {!isLeftmost && <Rect x={0} y={height * 0.15} width={1} height={height * 0.7} fill="rgba(255,255,255,0.25)" />}
       </Svg>
-      {canShowLabel && <View style={styles.segmentLabelContainer}><Text style={[styles.segmentLabel, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit>{segment.percentage.toFixed(0)}%</Text></View>}
+      {canShowLabel && <View style={{ position: 'absolute', paddingHorizontal: 4 }}><Text style={[{ fontSize: 11, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit>{segment.percentage.toFixed(0)}%</Text></View>}
     </Animated.View>
   );
 });
@@ -65,10 +65,10 @@ const LegendItem: React.FC<{ label: string; color: string; percentage: number; i
   const { colors: theme } = useTheme();
 
   return (
-    <Animated.View style={[styles.legendItem, animatedStyle]}>
-      <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <Text style={[styles.legendLabel, { color: theme.foreground }]}>{label}</Text>
-      <Text style={[styles.legendPercentage, { color: theme.mutedForeground }]}>{percentage.toFixed(1)}%</Text>
+    <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 100 }, animatedStyle]}>
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
+      <Text style={[{ fontSize: 13, flexShrink: 1 }, { color: theme.foreground }]}>{label}</Text>
+      <Text style={[{ fontSize: 13, fontWeight: '600' }, { color: theme.mutedForeground }]}>{percentage.toFixed(1)}%</Text>
     </Animated.View>
   );
 };
@@ -95,32 +95,19 @@ export const DiversitySegment: React.FC<DiversitySegmentProps> = ({
   const getAnimationDelay = (index: number): number => { const centerIndex = (processedSegments.length - 1) / 2; return Math.abs(index - centerIndex) * 80; };
 
   return (
-    <View style={[styles.container, style]}>
-      <View style={[styles.barContainer, { width, height, borderRadius: rounded ? height / 2 : 0, backgroundColor: theme.border }]}>
+    <View style={{ alignItems: 'flex-start' }}>
+      <View style={[{ flexDirection: 'row', overflow: 'hidden' }, { width, height, borderRadius: rounded ? height / 2 : 0, backgroundColor: theme.border }]}>
         {processedSegments.map((segment, index) => (
           <SegmentBlock key={`seg-${index}-${segment.label}`} segment={segment} index={index} totalSegments={processedSegments.length} totalWidth={width} height={height} showLabel={showLabels} rounded={rounded} isLeftmost={index === 0} isRightmost={index === processedSegments.length - 1} animationDelay={getAnimationDelay(index)} />
         ))}
       </View>
       {showLegend && processedSegments.length > 0 && (
-        <View style={styles.legendContainer}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12, gap: 12 }}>
           {processedSegments.map((segment, index) => (<LegendItem key={`legend-${index}-${segment.label}`} label={segment.label} color={segment.color} percentage={segment.percentage} index={index} delay={getAnimationDelay(index) + 200} />))}
         </View>
       )}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { alignItems: 'flex-start' },
-  barContainer: { flexDirection: 'row', overflow: 'hidden' },
-  segmentContainer: { justifyContent: 'center', alignItems: 'center' },
-  segmentLabelContainer: { position: 'absolute', paddingHorizontal: 4 },
-  segmentLabel: { fontSize: 11, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
-  legendContainer: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12, gap: 12 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 100 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendLabel: { fontSize: 13, flexShrink: 1 },
-  legendPercentage: { fontSize: 13, fontWeight: '600' },
-});
 
 export default DiversitySegment;

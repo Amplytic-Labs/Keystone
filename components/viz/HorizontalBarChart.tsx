@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Text } from 'react-native';
+import { View, ViewStyle, Text } from 'react-native';
 import Svg, { Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, Easing } from 'react-native-reanimated';
 import { useTheme } from '../../lib/theme';
@@ -38,14 +38,14 @@ const AnimatedBar: React.FC<{
   const displayValue = valueFormat ? valueFormat(value) : `${value}`;
 
   return (
-    <View style={[styles.barContainer, { height: barHeight, marginBottom: y > 0 ? 12 : 0 }]}>
-      <Animated.View style={[styles.barWrapper, { width: maxWidth, height: barHeight }, isRTL && styles.barWrapperRTL, animatedBarStyle]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', flex: 1, overflow: 'visible' }, { height: barHeight, marginBottom: y > 0 ? 12 : 0 }]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'flex-start', overflow: 'hidden' }, { width: maxWidth, height: barHeight }, isRTL && { alignItems: 'flex-end' }, animatedBarStyle]}>
         <Svg width={barWidth} height={barHeight}>
           <Defs><LinearGradient id={`barGrad_${index}`} x1="0" y1="0" x2="1" y2="0"><Stop offset="0%" stopColor={color} stopOpacity="0.85" /><Stop offset="100%" stopColor={color} stopOpacity="1" /></LinearGradient></Defs>
           <Rect width={barWidth} height={barHeight} rx={barHeight / 2} ry={barHeight / 2} fill={`url(#barGrad_${index})`} />
         </Svg>
       </Animated.View>
-      {showValue && <Animated.Text style={[styles.valueLabel, { left: maxWidth + 8, color: theme.foreground }, animatedTextStyle]} numberOfLines={1}>{displayValue}</Animated.Text>}
+      {showValue && <Animated.Text style={[{ position: 'absolute', fontSize: 12, fontWeight: '600' }, { left: maxWidth + 8, color: theme.foreground }, animatedTextStyle]} numberOfLines={1}>{displayValue}</Animated.Text>}
     </View>
   );
 });
@@ -73,12 +73,12 @@ export const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
   const isRTL = false;
 
   return (
-    <View style={[styles.container, { width, height }, style]}>
+    <View style={[{ flexDirection: 'column', justifyContent: 'flex-start' }, { width, height }, style]}>
       {data.map((item, index) => {
         const itemColor = item.color || PALETTE[index % PALETTE.length];
         return (
-          <View key={`bar-${index}-${item.label}`} style={[styles.rowContainer, { paddingLeft: labelWidth, marginTop: index > 0 ? spacing : 0 }]}>
-            {showLabels && (<View style={[styles.labelContainer, { width: labelWidth }]}><Text style={[styles.labelText, { color: theme.foreground }]} numberOfLines={1} ellipsizeMode="tail">{item.label}</Text></View>)}
+          <View key={`bar-${index}-${item.label}`} style={[{ flexDirection: 'row', alignItems: 'center', position: 'relative' }, { paddingLeft: labelWidth, marginTop: index > 0 ? spacing : 0 }]}>
+            {showLabels && (<View style={[{ position: 'absolute', left: 0, justifyContent: 'center', paddingRight: 8 }, { width: labelWidth }]}><Text style={[{ fontSize: 13, fontWeight: '500' }, { color: theme.foreground }]} numberOfLines={1} ellipsizeMode="tail">{item.label}</Text></View>)}
             <AnimatedBar index={index} x={labelWidth} y={index * (barHeight + spacing)} width={barAreaWidth} height={barHeight} color={itemColor} maxValue={calculatedMaxValue} value={item.value} showValue={showValues} valueFormat={valueFormat} isRTL={isRTL} animationDelay={animated ? index * 50 : 0} chartWidth={width} />
           </View>
         );
@@ -86,16 +86,5 @@ export const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flexDirection: 'column', justifyContent: 'flex-start' },
-  rowContainer: { flexDirection: 'row', alignItems: 'center', position: 'relative' },
-  labelContainer: { position: 'absolute', left: 0, justifyContent: 'center', paddingRight: 8 },
-  labelText: { fontSize: 13, fontWeight: '500' },
-  barContainer: { flexDirection: 'row', alignItems: 'center', flex: 1, overflow: 'visible' },
-  barWrapper: { justifyContent: 'center', alignItems: 'flex-start', overflow: 'hidden' },
-  barWrapperRTL: { alignItems: 'flex-end' },
-  valueLabel: { position: 'absolute', fontSize: 12, fontWeight: '600' },
-});
 
 export default HorizontalBarChart;

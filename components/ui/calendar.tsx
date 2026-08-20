@@ -64,7 +64,6 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   PanResponder,
   type ViewStyle,
   type GestureResponderEvent,
@@ -409,7 +408,7 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
   const showTodayBg = !topSolid && isToday && layers.length === 0;
 
   return (
-    <View style={styles.cellWrapper}>
+    <View style={{ flex: 1, aspectRatio: 0.9 }}>
       {/* --- Item layers (bottom to top) ---
        *  • Single-day: solid FULL squircle (rounded both sides).
        *  • Ranged body: soft, flat corners, bridges column gaps horizontally
@@ -438,8 +437,9 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
           <View
             key={l.key}
             style={[
-              styles.stripLayer,
               {
+                position: "absolute",
+                zIndex: 1,
                 top: STRIP_INSET,
                 bottom: STRIP_INSET,
                 left,
@@ -474,8 +474,9 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
           
           className="bg-foreground/10"
           style={[
-            styles.stripLayer,
             {
+              position: "absolute",
+              zIndex: 1,
               top: STRIP_INSET,
               bottom: STRIP_INSET,
               left: 0,
@@ -497,7 +498,16 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
         delayLongPress={longPressMs}
         accessibilityRole="button"
         accessibilityLabel={iso}
-        style={styles.cellPressable}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 3,
+        }}
         android_ripple={{ color: "rgba(128,128,128,0.12)", borderless: true, radius: 24 }}
       >
         <Text
@@ -821,10 +831,10 @@ export function Calendar({
       testID={testID}
       // @ts-expect-error — className exists on View at runtime with nativewind/uniwind
       className={className}
-      style={[styles.root, style]}
+      style={[{ width: "100%" }, style]}
     >
       {/* Header */}
-      <View style={styles.header}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4, paddingVertical: 8, marginBottom: 4 }}>
         <Pressable
           onPress={goPrev}
           hitSlop={12}
@@ -833,8 +843,14 @@ export function Calendar({
           
           className="items-center justify-center rounded-xl"
           style={({ pressed }) => [
-            styles.navButton,
-            pressed && styles.navButtonPressed,
+            {
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              alignItems: "center",
+              justifyContent: "center",
+            },
+            pressed && { backgroundColor: "rgba(120, 120, 127, 0.18)" },
           ]}
         >
           <Chevron direction="left" />
@@ -860,8 +876,14 @@ export function Calendar({
           
           className="items-center justify-center rounded-xl"
           style={({ pressed }) => [
-            styles.navButton,
-            pressed && styles.navButtonPressed,
+            {
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              alignItems: "center",
+              justifyContent: "center",
+            },
+            pressed && { backgroundColor: "rgba(120, 120, 127, 0.18)" },
           ]}
         >
           <Chevron direction="right" />
@@ -869,9 +891,9 @@ export function Calendar({
       </View>
 
       {/* Weekday row */}
-      <View style={styles.weekdayRow}>
+      <View style={{ flexDirection: "row", marginBottom: 2 }}>
         {wdLabels.map((label, i) => (
-          <View key={i} style={styles.weekdayCell}>
+          <View key={i} style={{ flex: 1, height: 20, alignItems: "center", justifyContent: "center" }}>
             <Text
               
               className="text-muted-foreground"
@@ -891,12 +913,12 @@ export function Calendar({
       {/* Day grid — carries the drag PanResponder (self-gates on dragRef). */}
       <View
         ref={gridRef as React.Ref<View>}
-        style={styles.grid}
+        style={{}}
         onLayout={measureGrid}
         {...dragPanResponder.panHandlers}
       >
         {weeks.map((week, wi) => (
-          <View key={wi} style={styles.weekRow}>
+          <View key={wi} style={{ flexDirection: "row", gap: COL_GAP, marginBottom: ROW_GAP }}>
             {week.map((d) => {
               const iso = toISO(d);
               const inMonth = d.getMonth() === view.month;
@@ -925,69 +947,5 @@ export function Calendar({
   );
 }
 
-/* ========================================================================== */
-/*  Styles                                                                     */
-/* ========================================================================== */
-
-const styles = StyleSheet.create({
-  root: {
-    width: "100%",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 4,
-    paddingVertical: 8,
-    marginBottom: 4,
-  },
-  navButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // Translucent neutral tint — reads as "pressed" on both light & dark surfaces
-  // without needing a theme hook (keeps Calendar pure-RN per its own contract).
-  navButtonPressed: {
-    backgroundColor: "rgba(120, 120, 127, 0.18)",
-  },
-  weekdayRow: {
-    flexDirection: "row",
-    marginBottom: 2,
-  },
-  weekdayCell: {
-    flex: 1,
-    height: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  grid: {},
-  weekRow: {
-    flexDirection: "row",
-    gap: COL_GAP,
-    marginBottom: ROW_GAP,
-  },
-  cellWrapper: {
-    flex: 1,
-    aspectRatio: 0.9, // taller than wide
-  },
-  stripLayer: {
-    position: "absolute",
-    // left/right/top/bottom are set inline per-layer.
-    zIndex: 1,
-  },
-  cellPressable: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 3,
-  },
-});
 
 export default Calendar;

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Dimensions } from 'react-native';
+import { View, ViewStyle, Dimensions } from 'react-native';
 import Svg, { Rect, Defs, LinearGradient, Stop, Text as SvgText, G, Line } from 'react-native-svg';
 import Animated, {
-  useSharedValue, useAnimatedStyle, useAnimatedProps, withTiming, withSpring, withDelay, Easing, interpolate, useReducedMotion, ReduceMotion, SharedValue,
+  useSharedValue, useAnimatedStyle, useAnimatedProps, withTiming, withDelay, Easing, interpolate, useReducedMotion, ReduceMotion, SharedValue,
 } from 'react-native-reanimated';
 import { useTheme } from '../../lib/theme';
 
@@ -53,7 +53,7 @@ const BarChart: React.FC<BarChartProps> = ({
     const shouldAnimate = animated && reducedMotion === ReduceMotion.Never && data.length > 0;
     if (shouldAnimate) {
       opacityValue.value = withTiming(1, { duration: 400, easing: Easing.bezier(0.23, 1, 0.32, 1) });
-      processedData.forEach((_, index) => { barHeights.value[index] = withDelay(index * 80, withSpring(processedData[index].scaledHeight, { duration: 400, dampingRatio: 1 })); });
+      processedData.forEach((_, index) => { barHeights.value[index] = withDelay(index * 80, withTiming(processedData[index].scaledHeight, { duration: 400, easing: Easing.bezier(0.23, 1, 0.32, 1) })); });
     } else { opacityValue.value = 1; barHeights.value = processedData.map(item => item.scaledHeight); }
   }, [processedData.length, animated, reducedMotion]);
 
@@ -69,8 +69,8 @@ const BarChart: React.FC<BarChartProps> = ({
   };
 
   return (
-    <View style={[styles.container, style]}>
-      <Animated.View style={[styles.animatedContainer, containerAnimatedStyle]}>
+    <View style={[{ justifyContent: 'center', alignItems: 'center' }, style]}>
+      <Animated.View style={[{ justifyContent: 'center', alignItems: 'center' }, containerAnimatedStyle]}>
         <Svg width={width} height={height}>
           <Defs>{processedData.map((bar, index) => (<LinearGradient key={`grad-${index}`} id={getGradientId(index)} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor={bar.color} stopOpacity="1" /><Stop offset="100%" stopColor={adjustColorBrightness(bar.color, -20)} stopOpacity="1" /></LinearGradient>))}</Defs>
           {showBaseline && <Line x1={padding.left} y1={baselineY} x2={width - (padding.right || 0)} y2={baselineY} stroke={theme.border} strokeWidth={1} />}
@@ -97,8 +97,6 @@ const AnimatedValueLabel: React.FC<AnimatedValueLabelProps> = ({ x, value, anima
   const { colors: theme } = useTheme();
   return <AnimatedText animatedProps={animatedProps} x={x} textAnchor="middle" dominantBaseline="auto" fontSize={11} fontWeight="600" fill={theme.foreground} fontFamily="System">{value.toString()}</AnimatedText>;
 };
-
-const styles = StyleSheet.create({ container: { justifyContent: 'center', alignItems: 'center' }, animatedContainer: { justifyContent: 'center', alignItems: 'center' } });
 
 export { BarChart };
 export default BarChart;

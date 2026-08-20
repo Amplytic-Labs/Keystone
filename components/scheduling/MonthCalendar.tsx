@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions, ViewStyle, Platform } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSpring, Easing, runOnJS, interpolate } from 'react-native-reanimated';
+import { View, Text, TouchableOpacity, Dimensions, ViewStyle, Platform } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing, runOnJS, interpolate } from 'react-native-reanimated';
 import { GestureHandlerRootView, RectButton } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
+import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
 
 export type DayStatus = 'present' | 'absent' | 'leave' | 'holiday' | 'weekend' | 'default';
@@ -32,14 +33,14 @@ const triggerHaptic = async () => { try { await Haptics.selectionAsync(); } catc
 
 const StatusDot: React.FC<{ status: DayStatus; size?: number; colors: any }> = ({ status, size = 8, colors }) => {
   const statusColors: Record<DayStatus, string> = { present: colors.success, absent: colors.error, leave: colors.warning, holiday: colors.chart2, weekend: colors.mutedForeground, default: 'transparent' };
-  return <View style={[styles.statusDot, { width: size, height: size, borderRadius: size / 2, backgroundColor: statusColors[status] || 'transparent' }]} />;
+  return <View style={{ position: 'absolute', bottom: 3, width: size, height: size, borderRadius: size / 2, backgroundColor: statusColors[status] || 'transparent' }} />;
 };
 
 const DayCell: React.FC<{
   day: number; dayData: DayData; isCurrentMonth: boolean; onSelect: () => void; colors: any; disabled?: boolean;
 }> = React.memo(({ day, dayData, isCurrentMonth, onSelect, colors, disabled }) => {
   const scaleAnim = useSharedValue(isCurrentMonth ? 1 : 0.7);
-  useEffect(() => { if (isCurrentMonth) scaleAnim.value = withSpring(1, { damping: 15, stiffness: 150 }); else scaleAnim.value = 0.7; }, [isCurrentMonth]);
+  useEffect(() => { if (isCurrentMonth) scaleAnim.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.cubic) }); else scaleAnim.value = 0.7; }, [isCurrentMonth]);
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scaleAnim.value }] }));
   const bgOpacity = interpolate(dayData.isSelected ? 1 : 0, [0, 1], [0, 1]);
@@ -48,16 +49,16 @@ const DayCell: React.FC<{
     <TouchableOpacity
       activeOpacity={0.7} disabled={disabled || !isCurrentMonth}
       onPress={onSelect}
-      style={[styles.dayCell, !isCurrentMonth && styles.dayCellDisabled]}
+      style={[{ width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', padding: 2 }, !isCurrentMonth && { opacity: 0.3 }]
     >
       <Animated.View style={[
-        styles.dayInner,
+        { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
         { backgroundColor: dayData.isToday ? `${colors.primary}15` : dayData.isSelected ? colors.primary : 'transparent', borderColor: dayData.isToday ? colors.primary : dayData.isSelected ? colors.primary : 'transparent', opacity: bgOpacity },
         animatedStyle,
       ]}>
-        <Text style={[styles.dayNumber, { color: !isCurrentMonth ? colors.mutedForeground : dayData.isSelected ? '#FFFFFF' : dayData.isToday ? colors.primary : colors.foreground }]}>{day}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '600', color: !isCurrentMonth ? colors.mutedForeground : dayData.isSelected ? '#FFFFFF' : dayData.isToday ? colors.primary : colors.foreground }}>{day}</Text>
         {isCurrentMonth && dayData.status !== 'default' && <StatusDot status={dayData.status} colors={colors} />}
-        {isCurrentMonth && dayData.events && dayData.events > 0 && <View style={[styles.eventBadge, { backgroundColor: colors.info }]}><Text style={styles.eventBadgeText}>{dayData.events}</Text></View>}
+        {isCurrentMonth && dayData.events && dayData.events > 0 && <View style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.info }}><Text style={{ fontSize: 9, fontWeight: '700', color: '#FFFFFF' }}>{dayData.events}</Text></View>}
       </Animated.View>
     </TouchableOpacity>
   );
@@ -122,67 +123,43 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
     let dayCounter = 1;
 
     for (let i = 0; i < totalCells; i++) {
-      if (i < offsetDays) { cells.push(<View key={`empty-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />); }
+      if (i < offsetDays) { cells.push(<View key={`empty-${i}`} style={[{ width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', padding: 2 }, { opacity: 0.3 }] />); }
       else if (dayCounter <= daysInMonth) {
         const dayNum = dayCounter++;
         cells.push(<DayCell key={`day-${dayNum}`} day={dayNum} dayData={getDayData(dayNum)} isCurrentMonth onSelect={() => handleDateSelect(dayNum)} colors={theme} />);
-      } else { cells.push(<View key={`empty-end-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />); }
+      } else { cells.push(<View key={`empty-end-${i}`} style={[{ width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', padding: 2 }, { opacity: 0.3 }] />); }
     }
     return cells;
   };
 
   return (
-    <GestureHandlerRootView style={[styles.container, style]}>
-      <View style={[styles.header, { borderBottomColor: theme.border }]}>
-        <TouchableOpacity style={styles.navButton} onPress={handlePrevMonth}>
+    <GestureHandlerRootView style={[{ backgroundColor: 'transparent', borderRadius: 16, overflow: 'hidden' }, style]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: theme.border }}>
+        <TouchableOpacity style={{ padding: 8, borderRadius: 8 }} onPress={handlePrevMonth}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="M15 18L9 12L15 6" stroke={theme.foreground} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
-        <Text style={[styles.monthTitle, { color: theme.foreground }]}>{MONTHS[currentMonth]} {currentYear}</Text>
-        <TouchableOpacity style={styles.navButton} onPress={handleNextMonth}>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: theme.foreground }}>{MONTHS[currentMonth]} {currentYear}</Text>
+        <TouchableOpacity style={{ padding: 8, borderRadius: 8 }} onPress={handleNextMonth}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="M9 18L15 12L9 6" stroke={theme.foreground} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.weekdaysRow, { borderBottomColor: theme.border }]}>
-        {showWeekNumbers && <View style={styles.weekdayHeader}><Text style={[styles.weekdayText, { color: theme.mutedForeground }]}>W</Text></View>}
-        {weekdays.map((day, idx) => (<View key={idx} style={styles.weekdayHeader}><Text style={[styles.weekdayText, { color: theme.mutedForeground }]}>{day}</Text></View>))}
+      <View style={{ flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: theme.border }}>
+        {showWeekNumbers && <View style={{ flex: 1, alignItems: 'center' }}><Text style={{ fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: theme.mutedForeground }}>W</Text></View>}
+        {weekdays.map((day, idx) => (<View key={idx} style={{ flex: 1, alignItems: 'center' }}><Text style={{ fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: theme.mutedForeground }}>{day}</Text></View>))}
       </View>
 
-      <View style={styles.daysGrid}>{renderCells()}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 8, gap: 4 }}>{renderCells()}</View>
 
-      <View style={[styles.footer, { borderTopColor: theme.border }]}>
-        <View style={styles.legendRow}>
+      <View style={{ paddingVertical: 12, paddingHorizontal: 12, borderTopWidth: 1, marginTop: 4, borderTopColor: theme.border }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
           {[{ status: 'present' as DayStatus, label: 'Present' }, { status: 'absent' as DayStatus, label: 'Absent' }, { status: 'leave' as DayStatus, label: 'Leave' }].map((item) => (
-            <View key={item.status} style={styles.legendItem}><StatusDot status={item.status} colors={theme} /><Text style={[styles.legendLabel, { color: theme.mutedForeground }]}>{item.label}</Text></View>
+            <View key={item.status} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><StatusDot status={item.status} colors={theme} /><Text style={{ fontSize: 11, fontWeight: '500', color: theme.mutedForeground }}>{item.label}</Text></View>
           ))}
         </View>
       </View>
     </GestureHandlerRootView>
   );
 };
-
-const Svg = require('react-native-svg').default;
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: 'transparent', borderRadius: 16, overflow: 'hidden' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingHorizontal: 12, borderBottomWidth: 1 },
-  navButton: { padding: 8, borderRadius: 8 },
-  monthTitle: { fontSize: 18, fontWeight: '700' },
-  weekdaysRow: { flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 4, borderBottomWidth: 1 },
-  weekdayHeader: { flex: 1, alignItems: 'center' },
-  weekdayText: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase' },
-  daysGrid: { flexDirection: 'row', flexWrap: 'wrap', padding: 8, gap: 4 },
-  dayCell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', padding: 2 },
-  dayCellDisabled: { opacity: 0.3 },
-  dayInner: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  dayNumber: { fontSize: 14, fontWeight: '600' },
-  statusDot: { position: 'absolute', bottom: 3 },
-  eventBadge: { position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  eventBadgeText: { fontSize: 9, fontWeight: '700', color: '#FFFFFF' },
-  footer: { paddingVertical: 12, paddingHorizontal: 12, borderTopWidth: 1, marginTop: 4 },
-  legendRow: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendLabel: { fontSize: 11, fontWeight: '500' },
-});
 
 export default MonthCalendar;

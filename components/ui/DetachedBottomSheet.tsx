@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import { useTheme } from '@/lib/theme-context';
@@ -158,8 +158,9 @@ export function DetachedBottomSheet({
       <BottomSheetView style={{ flex: 1 }}>
         <View
           style={[
-            styles.card,
             {
+              overflow: 'hidden',
+              borderCurve: 'continuous',
               backgroundColor: surfaceColor,
               marginBottom: resolvedBottomInset-40,
               marginHorizontal: HORIZONTAL_MARGIN,
@@ -190,11 +191,5 @@ export function DetachedBottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    overflow: 'hidden',
-    borderCurve: 'continuous',
-  },
-});
 
 export default DetachedBottomSheet;

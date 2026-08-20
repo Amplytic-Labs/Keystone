@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withSpring, withTiming, interpolate, Extrapolation, runOnJS, useReducedMotion, ReduceMotion, Easing,
+  useSharedValue, useAnimatedStyle, withTiming, interpolate, Extrapolation, runOnJS, useReducedMotion, ReduceMotion, Easing,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Haptics, ImpactFeedbackStyle } from 'expo-haptics';
@@ -77,8 +77,8 @@ const TrendIcon: React.FC<{ trend: RiskTrend; color: string; size?: number }> = 
 const Avatar: React.FC<{ uri?: string; name: string; size: number; colors: any }> = ({ uri, name, size, colors }) => {
   const initials = name.split(' ').map((part) => part[0]).join('').toUpperCase().slice(0, 2);
   return (
-    <View style={[styles.avatarContainer, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary }]}>
-      <Text style={[styles.avatarInitials, { fontSize: size * 0.38 }]}>{initials}</Text>
+    <View style={{ justifyContent: 'center', alignItems: 'center', marginRight: 14, width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary }}>
+      <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: size * 0.38 }}>{initials}</Text>
     </View>
   );
 };
@@ -98,7 +98,7 @@ const RiskScoreCard: React.FC<RiskScoreCardProps> = ({
 
   useEffect(() => {
     if (shouldReduceMotion) animatedScore.value = clampedScore;
-    else animatedScore.value = withSpring(clampedScore, { dampingRatio: 0.8, stiffness: 80, mass: 1 });
+    else animatedScore.value = withTiming(clampedScore, { duration: 500 });
   }, [clampedScore, shouldReduceMotion]);
 
   const triggerHaptic = useCallback(() => { Haptics.impactAsync(ImpactFeedbackStyle.Light).catch(() => {}); }, []);
@@ -107,7 +107,7 @@ const RiskScoreCard: React.FC<RiskScoreCardProps> = ({
   const gesture = Gesture.Tap()
     .onBegin(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(0.97, { duration: 100 }); })
     .onEnd(() => { runOnJS(handlePress)(); })
-    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withSpring(1, { dampingRatio: 0.6, stiffness: 400 }); });
+    .onFinalize(() => { if (!shouldReduceMotion) scaleValue.value = withTiming(1, { duration: 150 }); });
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scaleValue.value }] }));
   const isHighRisk = clampedScore >= 70;
@@ -115,30 +115,30 @@ const RiskScoreCard: React.FC<RiskScoreCardProps> = ({
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View testID={testID} style={[styles.container, { backgroundColor: cardBackgroundColor, borderColor: isHighRisk ? `${theme.error}30` : theme.border, shadowColor: theme.foreground }, cardAnimatedStyle]}>
-        <View style={styles.mainRow}>
+      <Animated.View testID={testID} style={[{ borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3, backgroundColor: cardBackgroundColor, borderColor: isHighRisk ? `${theme.error}30` : theme.border, shadowColor: theme.foreground }, cardAnimatedStyle]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
           <Avatar uri={avatar} name={name} size={52} colors={theme} />
-          <View style={styles.infoSection}>
-            <Text style={[styles.name, { color: theme.foreground }]} numberOfLines={1}>{name}</Text>
-            <Text style={[styles.role, { color: theme.mutedForeground }]} numberOfLines={1}>{role}</Text>
-            {department && <Text style={[styles.department, { color: theme.mutedForeground }]} numberOfLines={1}>{department}</Text>}
+          <View style={{ flex: 1, marginRight: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 2, color: theme.foreground }} numberOfLines={1}>{name}</Text>
+            <Text style={{ fontSize: 13, marginBottom: 1, color: theme.mutedForeground }} numberOfLines={1}>{role}</Text>
+            {department && <Text style={{ fontSize: 12, color: theme.mutedForeground }} numberOfLines={1}>{department}</Text>}
           </View>
-          <View style={styles.scoreSection}>
+          <View style={{ alignItems: 'center' }}>
             <CircularGauge score={clampedScore} size={64} strokeWidth={6} color={riskConfig.gaugeColor} backgroundColor={riskConfig.gaugeBgColor} textColor={theme.foreground} animatedValue={animatedScore} />
-            <View style={styles.trendContainer}><TrendIcon trend={trend} color={trendColor} size={16} /></View>
+            <View style={{ marginTop: 4, padding: 4 }}><TrendIcon trend={trend} color={trendColor} size={16} /></View>
           </View>
         </View>
-        <View style={[styles.riskBadge, { backgroundColor: riskConfig.bgColor }]}>
-          <View style={[styles.riskDot, { backgroundColor: riskConfig.color }]} />
-          <Text style={[styles.riskLabel, { color: riskConfig.color }]}>{riskConfig.label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, marginBottom: 14, backgroundColor: riskConfig.bgColor }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, marginRight: 6, backgroundColor: riskConfig.color }} />
+          <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.3, color: riskConfig.color }}>{riskConfig.label}</Text>
         </View>
         {riskFactors.length > 0 && (
-          <View style={styles.factorsSection}>
-            <Text style={[styles.factorsTitle, { color: theme.mutedForeground }]}>Risk Factors</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.factorsScrollContent}>
+          <View style={{ marginTop: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: '600', marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5, color: theme.mutedForeground }}>Risk Factors</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 8 }}>
               {riskFactors.map((factor, index) => (
-                <View key={`factor-${index}`} style={[styles.factorChip, { backgroundColor: isHighRisk ? `${theme.error}10` : theme.card, borderColor: isHighRisk ? `${theme.error}25` : theme.border }]}>
-                  <Text style={[styles.factorText, { color: isHighRisk ? theme.error : theme.foreground }]} numberOfLines={1}>{factor}</Text>
+                <View key={`factor-${index}`} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, borderWidth: 1, marginRight: 8, backgroundColor: isHighRisk ? `${theme.error}10` : theme.card, borderColor: isHighRisk ? `${theme.error}25` : theme.border }}>
+                  <Text style={{ fontSize: 13, fontWeight: '500', maxWidth: 140, color: isHighRisk ? theme.error : theme.foreground }} numberOfLines={1}>{factor}</Text>
                 </View>
               ))}
             </ScrollView>
@@ -148,27 +148,6 @@ const RiskScoreCard: React.FC<RiskScoreCardProps> = ({
     </GestureDetector>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { borderRadius: 16, padding: 16, marginVertical: 8, borderWidth: 1, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3 },
-  mainRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
-  avatarContainer: { justifyContent: 'center', alignItems: 'center', marginRight: 14 },
-  avatarInitials: { color: '#FFFFFF', fontWeight: '700' },
-  infoSection: { flex: 1, marginRight: 12 },
-  name: { fontSize: 16, fontWeight: '700', marginBottom: 2 },
-  role: { fontSize: 13, marginBottom: 1 },
-  department: { fontSize: 12 },
-  scoreSection: { alignItems: 'center' },
-  trendContainer: { marginTop: 4, padding: 4 },
-  riskBadge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, marginBottom: 14 },
-  riskDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
-  riskLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.3 },
-  factorsSection: { marginTop: 4 },
-  factorsTitle: { fontSize: 12, fontWeight: '600', marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  factorsScrollContent: { paddingRight: 8 },
-  factorChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, borderWidth: 1, marginRight: 8 },
-  factorText: { fontSize: 13, fontWeight: '500', maxWidth: 140 },
-});
 
 export default RiskScoreCard;
 export type { RiskTrend };
