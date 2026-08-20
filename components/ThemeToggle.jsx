@@ -4,27 +4,7 @@ import Animated, { ZoomIn } from "react-native-reanimated";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useTheme } from "@/lib/theme-context";
 
-/**
- * ThemeToggle — HeroUI Native Switch with sun/moon glyphs.
- *
- * Adapted from the user-supplied ThemeToggle.jsx. Adjustments:
- *   • Dropped `import { Sun, Moon } from "lucide-react-native"` — the
- *     project does not depend on lucide-react-native and the imports were
- *     unused (the glyphs are rendered via Ionicons `sunny-outline` /
- *     `moon`).
- *   • Switched `@expo/vector-icons/Ionicons` →
- *     `@react-native-vector-icons/ionicons` to match the rest of the app
- *     (the project uses the @react-native-vector-icons family everywhere
- *     — see package.json).
- *
- * Visual behavior (unchanged from source):
- *   • isSelected = light (true → light mode, false → dark mode)
- *   • Light mode track = yellow (#eab308), sun glyph in burnt amber
- *   • Dark mode track = navy (#172554), moon glyph in pale blue
- *   • Thumb springs between positions (damping 30 / stiffness 300)
- *
- * Sizes: sm / md / lg.
- */
+
 const SIZE_CONFIG = {
   sm: { width: 48, height: 28, thumbSize: 18, iconSize: 13 },
   md: { width: 56, height: 32, thumbSize: 22, iconSize: 16 },

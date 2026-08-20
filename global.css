@@ -4,52 +4,16 @@
 
 @source "./node_modules/heroui-native/lib";
 
-/**
- * KEYSTONE HRMS — WARM CREAM / ORANGE BRAND THEME
- * ──────────────────────────────────────────────
- * Designer-crafted palette from Design-Showcase.
- * 
- * Brand directive: Warm neutral surfaces with Keystone Orange (#FF5A1F)
- * as the primary accent color. Replaces old green emerald theme.
- * 
- * Palette philosophy:
- *  • Brand accent — warm orange (hue ~35 in oklch), energetic & decisive
- *  • Surface — warm cream neutrals with slight amber undertone (hue 75-80)
- *  • Text — near-black warmth (hue 80) in light, warm white in dark
- *  • Status — success (green) / warning (amber) / danger (red) / info (blue)
- *
- * Token vocabulary matches HeroUI's variables.css so all components render correctly.
- */
-
 @theme {
-  /* ─── Cross-theme primitives (do not change between light & dark) ──────── */
-
-  /* snow — near-white, used as accent-foreground and dark-mode foreground */
   --snow: oklch(98.50% 0.003 80);
-
-  /* eclipse — the "ink" primitive. Source for foreground tokens.
-   * Warm black (hue 80) instead of pure neutral — reads warmer than #000 */
   --eclipse: oklch(10% 0.006 80);
-
-  /* Border widths */
   --border-width: 1px;
   --field-border-width: 0px;
-
-  /* Base radius — drives every rounded-* token via HeroUI's theme.css */
   --radius: 0.625rem;
-  /* Field radius — slightly pill-shaped for inputs/chips */
   --field-radius: calc(var(--radius) * 1.75);
-
-  /* Opacity */
   --opacity-disabled: 0.5;
-
-  /* Active library theme: 'default' | 'glass' */
   --theme: default;
 
-  /* ────────────────────────────────────────────────────────────────────────
-   * Typography — Geist Sans (primary) + Almarai (Arabic-aware fallback)
-   * Loaded in app/_layout.jsx via expo-font
-   * ──────────────────────────────────────────────────────────────────────── */
   --font-normal: 'Geist-Regular';
   --font-medium: 'Geist-Medium';
   --font-semibold: 'Geist-SemiBold';
@@ -60,77 +24,54 @@
 
 @layer theme {
   :root {
-    /* ══════════════════════════════════════════════════════════════════════
-     *  LIGHT MODE — KEYSTONE HRMS DAYTIME
-     *  Warm cream surfaces, Keystone Orange accent pops beautifully.
-     *  All neutrals share hue 75-80 (warm amber undertone) for cohesion.
-     * ══════════════════════════════════════════════════════════════════════ */
     @variant light {
-      /* ─── Base ─────────────────────────────────────────────────────────── */
-      /* Warm Cream — main background. Slightly warm, easy on eyes for long sessions */
-      --background: oklch(95.50% 0.006 78);
-      --foreground: var(--eclipse);              /* warm black text */
+      --background: #F4F2EC;
+      --foreground: var(--eclipse);
 
-      /* ─── Surface (cards, accordions, disclosure groups) ───────────────── */
-      --surface: var(--snow);                     /* off-white cards */
+      --surface: #FFFFFF;
       --surface-foreground: var(--eclipse);
 
-      --surface-secondary: oklch(92.50% 0.007 78);  /* Light Cream - elevated */
+      --surface-secondary: #EBE8E0;
       --surface-secondary-foreground: var(--eclipse);
 
-      --surface-tertiary: oklch(89% 0.009 78);    /* Border Gray - subtle surfaces */
+      --surface-tertiary: #E3E0D7;
       --surface-tertiary-foreground: var(--eclipse);
 
-      /* ─── Overlay (dialogs, popovers, modals, menus) ───────────────────── */
-      --overlay: var(--snow);
+      --overlay: #FFFFFF;
       --overlay-foreground: var(--eclipse);
-      --backdrop: oklch(0% 0 0 / 32%);
+      --backdrop: rgba(14, 15, 12, 0.32);
 
-      /* ─── Muted (inactive icons, placeholder text, dimmed secondary text) */
-      --muted: oklch(54% 0.012 78);               /* Medium Gray bg */
-      --muted-foreground: oklch(54% 0.012 78);    /* Medium Gray text */
+      --muted: #8A8A82;
+      --muted-foreground: #8A8A82;
 
-      /* ─── Default (neutral chips, secondary buttons) ───────────────────── */
-      --default: oklch(92% 0.007 78);             /* Light Cream */
+      --default: #F8F7F4;
       --default-foreground: var(--eclipse);
 
-      /* ─── Accent — KEYSTONE ORANGE BRAND COLOR ───────────────────────────
-       * Hue 35 in oklch is a balanced warm orange — energetic enough for CTAs,
-       * not so neon it strains during long HR sessions.
-       * Foreground is snow-white for AAA contrast on orange fill. */
-      --accent: oklch(63% 0.210 35);
-      --accent-foreground: var(--snow);
+      --accent: #FF5A1F;
+      --accent-foreground: #FFFFFF;
 
-      /* ─── Form Field Defaults ──────────────────────────────────────────── */
-      --field-background: var(--snow);
+      --field-background: #FFFFFF;
       --field-foreground: var(--eclipse);
       --field-placeholder: var(--muted);
       --field-border: transparent;
 
-      /* ─── Status Colors ──────────────────────────────────────────────────
-       * success — green for approvals, positive states
-       * warning — amber for pending, attention needed
-       * danger  — red for errors, destructive actions */
-      --success: oklch(72% 0.170 150);
-      --success-foreground: var(--snow);
+      --success: #22C55E;
+      --success-foreground: #FFFFFF;
 
-      --warning: oklch(79% 0.160 75);
+      --warning: #F59E0B;
       --warning-foreground: var(--eclipse);
 
-      --danger: oklch(64% 0.220 25);
-      --danger-foreground: var(--snow);
+      --danger: #EF4444;
+      --danger-foreground: #FFFFFF;
 
-      /* ─── Component ────────────────────────────────────────────────────── */
-      --segment: var(--snow);
+      --segment: #FFFFFF;
       --segment-foreground: var(--eclipse);
 
-      /* ─── Misc ─────────────────────────────────────────────────────────── */
-      --border: oklch(89% 0.009 78);              /* Border Gray */
-      --separator: oklch(84% 0.008 78);
-      --focus: var(--accent);                     /* Orange focus ring */
-      --link: var(--accent);                      /* Orange links */
+      --border: #E3E0D7;
+      --separator: #F4F2EC;
+      --focus: #FF5A1F;
+      --link: #FF5A1F;
 
-      /* ─── Shadows (warm-toned for consistency) ─────────────────────────── */
       --surface-shadow:
         0 2px 4px 0 rgba(14, 15, 12, 0.04),
         0 1px 2px 0 rgba(14, 15, 12, 0.06),
@@ -145,74 +86,54 @@
         0 0 1px 0 rgba(14, 15, 12, 0.06);
     }
 
-    /* ══════════════════════════════════════════════════════════════════════
-     *  DARK MODE — KEYSTONE HRMS NIGHTTIME
-     *  Deep warm charcoal with amber undertone; bright orange accent glows.
-     *  All neutrals maintain hue 75-80 for brand consistency.
-     * ══════════════════════════════════════════════════════════════════════ */
     @variant dark {
-      /* ─── Base ─────────────────────────────────────────────────────────── */
-      /* Deep warm charcoal — easier on eyes than pure black */
-      --background: oklch(15% 0.008 78);
-      --foreground: var(--snow);                   /* warm white text */
+      --background: #1a1b18;
+      --foreground: #F8F7F4;
 
-      /* ─── Surface ──────────────────────────────────────────────────────── */
-      --surface: oklch(19% 0.010 78);              /* Dark card surface */
-      --surface-foreground: var(--snow);
+      --surface: #242522;
+      --surface-foreground: #F8F7F4;
 
-      --surface-secondary: oklch(23% 0.011 78);   /* Elevated dark surface */
-      --surface-secondary-foreground: var(--snow);
+      --surface-secondary: #2E2F2C;
+      --surface-secondary-foreground: #F8F7F4;
 
-      --surface-tertiary: oklch(28% 0.012 78);    /* Dark borders/dividers */
-      --surface-tertiary-foreground: var(--snow);
+      --surface-tertiary: #383936;
+      --surface-tertiary-foreground: #F8F7F4;
 
-      /* ─── Overlay ─────────────────────────────────────────────────────── */
-      --overlay: oklch(21% 0.011 78);
-      --overlay-foreground: var(--snow);
-      --backdrop: oklch(0% 0 0 / 60%);
+      --overlay: #2A2B28;
+      --overlay-foreground: #F8F7F4;
+      --backdrop: rgba(0, 0, 0, 0.60);
 
-      /* ─── Muted ────────────────────────────────────────────────────────── */
-      --muted: oklch(62% 0.012 78);               /* Light gray muted bg */
-      --muted-foreground: oklch(61% 0.012 78);    /* Light gray text */
+      --muted: #6B6C68;
+      --muted-foreground: #9A9B97;
 
-      /* ─── Default ──────────────────────────────────────────────────────── */
-      --default: oklch(26% 0.010 78);             /* Dark default chip */
-      --default-foreground: var(--snow);
+      --default: #2E2F2C;
+      --default-foreground: #F8F7F4;
 
-      /* ─── Accent — BRIGHTER ORANGE FOR DARK MODE ─────────────────────────
-       * Lightness bumped from 63% → 70% and chroma increased so the brand
-       * reads as the same vibrant orange on dark surfaces.
-       * Foreground is deep charcoal for contrast on bright orange. */
-      --accent: oklch(68% 0.215 35);
-      --accent-foreground: oklch(16% 0.015 35);
+      --accent: #FF6B2F;
+      --accent-foreground: #1a1b18;
 
-      /* ─── Form Field Defaults ──────────────────────────────────────────── */
-      --field-background: oklch(21% 0.010 78);
-      --field-foreground: var(--snow);
+      --field-background: #2A2B28;
+      --field-foreground: #F8F7F4;
       --field-placeholder: var(--muted);
       --field-border: transparent;
 
-      /* ─── Status (brighter on dark backgrounds) ────────────────────────── */
-      --success: oklch(76% 0.180 150);
-      --success-foreground: oklch(16% 0.020 150);
+      --success: #4ADE80;
+      --success-foreground: #1a1b18;
 
-      --warning: oklch(83% 0.165 75);
-      --warning-foreground: oklch(16% 0.018 75);
+      --warning: #FBBF24;
+      --warning-foreground: #1a1b18;
 
-      --danger: oklch(69% 0.225 25);
-      --danger-foreground: var(--snow);
+      --danger: #F87171;
+      --danger-foreground: #FFFFFF;
 
-      /* ─── Component ────────────────────────────────────────────────────── */
-      --segment: oklch(30% 0.010 78);
-      --segment-foreground: var(--snow);
+      --segment: #383936;
+      --segment-foreground: #F8F7F4;
 
-      /* ─── Misc ─────────────────────────────────────────────────────────── */
-      --border: oklch(30% 0.011 78);              /* Dark border */
-      --separator: oklch(40% 0.010 78);
-      --focus: var(--accent);                     /* Bright orange focus */
-      --link: var(--accent);
+      --border: #383936;
+      --separator: #454643;
+      --focus: #FF6B2F;
+      --link: #FF6B2F;
 
-      /* ─── Shadows (dark mode: minimal shadows, subtle inner highlights) ── */
       --surface-shadow: 0 0 0 0 transparent inset;
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.08) inset;
       --field-shadow: 0 0 0 0 transparent inset;
@@ -220,15 +141,7 @@
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- *  HRMS-SPECIFIC TOKEN ALIASES
- *  ─────────────────────────────────────────────────────────────────────────
- *  Convenience aliases used by legacy HRMS blocks (pre-HeroUI migration).
- *  These point at HeroUI's semantic tokens, so any future brand-color change
- *  propagates everywhere automatically.
- * ══════════════════════════════════════════════════════════════════════════ */
 @theme {
-  /* shadcn-style aliases for any 3rd-party component that expects them */
   --color-primary: var(--accent);
   --color-primary-foreground: var(--accent-foreground);
   --color-secondary: var(--default);
@@ -240,25 +153,122 @@
   --color-card-foreground: var(--surface-foreground);
   --color-popover: var(--overlay);
   --color-popover-foreground: var(--overlay-foreground);
-
-  /*
-   * muted-foreground bridge token.
-   * HeroUI's own variables.css only declares `--color-muted: var(--muted)`
-   * — there is NO `--color-muted-foreground`. We declare it here so
-   * className consumers (text-muted-foreground) work correctly.
-   */
   --color-muted-foreground: var(--muted-foreground);
-
-  /* HRMS status semantic tokens */
   --color-status-success: var(--success);
   --color-status-warning: var(--warning);
   --color-status-danger: var(--danger);
-  --color-status-info: oklch(64% 0.190 230);  /* Info Blue */
-
-  /* Chart palette tokens (5-color data viz palette) */
-  --chart-1: var(--accent);                      /* Orange - primary data */
-  --chart-2: oklch(58% 0.185 230);               /* Blue - secondary */
-  --chart-3: oklch(72% 0.170 150);               /* Green - positive */
-  --chart-4: oklch(79% 0.160 75);                /* Yellow - warning */
-  --chart-5: oklch(62% 0.175 290);               /* Purple - special */
+  --color-status-info: #3B82F6;
+  --chart-1: var(--accent);
+  --chart-2: #3B82F6;
+  --chart-3: #22C55E;
+  --chart-4: #F59E0B;
+  --chart-5: #A855F7;
 }
+
+.keystone-gradient {
+  background: linear-gradient(135deg, #FF5A1F 0%, #FF8A5C 100%);
+}
+
+.keystone-gradient-dark {
+  background: linear-gradient(135deg, #0E0F0C 0%, #1a1b18 100%);
+}
+
+.keystone-gradient-ink {
+  background: linear-gradient(135deg, #0E0F0C 0%, #3D3E3A 100%);
+}
+
+.keystone-gradient-success {
+  background: linear-gradient(135deg, #22C55E 0%, #4ADE80 100%);
+}
+
+.text-gradient-orange {
+  background: linear-gradient(135deg, #FF5A1F 0%, #FF8A5C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.keystone-focus:focus {
+  outline: none;
+  border-color: #FF5A1F;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.12);
+}
+
+.keystone-btn-primary {
+  background-color: #0E0F0C;
+  color: #FFFFFF;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(14, 15, 12, 0.2);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.keystone-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(14, 15, 12, 0.3);
+}
+
+.keystone-btn-secondary {
+  background-color: #FFFFFF;
+  color: #0E0F0C;
+  border: 1.5px solid #E3E0D7;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.keystone-btn-secondary:hover {
+  border-color: #0E0F0C;
+  transform: scale(1.02);
+}
+
+.keystone-input {
+  height: 54px;
+  padding: 0 18px;
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  border: 1.5px solid #E3E0D7;
+  transition: all 0.2s ease;
+}
+
+.keystone-input:focus {
+  border: 2px solid #FF5A1F;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.12);
+  outline: none;
+}
+
+.keystone-search {
+  height: 48px;
+  padding: 0 20px;
+  background-color: #EBE8E0;
+  border-radius: 24px;
+}
+
+.keystone-card {
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(14, 15, 12, 0.06);
+}
+
+.keystone-card-dark {
+  background: linear-gradient(135deg, #0E0F0C 0%, #1a1b18 100%);
+  border-radius: 20px;
+  color: #FFFFFF;
+}
+
+.keystone-toggle-active {
+  background-color: #FF5A1F;
+}
+
+.keystone-toggle-inactive {
+  background-color: #E3E0D7;
+}
+
+.status-active { color: #22C55E; }
+.status-on-leave { color: #FF5A1F; }
+.status-inactive { color: #8A8A82; }
+
+.avatar-accent { background-color: #FF5A1F; color: #FFFFFF; }
+.avatar-dark { background-color: #0E0F0C; color: #FFFFFF; }
+.avatar-muted { background-color: #8A8A82; color: #FFFFFF; }
