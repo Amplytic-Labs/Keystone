@@ -5,113 +5,38 @@
 @source "./node_modules/heroui-native/lib";
 
 /**
- * Precision HR — HeroUI Native Theme (GREEN brand)
- * ─────────────────────────────────────────────────────────────────────────
- * Brand directive: Client mandates GREEN as the brand accent across the
- * entire HRMS experience. Action-emerald palette: confident, trustworthy,
- * operationally disciplined.
+ * KEYSTONE HRMS — WARM CREAM / ORANGE BRAND THEME
+ * ──────────────────────────────────────────────
+ * Designer-crafted palette from Design-Showcase.
+ * 
+ * Brand directive: Warm neutral surfaces with Keystone Orange (#FF5A1F)
+ * as the primary accent color. Replaces old green emerald theme.
+ * 
+ * Palette philosophy:
+ *  • Brand accent — warm orange (hue ~35 in oklch), energetic & decisive
+ *  • Surface — warm cream neutrals with slight amber undertone (hue 75-80)
+ *  • Text — near-black warmth (hue 80) in light, warm white in dark
+ *  • Status — success (green) / warning (amber) / danger (red) / info (blue)
  *
- * Palette philosophy
- *  • Brand accent — saturated emerald green (hue ~150 in oklch)
- *  • Surface — cool neutral grays with a faint teal undertone (hue 155)
- *  • Status — success (green family) / warning (amber) / danger (red)
- *
- * Why this structure (and why NOT the previous one)
- * ─────────────────────────────────────────────────────────────────────────
- * HeroUI Native ships its own `theme.css` (in `heroui-native/styles`) which
- * ALREADY declares every `--color-*` token as a function — including all
- * the hover / soft / focus variants — via `color-mix(in oklab, ...)` on top
- * of these SOURCE tokens. We do NOT redeclare `--color-accent-hover` or any
- * other derived token here; doing so would create a parallel resolution
- * path that races HeroUI's own definition on the prototype chain and
- * ultimately causes `TypeError: Cannot convert undefined value to object`
- * when `useThemeColor(['accent-hover'])` is invoked from `<Button>`.
- *
- * All we need to provide is the SOURCE palette: `--accent`, `--accent-
- * foreground`, `--default`, `--default-foreground`, `--field-background`,
- * `--field-foreground`, `--field-placeholder`, `--field-border`, the status
- * colors, the surface containers, the borders, the shadows, and the radius.
- * HeroUI's `theme.css` will derive `--color-accent`, `--color-accent-hover`,
- * `--color-accent-soft`, `--color-accent-soft-hover`, `--color-field-hover`,
- * `--color-field-border-focus`, etc. from these on the fly via `color-mix`.
- *
- * We use `oklch()` for every color (not hex, not hsl) because:
- *   1. `color-mix(in oklab, ...)` requires perceptually-uniform inputs to
- *      produce correct hover shades — oklch is the oklab-native authoring
- *      format and is exactly what HeroUI's own default theme uses.
- *   2. uniwind's runtime polyfill (culori `interpolate`) handles oklch
- *      natively; hex works too but loses chroma precision on mix.
- *
- * Token vocabulary (matches `variables.css` shipped with heroui-native so
- * the entire HeroUI component catalog renders correctly):
- *   --background, --foreground
- *   --surface, --surface-foreground, --surface-secondary(-foreground),
- *   --surface-tertiary(-foreground)
- *   --overlay, --overlay-foreground, --backdrop
- *   --muted, --muted-foreground
- *   --default, --default-foreground
- *   --accent, --accent-foreground
- *   --field-background, --field-foreground, --field-placeholder, --field-border
- *   --success(-foreground), --warning(-foreground), --danger(-foreground)
- *   --segment, --segment-foreground
- *   --border, --separator, --focus, --link
- *   --surface-shadow, --overlay-shadow, --field-shadow
- *   --radius, --field-radius (optional — defaults to calc(var(--radius) * 1.75))
- *   --border-width, --field-border-width (optional — see variables.css)
- *
- * ─────────────────────────────────────────────────────────────────────────
- *  FIX HISTORY (global.css)
- * ─────────────────────────────────────────────────────────────────────────
- *  V1 (rushed): --eclipse inherited HeroUI's default oklch(21.03% 0.0059 285.89)
- *  — a near-BLACK with a PURPLE-blue hue (285) and near-zero chroma (0.0059).
- *  Because --foreground, --surface-foreground, --default-foreground,
- *  --segment-foreground, --field-foreground, --overlay-foreground, and all
- *  three --surface-*-foreground tokens in light mode reference var(--eclipse),
- *  every primary text element in the app resolved to purple-near-black
- *  instead of brand green. This is why calendar in-month dates (which use
- *  text-foreground) appeared "fixed black" while out-of-month dates (which
- *  use text-muted-foreground at hue 155) appeared correctly green-tinted.
- *
- *  V2 (this file): --eclipse redefined to oklch(21% 0.018 155) — same
- *  darkness (21% lightness, preserves AAA contrast on paper-white surfaces)
- *  but green hue 155 (matching the rest of the neutral palette) and chroma
- *  0.018 (enough to be perceptibly green-tinted, not so much that it looks
- *  saturated). One-line change; all 8 downstream foreground tokens update
- *  automatically. No structural changes — token set is identical to HeroUI's
- *  variables.css (verified via diff against heroui-native-ref/src/styles/
- *  variables.css).
- * ─────────────────────────────────────────────────────────────────────────
+ * Token vocabulary matches HeroUI's variables.css so all components render correctly.
  */
 
 @theme {
   /* ─── Cross-theme primitives (do not change between light & dark) ──────── */
 
-  /* snow — near-white, used as accent-foreground (white-on-emerald) and as
-   * the dark-mode foreground. Pure neutral (hue 0) at 99% lightness — the
-   * hue is imperceptible at this lightness, so it reads as plain white. */
-  --snow: oklch(99.11% 0 0);
+  /* snow — near-white, used as accent-foreground and dark-mode foreground */
+  --snow: oklch(98.50% 0.003 80);
 
-  /* eclipse — the "ink" primitive. Source for 8 foreground tokens in light
-   * mode (--foreground, --surface-*-foreground, --overlay-foreground,
-   * --default-foreground, --segment-foreground, --field-foreground).
-   *
-   * MUST be green-tinted to match the brand. Same lightness as HeroUI's
-   * default (21% — very dark, AAA contrast on 97%+ backgrounds) but hue 155
-   * (green, matching --muted / --muted-foreground / --border / --separator)
-   * and chroma 0.018 (perceptibly green when sat next to a pure gray, not
-   * so saturated it competes with --accent).
-   *
-   * DO NOT revert to HeroUI's default oklch(21.03% 0.0059 285.89) — that is
-   * purple-near-black and will make every text-foreground element look
-   * black instead of brand green. See FIX HISTORY above. */
-  --eclipse: oklch(21% 0.018 155);
+  /* eclipse — the "ink" primitive. Source for foreground tokens.
+   * Warm black (hue 80) instead of pure neutral — reads warmer than #000 */
+  --eclipse: oklch(10% 0.006 80);
 
   /* Border widths */
   --border-width: 1px;
   --field-border-width: 0px;
 
   /* Base radius — drives every rounded-* token via HeroUI's theme.css */
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   /* Field radius — slightly pill-shaped for inputs/chips */
   --field-radius: calc(var(--radius) * 1.75);
 
@@ -122,40 +47,38 @@
   --theme: default;
 
   /* ────────────────────────────────────────────────────────────────────────
-   * Typography — Almarai (Arabic-aware Latin/Arabic sans, loaded in
-   * app/_layout.jsx via expo-font). Almarai has 4 weights; we map HeroUI's
-   * 6 font slots onto them. Use 'Almarai-Bold' for semibold AND bold to
-   * avoid falling back to a system font for the semi-bold slot.
+   * Typography — Geist Sans (primary) + Almarai (Arabic-aware fallback)
+   * Loaded in app/_layout.jsx via expo-font
    * ──────────────────────────────────────────────────────────────────────── */
-  --font-normal: 'Almarai-Regular';
-  --font-medium: 'Almarai-Regular';
-  --font-semibold: 'Almarai-Bold';
-  --font-bold: 'Almarai-Bold';
-  --font-extrabold: 'Almarai-ExtraBold';
-  --font-light: 'Almarai-Light';
+  --font-normal: 'Geist-Regular';
+  --font-medium: 'Geist-Medium';
+  --font-semibold: 'Geist-SemiBold';
+  --font-bold: 'Geist-Bold';
+  --font-extrabold: 'Geist-ExtraBold';
+  --font-light: 'Geist-Light';
 }
 
 @layer theme {
   :root {
     /* ══════════════════════════════════════════════════════════════════════
-     *  LIGHT THEME — Precision HR daytime
-     *  Cool paper-white surfaces, emerald accent pops against neutrals.
-     *  All neutrals share hue 155 (faint teal-green undertone) so the
-     *  entire chrome reads as one cohesive green family.
+     *  LIGHT MODE — KEYSTONE HRMS DAYTIME
+     *  Warm cream surfaces, Keystone Orange accent pops beautifully.
+     *  All neutrals share hue 75-80 (warm amber undertone) for cohesion.
      * ══════════════════════════════════════════════════════════════════════ */
     @variant light {
       /* ─── Base ─────────────────────────────────────────────────────────── */
-      --background: oklch(97.50% 0.005 155.00);
-      --foreground: var(--eclipse);              /* green-tinted dark ink */
+      /* Warm Cream — main background. Slightly warm, easy on eyes for long sessions */
+      --background: oklch(95.50% 0.006 78);
+      --foreground: var(--eclipse);              /* warm black text */
 
       /* ─── Surface (cards, accordions, disclosure groups) ───────────────── */
-      --surface: var(--snow);
+      --surface: var(--snow);                     /* off-white cards */
       --surface-foreground: var(--eclipse);
 
-      --surface-secondary: oklch(95.50% 0.006 155.00);
+      --surface-secondary: oklch(92.50% 0.007 78);  /* Light Cream - elevated */
       --surface-secondary-foreground: var(--eclipse);
 
-      --surface-tertiary: oklch(93.50% 0.007 155.00);
+      --surface-tertiary: oklch(89% 0.009 78);    /* Border Gray - subtle surfaces */
       --surface-tertiary-foreground: var(--eclipse);
 
       /* ─── Overlay (dialogs, popovers, modals, menus) ───────────────────── */
@@ -163,59 +86,38 @@
       --overlay-foreground: var(--eclipse);
       --backdrop: oklch(0% 0 0 / 32%);
 
-      /* ─── Muted (inactive icons, placeholder text, dimmed secondary text)
-       *   Lightness ramp (lower = more visible on light bg):
-       *     foreground    21%  — primary text
-       *     muted-fg      42%  — secondary text / out-of-month dates
-       *     muted         55%  — tertiary text (HeroUI's .text--color-muted)
-       *                           AND muted chip backgrounds
-       * ──────────────────────────────────────────────────────────────────── */
-      --muted: oklch(55.17% 0.013 155.00);
-      --muted-foreground: oklch(42.00% 0.012 155.00);
+      /* ─── Muted (inactive icons, placeholder text, dimmed secondary text) */
+      --muted: oklch(54% 0.012 78);               /* Medium Gray bg */
+      --muted-foreground: oklch(54% 0.012 78);    /* Medium Gray text */
 
       /* ─── Default (neutral chips, secondary buttons) ───────────────────── */
-      --default: oklch(94.00% 0.005 155.00);
+      --default: oklch(92% 0.007 78);             /* Light Cream */
       --default-foreground: var(--eclipse);
 
-      /* ─── Accent — PRECISION HR BRAND GREEN (emerald) ────────────────────
-       * Hue 150 in oklch is a balanced emerald — saturated enough to feel
-       * decisive on a paper-white surface, not so neon it strains the eye
-       * during long HR data sessions. Foreground is snow-white for AAA
-       * contrast on the emerald fill.
-       *
-       * Note: accent uses hue 150 while neutrals use hue 155. The 5° shift
-       * is intentional — accent reads as a slightly warmer emerald (more
-       * yellow-green), neutrals read as a slightly cooler teal-green. This
-       * separation keeps the brand color distinct from the chrome. */
-      --accent: oklch(58.00% 0.158 150.00);
+      /* ─── Accent — KEYSTONE ORANGE BRAND COLOR ───────────────────────────
+       * Hue 35 in oklch is a balanced warm orange — energetic enough for CTAs,
+       * not so neon it strains during long HR sessions.
+       * Foreground is snow-white for AAA contrast on orange fill. */
+      --accent: oklch(63% 0.210 35);
       --accent-foreground: var(--snow);
 
-      /* ─── Form Field Defaults ────────────────────────────────────────────
-       * HeroUI's theme.css derives --color-field, --color-field-hover,
-       * --color-field-focus, --color-field-border-hover, --color-field-
-       * border-focus from these four SOURCE tokens. We MUST define them
-       * explicitly — the previous global.css omitted them, which caused
-       * uniwind's `var(--field-background, var(--default))` fallback to
-       * resolve to `undefined` on Android, crashing `<Button>`.
-       * ──────────────────────────────────────────────────────────────────── */
+      /* ─── Form Field Defaults ──────────────────────────────────────────── */
       --field-background: var(--snow);
       --field-foreground: var(--eclipse);
       --field-placeholder: var(--muted);
-      --field-border: transparent;  /* no visible border by default; ring on focus */
+      --field-border: transparent;
 
-      /* ─── Status ─────────────────────────────────────────────────────────
-       * success — slightly brighter + more saturated than accent so status
-       *           badges pop against both neutral surfaces and accent fills.
-       *           Same hue 150 (emerald) — reads as "the brand, but a status".
-       * warning — amber (hue 72). Dark foreground (eclipse) for contrast.
-       * danger  — red (hue 25). White foreground for max contrast on red. */
-      --success: oklch(70.00% 0.165 150.00);
+      /* ─── Status Colors ──────────────────────────────────────────────────
+       * success — green for approvals, positive states
+       * warning — amber for pending, attention needed
+       * danger  — red for errors, destructive actions */
+      --success: oklch(72% 0.170 150);
       --success-foreground: var(--snow);
 
-      --warning: oklch(78.19% 0.1585 72.33);
+      --warning: oklch(79% 0.160 75);
       --warning-foreground: var(--eclipse);
 
-      --danger: oklch(63.50% 0.220 25.00);
+      --danger: oklch(64% 0.220 25);
       --danger-foreground: var(--snow);
 
       /* ─── Component ────────────────────────────────────────────────────── */
@@ -223,110 +125,96 @@
       --segment-foreground: var(--eclipse);
 
       /* ─── Misc ─────────────────────────────────────────────────────────── */
-      --border: oklch(90.00% 0.006 155.00);
-      --separator: oklch(82.00% 0.006 155.00);
-      --focus: var(--accent);
-      --link: var(--accent);
+      --border: oklch(89% 0.009 78);              /* Border Gray */
+      --separator: oklch(84% 0.008 78);
+      --focus: var(--accent);                     /* Orange focus ring */
+      --link: var(--accent);                      /* Orange links */
 
-      /* ─── Shadows ────────────────────────────────────────────────────────
-       * Dark slate-blue shadow (Tailwind gray-900 RGB) at very low opacity.
-       * The hue is imperceptible at 4-6% opacity; using a neutral dark
-       * shadow instead of a green-tinted one keeps shadows feeling natural
-       * (real shadows aren't green). */
+      /* ─── Shadows (warm-toned for consistency) ─────────────────────────── */
       --surface-shadow:
-        0 2px 4px 0 rgba(15, 23, 42, 0.04),
-        0 1px 2px 0 rgba(15, 23, 42, 0.06),
-        0 0 1px 0 rgba(15, 23, 42, 0.06);
+        0 2px 4px 0 rgba(14, 15, 12, 0.04),
+        0 1px 2px 0 rgba(14, 15, 12, 0.06),
+        0 0 1px 0 rgba(14, 15, 12, 0.06);
       --overlay-shadow:
-        0 2px 8px 0 rgba(15, 23, 42, 0.02),
-        0 -6px 12px 0 rgba(15, 23, 42, 0.01),
-        0 14px 28px 0 rgba(15, 23, 42, 0.06);
+        0 2px 8px 0 rgba(14, 15, 12, 0.02),
+        0 -6px 12px 0 rgba(14, 15, 12, 0.01),
+        0 14px 28px 0 rgba(14, 15, 12, 0.06);
       --field-shadow:
-        0 2px 4px 0 rgba(15, 23, 42, 0.04),
-        0 1px 2px 0 rgba(15, 23, 42, 0.06),
-        0 0 1px 0 rgba(15, 23, 42, 0.06);
+        0 2px 4px 0 rgba(14, 15, 12, 0.04),
+        0 1px 2px 0 rgba(14, 15, 12, 0.06),
+        0 0 1px 0 rgba(14, 15, 12, 0.06);
     }
 
     /* ══════════════════════════════════════════════════════════════════════
-     *  DARK THEME — Precision HR nighttime
-     *  Deep cool charcoal with a teal undertone; emerald accent glows
-     *  brighter against the dark surface.
+     *  DARK MODE — KEYSTONE HRMS NIGHTTIME
+     *  Deep warm charcoal with amber undertone; bright orange accent glows.
+     *  All neutrals maintain hue 75-80 for brand consistency.
      * ══════════════════════════════════════════════════════════════════════ */
     @variant dark {
       /* ─── Base ─────────────────────────────────────────────────────────── */
-      --background: oklch(13.00% 0.012 155.00);
-      --foreground: var(--snow);
+      /* Deep warm charcoal — easier on eyes than pure black */
+      --background: oklch(15% 0.008 78);
+      --foreground: var(--snow);                   /* warm white text */
 
       /* ─── Surface ──────────────────────────────────────────────────────── */
-      --surface: oklch(18.00% 0.014 155.00);
+      --surface: oklch(19% 0.010 78);              /* Dark card surface */
       --surface-foreground: var(--snow);
 
-      --surface-secondary: oklch(22.50% 0.016 155.00);
+      --surface-secondary: oklch(23% 0.011 78);   /* Elevated dark surface */
       --surface-secondary-foreground: var(--snow);
 
-      --surface-tertiary: oklch(26.00% 0.018 155.00);
+      --surface-tertiary: oklch(28% 0.012 78);    /* Dark borders/dividers */
       --surface-tertiary-foreground: var(--snow);
 
-      /* ─── Overlay ──────────────────────────────────────────────────────── */
-      --overlay: oklch(20.00% 0.015 155.00);
+      /* ─── Overlay ─────────────────────────────────────────────────────── */
+      --overlay: oklch(21% 0.011 78);
       --overlay-foreground: var(--snow);
       --backdrop: oklch(0% 0 0 / 60%);
 
-      /* ─── Muted ──────────────────────────────────────────────────────────
-       *   Lightness ramp (higher = more visible on dark bg):
-       *     foreground    99%  — primary text (snow)
-       *     muted-fg      80%  — secondary text
-       *     muted         68%  — tertiary text / muted chip bg */
-      --muted: oklch(68.00% 0.014 155.00);
-      --muted-foreground: oklch(80.00% 0.012 155.00);
+      /* ─── Muted ────────────────────────────────────────────────────────── */
+      --muted: oklch(62% 0.012 78);               /* Light gray muted bg */
+      --muted-foreground: oklch(61% 0.012 78);    /* Light gray text */
 
       /* ─── Default ──────────────────────────────────────────────────────── */
-      --default: oklch(26.00% 0.014 155.00);
+      --default: oklch(26% 0.010 78);             /* Dark default chip */
       --default-foreground: var(--snow);
 
-      /* ─── Accent — PRECISION HR BRAND GREEN (brighter emerald for dark) ──
-       * Lightness bumped from 58% → 70% and chroma from 0.158 → 0.170 so
-       * the brand reads as the same green on dark surfaces instead of
-       * appearing muddy against the charcoal background.
-       * Foreground is a very dark green (15% lightness, hue 150) instead
-       * of white — dark text on a bright emerald fill gives better contrast
-       * in dark mode than white-on-emerald (which can glare). */
-      --accent: oklch(70.00% 0.170 150.00);
-      --accent-foreground: oklch(15.00% 0.030 150.00);
+      /* ─── Accent — BRIGHTER ORANGE FOR DARK MODE ─────────────────────────
+       * Lightness bumped from 63% → 70% and chroma increased so the brand
+       * reads as the same vibrant orange on dark surfaces.
+       * Foreground is deep charcoal for contrast on bright orange. */
+      --accent: oklch(68% 0.215 35);
+      --accent-foreground: oklch(16% 0.015 35);
 
       /* ─── Form Field Defaults ──────────────────────────────────────────── */
-      --field-background: oklch(20.00% 0.015 155.00);
+      --field-background: oklch(21% 0.010 78);
       --field-foreground: var(--snow);
       --field-placeholder: var(--muted);
       --field-border: transparent;
 
-      /* ─── Status (brighter on dark) ──────────────────────────────────────
-       * success/warning use dark-tinted foregrounds (15% lightness, matching
-       * hue) so bright status badges have ink-on-glow contrast. danger keeps
-       * white foreground — red has less lightness range than green/amber, so
-       * white-on-red is more legible than dark-red-on-bright-red. */
-      --success: oklch(75.00% 0.180 150.00);
-      --success-foreground: oklch(15.00% 0.030 150.00);
+      /* ─── Status (brighter on dark backgrounds) ────────────────────────── */
+      --success: oklch(76% 0.180 150);
+      --success-foreground: oklch(16% 0.020 150);
 
-      --warning: oklch(82.00% 0.150 75.00);
-      --warning-foreground: oklch(15.00% 0.020 75.00);
+      --warning: oklch(83% 0.165 75);
+      --warning-foreground: oklch(16% 0.018 75);
 
-      --danger: oklch(67.00% 0.210 25.00);
+      --danger: oklch(69% 0.225 25);
       --danger-foreground: var(--snow);
 
       /* ─── Component ────────────────────────────────────────────────────── */
-      --segment: oklch(28.00% 0.014 155.00);
+      --segment: oklch(30% 0.010 78);
       --segment-foreground: var(--snow);
 
       /* ─── Misc ─────────────────────────────────────────────────────────── */
-      --border: oklch(30.00% 0.014 155.00);
-      --separator: oklch(40.00% 0.012 155.00);
-      --focus: var(--accent);
+      --border: oklch(30% 0.011 78);              /* Dark border */
+      --separator: oklch(40% 0.010 78);
+      --focus: var(--accent);                     /* Bright orange focus */
       --link: var(--accent);
 
-      /* ─── Shadows (dark mode: no surface shadow, faint inner highlight) ── */
+      /* ─── Shadows (dark mode: minimal shadows, subtle inner highlights) ── */
       --surface-shadow: 0 0 0 0 transparent inset;
-      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.08) inset;
       --field-shadow: 0 0 0 0 transparent inset;
     }
   }
@@ -335,15 +223,9 @@
 /* ══════════════════════════════════════════════════════════════════════════
  *  HRMS-SPECIFIC TOKEN ALIASES
  *  ─────────────────────────────────────────────────────────────────────────
- *  These are convenience aliases used by legacy HRMS blocks (pre-HeroUI
- *  migration) so the rest of the app keeps working without a sweep. They
- *  point at HeroUI's semantic tokens, so any future brand-color change
- *  here propagates everywhere automatically.
- *
- *  IMPORTANT: These are declared at base level (not inside @variant) because
- *  they reference HeroUI's already-derived `--color-*` tokens, which are
- *  theme-aware functions. Putting them inside @variant would freeze them
- *  to a single theme's resolved value.
+ *  Convenience aliases used by legacy HRMS blocks (pre-HeroUI migration).
+ *  These point at HeroUI's semantic tokens, so any future brand-color change
+ *  propagates everywhere automatically.
  * ══════════════════════════════════════════════════════════════════════════ */
 @theme {
   /* shadcn-style aliases for any 3rd-party component that expects them */
@@ -361,16 +243,9 @@
 
   /*
    * muted-foreground bridge token.
-   *
    * HeroUI's own variables.css only declares `--color-muted: var(--muted)`
-   * — there is NO `--color-muted-foreground`. But our theme defines
-   * `--muted-foreground` in both @variant light and @variant dark blocks
-   * above, and several className consumers (text-muted-foreground) plus
-   * useThemeColor('muted-foreground') callers expect the `--color-*` bridge
-   * to exist. Without this alias, uniwind logs:
-   *   "We couldn't find your variable --color-muted-foreground"
-   * and the token resolves to undefined (invisible placeholder text,
-   * missing label colors, etc.).
+   * — there is NO `--color-muted-foreground`. We declare it here so
+   * className consumers (text-muted-foreground) work correctly.
    */
   --color-muted-foreground: var(--muted-foreground);
 
@@ -378,5 +253,12 @@
   --color-status-success: var(--success);
   --color-status-warning: var(--warning);
   --color-status-danger: var(--danger);
-  --color-status-info: var(--accent);
+  --color-status-info: oklch(64% 0.190 230);  /* Info Blue */
+
+  /* Chart palette tokens (5-color data viz palette) */
+  --chart-1: var(--accent);                      /* Orange - primary data */
+  --chart-2: oklch(58% 0.185 230);               /* Blue - secondary */
+  --chart-3: oklch(72% 0.170 150);               /* Green - positive */
+  --chart-4: oklch(79% 0.160 75);                /* Yellow - warning */
+  --chart-5: oklch(62% 0.175 290);               /* Purple - special */
 }
