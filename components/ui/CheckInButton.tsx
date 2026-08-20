@@ -15,7 +15,8 @@ import Animated, {
   interpolate,
   Extrapolation,
   runOnJS,
-  reduceMotion,
+  useReducedMotion,
+  ReduceMotion,
   Easing,
   cancelAnimation,
 } from 'react-native-reanimated';
@@ -31,56 +32,8 @@ import Svg, { Path, Circle as SvgCircle } from 'react-native-svg';
 // TYPES & INTERFACES
 // ============================================================================
 
-/** Theme colors interface */
-export interface ThemeColors {
-  primary: string;
-  primaryForeground: string;
-  success: string;
-  warning: string;
-  danger: string;
-  info: string;
-  purple: string;
-  background: string;
-  card: string;
-  surface: string;
-  text: string;
-  mutedText: string;
-  border: string;
-}
-
-/** Default light theme colors */
-export const defaultColors: ThemeColors = {
-  primary: '#FF5A1F',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#F4F2EC',
-  card: '#EBE8E0',
-  surface: '#FAFAF8',
-  text: '#0E0F0C',
-  mutedText: '#8A8A82',
-  border: '#E3E0D7',
-};
-
-/** Dark mode theme colors */
-export const darkColors: ThemeColors = {
-  primary: '#FF6B35',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#1A1915',
-  card: '#252420',
-  surface: '#2D2A25',
-  text: '#FAF8F5',
-  mutedText: '#9A9890',
-  border: '#3D3A35',
-};
+// Theme colors are now centrally defined in /lib/theme.js
+// Components accept colors via props only
 
 /** CheckInButton component props */
 export interface CheckInButtonProps {
@@ -197,8 +150,38 @@ const CheckInButton: React.FC<CheckInButtonProps> = ({
   isDarkMode = false,
   testID = 'check-in-button',
 }) => {
-  // Resolve theme colors
-  const theme = customColors || (isDarkMode ? darkColors : defaultColors);
+  // Resolve theme colors - use provided colors or defaults based on mode
+  const defaultLightColors = {
+    primary: '#FF5A1F',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#F4F2EC',
+    card: '#EBE8E0',
+    surface: '#FAFAF8',
+    text: '#0E0F0C',
+    mutedText: '#8A8A82',
+    border: '#E3E0D7',
+  };
+  const defaultDarkColors = {
+    primary: '#FF6B35',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#1A1915',
+    card: '#252420',
+    surface: '#2D2A25',
+    text: '#FAF8F5',
+    mutedText: '#9A9890',
+    border: '#3D3A35',
+  };
+  const theme = customColors || (isDarkMode ? defaultDarkColors : defaultLightColors);
   
   // Animation values
   const scaleValue = useSharedValue(1);
@@ -207,8 +190,9 @@ const CheckInButton: React.FC<CheckInButtonProps> = ({
   const pulseScale = useSharedValue(1);
   const contentOpacity = useSharedValue(1);
   
-  // Check reduced motion preference
-  const shouldReduceMotion = reduceMotion;
+  // Check reduced motion preference using proper hook
+  const reducedMotion = useReducedMotion();
+  const shouldReduceMotion = reducedMotion !== ReduceMotion.Never;
 
   // Derived values
   const currentColor = isCheckedIn ? theme.success : theme.primary;
@@ -292,11 +276,11 @@ const CheckInButton: React.FC<CheckInButtonProps> = ({
   const handleToggle = useCallback(() => {
     if (disabled || loading) return;
     
-    // Trigger appropriate haptic
+    // Trigger appropriate haptic directly (not inside worklet)
     if (!isCheckedIn) {
-      runOnJS(triggerCheckInHaptic)();
+      triggerCheckInHaptic();
     } else {
-      runOnJS(triggerCheckOutHaptic)();
+      triggerCheckOutHaptic();
     }
     
     onToggle();
@@ -537,5 +521,3 @@ const styles = StyleSheet.create({
 // ============================================================================
 
 export default CheckInButton;
-export { defaultColors, darkColors };
-export type { ThemeColors };

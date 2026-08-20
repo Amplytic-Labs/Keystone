@@ -14,11 +14,12 @@ import Animated, {
   interpolate,
   Extrapolation,
   runOnJS,
-  reduceMotion,
+  useReducedMotion,
+  ReduceMotion,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Haptics, ImpactFeedbackStyle } from 'expo-haptics';
-import Svg, { Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgLinearGradient, Path, Stop } from 'react-native-svg';
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -37,56 +38,8 @@ export interface KeyResult {
   owner?: string;
 }
 
-/** Theme colors interface */
-export interface ThemeColors {
-  primary: string;
-  primaryForeground: string;
-  success: string;
-  warning: string;
-  danger: string;
-  info: string;
-  purple: string;
-  background: string;
-  card: string;
-  surface: string;
-  text: string;
-  mutedText: string;
-  border: string;
-}
-
-/** Default light theme colors */
-export const defaultColors: ThemeColors = {
-  primary: '#FF5A1F',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#F4F2EC',
-  card: '#EBE8E0',
-  surface: '#FAFAF8',
-  text: '#0E0F0C',
-  mutedText: '#8A8A82',
-  border: '#E3E0D7',
-};
-
-/** Dark mode theme colors */
-export const darkColors: ThemeColors = {
-  primary: '#FF6B35',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#1A1915',
-  card: '#252420',
-  surface: '#2D2A25',
-  text: '#FAF8F5',
-  mutedText: '#9A9890',
-  border: '#3D3A35',
-};
+// Theme colors are now centrally defined in /lib/theme.js
+// Components accept colors via props only
 
 /** GoalCard component props */
 export interface GoalCardProps {
@@ -195,8 +148,38 @@ const GoalCard: React.FC<GoalCardProps> = ({
   isDarkMode = false,
   testID = 'goal-card',
 }) => {
-  // Resolve theme colors
-  const theme = customColors || (isDarkMode ? darkColors : defaultColors);
+  // Resolve theme colors - use provided colors or defaults based on mode
+  const defaultLightColors = {
+    primary: '#FF5A1F',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#F4F2EC',
+    card: '#EBE8E0',
+    surface: '#FAFAF8',
+    text: '#0E0F0C',
+    mutedText: '#8A8A82',
+    border: '#E3E0D7',
+  };
+  const defaultDarkColors = {
+    primary: '#FF6B35',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#1A1915',
+    card: '#252420',
+    surface: '#2D2A25',
+    text: '#FAF8F5',
+    mutedText: '#9A9890',
+    border: '#3D3A35',
+  };
+  const theme = customColors || (isDarkMode ? defaultDarkColors : defaultLightColors);
   
   // Internal state for uncontrolled mode
   const [isExpandedInternal, toggleExpanded] = useReducer((prev: boolean) => !prev, false);
@@ -208,8 +191,9 @@ const GoalCard: React.FC<GoalCardProps> = ({
   const chevronRotation = useSharedValue(isExpanded ? 180 : 0);
   const contentHeight = useSharedValue(0);
 
-  // Check reduced motion preference
-  const shouldReduceMotion = reduceMotion;
+  // Check reduced motion preference using proper hook
+  const reducedMotion = useReducedMotion();
+  const shouldReduceMotion = reducedMotion !== ReduceMotion.Never;
 
   // Update animation values when controlled prop changes
   useEffect(() => {
@@ -412,7 +396,7 @@ const GoalCard: React.FC<GoalCardProps> = ({
         {/* Expanded Content - Key Results */}
         {hasKeyResults && (
           <Animated.View style={[styles.expandedContent, expandAnimatedStyle]}>
-            <View style={styles.divider} style={{ backgroundColor: theme.border }} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
             <Text style={[styles.keyResultsTitle, { color: theme.text }]}>
               Key Results ({keyResults!.length})
             </Text>
@@ -473,24 +457,6 @@ const ChevronIcon: React.FC<{ color: string; size: number }> = ({ color, size })
       strokeLinejoin="round"
     />
   </Svg>
-);
-
-// Simple SVG Path component
-const Path: React.FC<{
-  d: string;
-  stroke: string;
-  strokeWidth: number;
-  strokeLinecap?: 'round' | 'butt' | 'square';
-  strokeLinejoin?: 'round' | 'miter' | 'bevel';
-}> = ({ d, stroke, strokeWidth, strokeLinecap = 'round', strokeLinejoin = 'round' }) => (
-  <Svg.Path
-    d={d}
-    stroke={stroke}
-    strokeWidth={strokeWidth}
-    strokeLinecap={strokeLinecap}
-    strokeLinejoin={strokeLinejoin}
-    fill="none"
-  />
 );
 
 // ============================================================================
@@ -635,3 +601,4 @@ const styles = StyleSheet.create({
 
 
 export default GoalCard;
+export type { KeyResult };

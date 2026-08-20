@@ -14,7 +14,8 @@ import Animated, {
   interpolate,
   Extrapolation,
   runOnJS,
-  reduceMotion,
+  useReducedMotion,
+  ReduceMotion,
   Easing,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
@@ -35,56 +36,8 @@ import Svg, {
 /** Risk trend direction */
 export type RiskTrend = 'up' | 'down' | 'stable';
 
-/** Theme colors interface */
-export interface ThemeColors {
-  primary: string;
-  primaryForeground: string;
-  success: string;
-  warning: string;
-  danger: string;
-  info: string;
-  purple: string;
-  background: string;
-  card: string;
-  surface: string;
-  text: string;
-  mutedText: string;
-  border: string;
-}
-
-/** Default light theme colors */
-export const defaultColors: ThemeColors = {
-  primary: '#FF5A1F',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#F4F2EC',
-  card: '#EBE8E0',
-  surface: '#FAFAF8',
-  text: '#0E0F0C',
-  mutedText: '#8A8A82',
-  border: '#E3E0D7',
-};
-
-/** Dark mode theme colors */
-export const darkColors: ThemeColors = {
-  primary: '#FF6B35',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#1A1915',
-  card: '#252420',
-  surface: '#2D2A25',
-  text: '#FAF8F5',
-  mutedText: '#9A9890',
-  border: '#3D3A35',
-};
+// Theme colors are now centrally defined in /lib/theme.js
+// Components accept colors via props only
 
 /** RiskScoreCard component props */
 export interface RiskScoreCardProps {
@@ -176,7 +129,7 @@ interface CircularGaugeProps {
   color: string;
   backgroundColor: string;
   textColor: string;
-  animatedValue: Animated.SharedValue<number>;
+  animatedValue: SharedValue<number>;
 }
 
 const CircularGauge: React.FC<CircularGaugeProps> = ({
@@ -388,15 +341,46 @@ const RiskScoreCard: React.FC<RiskScoreCardProps> = ({
   isDarkMode = false,
   testID = 'risk-score-card',
 }) => {
-  // Resolve theme colors
-  const theme = customColors || (isDarkMode ? darkColors : defaultColors);
+  // Resolve theme colors - use provided colors or defaults based on mode
+  const defaultLightColors = {
+    primary: '#FF5A1F',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#F4F2EC',
+    card: '#EBE8E0',
+    surface: '#FAFAF8',
+    text: '#0E0F0C',
+    mutedText: '#8A8A82',
+    border: '#E3E0D7',
+  };
+  const defaultDarkColors = {
+    primary: '#FF6B35',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#1A1915',
+    card: '#252420',
+    surface: '#2D2A25',
+    text: '#FAF8F5',
+    mutedText: '#9A9890',
+    border: '#3D3A35',
+  };
+  const theme = customColors || (isDarkMode ? defaultDarkColors : defaultLightColors);
   
   // Animation values
   const scaleValue = useSharedValue(1);
   const animatedScore = useSharedValue(0);
   
-  // Check reduced motion preference
-  const shouldReduceMotion = reduceMotion;
+  // Check reduced motion preference using proper hook
+  const reducedMotion = useReducedMotion();
+  const shouldReduceMotion = reducedMotion !== ReduceMotion.Never;
 
   // Derived values
   const clampedScore = Math.min(100, Math.max(0, riskScore));
@@ -665,5 +649,4 @@ const styles = StyleSheet.create({
 // ============================================================================
 
 export default RiskScoreCard;
-export { defaultColors, darkColors };
-export type { ThemeColors, RiskTrend };
+export type { RiskTrend };

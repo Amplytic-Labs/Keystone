@@ -46,6 +46,7 @@ import Animated, {
   runOnJS,
   interpolate,
   Extrapolation,
+  SharedValue,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
@@ -138,8 +139,8 @@ const triggerHaptic = () => {
 /** Handle/Thumb component */
 interface SliderHandleProps {
   type: 'low' | 'high';
-  positionX: Animated.SharedValue<number>;
-  isActive: Animated.SharedValue<boolean>;
+  positionX: SharedValue<number>;
+  isActive: SharedValue<boolean>;
   trackHeight: number;
   label: string;
   showLabel: boolean;

@@ -38,6 +38,7 @@ import Svg, {
   Rect,
   Defs,
   LinearGradient,
+  Path,
 } from 'react-native-svg';
 import Animated, {
   useSharedValue,
@@ -165,17 +166,6 @@ const StatusIcon: React.FC<StatusIconProps> = ({ status, size }) => {
     default:
       return null;
   }
-};
-
-/** Simple SVG Path component */
-const Path = (props: any) => {
-  const { d, fill, stroke, strokeWidth } = props;
-  return (
-    <Svg {...props}>
-      {/* eslint-disable-next-line react/no-unknown-property */}
-      <path d={d} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
-    </Svg>
-  );
 };
 
 /** Individual career node */

@@ -22,6 +22,7 @@ import Animated, {
   interpolate,
   useReducedMotion,
   ReduceMotion,
+  SharedValue,
 } from 'react-native-reanimated';
 
 // Theme colors
@@ -330,7 +331,7 @@ interface DonutSegmentPathProps {
   d: string;
   fill: string;
   index: number;
-  animatedProgress: Animated.SharedValue<number[]>;
+  animatedProgress: SharedValue<number[]>;
   reducedMotion: ReduceMotion;
 }
 

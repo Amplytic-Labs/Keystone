@@ -25,6 +25,7 @@ import Animated, {
   interpolate,
   useReducedMotion,
   ReduceMotion,
+  SharedValue,
 } from 'react-native-reanimated';
 
 // Theme colors
@@ -353,7 +354,7 @@ interface AnimatedPathProps {
   strokeWidth?: number;
   strokeLinecap?: 'round' | 'butt' | 'square';
   strokeLinejoin?: 'round' | 'miter' | 'bevel';
-  progress: Animated.SharedValue<number>;
+  progress: SharedValue<number>;
 }
 
 const AnimatedPath: React.FC<AnimatedPathProps> = ({
@@ -394,7 +395,7 @@ interface AnimatedDotProps {
   cy: number;
   r: number;
   fill: string;
-  progress: Animated.SharedValue<number>;
+  progress: SharedValue<number>;
   delay?: number;
 }
 

@@ -25,6 +25,7 @@ import Animated, {
   interpolate,
   useReducedMotion,
   ReduceMotion,
+  SharedValue,
 } from 'react-native-reanimated';
 
 // Theme colors
@@ -299,7 +300,7 @@ interface AnimatedBarProps {
   fill: string;
   borderRadius: number;
   baselineY: number;
-  animatedHeight: Animated.SharedValue<number[]>;
+  animatedHeight: SharedValue<number[]>;
   index: number;
   reducedMotion: ReduceMotion;
 }
@@ -364,7 +365,7 @@ interface AnimatedValueLabelProps {
   x: number;
   y: number;
   value: number;
-  animatedHeight: Animated.SharedValue<number[]>;
+  animatedHeight: SharedValue<number[]>;
   index: number;
   baselineY: number;
 }

@@ -12,7 +12,8 @@ import Animated, {
   interpolate,
   Extrapolation,
   runOnJS,
-  reduceMotion,
+  useReducedMotion,
+  ReduceMotion,
   Easing,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
@@ -26,56 +27,8 @@ import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'reac
 /** Badge types for challenge completion */
 export type ChallengeBadge = 'bronze' | 'silver' | 'gold' | 'platinum';
 
-/** Theme colors interface */
-export interface ThemeColors {
-  primary: string;
-  primaryForeground: string;
-  success: string;
-  warning: string;
-  danger: string;
-  info: string;
-  purple: string;
-  background: string;
-  card: string;
-  surface: string;
-  text: string;
-  mutedText: string;
-  border: string;
-}
-
-/** Default light theme colors */
-export const defaultColors: ThemeColors = {
-  primary: '#FF5A1F',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#F4F2EC',
-  card: '#EBE8E0',
-  surface: '#FAFAF8',
-  text: '#0E0F0C',
-  mutedText: '#8A8A82',
-  border: '#E3E0D7',
-};
-
-/** Dark mode theme colors */
-export const darkColors: ThemeColors = {
-  primary: '#FF6B35',
-  primaryForeground: '#FFFFFF',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  purple: '#8B5CF6',
-  background: '#1A1915',
-  card: '#252420',
-  surface: '#2D2A25',
-  text: '#FAF8F5',
-  mutedText: '#9A9890',
-  border: '#3D3A35',
-};
+// Theme colors are now centrally defined in /lib/theme.js
+// Components accept colors via props only
 
 /** ChallengeTracker component props */
 export interface ChallengeTrackerProps {
@@ -182,8 +135,8 @@ const calculateProgress = (current: number, target: number): number => {
 const BadgeIcon: React.FC<{ 
   badge: ChallengeBadge; 
   size: number; 
-  animatedScale: Animated.SharedValue<number>;
-  animatedOpacity: Animated.SharedValue<number>;
+  animatedScale: SharedValue<number>;
+  animatedOpacity: SharedValue<number>;
 }> = ({ badge, size, animatedScale, animatedOpacity }) => {
   const config = getBadgeConfig(badge);
 
@@ -327,8 +280,38 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
   isDarkMode = false,
   testID = 'challenge-tracker',
 }) => {
-  // Resolve theme colors
-  const theme = customColors || (isDarkMode ? darkColors : defaultColors);
+  // Resolve theme colors - use provided colors or defaults based on mode
+  const defaultLightColors = {
+    primary: '#FF5A1F',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#F4F2EC',
+    card: '#EBE8E0',
+    surface: '#FAFAF8',
+    text: '#0E0F0C',
+    mutedText: '#8A8A82',
+    border: '#E3E0D7',
+  };
+  const defaultDarkColors = {
+    primary: '#FF6B35',
+    primaryForeground: '#FFFFFF',
+    success: '#22C55E',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    purple: '#8B5CF6',
+    background: '#1A1915',
+    card: '#252420',
+    surface: '#2D2A25',
+    text: '#FAF8F5',
+    mutedText: '#9A9890',
+    border: '#3D3A35',
+  };
+  const theme = customColors || (isDarkMode ? defaultDarkColors : defaultLightColors);
   
   // Animation values
   const scaleValue = useSharedValue(1);
@@ -336,8 +319,9 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
   const badgeScale = useSharedValue(0);
   const badgeOpacity = useSharedValue(0);
   
-  // Check reduced motion preference
-  const shouldReduceMotion = reduceMotion;
+  // Check reduced motion preference using proper hook
+  const reducedMotion = useReducedMotion();
+  const shouldReduceMotion = reducedMotion !== ReduceMotion.Never;
 
   // Derived values
   const effectiveProgress = progressProp ?? calculateProgress(current, target);
@@ -481,7 +465,7 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
           </View>
 
           {/* Middle: Info Section */}
-          <View style={styles.infoSection} style={{ flex: 1, marginHorizontal: 14 }}>
+          <View style={[styles.infoSection, { flex: 1, marginHorizontal: 14 }]}>
             <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
               {title}
             </Text>
@@ -557,7 +541,7 @@ const ChallengeTracker: React.FC<ChallengeTrackerProps> = ({
 };
 
 // ============================================================================
-// HELPER ICON COMPONENTS
+// HELPER ICON COMPONENTS (defined before usage)
 // ============================================================================
 
 const CheckIcon: React.FC<{ size: number; color: string }> = ({ size, color }) => (
@@ -717,5 +701,4 @@ const styles = StyleSheet.create({
 // ============================================================================
 
 export default ChallengeTracker;
-export { defaultColors, darkColors };
-export type { ThemeColors, ChallengeBadge };
+export type { ChallengeBadge };

@@ -1,11 +1,12 @@
 // UI Components Barrel Export
 export { default as GoalCard } from './GoalCard';
-export { default as RiskScoreCard } from './RiskScoreCard';
-export { default as CheckInButton } from './CheckInButton';
-export { default as ChallengeTracker } from './ChallengeTracker';
+export type { GoalCardProps, GoalStatus, KeyResult } from './GoalCard';
 
-// Re-export types if available
-export type { GoalCardProps } from './GoalCard';
-export type { RiskScoreCardProps } from './RiskScoreCard';
+export { default as RiskScoreCard } from './RiskScoreCard';
+export type { RiskScoreCardProps, RiskTrend } from './RiskScoreCard';
+
+export { default as CheckInButton } from './CheckInButton';
 export type { CheckInButtonProps } from './CheckInButton';
-export type { ChallengeTrackerProps } from './ChallengeTracker';
+
+export { default as ChallengeTracker } from './ChallengeTracker';
+export type { ChallengeTrackerProps, ChallengeBadge } from './ChallengeTracker';
