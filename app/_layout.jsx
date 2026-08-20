@@ -32,19 +32,6 @@ function RootStack() {
     >
       {/* Auth flow — login & register (no tab bar, dark premium theme) */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-
-      {/* Tab navigator — shows floating tab bar */}
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-
-      {/* Standalone Stack screens (moved from (tabs)/ subdirectories) — NO tab bar */}
-      <Stack.Screen name="appraisal" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="appraisal-history" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="assets" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="payroll" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="employee-profile" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="leave-apply" options={{ headerShown: false, animation: 'slide_from_right' }} />
-      <Stack.Screen name="leave-submitted" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>
   );
 }
