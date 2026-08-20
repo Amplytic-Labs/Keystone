@@ -633,6 +633,5 @@ const styles = StyleSheet.create({
 // EXPORTS
 // ============================================================================
 
+
 export default GoalCard;
-export { defaultColors, darkColors };
-export type { ThemeColors, KeyResult };
