@@ -122,11 +122,11 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
     let dayCounter = 1;
 
     for (let i = 0; i < totalCells; i++) {
-      if (i < offsetDays) { cells(<View key={`empty-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />)); }
+      if (i < offsetDays) { cells.push(<View key={`empty-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />); }
       else if (dayCounter <= daysInMonth) {
         const dayNum = dayCounter++;
-        cells(<DayCell key={`day-${dayNum}`} day={dayNum} dayData={getDayData(dayNum)} isCurrentMonth onSelect={() => handleDateSelect(dayNum)} colors={theme} />);
-      } else { cells(<View key={`empty-end-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />)); }
+        cells.push(<DayCell key={`day-${dayNum}`} day={dayNum} dayData={getDayData(dayNum)} isCurrentMonth onSelect={() => handleDateSelect(dayNum)} colors={theme} />);
+      } else { cells.push(<View key={`empty-end-${i}`} style={[styles.dayCell, styles.dayCellDisabled]} />); }
     }
     return cells;
   };
