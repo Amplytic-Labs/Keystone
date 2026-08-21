@@ -12,7 +12,7 @@ const EmployeeHeader = ({ searchQuery, onSearchChange }: EmployeeHeaderProps) =>
     <View className="pt-3 pb-4 px-6 gap-5">
       <Text
         className="text-[30px] font-bold text-foreground"
-        style={{ lineHeight: 36, letterSpacing: -0.75 }}
+        style={{fontFamily: "SpaceGrotesk-Bold", lineHeight: 36, letterSpacing: -0.75 }}
       >
         Employees
       </Text>

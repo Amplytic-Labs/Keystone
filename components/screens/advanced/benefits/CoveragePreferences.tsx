@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Switch, Select } from "heroui-native";
+import { Switch, ControlField, Label, Description, Select } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -38,7 +38,10 @@ const CoveragePreferences = () => {
           </Text>
         </View>
 
-        <View
+        <ControlField
+          isSelected={autoRenew}
+          onSelectedChange={setAutoRenew}
+          animation="disable-all"
           style={{
             flexDirection: "row",
             alignItems: "center",
@@ -46,28 +49,27 @@ const CoveragePreferences = () => {
           }}
         >
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text
-              className="text-[13px] font-medium text-foreground"
-              style={{ fontFamily: "Inter-Medium" }}
-            >
-              Auto-renew coverage
-            </Text>
-            <Text
+            <Label>
+              <Label.Text
+                className="text-[13px] font-medium text-foreground"
+                style={{ fontFamily: "Inter-Medium" }}
+              >
+                Auto-renew coverage
+              </Label.Text>
+            </Label>
+            <Description
               className="text-[11px] text-muted-foreground"
               style={{ marginTop: 2 }}
             >
               Continue benefits into next year
-            </Text>
+            </Description>
           </View>
-          <Switch
-            isSelected={autoRenew}
-            onSelectedChange={setAutoRenew}
-            animation="disable-all"
-            className="w-[44px] h-[26px]"
-          >
-            <Switch.Thumb className="size-[18px]" />
-          </Switch>
-        </View>
+          <ControlField.Indicator>
+            <Switch animation="disable-all" className="w-[44px] h-[26px]">
+              <Switch.Thumb className="size-[18px]" animation={false} />
+            </Switch>
+          </ControlField.Indicator>
+        </ControlField>
 
         <View
           style={{

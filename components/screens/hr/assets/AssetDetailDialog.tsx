@@ -371,7 +371,7 @@ const AssetDetailDialog = ({
                       {asset.assignee.department}
                       {!asset.assignee.active && (
                         <Text
-                          style={{ color: "#EF4444", marginLeft: 8, fontWeight: "600" }}
+                          style={{ color: "#EF4444", marginLeft: 8, fontFamily: "Inter-SemiBold", fontWeight: "600" }}
                         >
                           {" • Inactive"}
                         </Text>

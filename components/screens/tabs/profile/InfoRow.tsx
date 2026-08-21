@@ -24,6 +24,7 @@ export function InfoRow({
   isLast = false,
   onCopy,
 }: InfoRowProps) {
+  const valueFontFamily = showCopy ? "Inter-SemiBold" : "Inter-Medium";
   return (
     <View
       className="flex-row items-center px-4 py-4 gap-3"
@@ -36,8 +37,11 @@ export function InfoRow({
       <StyledFeather name={iconName} size={20} className="text-muted-foreground" />
       <Text className="flex-1 text-sm text-muted-foreground">{label}</Text>
       <Text
-        className="text-sm font-medium text-foreground"
-        style={showCopy ? { marginRight: 8, fontFamily: "Geist-SemiBold" } : undefined}
+        className="text-sm text-foreground"
+        style={{
+          fontFamily: valueFontFamily,
+          ...(showCopy ? { marginRight: 8 } : {}),
+        }}
       >
         {value}
       </Text>

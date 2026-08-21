@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, useWindowDimensions } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar } from "@/components/common/charts";
 import type { Challenge } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -17,6 +18,8 @@ const ChallengeCard = ({
   isActive,
   onToggle,
 }: ChallengeCardProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 128, 100);
   const remaining =
     challenge.target -
     (typeof challenge.current === "number"
@@ -77,22 +80,14 @@ const ChallengeCard = ({
               {Math.round(challenge.progress)}%
             </Text>
           </View>
-          <View
-            style={{
-              height: 8,
-              backgroundColor: "#F3F4F6",
-              borderRadius: 4,
-              overflow: "hidden",
-              marginBottom: 6,
-            }}
-          >
-            <View
-              style={{
-                width: `${challenge.progress}%`,
-                height: "100%",
-                backgroundColor: challenge.color,
-                borderRadius: 4,
-              }}
+          <View style={{ marginBottom: 6 }}>
+            <ProgressBar
+              progress={challenge.progress}
+              width={barWidth}
+              height={8}
+              color={challenge.color}
+              trackColor="#F3F4F6"
+              radius={4}
             />
           </View>
           <Text

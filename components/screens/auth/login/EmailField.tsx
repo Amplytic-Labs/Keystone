@@ -24,7 +24,7 @@ const EmailField = ({
 }: EmailFieldProps) => {
   return (
     <View className="flex-col gap-2">
-      <Text className="text-[13px] font-semibold text-foreground tracking-[0.3px] pl-1">
+      <Text className="text-[13px] font-semibold text-foreground tracking-[0.3px] pl-1" style={{fontFamily: "Inter-SemiBold"}}>
         Email Address
       </Text>
       <View

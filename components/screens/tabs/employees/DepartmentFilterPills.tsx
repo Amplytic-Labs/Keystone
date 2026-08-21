@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text } from "react-native";
+import { Tabs } from "heroui-native";
 
 type DepartmentFilterPillsProps = {
   departments: string[];
@@ -14,34 +15,44 @@ const DepartmentFilterPills = ({
 }: DepartmentFilterPillsProps) => {
   return (
     <View className="pt-2 pb-5 px-6">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <Tabs
+        animation="disable-all"
+        variant="secondary"
+        value={active}
+        onValueChange={(value) => onSelect(value as string)}
       >
-        <View className="flex-row items-center gap-2.5">
-          {departments.map((dept) => {
-            const isActive = dept === active;
-            return (
-              <Pressable
+        <Tabs.List className="border-b-0">
+          <Tabs.ScrollView
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2.5 py-1"
+          >
+            <Tabs.Indicator />
+            {departments.map((dept) => (
+              <Tabs.Trigger
                 key={dept}
-                onPress={() => onSelect(dept)}
-                className={`h-8 rounded-2xl items-center justify-center ${
-                  isActive ? "px-5 bg-foreground" : "px-4 bg-surface"
-                }`}
-                style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
+                value={dept}
+                className="rounded-2xl"
               >
-                <Text
-                  className={`text-[12px] font-semibold ${
-                    isActive ? "text-background" : "text-foreground"
-                  }`}
-                >
-                  {dept}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </ScrollView>
+                {({ isSelected }) => (
+                  <View
+                    className={`h-8 px-5 rounded-2xl items-center justify-center ${
+                      isSelected ? "bg-foreground" : "bg-surface"
+                    }`}
+                  >
+                    <Text
+                      className={`text-[12px] font-semibold ${
+                        isSelected ? "text-background" : "text-foreground"
+                      }`}
+                    >
+                      {dept}
+                    </Text>
+                  </View>
+                )}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.ScrollView>
+        </Tabs.List>
+      </Tabs>
     </View>
   );
 };

@@ -16,7 +16,7 @@ const GetStartedButton = ({ onPress }: GetStartedButtonProps) => {
       className="w-full h-[54px] rounded-2xl bg-foreground flex-row items-center justify-center gap-2.5"
       style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
     >
-      <Text className="text-[15px] font-semibold text-background tracking-[0.3px]">
+      <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
         Get Started Free
       </Text>
       <StyledFeather

@@ -71,7 +71,7 @@ export default function LoginScreen() {
 
             <Text
               className="text-[34px] font-bold text-foreground mt-3 mb-2.5"
-              style={{ letterSpacing: -1, lineHeight: 40 }}
+              style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -1, lineHeight: 40 }}
             >
               Welcome <Text className="text-accent">back</Text>
             </Text>
@@ -114,7 +114,7 @@ export default function LoginScreen() {
               className="w-full h-14 rounded-[18px] bg-foreground flex-row items-center justify-center gap-2.5 mt-1.5"
               style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
             >
-              <Text className="text-[15px] font-semibold text-background tracking-[0.3px]">
+              <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
                 Sign In
               </Text>
               <StyledFeather name="arrow-right" size={18} className="text-background" />
@@ -142,7 +142,7 @@ export default function LoginScreen() {
             >
               <Text className="text-sm text-muted-foreground text-center" style={{ lineHeight: 20 }}>
                 Are you an employee?{" "}
-                <Text className="font-semibold text-accent">Join your team</Text>
+                <Text className="font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Join your team</Text>
               </Text>
             </Pressable>
           </View>

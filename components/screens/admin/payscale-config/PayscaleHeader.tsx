@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { Popover } from "heroui-native";
 import { BackButton } from "@/components/common/BackButton";
 
 const StyledFeather = withUniwind(Feather);
@@ -18,18 +19,52 @@ const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
           <BackButton onPress={onBack} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text
-              style={{
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 24,
-                color: "#0E0F0C",
-                letterSpacing: -0.5,
-                lineHeight: 28,
-              }}
-              numberOfLines={1}
-            >
-              Payscale & Compensation
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text
+                style={{
+                  fontFamily: "SpaceGrotesk-Bold",
+                  fontSize: 24,
+                  color: "#0E0F0C",
+                  letterSpacing: -0.5,
+                  lineHeight: 28,
+                }}
+                numberOfLines={1}
+              >
+                Payscale & Compensation
+              </Text>
+              <Popover animation="disable-all">
+                <Popover.Trigger asChild>
+                  <Pressable hitSlop={8} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+                    <View
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        backgroundColor: "#F4F2EC",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <StyledFeather name="info" size={13} color="#8A8A82" />
+                    </View>
+                  </Pressable>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Overlay />
+                  <Popover.Content
+                    presentation="popover"
+                    width={280}
+                    placement="bottom"
+                    className="gap-2 p-4"
+                  >
+                    <Popover.Title className="text-sm">About payscale config</Popover.Title>
+                    <Popover.Description className="text-xs text-muted-foreground">
+                      Define pay grades, salary structures per department, and statutory deductions. Changes apply to all future payroll runs.
+                    </Popover.Description>
+                  </Popover.Content>
+                </Popover.Portal>
+              </Popover>
+            </View>
             <Text
               style={{
                 fontFamily: "Inter-Regular",

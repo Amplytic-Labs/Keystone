@@ -1,4 +1,3 @@
-export { default as CircularProgress } from "./CircularProgress";
 export { default as StarRating } from "./StarRating";
 export { default as KeyResultItem } from "./KeyResultItem";
 export { default as GoalCard } from "./GoalCard";

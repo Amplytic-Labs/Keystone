@@ -22,7 +22,7 @@ const DemoMenuLink = ({ onPress }: DemoMenuLinkProps) => {
         size={12}
         className="text-muted-foreground"
       />
-      <Text className="text-[11px] font-medium text-muted-foreground tracking-[0.3px]">
+      <Text className="text-[11px] font-medium text-muted-foreground tracking-[0.3px]" style={{fontFamily: "Inter-Medium"}}>
         Demo Menu
       </Text>
       <StyledFeather

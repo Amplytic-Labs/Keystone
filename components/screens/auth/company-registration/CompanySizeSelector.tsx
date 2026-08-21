@@ -30,7 +30,7 @@ const CompanySizeSelector = ({ value, onChange }: CompanySizeSelectorProps) => {
           >
             <Text
               className="text-sm font-semibold"
-              style={{ color: selected ? "#FFFFFF" : "#0E0F0C" }}
+              style={{fontFamily: "Inter-SemiBold", color: selected ? "#FFFFFF" : "#0E0F0C" }}
             >
               {size}
             </Text>

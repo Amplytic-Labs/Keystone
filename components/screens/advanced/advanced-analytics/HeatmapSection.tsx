@@ -113,7 +113,7 @@ const HeatmapSection = () => {
           >
             {`${avgRiskScore}%`}
           </Text>
-          <Text className="text-[9px] text-muted-foreground" style={{ fontWeight: 500 }}>
+          <Text className="text-[9px] text-muted-foreground" style={{ fontFamily: "Inter-Medium", fontWeight: 500 }}>
             AVG RISK
           </Text>
         </View>

@@ -41,7 +41,7 @@ const DashboardHeader = ({
           >
             <Text
               className="text-white"
-              style={{ fontSize: 15, fontWeight: "700" }}
+              style={{ fontSize: 15, fontFamily: "Inter-Bold", fontWeight: "700" }}
             >
               {avatarInitials}
             </Text>
@@ -51,13 +51,13 @@ const DashboardHeader = ({
         <View style={{ gap: 2 }}>
           <Text
             className="text-foreground"
-            style={{ fontSize: 17, fontWeight: "600", lineHeight: 22 }}
+            style={{ fontSize: 17, fontFamily: "Inter-SemiBold", fontWeight: "600", lineHeight: 22 }}
           >
             {greeting}, {name}
           </Text>
           <Text
             className="text-muted-foreground"
-            style={{ fontSize: 11, fontWeight: "400", lineHeight: 15 }}
+            style={{ fontSize: 11, fontFamily: "Inter-Regular", fontWeight: "400", lineHeight: 15 }}
           >
             {role} · {company}
           </Text>

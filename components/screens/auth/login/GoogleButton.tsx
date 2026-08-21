@@ -17,7 +17,7 @@ const GoogleButton = ({ onPress }: GoogleButtonProps) => {
       })}
     >
       <GoogleLogo width={18} height={18} />
-      <Text className="text-sm font-semibold text-foreground">Google</Text>
+      <Text className="text-sm font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>Google</Text>
     </Pressable>
   );
 };

@@ -37,7 +37,7 @@ const ExitInterviewCard = ({ onReschedule, onStart }: ExitInterviewCardProps) =>
           <View style={{ flex: 1 }}>
             <Text
               className="text-[14px] font-semibold text-foreground"
-            >
+             style={{fontFamily: "Inter-SemiBold"}}>
               Exit Interview
             </Text>
             <Text
@@ -63,7 +63,7 @@ const ExitInterviewCard = ({ onReschedule, onStart }: ExitInterviewCardProps) =>
           <StyledFeather name="calendar" size={16} color="#0E0F0C" />
           <Text
             className="text-[13px] font-medium text-foreground"
-          >
+           style={{fontFamily: "Inter-Medium"}}>
             March 26, 2025 at 2:00 PM
           </Text>
         </View>
@@ -88,7 +88,7 @@ const ExitInterviewCard = ({ onReschedule, onStart }: ExitInterviewCardProps) =>
             <StyledFeather name="calendar" size={14} color="#0E0F0C" />
             <Text
               className="text-[13px] font-medium text-foreground"
-            >
+             style={{fontFamily: "Inter-Medium"}}>
               Reschedule
             </Text>
           </Pressable>

@@ -2,10 +2,16 @@ import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { Select } from "heroui-native";
 import { DropdownField } from "./FormField";
 import { PAY_FREQUENCIES, CURRENCIES, SUGGESTED_PAY_DATES } from "./data";
 
 const StyledFeather = withUniwind(Feather);
+
+type PayDateOption = {
+  value: string;
+  label: string;
+};
 
 type Step4Data = {
   payFrequency: string;
@@ -21,10 +27,13 @@ type Step4PayScheduleProps = {
 
 const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const selectedCurrency = CURRENCIES.find((c) => c.code === data.currency);
   const selectedFreq = PAY_FREQUENCIES.find((f) => f.value === data.payFrequency);
+  const payDateOptions: PayDateOption[] = SUGGESTED_PAY_DATES.map((d) => ({ value: d, label: d }));
+  const selectedPayDate: PayDateOption | undefined = data.firstPayDate
+    ? { value: data.firstPayDate, label: data.firstPayDate }
+    : undefined;
 
   return (
     <View style={{ gap: 14 }}>
@@ -157,119 +166,96 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
         >
           First Pay Date
         </Text>
-        <Pressable
-          onPress={() => setShowDatePicker(!showDatePicker)}
-          hitSlop={4}
+        <Select
+          animation="disable-all"
+          value={selectedPayDate}
+          onValueChange={(option) => {
+            if (option) {
+              onUpdate("firstPayDate", (option as PayDateOption).value);
+            }
+          }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              height: 52,
-              paddingHorizontal: 18,
-              backgroundColor: "#FFFFFF",
-              borderRadius: 16,
-              borderWidth: 2,
-              borderColor: data.firstPayDate ? "#FF5A1F" : "transparent",
-            }}
-          >
+          <Select.Trigger variant="unstyled">
             <View
               style={{
-                flex: 1,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 8,
+                justifyContent: "space-between",
+                gap: 12,
+                height: 52,
+                paddingHorizontal: 18,
+                backgroundColor: "#FFFFFF",
+                borderRadius: 16,
+                borderWidth: 2,
+                borderColor: data.firstPayDate ? "#FF5A1F" : "transparent",
               }}
             >
-              <StyledFeather
-                name="calendar"
-                size={18}
-                color={data.firstPayDate ? "#FF5A1F" : "#8A8A82"}
-              />
-              <Text
+              <View
                 style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 15,
-                  color: data.firstPayDate ? "#0E0F0C" : "#C4C4BE",
+                  flex: 1,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
                 }}
               >
-                {data.firstPayDate || "Select first pay date..."}
-              </Text>
+                <StyledFeather
+                  name="calendar"
+                  size={18}
+                  color={data.firstPayDate ? "#FF5A1F" : "#8A8A82"}
+                />
+                <Select.Value
+                  placeholder="Select first pay date..."
+                  className="text-[15px] text-foreground"
+                />
+              </View>
+              <Select.TriggerIndicator />
             </View>
-            <StyledFeather name="chevron-down" size={18} color="#8A8A82" />
-          </View>
-        </Pressable>
-        {showDatePicker && (
-          <View
-            style={{
-              backgroundColor: "#FFFFFF",
-              borderRadius: 16,
-              marginTop: 4,
-              padding: 12,
-              shadowColor: "#0E0F0C",
-              shadowOpacity: 0.12,
-              shadowRadius: 12,
-              shadowOffset: { width: 0, height: 8 },
-              elevation: 8,
-              maxHeight: 200,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: "Inter-Regular",
-                fontSize: 12,
-                color: "#8A8A82",
-                marginBottom: 8,
-                paddingLeft: 4,
-              }}
-            >
-              Suggested pay dates:
-            </Text>
-            <ScrollView style={{ maxHeight: 140 }} showsVerticalScrollIndicator={false}>
-              {SUGGESTED_PAY_DATES.map((dateStr) => {
-                const isSelected = data.firstPayDate === dateStr;
-                return (
-                  <Pressable
-                    key={dateStr}
-                    onPress={() => {
-                      onUpdate("firstPayDate", dateStr);
-                      setShowDatePicker(false);
-                    }}
-                    hitSlop={4}
-                    style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        paddingVertical: 10,
-                        paddingHorizontal: 14,
-                        borderRadius: 10,
-                        backgroundColor: isSelected ? "#FFF5ED" : "transparent",
-                      }}
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Overlay />
+            <Select.Content presentation="popover" width="trigger" placement="bottom">
+              <Select.ListLabel className="mb-2">Suggested pay dates</Select.ListLabel>
+              <ScrollView style={{ maxHeight: 200 }} showsVerticalScrollIndicator={false}>
+                {payDateOptions.map((option) => {
+                  const isSelected = option.value === data.firstPayDate;
+                  return (
+                    <Select.Item
+                      key={option.value}
+                      value={option.value}
+                      label={option.label}
                     >
-                      <Text
+                      <View
                         style={{
-                          fontFamily: "Inter-Regular",
-                          fontSize: 14,
-                          color: "#0E0F0C",
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          paddingVertical: 10,
+                          paddingHorizontal: 14,
+                          borderRadius: 10,
+                          backgroundColor: isSelected ? "#FFF5ED" : "transparent",
                         }}
                       >
-                        {dateStr}
-                      </Text>
-                      {isSelected && (
-                        <StyledFeather name="check" size={16} color="#FF5A1F" />
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
-        )}
+                        <Text
+                          style={{
+                            fontFamily: "Inter-Regular",
+                            fontSize: 14,
+                            color: "#0E0F0C",
+                          }}
+                        >
+                          {option.label}
+                        </Text>
+                        {isSelected && (
+                          <StyledFeather name="check" size={16} color="#FF5A1F" />
+                        )}
+                      </View>
+                      <Select.ItemIndicator />
+                    </Select.Item>
+                  );
+                })}
+              </ScrollView>
+            </Select.Content>
+          </Select.Portal>
+        </Select>
       </View>
 
       <Pressable

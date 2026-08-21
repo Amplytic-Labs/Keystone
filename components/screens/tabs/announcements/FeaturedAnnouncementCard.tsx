@@ -30,7 +30,7 @@ const FeaturedAnnouncementCard = ({
               <StyledFeather name="speaker" size={11} className="text-accent" />
               <Text
                 className="text-[10px] font-semibold text-accent uppercase"
-                style={{ letterSpacing: 0.5 }}
+                style={{fontFamily: "Inter-SemiBold", letterSpacing: 0.5 }}
               >
                 Pinned
               </Text>
@@ -46,7 +46,7 @@ const FeaturedAnnouncementCard = ({
 
           <Text
             className="text-[18px] font-bold text-background"
-            style={{ lineHeight: 24, marginBottom: 8 }}
+            style={{fontFamily: "Inter-Bold", lineHeight: 24, marginBottom: 8 }}
           >
             {announcement.title}
           </Text>

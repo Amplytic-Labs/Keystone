@@ -15,13 +15,12 @@ const PendingApprovals = ({ onApprove, onReject }: PendingApprovalsProps) => {
   return (
     <View className="px-6 pb-5">
       <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
-        <Text className="text-[17px] font-semibold text-foreground">
+        <Text className="text-[17px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
           Pending Approvals
         </Text>
         <Text
           className="text-[12px] font-bold"
-          style={{
-            color: "#FFFFFF",
+          style={{fontFamily: "Inter-Bold", color: "#FFFFFF",
             backgroundColor: "#FF5A1F",
             paddingHorizontal: 8,
             paddingVertical: 2,
@@ -50,17 +49,17 @@ const PendingApprovals = ({ onApprove, onReject }: PendingApprovalsProps) => {
             >
               <Text
                 className="text-[12px] font-bold"
-                style={{ color: approval.color }}
+                style={{fontFamily: "Inter-Bold", color: approval.color }}
               >
                 {approval.avatar}
               </Text>
             </View>
 
             <View className="flex-1">
-              <Text className="text-[14px] font-semibold text-foreground mb-0.5">
+              <Text className="text-[14px] font-semibold text-foreground mb-0.5" style={{fontFamily: "Inter-SemiBold"}}>
                 {approval.name}
               </Text>
-              <Text className="text-[12px] font-normal text-muted-foreground">
+              <Text className="text-[12px] font-normal text-muted-foreground" style={{fontFamily: "Inter-Regular"}}>
                 {approval.type} · {approval.dates} ({approval.days}d)
               </Text>
             </View>

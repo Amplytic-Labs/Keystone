@@ -1,5 +1,6 @@
 import React from "react";
-import { View, ScrollView, Pressable, Text } from "react-native";
+import { View, Text } from "react-native";
+import { Tabs } from "heroui-native";
 import type { FilterTab } from "./data";
 
 type FilterTabsProps = {
@@ -11,43 +12,49 @@ type FilterTabsProps = {
 const FilterTabs = ({ tabs, activeTab, onSelect }: FilterTabsProps) => {
   return (
     <View style={{ marginTop: 12 }}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          gap: 8,
-          paddingVertical: 4,
-        }}
+      <Tabs
+        animation="disable-all"
+        variant="secondary"
+        value={activeTab}
+        onValueChange={(value) => onSelect(value as string)}
       >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <Pressable
-              key={tab.id}
-              onPress={() => onSelect(tab.id)}
-              hitSlop={4}
-              style={({ pressed }) => ({
-                paddingVertical: 8,
-                paddingHorizontal: 16,
-                borderRadius: 9999,
-                backgroundColor: active ? "#FFFFFF" : "transparent",
-                opacity: pressed ? 0.9 : 1,
-              })}
-            >
-              <Text
-                style={{
-                  fontFamily: active ? "Inter-SemiBold" : "Inter-Medium",
-                  fontSize: 13,
-                  color: active ? "#0E0F0C" : "#8A8A82",
-                }}
+        <Tabs.List className="border-b-0">
+          <Tabs.ScrollView
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2 px-5 py-1"
+          >
+            <Tabs.Indicator />
+            {tabs.map((tab) => (
+              <Tabs.Trigger
+                key={tab.id}
+                value={tab.id}
+                className="rounded-full"
               >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+                {({ isSelected }) => (
+                  <View
+                    style={{
+                      paddingVertical: 8,
+                      paddingHorizontal: 16,
+                      borderRadius: 9999,
+                      backgroundColor: isSelected ? "#FFFFFF" : "transparent",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: isSelected ? "Inter-SemiBold" : "Inter-Medium",
+                        fontSize: 13,
+                        color: isSelected ? "#0E0F0C" : "#8A8A82",
+                      }}
+                    >
+                      {tab.label}
+                    </Text>
+                  </View>
+                )}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.ScrollView>
+        </Tabs.List>
+      </Tabs>
     </View>
   );
 };

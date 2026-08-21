@@ -53,19 +53,19 @@ export default function WelcomeScreen() {
                   size={16}
                   className="text-accent"
                 />
-                <Text className="text-[11px] font-semibold text-accent tracking-[1px] uppercase">
+                <Text className="text-[11px] font-semibold text-accent tracking-[1px] uppercase" style={{fontFamily: "Inter-SemiBold"}}>
                   HR Platform
                 </Text>
               </View>
 
               <Text
                 className="text-[32px] font-bold text-foreground"
-                style={{ lineHeight: 40, letterSpacing: -0.75 }}
+                style={{fontFamily: "SpaceGrotesk-Bold", lineHeight: 40, letterSpacing: -0.75 }}
               >
                 {"Welcome to\nKeystone"}
               </Text>
 
-              <Text className="text-[15px] font-semibold text-accent mt-3">
+              <Text className="text-[15px] font-semibold text-accent mt-3" style={{fontFamily: "Inter-SemiBold"}}>
                 The modern HR platform for growing teams
               </Text>
 

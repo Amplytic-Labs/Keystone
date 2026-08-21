@@ -22,7 +22,7 @@ const DemoHeader = ({ onBack }: DemoHeaderProps) => {
           size={16}
           className="text-foreground"
         />
-        <Text className="text-[13px] font-semibold text-foreground">
+        <Text className="text-[13px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
           Back to Welcome
         </Text>
       </Pressable>
@@ -37,7 +37,7 @@ const DemoHeader = ({ onBack }: DemoHeaderProps) => {
         </View>
         <Text
           className="text-[24px] font-bold text-foreground"
-          style={{ letterSpacing: -0.5 }}
+          style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.5 }}
         >
           Demo Menu
         </Text>

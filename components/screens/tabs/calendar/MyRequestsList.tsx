@@ -31,14 +31,13 @@ const MyRequestsList = ({
   return (
     <View className="px-6 pb-5">
       <View className="flex-row items-center justify-between mb-3">
-        <Text className="text-[17px] font-semibold text-foreground">
+        <Text className="text-[17px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
           My Requests
         </Text>
         {canApproveReject && (
           <Text
             className="text-[11px] font-semibold text-accent"
-            style={{
-              backgroundColor: "rgba(255, 90, 31, 0.1)",
+            style={{fontFamily: "Inter-SemiBold", backgroundColor: "rgba(255, 90, 31, 0.1)",
               paddingHorizontal: 10,
               paddingVertical: 4,
               borderRadius: 9999,
@@ -59,10 +58,10 @@ const MyRequestsList = ({
               className="bg-surface rounded-[16px] px-4 py-3.5 flex-row items-center justify-between"
             >
               <View className="flex-1">
-                <Text className="text-[14px] font-semibold text-foreground mb-1">
+                <Text className="text-[14px] font-semibold text-foreground mb-1" style={{fontFamily: "Inter-SemiBold"}}>
                   {request.type}
                 </Text>
-                <Text className="text-[12px] font-normal text-muted-foreground">
+                <Text className="text-[12px] font-normal text-muted-foreground" style={{fontFamily: "Inter-Regular"}}>
                   {request.dates} · {request.days}d
                 </Text>
               </View>
@@ -70,8 +69,7 @@ const MyRequestsList = ({
               <View className="flex-row items-center gap-2">
                 <Text
                   className="text-[11px] font-semibold uppercase"
-                  style={{
-                    color: pillStyle.color,
+                  style={{fontFamily: "Inter-SemiBold", color: pillStyle.color,
                     backgroundColor: pillStyle.backgroundColor,
                     paddingHorizontal: 12,
                     paddingVertical: 6,

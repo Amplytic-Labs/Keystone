@@ -42,11 +42,11 @@ const RememberForgotRow = ({
             />
           )}
         </View>
-        <Text className="text-sm font-medium text-foreground">Remember me</Text>
+        <Text className="text-sm font-medium text-foreground" style={{fontFamily: "Inter-Medium"}}>Remember me</Text>
       </Pressable>
 
       <Pressable onPress={onForgotPassword} hitSlop={8}>
-        <Text className="text-sm font-semibold text-accent">Forgot password?</Text>
+        <Text className="text-sm font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Forgot password?</Text>
       </Pressable>
     </View>
   );

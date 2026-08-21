@@ -33,7 +33,7 @@ const AnnouncementCard = ({
 
           <Text
             className="text-[15px] font-semibold text-foreground"
-            style={{ marginTop: 8, marginBottom: 4, lineHeight: 20 }}
+            style={{fontFamily: "Inter-SemiBold", marginTop: 8, marginBottom: 4, lineHeight: 20 }}
           >
             {announcement.title}
           </Text>
@@ -96,7 +96,7 @@ const AnnouncementCard = ({
             />
             <Text
               className="text-[13px] font-medium text-muted-foreground"
-              style={{ marginLeft: 5 }}
+              style={{fontFamily: "Inter-Medium", marginLeft: 5 }}
             >
               {announcement.likes}
             </Text>
@@ -115,7 +115,7 @@ const AnnouncementCard = ({
             />
             <Text
               className="text-[13px] font-medium text-muted-foreground"
-              style={{ marginLeft: 5 }}
+              style={{fontFamily: "Inter-Medium", marginLeft: 5 }}
             >
               {announcement.comments}
             </Text>

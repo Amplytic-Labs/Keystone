@@ -5,7 +5,7 @@ import { UPCOMING_HOLIDAYS } from "./data";
 const UpcomingHolidays = () => {
   return (
     <View className="px-6 pb-5">
-      <Text className="text-[17px] font-semibold text-foreground mb-3">
+      <Text className="text-[17px] font-semibold text-foreground mb-3" style={{fontFamily: "Inter-SemiBold"}}>
         Upcoming Holidays
       </Text>
       <View
@@ -28,13 +28,13 @@ const UpcomingHolidays = () => {
             >
               <Text
                 className="text-[13px] font-medium"
-                style={{ color: "#FFFFFF" }}
+                style={{fontFamily: "Inter-Medium", color: "#FFFFFF" }}
               >
                 {holiday.name}
               </Text>
               <Text
                 className="text-[13px] font-semibold"
-                style={{ color: "#FF5A1F" }}
+                style={{fontFamily: "Inter-SemiBold", color: "#FF5A1F" }}
               >
                 {holiday.day}, {holiday.date}
               </Text>

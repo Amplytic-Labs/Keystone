@@ -28,7 +28,7 @@ const RegisterCompanyCta = ({ onRegisterCompany }: RegisterCompanyCtaProps) => {
         style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
       >
         <StyledFeather name="briefcase" size={16} className="text-accent" />
-        <Text className="text-sm font-semibold text-background">Register Company</Text>
+        <Text className="text-sm font-semibold text-background" style={{fontFamily: "Inter-SemiBold"}}>Register Company</Text>
       </Pressable>
     </View>
   );

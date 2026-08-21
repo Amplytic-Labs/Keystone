@@ -39,13 +39,13 @@ export default function CompanyRegistrationScreen() {
               <BackButton onPress={() => {}} />
             </View>
 
-            <Text className="text-[13px] font-semibold text-muted-foreground tracking-[0.5px] mb-2">
+            <Text className="text-[13px] font-semibold text-muted-foreground tracking-[0.5px] mb-2" style={{fontFamily: "Inter-SemiBold"}}>
               Step 1 of 2
             </Text>
 
             <Text
               className="text-[30px] font-bold text-foreground"
-              style={{ letterSpacing: -0.75, lineHeight: 36 }}
+              style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.75, lineHeight: 36 }}
             >
               Set up your company
             </Text>
@@ -116,7 +116,7 @@ export default function CompanyRegistrationScreen() {
               className="w-full h-14 rounded-[28px] bg-foreground flex-row items-center justify-center mt-4"
               style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
             >
-              <Text className="text-[15px] font-semibold text-background tracking-[0.3px]">
+              <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
                 Continue
               </Text>
             </Pressable>
@@ -124,7 +124,7 @@ export default function CompanyRegistrationScreen() {
             <Pressable onPress={() => {}} hitSlop={8} className="items-center my-4">
               <Text className="text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Text className="font-semibold text-accent">Sign in</Text>
+                <Text className="font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Sign in</Text>
               </Text>
             </Pressable>
           </View>

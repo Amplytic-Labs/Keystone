@@ -2,157 +2,51 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import Svg, { Circle, Text as SvgText } from "react-native-svg";
+import { DonutChart, type DonutSegment } from "@/components/common/charts";
 import { DIVERSITY_METRICS } from "./data";
 import type { DiversitySegment } from "./types";
 
 const StyledFeather = withUniwind(Feather);
 
-type DonutChartProps = {
+const toSegments = (segments: DiversitySegment[]): DonutSegment[] =>
+  segments.map((seg) => ({
+    value: seg.percentage,
+    color: seg.color,
+    label: seg.label,
+  }));
+
+type DiversityDonutProps = {
   data: DiversitySegment[];
   size?: number;
   strokeWidth?: number;
+  centerLabel?: string;
+  centerSubLabel?: string;
 };
 
-const DonutChart = ({ data, size = 110, strokeWidth = 20 }: DonutChartProps) => {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const center = size / 2;
-
-  let cumulativeOffset = 0;
-  const arcData: Array<{
-    color: string;
-    arcLength: number;
-    offset: number;
-  }> = [];
-
-  for (let i = 0; i < data.length; i++) {
-    const seg = data[i];
-    const offset = cumulativeOffset;
-    const arcLength = (seg.percentage / 100) * circumference;
-    cumulativeOffset += arcLength;
-    arcData.push({ color: seg.color, arcLength, offset });
-  }
-
-  const total = data.reduce((sum, s) => sum + s.value, 0);
-
+const DiversityDonut = ({
+  data,
+  size = 110,
+  strokeWidth = 20,
+  centerLabel,
+  centerSubLabel,
+}: DiversityDonutProps) => {
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Circle
-        cx={center}
-        cy={center}
-        r={radius}
-        fill="none"
-        stroke="#F4F2EC"
-        strokeWidth={strokeWidth}
-      />
-      {arcData.map((item, index) => (
-        <Circle
-          key={index}
-          cx={center}
-          cy={center}
-          r={radius}
-          fill="none"
-          stroke={item.color}
-          strokeWidth={strokeWidth}
-          strokeDasharray={`${item.arcLength} ${circumference}`}
-          strokeDashoffset={-item.offset}
-          strokeLinecap="round"
-          originX={center}
-          originY={center}
-          rotation={-90}
-        />
-      ))}
-      <SvgText
-        x={center}
-        y={center - 4}
-        textAnchor="middle"
-        fontFamily="SpaceGrotesk-Bold"
-        fontSize={22}
-        fontWeight={700}
-        fill="#0E0F0C"
-      >
-        {total.toLocaleString()}
-      </SvgText>
-      <SvgText
-        x={center}
-        y={center + 14}
-        textAnchor="middle"
-        fontFamily="Inter-Regular"
-        fontSize={11}
-        fontWeight={500}
-        fill="#8A8A82"
-      >
-        Total
-      </SvgText>
-    </Svg>
-  );
-};
-
-type MiniDonutProps = {
-  segments: DiversitySegment[];
-  size?: number;
-};
-
-const MiniDonut = ({ segments, size = 64 }: MiniDonutProps) => {
-  const strokeWidth = 14;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const center = size / 2;
-
-  let offset = 0;
-  const arcs: Array<{
-    dash: string;
-    dashOffset: number;
-    color: string;
-  }> = [];
-
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
-    const dashLength = (seg.percentage / 100) * circumference;
-    const currentOffset = offset;
-    offset += dashLength;
-    arcs.push({
-      dash: `${dashLength} ${circumference}`,
-      dashOffset: -currentOffset,
-      color: seg.color,
-    });
-  }
-
-  return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Circle
-        cx={center}
-        cy={center}
-        r={radius}
-        fill="none"
-        stroke="#F4F2EC"
-        strokeWidth={strokeWidth}
-      />
-      {arcs.map((arc, i) => (
-        <Circle
-          key={i}
-          cx={center}
-          cy={center}
-          r={radius}
-          fill="none"
-          stroke={arc.color}
-          strokeWidth={strokeWidth}
-          strokeDasharray={arc.dash}
-          strokeDashoffset={arc.dashOffset}
-          originX={center}
-          originY={center}
-          rotation={-90}
-          strokeLinecap="round"
-        />
-      ))}
-    </Svg>
+    <DonutChart
+      segments={toSegments(data)}
+      size={size}
+      strokeWidth={strokeWidth}
+      centerLabel={centerLabel}
+      centerSubLabel={centerSubLabel}
+      centerLabelColor="#0E0F0C"
+      centerSubLabelColor="#8A8A82"
+    />
   );
 };
 
 const DiversitySection = () => {
   const mainData = DIVERSITY_METRICS[0];
   const miniData = DIVERSITY_METRICS.slice(1);
+  const total = mainData.segments.reduce((sum, s) => sum + s.value, 0);
 
   return (
     <View
@@ -211,7 +105,13 @@ const DiversitySection = () => {
           marginBottom: 20,
         }}
       >
-        <DonutChart data={mainData.segments} size={110} strokeWidth={20} />
+        <DiversityDonut
+          data={mainData.segments}
+          size={110}
+          strokeWidth={20}
+          centerLabel={total.toLocaleString()}
+          centerSubLabel="Total"
+        />
 
         <View style={{ flex: 1, gap: 8 }}>
           {mainData.segments.map((seg) => (
@@ -271,7 +171,7 @@ const DiversitySection = () => {
             >
               {metric.category}
             </Text>
-            <MiniDonut segments={metric.segments} size={64} />
+            <DiversityDonut data={metric.segments} size={64} strokeWidth={14} />
             <View
               style={{
                 flexDirection: "row",

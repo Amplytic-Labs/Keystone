@@ -17,7 +17,7 @@ const MicrosoftButton = ({ onPress }: MicrosoftButtonProps) => {
       })}
     >
       <MicrosoftLogo width={18} height={18} />
-      <Text className="text-sm font-semibold text-foreground">Microsoft</Text>
+      <Text className="text-sm font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>Microsoft</Text>
     </Pressable>
   );
 };

@@ -15,7 +15,7 @@ const FooterNav = ({ onSkip, onGetStarted }: FooterNavProps) => {
     <View className="flex-col gap-4 pb-2">
       <View className="flex-row justify-between items-center w-full">
         <Pressable onPress={onSkip} hitSlop={8} className="px-2 py-2">
-          <Text className="text-[13px] font-medium text-muted-foreground">
+          <Text className="text-[13px] font-medium text-muted-foreground" style={{fontFamily: "Inter-Medium"}}>
             Skip
           </Text>
         </Pressable>
@@ -25,7 +25,7 @@ const FooterNav = ({ onSkip, onGetStarted }: FooterNavProps) => {
           hitSlop={8}
           className="px-2 py-2 flex-row items-center gap-1"
         >
-          <Text className="text-[13px] font-semibold text-accent">
+          <Text className="text-[13px] font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>
             Get Started
           </Text>
           <StyledFeather

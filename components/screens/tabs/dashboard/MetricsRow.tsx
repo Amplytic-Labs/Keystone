@@ -16,6 +16,7 @@ const MetricsRow = ({ title, subtitle, cards }: MetricsRowProps) => {
           className="text-foreground"
           style={{
             fontSize: 16,
+            fontFamily: "Inter-SemiBold",
             fontWeight: "600",
             lineHeight: 22,
             marginBottom: 2,

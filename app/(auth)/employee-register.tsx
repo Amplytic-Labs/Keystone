@@ -68,7 +68,7 @@ export default function EmployeeRegisterScreen() {
 
             <Text
               className="text-[30px] font-bold text-foreground"
-              style={{ letterSpacing: -0.75, lineHeight: 36 }}
+              style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.75, lineHeight: 36 }}
             >
               Join your team
             </Text>
@@ -83,7 +83,7 @@ export default function EmployeeRegisterScreen() {
 
           <View className="flex-1 px-8 gap-5">
             <View className="flex-col gap-2">
-              <Text className="text-[13px] font-semibold text-foreground tracking-[0.3px]">
+              <Text className="text-[13px] font-semibold text-foreground tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
                 Work Email
               </Text>
               <View
@@ -118,7 +118,7 @@ export default function EmployeeRegisterScreen() {
                 className="w-full h-14 rounded-[28px] bg-foreground flex-row items-center justify-center gap-2.5 mt-2"
                 style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
               >
-                <Text className="text-[15px] font-semibold text-background tracking-[0.3px]">
+                <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
                   Send Verification Code
                 </Text>
                 <StyledFeather name="arrow-right" size={18} className="text-background" />
@@ -129,7 +129,7 @@ export default function EmployeeRegisterScreen() {
               <View className="gap-4 mt-4">
                 <View className="flex-row items-center gap-2 mb-1">
                   <StyledFeather name="shield" size={16} className="text-accent" />
-                  <Text className="text-[13px] font-medium text-foreground">
+                  <Text className="text-[13px] font-medium text-foreground" style={{fontFamily: "Inter-Medium"}}>
                     Enter the 6-digit code sent to your email
                   </Text>
                 </View>
@@ -148,7 +148,7 @@ export default function EmployeeRegisterScreen() {
                     </Text>
                   ) : (
                     <Pressable onPress={handleResend} hitSlop={8}>
-                      <Text className="text-[13px] font-semibold text-accent">
+                      <Text className="text-[13px] font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>
                         Resend code
                       </Text>
                     </Pressable>
@@ -166,7 +166,7 @@ export default function EmployeeRegisterScreen() {
                 >
                   <Text
                     className="text-[15px] font-semibold tracking-[0.3px]"
-                    style={{ color: isOtpComplete ? "#FFFFFF" : "#8A8A82" }}
+                    style={{fontFamily: "Inter-SemiBold", color: isOtpComplete ? "#FFFFFF" : "#8A8A82" }}
                   >
                     Verify & Continue
                   </Text>
@@ -181,7 +181,7 @@ export default function EmployeeRegisterScreen() {
 
             <View className="flex-row items-center gap-4" style={{ marginTop: otpSent ? 24 : 32 }}>
               <View className="flex-1 h-px bg-border" />
-              <Text className="text-xs font-medium text-muted-foreground uppercase tracking-[1px]">
+              <Text className="text-xs font-medium text-muted-foreground uppercase tracking-[1px]" style={{fontFamily: "Inter-Medium"}}>
                 OR
               </Text>
               <View className="flex-1 h-px bg-border" />
@@ -196,7 +196,7 @@ export default function EmployeeRegisterScreen() {
               })}
             >
               <StyledFeather name="shield" size={18} className="text-foreground" />
-              <Text className="text-[15px] font-semibold text-foreground">
+              <Text className="text-[15px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
                 Continue with SSO
               </Text>
             </Pressable>
@@ -208,9 +208,9 @@ export default function EmployeeRegisterScreen() {
               style={{ lineHeight: 18 }}
             >
               By continuing, you agree to our{" "}
-              <Text className="font-semibold text-foreground">Terms of Service</Text>
+              <Text className="font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>Terms of Service</Text>
               {" "}and{" "}
-              <Text className="font-semibold text-foreground">Privacy Policy</Text>
+              <Text className="font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>Privacy Policy</Text>
             </Text>
           </View>
         </ScrollView>

@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text, Pressable, ScrollView, useWindowDimensions } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { Chip } from "heroui-native";
+import { ProgressBar } from "@/components/common/charts";
 import { CATEGORY_CONFIG, CATEGORY_FILTERS, MY_SKILLS, SKILL_GAPS, PRIORITY_CONFIG } from "./data";
 import type { Skill, SkillGap } from "./types";
 
@@ -55,6 +56,8 @@ type SkillTagProps = {
 };
 
 const SkillTag = ({ skill }: SkillTagProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max((screenWidth - 114) / 2, 80);
   const config = CATEGORY_CONFIG[skill.category];
   return (
     <View
@@ -95,24 +98,14 @@ const SkillTag = ({ skill }: SkillTagProps) => {
         </Text>
       </View>
 
-      <View
-        style={{
-          width: "100%",
-          height: 6,
-          backgroundColor: "#F4F2EC",
-          borderRadius: 9999,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            width: `${skill.level}%`,
-            height: "100%",
-            backgroundColor: config.color,
-            borderRadius: 9999,
-          }}
-        />
-      </View>
+      <ProgressBar
+        progress={skill.level}
+        width={barWidth}
+        height={6}
+        color={config.color}
+        trackColor="#F4F2EC"
+        radius={9999}
+      />
 
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Text

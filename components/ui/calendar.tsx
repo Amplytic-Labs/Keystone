@@ -288,6 +288,7 @@ function Chevron({
       style={{
         fontSize: size,
         lineHeight: size,
+        fontFamily: "Inter-SemiBold",
         fontWeight: "600",
         includeFontPadding: false,
         textAlign: "center",
@@ -533,6 +534,7 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
                 : "text-muted-foreground"
           }
           style={{
+            fontFamily: topSolid || isToday ? "Inter-SemiBold" : "Inter-Medium",
             fontSize: 14,
             fontWeight: topSolid || isToday ? "600" : "500",
             includeFontPadding: false,
@@ -860,6 +862,7 @@ export function Calendar({
           className="text-foreground"
           style={{
             fontSize: HEADING_SIZE,
+            fontFamily: "Inter-SemiBold",
             fontWeight: "600",
             textAlign: "center",
           }}
@@ -898,6 +901,7 @@ export function Calendar({
               className="text-muted-foreground"
               style={{
                 fontSize: WEEKDAY_SIZE,
+                fontFamily: "Inter-SemiBold",
                 fontWeight: "600",
                 textAlign: "center",
                 textTransform: "uppercase",

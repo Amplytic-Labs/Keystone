@@ -26,7 +26,7 @@ const QuickApplyForm = () => {
   return (
     <View className="px-6 pb-5">
       <View className="bg-surface rounded-[24px] p-[18px] gap-3.5">
-        <Text className="text-[16px] font-semibold text-foreground">
+        <Text className="text-[16px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
           Quick Apply
         </Text>
 
@@ -37,7 +37,7 @@ const QuickApplyForm = () => {
           >
             <Text
               className="text-[13px] font-normal"
-              style={{ color: selectedType ? "#0E0F0C" : "#8A8A82" }}
+              style={{fontFamily: "Inter-Regular", color: selectedType ? "#0E0F0C" : "#8A8A82" }}
             >
               {selectedType || "Select leave type..."}
             </Text>
@@ -80,7 +80,7 @@ const QuickApplyForm = () => {
         <Pressable className="flex-row items-center justify-between px-3.5 py-3 rounded-[14px] bg-background">
           <View className="flex-row items-center gap-2.5">
             <StyledFeather name="calendar" size={16} className="text-muted-foreground" />
-            <Text className="text-[13px] font-normal text-muted-foreground">
+            <Text className="text-[13px] font-normal text-muted-foreground" style={{fontFamily: "Inter-Regular"}}>
               Start → End date
             </Text>
           </View>
@@ -90,14 +90,13 @@ const QuickApplyForm = () => {
           <View className="flex-row items-center gap-2.5">
             <StyledFeather name="clock" size={16} className="text-muted-foreground" />
             <View className="flex-row items-center">
-              <Text className="text-[13px] font-medium text-foreground">
+              <Text className="text-[13px] font-medium text-foreground" style={{fontFamily: "Inter-Medium"}}>
                 Half Day
               </Text>
               {isHalfDay && (
                 <Text
                   className="ml-2 font-bold text-[12px] text-accent"
-                  style={{
-                    backgroundColor: "rgba(255, 90, 31, 0.1)",
+                  style={{fontFamily: "Inter-Bold", backgroundColor: "rgba(255, 90, 31, 0.1)",
                     paddingHorizontal: 8,
                     paddingVertical: 2,
                     borderRadius: 6,
@@ -148,7 +147,7 @@ const QuickApplyForm = () => {
             numberOfLines={3}
             textAlignVertical="top"
             className="text-[13px] font-normal text-foreground"
-            style={{ minHeight: 56, padding: 0, backgroundColor: "transparent" }}
+            style={{fontFamily: "Inter-Regular", minHeight: 56, padding: 0, backgroundColor: "transparent" }}
           />
         </View>
 
@@ -160,7 +159,7 @@ const QuickApplyForm = () => {
           })}
         >
           <StyledFeather name="send" size={16} className="text-background" />
-          <Text className="text-[13px] font-semibold text-background">
+          <Text className="text-[13px] font-semibold text-background" style={{fontFamily: "Inter-SemiBold"}}>
             Submit Request
           </Text>
         </Pressable>

@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text } from "react-native";
+import { Tabs } from "heroui-native";
 import type { Category } from "./types";
 
 type CategoryFiltersProps = {
@@ -15,49 +16,59 @@ const CategoryFilters = ({
 }: CategoryFiltersProps) => {
   return (
     <View className="px-6 mt-5">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
+      <Tabs
+        animation="disable-all"
+        variant="secondary"
+        value={activeCategory}
+        onValueChange={(value) => onSelect(value as string)}
       >
-        {categories.map((cat) => {
-          const active = activeCategory === cat.id;
-          return (
-            <Pressable
-              key={cat.id}
-              onPress={() => onSelect(cat.id)}
-              hitSlop={4}
-              className={`flex-row items-center gap-1.5 py-2.5 px-3.5 rounded-full ${
-                active ? "bg-foreground" : "bg-surface"
-              }`}
-              style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
-            >
-              <Text
-                className={`text-[12px] font-semibold ${
-                  active ? "text-surface" : "text-muted-foreground"
-                }`}
+        <Tabs.List className="border-b-0">
+          <Tabs.ScrollView
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2 py-1"
+          >
+            <Tabs.Indicator />
+            {categories.map((cat) => (
+              <Tabs.Trigger
+                key={cat.id}
+                value={cat.id}
+                className="rounded-full"
               >
-                {cat.label}
-              </Text>
-              {cat.count !== undefined && (
-                <View
-                  className={`px-1.5 py-0.5 rounded-full items-center justify-center ${
-                    active ? "bg-surface/20" : "bg-background"
-                  }`}
-                >
-                  <Text
-                    className={`text-[10px] font-semibold ${
-                      active ? "text-surface" : "text-muted-foreground"
+                {({ isSelected }) => (
+                  <View
+                    className={`flex-row items-center gap-1.5 py-2.5 px-3.5 rounded-full ${
+                      isSelected ? "bg-foreground" : "bg-surface"
                     }`}
                   >
-                    {cat.count}
-                  </Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+                    <Text
+                      className={`text-[12px] font-semibold ${
+                        isSelected ? "text-surface" : "text-muted-foreground"
+                      }`}
+                    >
+                      {cat.label}
+                    </Text>
+                    {cat.count !== undefined && (
+                      <View
+                        className={`px-1.5 py-0.5 rounded-full items-center justify-center ${
+                          isSelected ? "bg-surface/20" : "bg-background"
+                        }`}
+                      >
+                        <Text
+                          className={`text-[10px] font-semibold ${
+                            isSelected ? "text-surface" : "text-muted-foreground"
+                          }`}
+                        >
+                          {cat.count}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.ScrollView>
+        </Tabs.List>
+      </Tabs>
     </View>
   );
 };

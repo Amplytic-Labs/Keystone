@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, useWindowDimensions } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar } from "@/components/common/charts";
 import { ACTIVE_PROJECTS } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -11,6 +12,8 @@ type ActiveProjectsListProps = {
 };
 
 const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 200, 80);
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View
@@ -83,24 +86,14 @@ const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
               >
                 {project.name}
               </Text>
-              <View
-                style={{
-                  width: "100%",
-                  height: 4,
-                  backgroundColor: "#F4F2EC",
-                  borderRadius: 9999,
-                  overflow: "hidden",
-                }}
-              >
-                <View
-                  style={{
-                    width: `${project.progress}%`,
-                    height: "100%",
-                    backgroundColor: project.color,
-                    borderRadius: 9999,
-                  }}
-                />
-              </View>
+              <ProgressBar
+                progress={project.progress}
+                width={barWidth}
+                height={4}
+                color={project.color}
+                trackColor="#F4F2EC"
+                radius={9999}
+              />
             </View>
             <Text
               style={{

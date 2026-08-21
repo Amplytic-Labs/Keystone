@@ -18,10 +18,10 @@ export function StatsRow() {
       {STATS.map((stat, idx) => (
         <React.Fragment key={stat.label}>
           <View className="flex-1 items-center gap-1.5">
-            <Text className="text-[10px] font-medium text-muted-foreground uppercase tracking-[0.5px]">
+            <Text className="text-[10px] font-medium text-muted-foreground uppercase tracking-[0.5px]" style={{fontFamily: "Inter-Medium"}}>
               {stat.label}
             </Text>
-            <Text className="text-[18px] font-bold text-foreground text-center">
+            <Text className="text-[18px] font-bold text-foreground text-center" style={{fontFamily: "Inter-Bold"}}>
               {stat.value}
             </Text>
           </View>

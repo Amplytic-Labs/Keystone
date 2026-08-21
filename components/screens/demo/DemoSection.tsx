@@ -38,7 +38,7 @@ const DemoSection = ({ title, screens, onNavigate }: DemoSectionProps) => {
           size={13}
           className="text-accent"
         />
-        <Text className="text-[11px] font-semibold text-muted-foreground tracking-[1.2px] uppercase">
+        <Text className="text-[11px] font-semibold text-muted-foreground tracking-[1.2px] uppercase" style={{fontFamily: "Inter-SemiBold"}}>
           {title}
         </Text>
       </View>

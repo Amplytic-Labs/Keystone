@@ -61,6 +61,7 @@ const OtpInput = ({
               borderWidth: 2,
               borderColor: isActive ? "#FF5A1F" : "#E3E0D7",
               fontSize: 20,
+              fontFamily: "Inter-Bold",
               fontWeight: "700",
               color: "#0E0F0C",
             }}

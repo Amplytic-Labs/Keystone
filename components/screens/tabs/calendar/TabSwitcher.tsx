@@ -40,7 +40,7 @@ const TabSwitcher = ({ activeTab, onChange }: TabSwitcherProps) => {
             >
               <Text
                 className="text-[13px] font-semibold"
-                style={{ color: isActive ? "#0E0F0C" : "#8A8A82" }}
+                style={{fontFamily: "Inter-SemiBold", color: isActive ? "#0E0F0C" : "#8A8A82" }}
               >
                 {tab.label}
               </Text>

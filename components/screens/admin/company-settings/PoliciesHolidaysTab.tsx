@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Modal, Pressable } from "react-native";
-import { Switch } from "heroui-native";
+import { Switch, ControlField, Label, Description } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -236,43 +236,48 @@ const PoliciesHolidaysTab = () => {
         <SettingsSectionHeader title="Document Policies" />
 
         {documentPolicies.map((policy, index) => (
-          <View
-            key={policy.id}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingVertical: 14,
-              borderBottomWidth: index < documentPolicies.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
-            }}
-          >
-            <View style={{ flex: 1, paddingRight: 12 }}>
-              <Text
-                style={{
-                  fontFamily: "Inter-Medium",
-                  fontSize: 14,
-                  color: "#0E0F0C",
-                  marginBottom: 2,
-                }}
-              >
-                {policy.name}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 12,
-                  color: "#8A8A82",
-                }}
-              >
-                {policy.description}
-              </Text>
-            </View>
-            <Switch
+            <ControlField
               isSelected={policy.enabled}
               onSelectedChange={() => toggleDocPolicy(policy.id)}
-            />
-          </View>
+              animation="disable-all"
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 14,
+                borderBottomWidth: index < documentPolicies.length - 1 ? 1 : 0,
+                borderBottomColor: "#F4F2EC",
+              }}
+            >
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Label>
+                  <Label.Text
+                    style={{
+                      fontFamily: "Inter-Medium",
+                      fontSize: 14,
+                      color: "#0E0F0C",
+                      marginBottom: 2,
+                    }}
+                  >
+                    {policy.name}
+                  </Label.Text>
+                </Label>
+                <Description
+                  style={{
+                    fontFamily: "Inter-Regular",
+                    fontSize: 12,
+                    color: "#8A8A82",
+                  }}
+                >
+                  {policy.description}
+                </Description>
+              </View>
+              <ControlField.Indicator>
+                <Switch animation="disable-all" className="w-[44px] h-[26px]">
+                  <Switch.Thumb className="w-[20px] h-[20px]" animation={false} />
+                </Switch>
+              </ControlField.Indicator>
+            </ControlField>
         ))}
       </SettingsCard>
 

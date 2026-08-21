@@ -1,9 +1,11 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { Slider } from "heroui-native";
+import { View, Text, useWindowDimensions } from "react-native";
+import { ProgressBar } from "@/components/common/charts";
 import { DEPARTMENTS } from "./data";
 
 const DepartmentBreakdown = () => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 80, 80);
   return (
     <View
       style={{
@@ -55,23 +57,14 @@ const DepartmentBreakdown = () => {
               </Text>
             </View>
 
-            <View
-              style={{
-                height: 10,
-                backgroundColor: "#F4F2EC",
-                borderRadius: 9999,
-                overflow: "hidden",
-              }}
-            >
-              <View
-                style={{
-                  width: `${dept.percentage}%`,
-                  height: "100%",
-                  backgroundColor: dept.bgColor || dept.color,
-                  borderRadius: 9999,
-                }}
-              />
-            </View>
+            <ProgressBar
+              progress={dept.percentage}
+              width={barWidth}
+              height={10}
+              color={dept.bgColor || dept.color}
+              trackColor="#F4F2EC"
+              radius={9999}
+            />
           </View>
         ))}
       </View>

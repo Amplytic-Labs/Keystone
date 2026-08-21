@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, useWindowDimensions } from "react-native";
+import { ProgressBar } from "@/components/common/charts";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Survey, SurveyStatus } from "./types";
@@ -48,7 +49,9 @@ type SurveyCardProps = {
 };
 
 const SurveyCard = ({ survey, onTakeSurvey }: SurveyCardProps) => {
+  const { width: screenWidth } = useWindowDimensions();
   const barColor = survey.status === "urgent" ? "#FF5A1F" : "#22C55E";
+  const barWidth = screenWidth - 80;
   return (
     <View
       className="bg-surface rounded-[18px] p-4"
@@ -117,24 +120,14 @@ const SurveyCard = ({ survey, onTakeSurvey }: SurveyCardProps) => {
             {survey.responseRate}%
           </Text>
         </View>
-        <View
-          style={{
-            width: "100%",
-            height: 8,
-            backgroundColor: "#F4F2EC",
-            borderRadius: 9999,
-            overflow: "hidden",
-          }}
-        >
-          <View
-            style={{
-              width: `${survey.responseRate}%`,
-              height: "100%",
-              backgroundColor: barColor,
-              borderRadius: 9999,
-            }}
-          />
-        </View>
+        <ProgressBar
+          progress={survey.responseRate}
+          width={barWidth}
+          height={8}
+          color={barColor}
+          trackColor="#F4F2EC"
+          radius={9999}
+        />
       </View>
 
       <View

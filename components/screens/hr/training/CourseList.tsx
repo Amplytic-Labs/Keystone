@@ -1,16 +1,18 @@
 import React from "react";
-import { View, Text, ViewStyle } from "react-native";
+import { View, Text, ViewStyle, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar, ProgressRing } from "@/components/common/charts";
 import { COURSES, type Course } from "./data";
-import ProgressRing from "./ProgressRing";
 
 const StyledFeather = withUniwind(Feather);
 
 const CourseCard = ({ course }: { course: Course }) => {
+  const { width: screenWidth } = useWindowDimensions();
   const isCompleted = course.status === "completed";
   const isNotStarted = course.status === "not-started";
+  const barWidth = Math.max(screenWidth - 228, 80);
 
   const cardStyle: ViewStyle = {
     backgroundColor: "#FFFFFF",
@@ -89,23 +91,14 @@ const CourseCard = ({ course }: { course: Course }) => {
         </View>
 
         {!isNotStarted && (
-          <View
-            style={{
-              width: "100%",
-              height: 6,
-              backgroundColor: "#F4F2EC",
-              borderRadius: 9999,
-              overflow: "hidden",
-              marginTop: 4,
-            }}
-          >
-            <View
-              style={{
-                width: `${course.progress}%`,
-                height: "100%",
-                backgroundColor: isCompleted ? "#22C55E" : "#FF5A1F",
-                borderRadius: 9999,
-              }}
+          <View style={{ marginTop: 4 }}>
+            <ProgressBar
+              progress={course.progress}
+              width={barWidth}
+              height={6}
+              color={isCompleted ? "#22C55E" : "#FF5A1F"}
+              trackColor="#F4F2EC"
+              radius={9999}
             />
           </View>
         )}
@@ -134,17 +127,13 @@ const CourseCard = ({ course }: { course: Course }) => {
           </View>
         ) : (
           <View style={{ alignItems: "center", justifyContent: "center" }}>
-            <ProgressRing progress={course.progress} />
-            <Text
-              style={{
-                position: "absolute",
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 10,
-                color: "#0E0F0C",
-              }}
-            >
-              {course.progress}%
-            </Text>
+            <ProgressRing
+              progress={course.progress}
+              size={40}
+              strokeWidth={4}
+              centerLabel={`${course.progress}%`}
+              centerLabelColor="#0E0F0C"
+            />
           </View>
         )}
       </View>

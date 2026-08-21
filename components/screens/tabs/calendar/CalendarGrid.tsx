@@ -40,7 +40,7 @@ const CalendarGrid = () => {
           >
             <StyledFeather name="chevron-left" size={18} className="text-foreground" />
           </Pressable>
-          <Text className="text-[16px] font-semibold text-foreground">
+          <Text className="text-[16px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
             {monthLabel}
           </Text>
           <Pressable
@@ -63,7 +63,7 @@ const CalendarGrid = () => {
             <View key={day} style={{ flex: 1, alignItems: "center", paddingHorizontal: 2 }}>
               <Text
                 className="text-[11px] font-semibold text-muted-foreground uppercase"
-                style={{ letterSpacing: 0.5 }}
+                style={{fontFamily: "Inter-SemiBold", letterSpacing: 0.5 }}
               >
                 {day}
               </Text>

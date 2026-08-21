@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import ProgressRing from "./ProgressRing";
+import { ProgressRing } from "@/components/common/charts";
 
 export type MetricCardProps = {
   title: string;
@@ -40,24 +40,20 @@ const MetricCard = ({
           width: 105,
         }}
       >
-        <ProgressRing size={72} strokeWidth={7} progress={progress} color={color}>
-          <Text
-            className="text-foreground"
-            style={{
-              fontFamily: "Geist-Bold",
-              fontSize: showPercentage ? 16 : 18,
-              lineHeight: 22,
-            }}
-          >
-            {showPercentage ? `${progress}%` : value}
-          </Text>
-        </ProgressRing>
+        <ProgressRing
+          size={72}
+          strokeWidth={7}
+          progress={progress}
+          color={color}
+          centerLabel={showPercentage ? `${progress}%` : String(value)}
+        />
 
         <View style={{ alignItems: "center" }}>
           <Text
             className="text-foreground"
             style={{
               fontSize: 10,
+              fontFamily: "Inter-SemiBold",
               fontWeight: "600",
               letterSpacing: 0.5,
               marginBottom: 2,

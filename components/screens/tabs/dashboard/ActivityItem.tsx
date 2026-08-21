@@ -52,6 +52,7 @@ const ActivityItem = ({
           <Text
             style={{
               fontSize: 12,
+              fontFamily: "Inter-SemiBold",
               fontWeight: "600",
               color: textColor,
             }}
@@ -63,7 +64,7 @@ const ActivityItem = ({
         <View style={{ flex: 1 }}>
           <Text
             className="text-foreground"
-            style={{ fontSize: 13, fontWeight: "500", lineHeight: 18 }}
+            style={{ fontSize: 13, fontFamily: "Inter-Medium", fontWeight: "500", lineHeight: 18 }}
           >
             {activity.text}
           </Text>

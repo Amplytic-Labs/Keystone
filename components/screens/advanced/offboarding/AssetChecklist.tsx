@@ -86,7 +86,7 @@ const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
               <View style={{ flex: 1 }}>
                 <Text
                   className="text-[13px] font-medium text-foreground"
-                >
+                 style={{fontFamily: "Inter-Medium"}}>
                   {item.name}
                 </Text>
                 {item.detail ? (

@@ -20,10 +20,10 @@ const TeamAwayList = ({
   return (
     <View className="px-6 pb-5">
       <View className="flex-row items-center justify-between mb-3">
-        <Text className="text-[17px] font-semibold text-foreground">
+        <Text className="text-[17px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
           Team Away
         </Text>
-        <Text className="text-[13px] font-semibold text-accent">
+        <Text className="text-[13px] font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>
           View all
         </Text>
       </View>
@@ -48,14 +48,14 @@ const TeamAwayList = ({
               >
                 <Text
                   className="text-[12px] font-bold"
-                  style={{ color: member.color }}
+                  style={{fontFamily: "Inter-Bold", color: member.color }}
                 >
                   {member.avatar}
                 </Text>
               </View>
 
               <View className="flex-1">
-                <Text className="text-[14px] font-semibold text-foreground mb-0.5">
+                <Text className="text-[14px] font-semibold text-foreground mb-0.5" style={{fontFamily: "Inter-SemiBold"}}>
                   {member.name}
                 </Text>
                 <View className="flex-row items-center" style={{ gap: 4 }}>
@@ -64,7 +64,7 @@ const TeamAwayList = ({
                     size={11}
                     color="#8A8A82"
                   />
-                  <Text className="text-[12px] font-normal text-muted-foreground">
+                  <Text className="text-[12px] font-normal text-muted-foreground" style={{fontFamily: "Inter-Regular"}}>
                     {member.dates}
                   </Text>
                 </View>
@@ -72,8 +72,7 @@ const TeamAwayList = ({
 
               <Text
                 className="text-[11px] font-semibold"
-                style={{
-                  color: member.color,
+                style={{fontFamily: "Inter-SemiBold", color: member.color,
                   backgroundColor: member.color + "15",
                   paddingHorizontal: 10,
                   paddingVertical: 5,

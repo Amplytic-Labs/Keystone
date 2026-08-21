@@ -29,7 +29,7 @@ const FeatureBadges = ({ features }: FeatureBadgesProps) => {
             size={13}
             className="text-muted-foreground"
           />
-          <Text className="text-[11px] font-semibold text-muted-foreground">
+          <Text className="text-[11px] font-semibold text-muted-foreground" style={{fontFamily: "Inter-SemiBold"}}>
             {feature.label}
           </Text>
         </View>

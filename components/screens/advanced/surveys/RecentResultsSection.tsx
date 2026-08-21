@@ -2,31 +2,35 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { BarChart, type BarDataPoint } from "@/components/common/charts";
 import type { SurveyResult } from "./types";
 
 const StyledFeather = withUniwind(Feather);
 
-type MiniBarChartProps = {
-  data: number[];
-};
+const BAR_WIDTH = 24;
+const BAR_GAP = 4;
+const CHART_HEIGHT = 32;
 
-const MiniBarChart = ({ data }: MiniBarChartProps) => {
-  const maxValue = Math.max(...data);
+const toBarData = (data: number[]): BarDataPoint[] =>
+  data.map((value, index) => ({
+    label: String(index + 1),
+    value,
+    color: index === data.length - 1 ? "#22C55E" : "#E3E0D7",
+  }));
+
+const MiniBarChart = ({ data }: { data: number[] }) => {
+  const chartWidth = (BAR_WIDTH + BAR_GAP) * data.length - BAR_GAP;
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, height: 32 }}>
-      {data.map((value, index) => (
-        <View
-          key={index}
-          style={{
-            flex: 1,
-            height: `${(value / maxValue) * 100}%`,
-            backgroundColor: index === data.length - 1 ? "#22C55E" : "#E3E0D7",
-            borderRadius: 3,
-            minHeight: 6,
-          }}
-        />
-      ))}
-    </View>
+    <BarChart
+      data={toBarData(data)}
+      width={chartWidth}
+      height={CHART_HEIGHT}
+      barWidth={BAR_WIDTH}
+      gap={BAR_GAP}
+      barRadius={3}
+      showLabels={false}
+      showValues={false}
+    />
   );
 };
 
@@ -98,7 +102,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
                     <StyledFeather name="check-circle" size={14} color="#22C55E" />
                     <Text
                       className="text-[11px] text-success"
-                      style={{ color: "#22C55E", fontWeight: 500 }}
+                      style={{ color: "#22C55E", fontFamily: "Inter-Medium", fontWeight: 500 }}
                     >
                       Completed
                     </Text>

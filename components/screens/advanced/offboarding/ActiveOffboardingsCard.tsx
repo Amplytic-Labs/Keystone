@@ -31,7 +31,7 @@ const ActiveOffboardingsCard = ({ employees }: ActiveOffboardingsCardProps) => {
         </View>
         <Text
           className="text-[14px] font-semibold text-foreground"
-          style={{ flex: 1 }}
+          style={{fontFamily: "Inter-SemiBold", flex: 1 }}
         >
           {employees.length} employees in offboarding process
         </Text>
@@ -79,7 +79,7 @@ const ActiveOffboardingsCard = ({ employees }: ActiveOffboardingsCardProps) => {
                 </View>
                 <Text
                   className="text-[13px] font-medium text-foreground"
-                >
+                 style={{fontFamily: "Inter-Medium"}}>
                   {employee.name}
                 </Text>
               </View>

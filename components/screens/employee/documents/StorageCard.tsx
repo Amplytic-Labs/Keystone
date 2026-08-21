@@ -1,8 +1,12 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, useWindowDimensions } from "react-native";
+import { ProgressBar } from "@/components/common/charts";
 import { STORAGE_USAGE } from "./data";
 
 const StorageCard = () => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = screenWidth - 80;
+
   return (
     <View
       className="rounded-3xl p-5"
@@ -53,23 +57,14 @@ const StorageCard = () => {
         </Text>
       </View>
 
-      <View
-        style={{
-          width: "100%",
-          height: 6,
-          backgroundColor: "rgba(255, 255, 255, 0.15)",
-          borderRadius: 3,
-          overflow: "hidden",
-          marginBottom: 16,
-        }}
-      >
-        <View
-          style={{
-            width: `${STORAGE_USAGE.progressPercent}%`,
-            height: "100%",
-            backgroundColor: "#FF5A1F",
-            borderRadius: 3,
-          }}
+      <View style={{ marginBottom: 16 }}>
+        <ProgressBar
+          progress={STORAGE_USAGE.progressPercent}
+          width={barWidth}
+          height={6}
+          color="#FF5A1F"
+          trackColor="rgba(255, 255, 255, 0.15)"
+          radius={3}
         />
       </View>
 

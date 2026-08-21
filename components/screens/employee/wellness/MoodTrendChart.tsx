@@ -1,35 +1,14 @@
 import React from "react";
 import { View, Text } from "react-native";
-import Svg, { Path, Circle, Defs, LinearGradient, Stop } from "react-native-svg";
+import { LineAreaChart } from "@/components/common/charts";
 import { MOOD_HISTORY } from "./data";
 
 const CHART_WIDTH = 280;
 const CHART_HEIGHT = 120;
-const PADDING = 20;
-const MAX_MOOD = 5;
-const MIN_MOOD = 1;
 
 const MoodTrendChart = () => {
   const validPoints = MOOD_HISTORY.filter((d) => d.mood !== null);
-  const points = validPoints.map((d, i) => {
-    const x =
-      PADDING + (i * (CHART_WIDTH - 2 * PADDING)) / (MOOD_HISTORY.length - 1);
-    const y =
-      CHART_HEIGHT -
-      PADDING -
-      ((d.mood! - MIN_MOOD) / (MAX_MOOD - MIN_MOOD)) *
-        (CHART_HEIGHT - 2 * PADDING);
-    return { x, y, day: d.day };
-  });
-
-  const pathD = points
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
-    .join(" ");
-  const areaD =
-    pathD +
-    ` L ${points[points.length - 1].x} ${CHART_HEIGHT - PADDING} L ${
-      points[0].x
-    } ${CHART_HEIGHT - PADDING} Z`;
+  const data = validPoints.map((d) => ({ label: d.day, value: d.mood as number }));
 
   return (
     <View
@@ -38,68 +17,23 @@ const MoodTrendChart = () => {
         borderRadius: 12,
         padding: 8,
         backgroundColor: "rgba(34, 197, 94, 0.05)",
+        alignItems: "center",
       }}
     >
-      <Svg width="100%" height={CHART_HEIGHT} viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}>
-        <Defs>
-          <LinearGradient id="moodGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor="#22C55E" stopOpacity={0.3} />
-            <Stop offset="100%" stopColor="#22C55E" stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Path d={areaD} fill="url(#moodGradient)" />
-        <Path
-          d={pathD}
-          fill="none"
-          stroke="#22C55E"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {points.map((p, i) => (
-          <Circle
-            key={i}
-            cx={p.x}
-            cy={p.y}
-            r={5}
-            fill="white"
-            stroke="#22C55E"
-            strokeWidth={2}
-          />
-        ))}
-        {MOOD_HISTORY[6].mood === null && (
-          <Circle
-            cx={PADDING + (6 * (CHART_WIDTH - 2 * PADDING)) / 6}
-            cy={CHART_HEIGHT - PADDING - 30}
-            r={5}
-            fill="white"
-            stroke="#D1D5DB"
-            strokeWidth={2}
-            strokeDasharray="3 2"
-          />
-        )}
-      </Svg>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-around",
-          marginTop: 4,
-          paddingHorizontal: 16,
-        }}
-      >
-        {MOOD_HISTORY.map((entry) => (
-          <Text
-            key={entry.day}
-            style={{
-              fontFamily: "Inter-Regular",
-              fontSize: 10,
-              color: entry.mood === null ? "#9CA3AF" : "#9CA3AF",
-            }}
-          >
-            {entry.day}
-          </Text>
-        ))}
-      </View>
+      <LineAreaChart
+        data={data}
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+        strokeColor="#22C55E"
+        gradientFrom="rgba(34, 197, 94, 0.3)"
+        gradientTo="rgba(34, 197, 94, 0)"
+        showLabels
+        labelColor="#9CA3AF"
+        strokeWidth={2.5}
+        showDots
+        dotColor="#22C55E"
+        maxValue={5}
+      />
     </View>
   );
 };

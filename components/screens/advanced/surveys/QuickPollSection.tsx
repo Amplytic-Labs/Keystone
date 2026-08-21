@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { RadioGroup } from "heroui-native";
+import { ProgressBar } from "@/components/common/charts";
 import type { QuickPoll, PollOption } from "./types";
 
 const StyledFeather = withUniwind(Feather);
@@ -116,24 +117,14 @@ const QuickPollSection = ({ poll }: QuickPollSectionProps) => {
                       >
                         {option.votes}
                       </Text>
-                      <View
-                        style={{
-                          width: 60,
-                          height: 6,
-                          backgroundColor: "#F4F2EC",
-                          borderRadius: 9999,
-                          overflow: "hidden",
-                        }}
-                      >
-                        <View
-                          style={{
-                            width: `${option.percentage}%`,
-                            height: "100%",
-                            backgroundColor: sel ? "#0E0F0C" : "#FF5A1F",
-                            borderRadius: 9999,
-                          }}
-                        />
-                      </View>
+                      <ProgressBar
+                        progress={option.percentage}
+                        width={60}
+                        height={6}
+                        color={sel ? "#0E0F0C" : "#FF5A1F"}
+                        trackColor="#F4F2EC"
+                        radius={9999}
+                      />
                     </>
                   )}
                 </RadioGroup.Item>

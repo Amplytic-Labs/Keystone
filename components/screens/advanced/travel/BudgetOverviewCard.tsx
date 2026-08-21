@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar } from "@/components/common/charts";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -24,6 +25,8 @@ const BudgetOverviewCard = ({
   remainingAmount = "$16,550",
   tripsThisQuarter = "6 trips",
 }: BudgetOverviewCardProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 88, 80);
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 20 }}>
       <LinearGradient
@@ -104,26 +107,14 @@ const BudgetOverviewCard = ({
               {progressPercent}%
             </Text>
           </View>
-          <View
-            style={{
-              width: "100%",
-              height: 8,
-              backgroundColor: "rgba(255, 255, 255, 0.1)",
-              borderRadius: 4,
-              overflow: "hidden",
-            }}
-          >
-            <LinearGradient
-              colors={["#FF5A1F", "#ff7a4d"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{
-                width: `${progressPercent}%`,
-                height: "100%",
-                borderRadius: 4,
-              }}
-            />
-          </View>
+          <ProgressBar
+            progress={progressPercent}
+            width={barWidth}
+            height={8}
+            color="#FF5A1F"
+            trackColor="rgba(255, 255, 255, 0.1)"
+            radius={4}
+          />
         </View>
 
         <View

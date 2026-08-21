@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, useWindowDimensions } from "react-native";
 import { Accordion } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar } from "@/components/common/charts";
 import { GOALS, STATUS_CONFIG, type Goal, type KeyResult } from "./data";
 import StarRatingRadio from "./StarRatingRadio";
 
@@ -152,6 +153,8 @@ const KeyResultRow = ({
 };
 
 const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 104, 80);
   return (
     <Accordion
       selectionMode="multiple"
@@ -298,24 +301,14 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       {goal.progress}%
                     </Text>
                   </View>
-                  <View
-                    style={{
-                      width: "100%",
-                      height: 8,
-                      backgroundColor: "#F4F2EC",
-                      borderRadius: 9999,
-                      overflow: "hidden",
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: `${goal.progress}%`,
-                        height: "100%",
-                        backgroundColor: goal.color,
-                        borderRadius: 9999,
-                      }}
-                    />
-                  </View>
+                  <ProgressBar
+                    progress={goal.progress}
+                    width={barWidth}
+                    height={8}
+                    color={goal.color}
+                    trackColor="#F4F2EC"
+                    radius={9999}
+                  />
                 </View>
 
                 <View

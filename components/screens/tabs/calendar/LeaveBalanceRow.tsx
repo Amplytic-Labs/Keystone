@@ -1,71 +1,28 @@
 import React from "react";
 import { View, Text } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import { ProgressRing } from "@/components/common/charts";
 import { LEAVE_BALANCES, type LeaveBalance } from "./data";
 
 const RING_SIZE = 72;
-const STROKE_WIDTH = 6;
-const RADIUS = 34;
-const VIEWBOX = 80;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const LeaveBalanceCard = ({ balance }: { balance: LeaveBalance }) => {
-  const percentage = balance.total > 0 ? balance.used / balance.total : 0;
+  const percentage = balance.total > 0 ? (balance.used / balance.total) * 100 : 0;
   const remaining = balance.total - balance.used;
   const remainingText = remaining.toFixed(balance.total > 20 ? 0 : 1);
-  const dashLength = CIRCUMFERENCE * percentage;
 
   return (
     <View className="flex-1 items-center gap-2.5">
-      <View style={{ width: RING_SIZE, height: RING_SIZE, position: "relative" }}>
-        <Svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
-          <Circle
-            cx={VIEWBOX / 2}
-            cy={VIEWBOX / 2}
-            r={RADIUS}
-            fill="none"
-            stroke="#EBE8E0"
-            strokeWidth={STROKE_WIDTH}
-          />
-          <Circle
-            cx={VIEWBOX / 2}
-            cy={VIEWBOX / 2}
-            r={RADIUS}
-            fill="none"
-            stroke={balance.color}
-            strokeWidth={STROKE_WIDTH}
-            strokeDasharray={`${dashLength} ${CIRCUMFERENCE}`}
-            strokeDashoffset={CIRCUMFERENCE * 0.25}
-            strokeLinecap="round"
-            transform={`rotate(-90 ${VIEWBOX / 2} ${VIEWBOX / 2})`}
-          />
-        </Svg>
-        <View
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: RING_SIZE,
-            height: RING_SIZE,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text
-            className="font-bold text-foreground"
-            style={{ fontSize: 13, lineHeight: 13 }}
-          >
-            {remainingText}
-          </Text>
-          <Text
-            className="font-medium text-muted-foreground"
-            style={{ fontSize: 8, marginTop: 1 }}
-          >
-            / {balance.total}d
-          </Text>
-        </View>
-      </View>
-      <Text className="text-[10px] font-medium text-foreground text-center">
+      <ProgressRing
+        progress={percentage}
+        size={RING_SIZE}
+        strokeWidth={6}
+        color={balance.color}
+        trackColor="#EBE8E0"
+        centerLabel={remainingText}
+        centerLabelColor="#0E0F0C"
+        centerSubLabel={`/ ${balance.total}d`}
+      />
+      <Text className="text-[10px] font-medium text-foreground text-center" style={{fontFamily: "Inter-Medium"}}>
         {balance.label}
       </Text>
     </View>

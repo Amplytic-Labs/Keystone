@@ -26,7 +26,7 @@ const TypeBadge = ({ type }: TypeBadgeProps) => {
     >
       <Text
         className="text-[10px] font-semibold uppercase"
-        style={{ color: config.color, letterSpacing: 0.5 }}
+        style={{fontFamily: "Inter-SemiBold", color: config.color, letterSpacing: 0.5 }}
       >
         {type}
       </Text>

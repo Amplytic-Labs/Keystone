@@ -23,14 +23,14 @@ const EmployeeCard = ({ employee, onPress }: EmployeeCardProps) => {
           className="w-11 h-11 rounded-[22px] items-center justify-center"
           style={{ backgroundColor: employee.avatarColor }}
         >
-          <Text className="text-[14px] font-semibold text-white">
+          <Text className="text-[14px] font-semibold text-white" style={{fontFamily: "Inter-SemiBold"}}>
             {employee.initials}
           </Text>
         </View>
         <View className="flex-col gap-1 flex-1">
           <Text
             className="text-[15px] font-semibold text-foreground"
-            style={{ lineHeight: 20 }}
+            style={{fontFamily: "Inter-SemiBold", lineHeight: 20 }}
           >
             {employee.name}
           </Text>

@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, useWindowDimensions } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { ProgressBar } from "@/components/common/charts";
 import type { NewHire } from "./types";
 
 const StyledFeather = withUniwind(Feather);
@@ -70,6 +71,8 @@ const NewHireOnboardingCard = ({
   progress,
   onCompleteSetup,
 }: NewHireOnboardingCardProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 64, 80);
   return (
     <View
       style={{
@@ -166,24 +169,14 @@ const NewHireOnboardingCard = ({
             {progress}%
           </Text>
         </View>
-        <View
-          style={{
-            width: "100%",
-            height: 6,
-            borderRadius: 3,
-            backgroundColor: "#E3E0D7",
-            overflow: "hidden",
-          }}
-        >
-          <View
-            style={{
-              width: `${progress}%`,
-              height: "100%",
-              borderRadius: 3,
-              backgroundColor: "#10B981",
-            }}
-          />
-        </View>
+        <ProgressBar
+          progress={progress}
+          width={barWidth}
+          height={6}
+          color="#10B981"
+          trackColor="#E3E0D7"
+          radius={3}
+        />
       </View>
 
       <Pressable

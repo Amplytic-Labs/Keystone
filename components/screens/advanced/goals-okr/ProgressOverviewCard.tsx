@@ -3,7 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import CircularProgress from "./CircularProgress";
+import { ProgressRing } from "@/components/common/charts";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -36,7 +36,15 @@ const ProgressOverviewCard = ({
           justifyContent: "space-between",
         }}
       >
-        <CircularProgress size={120} strokeWidth={10} progress={progress} color="#FF5A1F" />
+        <ProgressRing
+          size={120}
+          strokeWidth={10}
+          progress={progress}
+          color="#FF5A1F"
+          trackColor="rgba(255, 255, 255, 0.12)"
+          centerLabel={`${progress}%`}
+          centerLabelColor="#FFFFFF"
+        />
 
         <View style={{ alignItems: "flex-end", gap: 12 }}>
           <View style={{ alignItems: "flex-end" }}>

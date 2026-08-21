@@ -21,7 +21,7 @@ const CompanyAccountLink = ({ onPress }: CompanyAccountLinkProps) => {
         size={16}
         className="text-muted-foreground"
       />
-      <Text className="text-sm font-medium text-muted-foreground">
+      <Text className="text-sm font-medium text-muted-foreground" style={{fontFamily: "Inter-Medium"}}>
         I have a company account
       </Text>
     </Pressable>

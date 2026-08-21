@@ -14,7 +14,7 @@ const HeaderBar = ({ onApply }: HeaderBarProps) => {
     <View className="pt-3 pb-5 px-6 flex-row items-center justify-between">
       <Text
         className="text-[30px] font-bold text-foreground"
-        style={{ lineHeight: 36, letterSpacing: -0.75 }}
+        style={{fontFamily: "SpaceGrotesk-Bold", lineHeight: 36, letterSpacing: -0.75 }}
       >
         Leave
       </Text>
@@ -24,7 +24,7 @@ const HeaderBar = ({ onApply }: HeaderBarProps) => {
         style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
       >
         <StyledFeather name="plus" size={16} className="text-background" />
-        <Text className="text-[13px] font-semibold text-background ml-2">
+        <Text className="text-[13px] font-semibold text-background ml-2" style={{fontFamily: "Inter-SemiBold"}}>
           Apply
         </Text>
       </Pressable>

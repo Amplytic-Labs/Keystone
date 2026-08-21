@@ -1,4 +1,4 @@
-export { default as ProgressRing } from "./ProgressRing";
+export { ProgressRing } from "@/components/common/charts";
 export { default as DashboardHeader } from "./DashboardHeader";
 export { default as MetricCard } from "./MetricCard";
 export { type MetricCardProps } from "./MetricCard";

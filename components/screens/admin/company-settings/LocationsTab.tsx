@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Modal, Pressable } from "react-native";
-import { Switch } from "heroui-native";
+import { Switch, ControlField, Label, Description } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -262,7 +262,15 @@ const LocationsTab = () => {
               keyboardType="numeric"
             />
 
-            <View
+            <ControlField
+              isSelected={newLocation.isPrimary}
+              onSelectedChange={(value: boolean) =>
+                setNewLocation({
+                  ...newLocation,
+                  isPrimary: value,
+                })
+              }
+              animation="disable-all"
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -274,16 +282,18 @@ const LocationsTab = () => {
               }}
             >
               <View>
-                <Text
-                  style={{
-                    fontFamily: "Inter-Medium",
-                    fontSize: 14,
-                    color: "#0E0F0C",
-                  }}
-                >
-                  Set as Primary Location
-                </Text>
-                <Text
+                <Label>
+                  <Label.Text
+                    style={{
+                      fontFamily: "Inter-Medium",
+                      fontSize: 14,
+                      color: "#0E0F0C",
+                    }}
+                  >
+                    Set as Primary Location
+                  </Label.Text>
+                </Label>
+                <Description
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
@@ -292,18 +302,14 @@ const LocationsTab = () => {
                   }}
                 >
                   Main office address
-                </Text>
+                </Description>
               </View>
-              <Switch
-                isSelected={newLocation.isPrimary}
-                onSelectedChange={(value: boolean) =>
-                  setNewLocation({
-                    ...newLocation,
-                    isPrimary: value,
-                  })
-                }
-              />
-            </View>
+              <ControlField.Indicator>
+                <Switch animation="disable-all" className="w-[44px] h-[26px]">
+                  <Switch.Thumb className="w-[20px] h-[20px]" animation={false} />
+                </Switch>
+              </ControlField.Indicator>
+            </ControlField>
 
             <View style={{ flexDirection: "row", gap: 12, marginTop: 20 }}>
               <View style={{ flex: 1 }}>

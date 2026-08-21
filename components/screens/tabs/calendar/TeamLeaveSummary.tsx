@@ -14,7 +14,7 @@ const TeamLeaveSummary = () => {
   const rows = chunk(TEAM_STATS, 2);
   return (
     <View className="px-6 pb-5">
-      <Text className="text-[17px] font-semibold text-foreground mb-3">
+      <Text className="text-[17px] font-semibold text-foreground mb-3" style={{fontFamily: "Inter-SemiBold"}}>
         Team Leave Summary
       </Text>
       <View className="bg-surface rounded-[16px] p-4" style={{ gap: 12 }}>
@@ -26,12 +26,12 @@ const TeamLeaveSummary = () => {
                 className="flex-1 p-3 rounded-[12px]"
                 style={{ backgroundColor: "#F4F2EC" }}
               >
-                <Text className="text-[11px] font-medium text-muted-foreground">
+                <Text className="text-[11px] font-medium text-muted-foreground" style={{fontFamily: "Inter-Medium"}}>
                   {stat.label}
                 </Text>
                 <Text
                   className="text-[22px] font-bold mt-1"
-                  style={{ color: stat.color }}
+                  style={{fontFamily: "Inter-Bold", color: stat.color }}
                 >
                   {stat.value}
                 </Text>

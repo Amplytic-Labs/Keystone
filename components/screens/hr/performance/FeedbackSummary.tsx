@@ -1,8 +1,11 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, useWindowDimensions } from "react-native";
+import { ProgressBar } from "@/components/common/charts";
 import { FEEDBACK_SUMMARY } from "./data";
 
 const FeedbackSummary = () => {
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.max(screenWidth - 157, 80);
   return (
     <View
       style={{
@@ -32,24 +35,14 @@ const FeedbackSummary = () => {
               gap: 10,
             }}
           >
-            <View
-              style={{
-                flex: 1,
-                height: 8,
-                backgroundColor: "#F4F2EC",
-                borderRadius: 9999,
-                overflow: "hidden",
-              }}
-            >
-              <View
-                style={{
-                  width: `${item.percentage}%`,
-                  height: "100%",
-                  backgroundColor: item.color,
-                  borderRadius: 9999,
-                }}
-              />
-            </View>
+            <ProgressBar
+              progress={item.percentage}
+              width={barWidth}
+              height={8}
+              color={item.color}
+              trackColor="#F4F2EC"
+              radius={9999}
+            />
             <Text
               style={{
                 fontFamily: "Inter-SemiBold",

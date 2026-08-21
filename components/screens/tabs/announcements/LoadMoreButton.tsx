@@ -17,7 +17,7 @@ const LoadMoreButton = ({ onPress }: LoadMoreButtonProps) => {
       className="w-full h-11 flex-row items-center justify-center gap-1.5"
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
     >
-      <Text className="text-[14px] font-semibold text-accent">
+      <Text className="text-[14px] font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>
         Load more announcements
       </Text>
       <StyledFeather name="chevron-right" size={16} className="text-accent" />

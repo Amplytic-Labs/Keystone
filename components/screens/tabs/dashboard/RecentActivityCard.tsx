@@ -24,14 +24,14 @@ const RecentActivityCard = ({
       >
         <Text
           className="text-foreground"
-          style={{ fontSize: 16, fontWeight: "600", lineHeight: 22 }}
+          style={{ fontSize: 16, fontFamily: "Inter-SemiBold", fontWeight: "600", lineHeight: 22 }}
         >
           {title}
         </Text>
         <Pressable onPress={onViewAll} hitSlop={8}>
           <Text
             className="text-accent"
-            style={{ fontSize: 11, fontWeight: "600" }}
+            style={{ fontSize: 11, fontFamily: "Inter-SemiBold", fontWeight: "600" }}
           >
             View all
           </Text>

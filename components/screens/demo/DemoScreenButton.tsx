@@ -23,7 +23,7 @@ const DemoScreenButton = ({ label, route, onPress }: DemoScreenButtonProps) => {
       className="flex-row items-center justify-between px-4 py-3.5 rounded-xl bg-surface border border-border"
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
     >
-      <Text className="text-[14px] font-semibold text-foreground">
+      <Text className="text-[14px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
         {label}
       </Text>
       <StyledFeather

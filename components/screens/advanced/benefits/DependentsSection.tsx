@@ -89,7 +89,7 @@ const DependentsSection = ({
                 <View style={{ flex: 1 }}>
                   <Text
                     className="text-[13px] font-medium text-foreground"
-                    style={{ lineHeight: 18 }}
+                    style={{fontFamily: "Inter-Medium", lineHeight: 18 }}
                   >
                     {dependent.name}
                   </Text>

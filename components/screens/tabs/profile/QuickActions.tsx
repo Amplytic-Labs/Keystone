@@ -19,7 +19,7 @@ export function QuickActions({ onEditEmployee, onDeactivate }: QuickActionsProps
         style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
       >
         <StyledFeather name="edit-3" size={18} className="text-background" />
-        <Text className="text-sm font-semibold text-background">Edit Employee</Text>
+        <Text className="text-sm font-semibold text-background" style={{fontFamily: "Inter-SemiBold"}}>Edit Employee</Text>
       </Pressable>
 
       <Pressable
@@ -28,7 +28,7 @@ export function QuickActions({ onEditEmployee, onDeactivate }: QuickActionsProps
         style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
       >
         <StyledFeather name="user-x" size={18} className="text-accent" />
-        <Text className="text-sm font-semibold text-accent">Deactivate</Text>
+        <Text className="text-sm font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Deactivate</Text>
       </Pressable>
     </View>
   );

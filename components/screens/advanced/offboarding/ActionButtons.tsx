@@ -34,7 +34,7 @@ const ActionButtons = ({ onViewChecklist, onProcessOffboarding }: ActionButtonsP
           <StyledFeather name="clipboard" size={18} color="#0E0F0C" />
           <Text
             className="text-[14px] font-medium text-foreground"
-          >
+           style={{fontFamily: "Inter-Medium"}}>
             View Full Checklist
           </Text>
         </View>
