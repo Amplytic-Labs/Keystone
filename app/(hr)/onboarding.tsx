@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, Text, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -35,67 +35,76 @@ const OnboardingScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: 16,
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-            <BackButton onPress={() => router.back()} />
-            <View style={{ marginLeft: 12, flex: 1 }}>
-              <Text
-                style={{
-                  fontFamily: "SpaceGrotesk-Bold",
-                  fontSize: 24,
-                  color: "#0E0F0C",
-                  lineHeight: 30,
-                  letterSpacing: -0.5,
-                }}
-              >
-                Onboarding
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 13,
-                  color: "#8A8A82",
-                  marginTop: 2,
-                }}
-              >
-                Welcome aboard! Let's get you set up.
-              </Text>
-            </View>
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <NewHireCard
-              completedTasks={completedCount}
-              totalTasks={totalCount}
-            />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <ProgressOverview
-              completedTasks={completedCount}
-              totalTasks={totalCount}
-            />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
-            {ONBOARDING_TASKS.map((task) => (
+        <FlatList
+          data={ONBOARDING_TASKS}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 20 }}>
               <TaskRow
-                key={task.id}
-                task={task}
-                isChecked={checkedTasks[task.id] || false}
+                task={item}
+                isChecked={checkedTasks[item.id] || false}
                 onToggle={handleToggle}
               />
-            ))}
-          </View>
-        </ScrollView>
+            </View>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListHeaderComponent={
+            <View>
+              <View
+                style={{
+                  paddingHorizontal: 20,
+                  paddingTop: 12,
+                  paddingBottom: 16,
+                  flexDirection: "row",
+                  alignItems: "center",
+                }}
+              >
+                <BackButton onPress={() => router.back()} />
+                <View style={{ marginLeft: 12, flex: 1 }}>
+                  <Text
+                    style={{
+                      fontFamily: "SpaceGrotesk-Bold",
+                      fontSize: 24,
+                      color: "#0E0F0C",
+                      lineHeight: 30,
+                      letterSpacing: -0.5,
+                    }}
+                  >
+                    Onboarding
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: "Inter-Regular",
+                      fontSize: 13,
+                      color: "#8A8A82",
+                      marginTop: 2,
+                    }}
+                  >
+                    Welcome aboard! Let's get you set up.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+                <NewHireCard
+                  completedTasks={completedCount}
+                  totalTasks={totalCount}
+                />
+              </View>
+
+              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+                <ProgressOverview
+                  completedTasks={completedCount}
+                  totalTasks={totalCount}
+                />
+              </View>
+
+              <View style={{ height: 16 }} />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 32 }}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
     </View>
   );

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -13,7 +13,8 @@ type PayGradeCardProps = {
 };
 
 const PayGradeCard = ({ grade }: PayGradeCardProps) => {
-  const midPoint = Math.round((grade.minSalary + grade.maxSalary) / 2);
+  const [range, setRange] = useState<[number, number]>([grade.minSalary, grade.maxSalary]);
+  const midPoint = Math.round((range[0] + range[1]) / 2);
 
   return (
     <Card variant="default" className="rounded-[20px]">
@@ -84,32 +85,13 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
           </View>
         </View>
 
-        <SalaryRangeBar min={grade.minSalary} max={grade.maxSalary} />
+        <SalaryRangeBar
+          min={grade.minSalary}
+          max={grade.maxSalary}
+          onChange={setRange}
+        />
 
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <View style={{ gap: 2 }}>
-            <Text
-              style={{
-                fontFamily: "Inter-SemiBold",
-                fontSize: 11,
-                color: "#8A8A82",
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
-              }}
-            >
-              Range
-            </Text>
-            <Text
-              style={{
-                fontFamily: "SpaceGrotesk-SemiBold",
-                fontSize: 14,
-                color: "#0E0F0C",
-              }}
-            >
-              {formatCurrency(grade.minSalary)} - {formatCurrency(grade.maxSalary)}
-            </Text>
-          </View>
-
+        <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center" }}>
           <View style={{ gap: 2, alignItems: "flex-end" }}>
             <Text
               style={{

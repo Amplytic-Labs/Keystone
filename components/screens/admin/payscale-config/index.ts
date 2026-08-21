@@ -6,6 +6,7 @@ export { default as DeductionsTab, INITIAL_BENEFITS } from "./DeductionsTab";
 export { default as BottomActionBar } from "./BottomActionBar";
 export { default as PayGradeCard } from "./PayGradeCard";
 export { default as SalaryRangeBar } from "./SalaryRangeBar";
+export { default as SalaryStructureCard } from "./SalaryStructureCard";
 export { default as DeductionItem } from "./DeductionItem";
 export {
   PAY_GRADES,

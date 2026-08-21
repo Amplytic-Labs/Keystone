@@ -9,9 +9,11 @@ export type PayGrade = {
 
 export type SalaryStructure = {
   role: string;
-  baseRange: string;
-  variableBonus: string;
-  allowances: string;
+  baseMin: number;
+  baseMax: number;
+  bonusMin: number;
+  bonusMax: number;
+  allowance: number;
 };
 
 export type DeductionBenefit = {
@@ -37,20 +39,20 @@ export const PAY_GRADES: PayGrade[] = [
 
 export const SALARY_STRUCTURES: Record<string, SalaryStructure[]> = {
   engineering: [
-    { role: "Software Engineer I", baseRange: "$55K - $75K", variableBonus: "10-15%", allowances: "$8,500" },
-    { role: "Software Engineer II", baseRange: "$75K - $100K", variableBonus: "15-20%", allowances: "$12,000" },
-    { role: "Senior Engineer", baseRange: "$95K - $125K", variableBonus: "20-25%", allowances: "$16,000" },
-    { role: "Tech Lead", baseRange: "$120K - $150K", variableBonus: "25-30%", allowances: "$22,000" },
-    { role: "Engineering Manager", baseRange: "$145K - $180K", variableBonus: "30-35%", allowances: "$28,000" },
+    { role: "Software Engineer I", baseMin: 55000, baseMax: 75000, bonusMin: 10, bonusMax: 15, allowance: 8500 },
+    { role: "Software Engineer II", baseMin: 75000, baseMax: 100000, bonusMin: 15, bonusMax: 20, allowance: 12000 },
+    { role: "Senior Engineer", baseMin: 95000, baseMax: 125000, bonusMin: 20, bonusMax: 25, allowance: 16000 },
+    { role: "Tech Lead", baseMin: 120000, baseMax: 150000, bonusMin: 25, bonusMax: 30, allowance: 22000 },
+    { role: "Engineering Manager", baseMin: 145000, baseMax: 180000, bonusMin: 30, bonusMax: 35, allowance: 28000 },
   ],
   design: [
-    { role: "UI Designer", baseRange: "$50K - $70K", variableBonus: "8-12%", allowances: "$6,000" },
-    { role: "Senior Designer", baseRange: "$80K - $105K", variableBonus: "12-18%", allowances: "$11,000" },
-    { role: "Design Lead", baseRange: "$110K - $140K", variableBonus: "18-24%", allowances: "$18,000" },
+    { role: "UI Designer", baseMin: 50000, baseMax: 70000, bonusMin: 8, bonusMax: 12, allowance: 6000 },
+    { role: "Senior Designer", baseMin: 80000, baseMax: 105000, bonusMin: 12, bonusMax: 18, allowance: 11000 },
+    { role: "Design Lead", baseMin: 110000, baseMax: 140000, bonusMin: 18, bonusMax: 24, allowance: 18000 },
   ],
   marketing: [
-    { role: "Marketing Specialist", baseRange: "$48K - $65K", variableBonus: "10-15%", allowances: "$5,500" },
-    { role: "Marketing Manager", baseRange: "$85K - $115K", variableBonus: "20-28%", allowances: "$14,000" },
+    { role: "Marketing Specialist", baseMin: 48000, baseMax: 65000, bonusMin: 10, bonusMax: 15, allowance: 5500 },
+    { role: "Marketing Manager", baseMin: 85000, baseMax: 115000, bonusMin: 20, bonusMax: 28, allowance: 14000 },
   ],
 };
 
@@ -84,3 +86,7 @@ export const formatCurrency = (amount: number): string => {
   }
   return `$${amount}`;
 };
+
+export const formatAllowance = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
+
+export const formatPercent = (value: number): string => `${value}%`;

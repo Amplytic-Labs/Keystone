@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
+import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -8,6 +8,8 @@ import {
   ExpenseSummary,
   ExpenseTabStrip,
   ExpenseList,
+  ExpenseClaimCard,
+  expenseClaims,
   type ExpenseTabId,
 } from "@/components/screens/advanced/expenses";
 
@@ -20,21 +22,31 @@ const ExpenseManagementScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 96 }}>
-          <AdvancedHeader
-            title="Expenses"
-            subtitle="Manage claims & reimbursements"
-            onBack={() => router.back()}
-          />
-
-          <ExpenseSummary />
-
-          <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
-            <ExpenseTabStrip value={activeTab} onChange={setActiveTab} />
-          </View>
-
-          <ExpenseList />
-        </ScrollView>
+        <FlatList
+          data={expenseClaims}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 20 }}>
+              <ExpenseClaimCard claim={item} onPress={() => {}} />
+            </View>
+          )}
+          ListHeaderComponent={
+            <View>
+              <AdvancedHeader
+                title="Expenses"
+                subtitle="Manage claims & reimbursements"
+                onBack={() => router.back()}
+              />
+              <ExpenseSummary />
+              <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
+                <ExpenseTabStrip value={activeTab} onChange={setActiveTab} />
+              </View>
+              <ExpenseList onViewAll={() => {}} />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 96 }}
+          showsVerticalScrollIndicator={false}
+        />
 
         <AddFab onPress={() => {}} color="#0E0F0C" iconColor="#FFFFFF" />
       </View>

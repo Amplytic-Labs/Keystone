@@ -1,22 +1,20 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import ExpenseClaimCard from "./ExpenseClaimCard";
-import { expenseClaims, type ExpenseClaim } from "./data";
 
 type ExpenseListProps = {
-  onClaimPress?: (claim: ExpenseClaim) => void;
   onViewAll?: () => void;
 };
 
-const ExpenseList = ({ onClaimPress, onViewAll }: ExpenseListProps) => {
+const ExpenseList = ({ onViewAll }: ExpenseListProps) => {
   return (
-    <View style={{ paddingHorizontal: 20, paddingBottom: 28 }}>
+    <View style={{ paddingHorizontal: 20 }}>
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
           marginBottom: 16,
+          marginTop: 4,
         }}
       >
         <Text
@@ -27,7 +25,7 @@ const ExpenseList = ({ onClaimPress, onViewAll }: ExpenseListProps) => {
             lineHeight: 24,
           }}
         >
-          Recent Claims
+          Recent claims
         </Text>
         <Pressable onPress={onViewAll} hitSlop={8}>
           <Text
@@ -40,16 +38,6 @@ const ExpenseList = ({ onClaimPress, onViewAll }: ExpenseListProps) => {
             View all
           </Text>
         </Pressable>
-      </View>
-
-      <View>
-        {expenseClaims.map((claim) => (
-          <ExpenseClaimCard
-            key={claim.id}
-            claim={claim}
-            onPress={onClaimPress}
-          />
-        ))}
       </View>
     </View>
   );

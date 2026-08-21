@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { View, ScrollView } from "react-native";
+import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
   EmployeeHeader,
   DepartmentFilterPills,
-  EmployeeList,
+  EmployeeCard,
   EMPLOYEES,
   DEPARTMENTS,
   type Employee,
@@ -36,21 +36,34 @@ const EmployeeDirectoryScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-          <EmployeeHeader
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
-          <DepartmentFilterPills
-            departments={DEPARTMENTS}
-            active={activeDepartment}
-            onSelect={setActiveDepartment}
-          />
-          <EmployeeList
-            employees={filteredEmployees}
-            onPressEmployee={handleEmployeePress}
-          />
-        </ScrollView>
+        <FlatList
+          data={filteredEmployees}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <View className="px-6">
+              <EmployeeCard
+                employee={item}
+                onPress={handleEmployeePress}
+              />
+            </View>
+          )}
+          ItemSeparatorComponent={() => <View className="h-3" />}
+          ListHeaderComponent={
+            <View>
+              <EmployeeHeader
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+              />
+              <DepartmentFilterPills
+                departments={DEPARTMENTS}
+                active={activeDepartment}
+                onSelect={setActiveDepartment}
+              />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 120 }}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
     </View>
   );

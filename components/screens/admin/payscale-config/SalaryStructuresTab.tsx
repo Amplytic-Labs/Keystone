@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { DEPARTMENTS, SALARY_STRUCTURES, type SalaryStructure } from "./data";
+import { DEPARTMENTS, SALARY_STRUCTURES } from "./data";
+import SalaryStructureCard from "./SalaryStructureCard";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -90,153 +91,6 @@ const DepartmentSelector = ({ selected, onChange }: DepartmentSelectorProps) => 
   );
 };
 
-type SalaryStructureTableProps = {
-  structures: SalaryStructure[];
-};
-
-const SalaryStructureTable = ({ structures }: SalaryStructureTableProps) => {
-  return (
-    <View
-      style={{
-        backgroundColor: "#FFFFFF",
-        borderRadius: 20,
-        overflow: "hidden",
-        borderWidth: 1,
-        borderColor: "#E3E0D7",
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          paddingVertical: 14,
-          paddingHorizontal: 16,
-          backgroundColor: "#F4F2EC",
-          borderBottomWidth: 1,
-          borderBottomColor: "#E3E0D7",
-        }}
-      >
-        <Text
-          style={{
-            flex: 1.5,
-            fontFamily: "Inter-Bold",
-            fontSize: 11,
-            color: "#8A8A82",
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-          }}
-        >
-          Role / Position
-        </Text>
-        <Text
-          style={{
-            flex: 1.2,
-            fontFamily: "Inter-Bold",
-            fontSize: 11,
-            color: "#8A8A82",
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-          }}
-        >
-          Base Salary
-        </Text>
-        <Text
-          style={{
-            flex: 0.9,
-            fontFamily: "Inter-Bold",
-            fontSize: 11,
-            color: "#8A8A82",
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-          }}
-        >
-          Bonus %
-        </Text>
-        <Text
-          style={{
-            flex: 0.9,
-            fontFamily: "Inter-Bold",
-            fontSize: 11,
-            color: "#8A8A82",
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-          }}
-        >
-          Allow.
-        </Text>
-      </View>
-
-      {structures.map((item, index) => (
-        <View
-          key={index}
-          style={{
-            flexDirection: "row",
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-            alignItems: "center",
-            borderBottomWidth: index < structures.length - 1 ? 1 : 0,
-            borderBottomColor: "#EBE8E0",
-          }}
-        >
-          <Text
-            style={{
-              flex: 1.5,
-              fontFamily: "Inter-Medium",
-              fontSize: 13,
-              color: "#0E0F0C",
-            }}
-            numberOfLines={1}
-          >
-            {item.role}
-          </Text>
-          <Text
-            style={{
-              flex: 1.2,
-              fontFamily: "SpaceGrotesk-SemiBold",
-              fontSize: 13,
-              color: "#0E0F0C",
-            }}
-            numberOfLines={1}
-          >
-            {item.baseRange}
-          </Text>
-          <View style={{ flex: 0.9 }}>
-            <View
-              style={{
-                backgroundColor: "rgba(255, 90, 31, 0.08)",
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                borderRadius: 6,
-                alignSelf: "flex-start",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: "Inter-Medium",
-                  fontSize: 13,
-                  color: "#FF5A1F",
-                }}
-              >
-                {item.variableBonus}
-              </Text>
-            </View>
-          </View>
-          <Text
-            style={{
-              flex: 0.9,
-              fontFamily: "SpaceGrotesk-SemiBold",
-              fontSize: 13,
-              color: "#0E0F0C",
-            }}
-            numberOfLines={1}
-          >
-            {item.allowances}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-};
-
 type SalaryStructuresTabProps = {
   selectedDepartment: string;
   onDepartmentChange: (dept: string) => void;
@@ -297,7 +151,37 @@ const SalaryStructuresTab = ({ selectedDepartment, onDepartmentChange }: SalaryS
         </View>
       </View>
 
-      <SalaryStructureTable structures={structures} />
+      {structures.length > 0 ? (
+        <View style={{ gap: 12 }}>
+          {structures.map((item, index) => (
+            <SalaryStructureCard key={`${selectedDepartment}-${index}`} structure={item} />
+          ))}
+        </View>
+      ) : (
+        <View
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderRadius: 20,
+            padding: 24,
+            alignItems: "center",
+            gap: 8,
+            borderWidth: 1,
+            borderColor: "#E3E0D7",
+          }}
+        >
+          <StyledFeather name="info" size={24} color="#8A8A82" />
+          <Text
+            style={{
+              fontFamily: "Inter-Medium",
+              fontSize: 13,
+              color: "#8A8A82",
+              textAlign: "center",
+            }}
+          >
+            No salary structures defined for {capitalized} yet.
+          </Text>
+        </View>
+      )}
 
       <Pressable
         style={({ pressed }) => ({

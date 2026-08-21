@@ -12,16 +12,8 @@ export function ToggleSwitch({ value, onChange }: ToggleSwitchProps) {
       isSelected={value}
       onSelectedChange={onChange}
       className="w-[48px] h-[28px] rounded-[14px]"
-      animation={{
-        backgroundColor: { value: ["#E3E0D7", "#FF5A1F"] },
-      }}
     >
-      <Switch.Thumb
-        className="w-[22px] h-[22px] bg-white rounded-full"
-        animation={{
-          left: { value: 3 },
-        }}
-      />
+      <Switch.Thumb className="w-[22px] h-[22px] bg-white rounded-full" />
     </Switch>
   );
 }

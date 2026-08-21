@@ -1,14 +1,11 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import TicketCard from "./TicketCard";
-import { tickets, type Ticket } from "./data";
 
 type TicketsListProps = {
-  onTicketPress?: (ticket: Ticket) => void;
   onViewAll?: () => void;
 };
 
-const TicketsList = ({ onTicketPress, onViewAll }: TicketsListProps) => {
+const TicketsList = ({ onViewAll }: TicketsListProps) => {
   return (
     <View style={{ paddingHorizontal: 24 }}>
       <View
@@ -17,6 +14,7 @@ const TicketsList = ({ onTicketPress, onViewAll }: TicketsListProps) => {
           justifyContent: "space-between",
           alignItems: "center",
           marginBottom: 16,
+          marginTop: 4,
         }}
       >
         <Text
@@ -41,10 +39,6 @@ const TicketsList = ({ onTicketPress, onViewAll }: TicketsListProps) => {
           </Text>
         </Pressable>
       </View>
-
-      {tickets.map((ticket) => (
-        <TicketCard key={ticket.id} ticket={ticket} onPress={onTicketPress} />
-      ))}
     </View>
   );
 };

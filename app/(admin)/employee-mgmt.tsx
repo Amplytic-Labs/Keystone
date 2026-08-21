@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
+import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
@@ -56,30 +56,33 @@ const EmployeeManagementScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
-        >
-          <Header searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-          <FilterTabs
-            activeFilter={activeFilter}
-            onSelect={setActiveFilter}
-            count={filteredEmployees.length}
-          />
-
-          <View style={{ paddingHorizontal: 24, paddingBottom: 24, gap: 12 }}>
-            {filteredEmployees.map((employee) => (
+        <FlatList
+          data={filteredEmployees}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 24 }}>
               <EmployeeCard
-                key={employee.id}
-                employee={employee}
-                isExpanded={expandedEmployeeId === employee.id}
+                employee={item}
+                isExpanded={expandedEmployeeId === item.id}
                 onToggle={handleEmployeeClick}
                 onAction={openModal}
               />
-            ))}
-          </View>
-        </ScrollView>
+            </View>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListHeaderComponent={
+            <View>
+              <Header searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+              <FilterTabs
+                activeFilter={activeFilter}
+                onSelect={setActiveFilter}
+                count={filteredEmployees.length}
+              />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 100 }}
+          showsVerticalScrollIndicator={false}
+        />
 
         <View>
           <QuickActionsBar

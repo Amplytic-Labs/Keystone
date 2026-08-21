@@ -1,7 +1,17 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import {
+  Header,
+  TimePeriodSelect,
+  KeyMetricsSection,
+  HeatmapSection,
+  DiversitySection,
+  TrendChartsSection,
+  AtRiskEmployeesSection,
+  EngagementSection,
+} from "@/components/screens/advanced/advanced-analytics";
 
 const AdvancedAnalyticsScreen = () => {
   const insets = useSafeAreaInsets();
@@ -10,9 +20,26 @@ const AdvancedAnalyticsScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-1 items-center justify-center">
-          <Text>AdvancedAnalyticsScreen</Text>
-        </View>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 32 }}
+        >
+          <Header onDownload={() => {}} />
+
+          <TimePeriodSelect />
+
+          <KeyMetricsSection />
+
+          <HeatmapSection />
+
+          <DiversitySection />
+
+          <TrendChartsSection />
+
+          <AtRiskEmployeesSection onViewReport={() => {}} />
+
+          <EngagementSection />
+        </ScrollView>
       </View>
     </View>
   );

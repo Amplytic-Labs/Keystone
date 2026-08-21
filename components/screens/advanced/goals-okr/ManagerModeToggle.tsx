@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
+import { Switch, ControlField, Label, Description } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -14,27 +15,33 @@ const ManagerModeToggle = ({ enabled, onToggle }: ManagerModeToggleProps) => {
   const bgColor = enabled ? "#FF5A1F" : "#FFFFFF";
   const borderColor = enabled ? "#FF5A1F" : "#D4D2CA";
   const iconColor = enabled ? "#FFFFFF" : "#0E0F0C";
-  const textColor = enabled ? "#FFFFFF" : "#0E0F0C";
+  const titleColor = enabled ? "#FFFFFF" : "#0E0F0C";
+  const subtitleColor = enabled ? "rgba(255,255,255,0.85)" : "#8A8A82";
 
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 16 }}>
-      <Pressable
-        onPress={onToggle}
-        hitSlop={4}
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+      <ControlField
+        isSelected={enabled}
+        onSelectedChange={() => onToggle()}
+        animation="disable-all"
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          backgroundColor: bgColor,
+          borderWidth: 1.5,
+          borderColor,
+          borderRadius: 10,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+        }}
       >
         <View
           style={{
             flexDirection: "row",
             alignItems: "center",
             gap: 8,
-            backgroundColor: bgColor,
-            borderWidth: 1.5,
-            borderColor,
-            borderRadius: 10,
-            paddingHorizontal: 16,
-            paddingVertical: 10,
-            alignSelf: "flex-start",
+            flex: 1,
           }}
         >
           <StyledFeather
@@ -42,15 +49,28 @@ const ManagerModeToggle = ({ enabled, onToggle }: ManagerModeToggleProps) => {
             size={16}
             color={iconColor}
           />
-          <Text
-            style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 13,
-              color: textColor,
-            }}
-          >
-            {enabled ? "Manager Mode: ON" : "Enable Manager Mode"}
-          </Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label>
+              <Label.Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 13,
+                  color: titleColor,
+                }}
+              >
+                {enabled ? "Manager Mode: ON" : "Enable Manager Mode"}
+              </Label.Text>
+            </Label>
+            <Description
+              style={{
+                fontFamily: "Inter-Regular",
+                fontSize: 11,
+                color: subtitleColor,
+              }}
+            >
+              {enabled ? "Tap to exit manager view" : "View team goals and rate KRs"}
+            </Description>
+          </View>
           {enabled ? (
             <View
               style={{
@@ -72,7 +92,12 @@ const ManagerModeToggle = ({ enabled, onToggle }: ManagerModeToggleProps) => {
             </View>
           ) : null}
         </View>
-      </Pressable>
+        <ControlField.Indicator>
+          <Switch>
+            <Switch.Thumb className="size-[18px]" />
+          </Switch>
+        </ControlField.Indicator>
+      </ControlField>
     </View>
   );
 };

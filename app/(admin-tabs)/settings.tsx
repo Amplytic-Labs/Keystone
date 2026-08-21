@@ -55,7 +55,9 @@ const AdminSettingsTab = () => {
                 </Description>
               </View>
               <ControlField.Indicator>
-                <Switch.Thumb animation={false} />
+                <Switch className="w-[44px] h-[26px]">
+                  <Switch.Thumb className="w-[20px] h-[20px]" />
+                </Switch>
               </ControlField.Indicator>
             </ControlField>
 
@@ -71,7 +73,9 @@ const AdminSettingsTab = () => {
                 </Description>
               </View>
               <ControlField.Indicator>
-                <Switch.Thumb animation={false} />
+                <Switch className="w-[44px] h-[26px]">
+                  <Switch.Thumb className="w-[20px] h-[20px]" />
+                </Switch>
               </ControlField.Indicator>
             </ControlField>
 
@@ -87,7 +91,9 @@ const AdminSettingsTab = () => {
                 </Description>
               </View>
               <ControlField.Indicator>
-                <Switch.Thumb animation={false} />
+                <Switch className="w-[44px] h-[26px]">
+                  <Switch.Thumb className="w-[20px] h-[20px]" />
+                </Switch>
               </ControlField.Indicator>
             </ControlField>
           </View>

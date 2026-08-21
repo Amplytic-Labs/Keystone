@@ -1,5 +1,5 @@
 import React from "react";
-import { View, ScrollView } from "react-native";
+import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -34,32 +34,36 @@ const RecruitmentScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <RecruitmentHeader
-            onBack={() => router.back()}
-            onAddCandidate={() => setIsAddDialogOpen(true)}
-            showAddButton={isAdminOrHR}
-          />
-
-          <PipelineStats />
-
-          <StageFilter activeStage={activeStage} onChange={setActiveStage} />
-
-          <View style={{ paddingHorizontal: 20, paddingBottom: 24, gap: 12 }}>
-            {CANDIDATES.map((candidate) => (
+        <FlatList
+          data={CANDIDATES}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 20 }}>
               <CandidateCard
-                key={candidate.id}
-                candidate={candidate}
-                expanded={expandedId === candidate.id}
-                onToggle={() => handleToggle(candidate.id)}
-                onNotesChange={(notes) => handleNotesChange(candidate.id, notes)}
-                notesInput={notesMap[candidate.id] || ""}
+                candidate={item}
+                expanded={expandedId === item.id}
+                onToggle={() => handleToggle(item.id)}
+                onNotesChange={(notes) => handleNotesChange(item.id, notes)}
+                notesInput={notesMap[item.id] || ""}
               />
-            ))}
-          </View>
-
-          <OpenPositions />
-        </ScrollView>
+            </View>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListHeaderComponent={
+            <View>
+              <RecruitmentHeader
+                onBack={() => router.back()}
+                onAddCandidate={() => setIsAddDialogOpen(true)}
+                showAddButton={isAdminOrHR}
+              />
+              <PipelineStats />
+              <StageFilter activeStage={activeStage} onChange={setActiveStage} />
+            </View>
+          }
+          ListFooterComponent={<OpenPositions />}
+          contentContainerStyle={{ paddingBottom: 32 }}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
 
       <AddCandidateDialog

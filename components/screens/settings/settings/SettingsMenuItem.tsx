@@ -85,10 +85,9 @@ export function SettingsMenuItem({
             ) : null}
           </View>
           <ControlField.Indicator>
-            <Switch animation="disable-all" className="w-[48px] h-[28px] rounded-[14px]">
+            <Switch className="w-[48px] h-[28px] rounded-[14px]">
               <Switch.Thumb
                 className="w-[22px] h-[22px] bg-white rounded-full"
-                animation={false}
               />
             </Switch>
           </ControlField.Indicator>

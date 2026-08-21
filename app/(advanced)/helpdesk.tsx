@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
+import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -9,6 +9,8 @@ import {
   SearchAndFilter,
   FilterPills,
   TicketsList,
+  TicketCard,
+  tickets,
 } from "@/components/screens/advanced/helpdesk";
 
 const HelpDeskScreen = () => {
@@ -22,26 +24,35 @@ const HelpDeskScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 96 }}>
-          <AdvancedHeader
-            title="Help Desk"
-            subtitle="Support & Tickets"
-            onBack={() => router.back()}
-          />
-
-          <StatsRow />
-
-          <SearchAndFilter query={searchQuery} onQueryChange={setSearchQuery} />
-
-          <FilterPills
-            activeFilter={activeFilter}
-            onFilterChange={setActiveFilter}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-          />
-
-          <TicketsList />
-        </ScrollView>
+        <FlatList
+          data={tickets}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 24 }}>
+              <TicketCard ticket={item} onPress={() => {}} />
+            </View>
+          )}
+          ListHeaderComponent={
+            <View>
+              <AdvancedHeader
+                title="Help Desk"
+                subtitle="Support & Tickets"
+                onBack={() => router.back()}
+              />
+              <StatsRow />
+              <SearchAndFilter query={searchQuery} onQueryChange={setSearchQuery} />
+              <FilterPills
+                activeFilter={activeFilter}
+                onFilterChange={setActiveFilter}
+                activeCategory={activeCategory}
+                onCategoryChange={setActiveCategory}
+              />
+              <TicketsList onViewAll={() => {}} />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 96 }}
+          showsVerticalScrollIndicator={false}
+        />
 
         <AddFab onPress={() => {}} color="#FF5A1F" iconColor="#FFFFFF" />
       </View>

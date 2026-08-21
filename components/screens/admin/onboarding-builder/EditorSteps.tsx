@@ -165,10 +165,9 @@ const DocumentsStep = ({
                 <Switch
                   isSelected={doc.required}
                   onSelectedChange={() => onToggleRequired(doc.id)}
-                  animation="disable-all"
                   className="w-[44px] h-[26px]"
                 >
-                  <Switch.Thumb className="w-[20px] h-[20px]" animation={false} />
+                  <Switch.Thumb className="w-[20px] h-[20px]" />
                 </Switch>
               </View>
             </View>
@@ -318,10 +317,9 @@ const AutomationStep = ({
             <Switch
               isSelected={rule.enabled}
               onSelectedChange={() => onToggleRule(rule.id)}
-              animation="disable-all"
               className="w-[44px] h-[26px]"
             >
-              <Switch.Thumb className="w-[20px] h-[20px]" animation={false} />
+              <Switch.Thumb className="w-[20px] h-[20px]" />
             </Switch>
           </View>
         ))}

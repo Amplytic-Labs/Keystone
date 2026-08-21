@@ -86,10 +86,9 @@ const SummaryStep = ({
         <Switch
           isSelected={sendInvitations}
           onSelectedChange={onToggleInvitations}
-          animation="disable-all"
           className="w-[48px] h-[28px]"
         >
-          <Switch.Thumb className="w-[22px] h-[22px]" animation={false} />
+          <Switch.Thumb className="w-[22px] h-[22px]" />
         </Switch>
         <View style={{ flex: 1 }}>
           <Text
