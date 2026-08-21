@@ -10,6 +10,12 @@ import {
   CheckInCard,
   QuickActionsGrid,
   RecentActivityCard,
+  WellbeingCard,
+  TrainingPreviewCard,
+  HelpdeskPreviewCard,
+  RecognitionPreviewCard,
+  ShortcutLinks,
+  type Shortcut,
   type MetricCardProps,
   type QuickAction,
   type Activity,
@@ -159,6 +165,29 @@ const DashboardScreen = () => {
               const route = routes[action.id];
               if (route) router.push(route as any);
             }}
+          />
+
+          <WellbeingCard />
+
+          <TrainingPreviewCard />
+
+          <RecognitionPreviewCard />
+
+          <HelpdeskPreviewCard />
+
+          <ShortcutLinks
+            shortcuts={[
+              { icon: "clock", label: "Attendance", subtitle: "View history and timesheet", route: "/(helper)/attendance" },
+              { icon: "file-text", label: "Leave Management", subtitle: "12 days available", route: "/(tabs)/calendar" },
+              { icon: "trending-up", label: "My Performance", subtitle: "Goals and reviews", route: "/(hr)/performance" },
+              { icon: "gift", label: "Benefits", subtitle: "Health and perks", route: "/(advanced)/benefits" },
+              { icon: "message-circle", label: "Help and Support", subtitle: "Submit a ticket", route: "/(advanced)/helpdesk" },
+              { icon: "file-text", label: "My Documents", subtitle: "View and download", route: "/(employee)/documents" },
+              { icon: "users", label: "Team Directory", subtitle: "Browse colleagues", route: "/(tabs)/employees" },
+              { icon: "dollar-sign", label: "Expenses", subtitle: "Submit and track", route: "/(advanced)/expenses" },
+              { icon: "target", label: "Goals & OKR", subtitle: "Track objectives", route: "/(advanced)/goals-okr" },
+              { icon: "git-branch", label: "Org Chart", subtitle: "Company structure", route: "/(advanced)/org-chart" },
+            ] as Shortcut[]}
           />
 
           <RecentActivityCard

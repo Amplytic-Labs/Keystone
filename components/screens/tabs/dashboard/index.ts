@@ -10,3 +10,8 @@ export { default as QuickActionsGrid } from "./QuickActionsGrid";
 export { default as ActivityItem } from "./ActivityItem";
 export { type Activity } from "./ActivityItem";
 export { default as RecentActivityCard } from "./RecentActivityCard";
+export { default as ShortcutLinks, type Shortcut } from "./ShortcutLinks";
+export { default as WellbeingCard } from "./WellbeingCard";
+export { default as TrainingPreviewCard } from "./TrainingPreviewCard";
+export { default as HelpdeskPreviewCard } from "./HelpdeskPreviewCard";
+export { default as RecognitionPreviewCard } from "./RecognitionPreviewCard";

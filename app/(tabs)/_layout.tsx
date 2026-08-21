@@ -48,9 +48,6 @@ const TabsLayout = () => {
           <TabTrigger name="calendar" asChild>
             <TabButton icon="calendar" label="Calendar" />
           </TabTrigger>
-          <TabTrigger name="more" asChild>
-            <TabButton icon="grid" label="More" />
-          </TabTrigger>
           <TabTrigger name="profile" asChild>
             <TabButton icon="user" label="Profile" />
           </TabTrigger>
@@ -62,7 +59,6 @@ const TabsLayout = () => {
         <TabTrigger name="announcements" href="/announcements" />
         <TabTrigger name="employees" href="/employees" />
         <TabTrigger name="calendar" href="/calendar" />
-        <TabTrigger name="more" href="/more" />
         <TabTrigger name="profile" href="/profile" />
       </TabList>
     </Tabs>
