@@ -8,8 +8,19 @@ import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
 } from "react-native-reanimated";
-import { View } from "react-native";
+import { View, Text, TextInput } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
+// Fix font clipping issue — custom fonts can cause last character to be clipped
+// Setting includeFontPadding: false globally prevents this
+(Text as any).defaultProps = {
+  ...(Text as any).defaultProps,
+  includeFontPadding: false,
+};
+(TextInput as any).defaultProps = {
+  ...(TextInput as any).defaultProps,
+  includeFontPadding: false,
+};
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,

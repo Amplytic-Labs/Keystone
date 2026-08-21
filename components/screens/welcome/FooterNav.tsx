@@ -12,10 +12,18 @@ type FooterNavProps = {
 
 const FooterNav = ({ onSkip, onGetStarted }: FooterNavProps) => {
   return (
-    <View className="flex-col gap-4 pb-2">
-      <View className="flex-row justify-between items-center w-full">
-        <Pressable onPress={onSkip} hitSlop={8} className="px-2 py-2">
-          <Text className="text-[13px] font-medium text-muted-foreground" style={{fontFamily: "Inter-Medium"}}>
+    <View style={{ flexDirection: "column", gap: 16, paddingBottom: 8 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+        <Pressable onPress={onSkip} hitSlop={8} style={{ paddingHorizontal: 8, paddingVertical: 8 }}>
+          <Text
+            style={{
+              fontFamily: "Inter-Medium",
+              fontSize: 13,
+              color: "#8A8A82",
+              includeFontPadding: false,
+              paddingRight: 2,
+            }}
+          >
             Skip
           </Text>
         </Pressable>
@@ -23,16 +31,20 @@ const FooterNav = ({ onSkip, onGetStarted }: FooterNavProps) => {
         <Pressable
           onPress={onGetStarted}
           hitSlop={8}
-          className="px-2 py-2 flex-row items-center gap-1"
+          style={{ paddingHorizontal: 8, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 4 }}
         >
-          <Text className="text-[13px] font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>
+          <Text
+            style={{
+              fontFamily: "Inter-SemiBold",
+              fontSize: 13,
+              color: "#FF5A1F",
+              includeFontPadding: false,
+              paddingRight: 2,
+            }}
+          >
             Get Started
           </Text>
-          <StyledFeather
-            name="chevron-right"
-            size={14}
-            className="text-accent"
-          />
+          <StyledFeather name="chevron-right" size={14} color="#FF5A1F" />
         </Pressable>
       </View>
     </View>
