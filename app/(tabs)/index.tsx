@@ -1,7 +1,115 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import {
+  DashboardHeader,
+  MetricsRow,
+  QuickActionsGrid,
+  RecentActivityCard,
+  type MetricCardProps,
+  type QuickAction,
+  type Activity,
+} from "@/components/screens/tabs/dashboard";
+
+const USER = {
+  name: "Alex Rivera",
+  role: "Software Engineer",
+  company: "Engineering Team",
+  greeting: "Good Morning",
+  avatarInitials: "AR",
+};
+
+const METRICS: MetricCardProps[] = [
+  {
+    title: "Team",
+    value: 18,
+    subtitle: "17 active",
+    progress: 94,
+    color: "#0E0F0C",
+  },
+  {
+    title: "Attendance",
+    value: "95",
+    subtitle: "-",
+    progress: 95,
+    color: "#FF5A1F",
+    showPercentage: true,
+  },
+  {
+    title: "Pending",
+    value: 2,
+    subtitle: "Pending Items",
+    progress: 10,
+    color: "#FF5A1F",
+  },
+];
+
+const QUICK_ACTIONS: QuickAction[] = [
+  {
+    id: 1,
+    label: "Apply Leave",
+    iconName: "calendar",
+    bgColor: "#FF5A1F",
+    value: "12 days left",
+    color: "#FFFFFF",
+  },
+  {
+    id: 2,
+    label: "View Payslip",
+    iconName: "credit-card",
+    bgColor: "#EBE8E0",
+    value: "March 2025",
+    color: "#0E0F0C",
+  },
+  {
+    id: 3,
+    label: "Request Asset",
+    iconName: "package",
+    bgColor: "#EBE8E0",
+    value: "2 pending",
+    color: "#0E0F0C",
+  },
+  {
+    id: 4,
+    label: "Training",
+    iconName: "book-open",
+    bgColor: "#EBE8E0",
+    value: "1 course",
+    color: "#0E0F0C",
+  },
+];
+
+const ACTIVITIES: Activity[] = [
+  {
+    id: 1,
+    text: "Leave request approved",
+    time: "2 hours ago",
+    initials: "LV",
+    avatarColor: "#FF5A1F",
+  },
+  {
+    id: 2,
+    text: "Payslip generated for March",
+    time: "1 day ago",
+    initials: "PY",
+    avatarColor: "#EBE8E0",
+  },
+  {
+    id: 3,
+    text: "New training assigned: React Native",
+    time: "3 days ago",
+    initials: "TR",
+    avatarColor: "#FF5A1F",
+  },
+  {
+    id: 4,
+    text: "Profile updated successfully",
+    time: "1 week ago",
+    initials: "PR",
+    avatarColor: "#8A8A82",
+  },
+];
 
 const DashboardScreen = () => {
   const insets = useSafeAreaInsets();
@@ -9,10 +117,29 @@ const DashboardScreen = () => {
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-1 items-center justify-center">
-          <Text>DashboardScreen</Text>
-        </View>
+      <View style={{ flex: 1, paddingTop: insets.top }}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <DashboardHeader
+            greeting={USER.greeting}
+            name={USER.name}
+            role={USER.role}
+            company={USER.company}
+            avatarInitials={USER.avatarInitials}
+          />
+
+          <MetricsRow
+            title="Overview"
+            subtitle="Today snapshot"
+            cards={METRICS}
+          />
+
+          <QuickActionsGrid title="Quick Actions" actions={QUICK_ACTIONS} />
+
+          <RecentActivityCard
+            title="Recent Activity"
+            activities={ACTIVITIES}
+          />
+        </ScrollView>
       </View>
     </View>
   );
