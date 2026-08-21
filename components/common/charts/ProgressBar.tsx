@@ -31,13 +31,14 @@ const ProgressBar = ({
   height = 8,
   color = "#FF5A1F",
   trackColor = "#E3E0D7",
-  radius = 4,
+  radius,
   showLabel = false,
   label,
   labelColor = "#0E0F0C",
 }: ProgressBarProps) => {
   const clampedProgress = Math.max(0, Math.min(100, progress));
   const fillWidth = (clampedProgress / 100) * width;
+  const resolvedRadius = radius ?? height / 2;
 
   const animatedWidth = useSharedValue(0);
 
@@ -55,13 +56,21 @@ const ProgressBar = ({
   return (
     <View>
       <Svg width={width} height={height}>
-        <Rect x={0} y={0} width={width} height={height} rx={radius} ry={radius} fill={trackColor} />
+        <Rect
+          x={0}
+          y={0}
+          width={width}
+          height={height}
+          rx={resolvedRadius}
+          ry={resolvedRadius}
+          fill={trackColor}
+        />
         <AnimatedRect
           x={0}
           y={0}
           height={height}
-          rx={radius}
-          ry={radius}
+          rx={resolvedRadius}
+          ry={resolvedRadius}
           fill={color}
           animatedProps={animatedProps}
         />

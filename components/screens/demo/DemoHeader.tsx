@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,39 +12,58 @@ type DemoHeaderProps = {
 
 const DemoHeader = ({ onBack }: DemoHeaderProps) => {
   return (
-    <View className="px-5 pt-3 pb-4">
-      <Pressable
-        onPress={onBack}
-        className="self-start flex-row items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-border mb-5"
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-      >
-        <StyledFeather
-          name="chevron-left"
-          size={16}
-          className="text-foreground"
-        />
-        <Text className="text-[13px] font-semibold text-foreground" style={{fontFamily: "Inter-SemiBold"}}>
-          Back to Welcome
-        </Text>
-      </Pressable>
+    <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <Pressable
+          onPress={onBack}
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 12,
+            backgroundColor: "#FFFFFF",
+            borderWidth: 1,
+            borderColor: "#E3E0D7",
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <StyledFeather name="chevron-left" size={16} color="#0E0F0C" />
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: "#0E0F0C" }}>
+            Back
+          </Text>
+        </Pressable>
 
-      <View className="flex-row items-center gap-2.5 mb-1.5">
-        <View className="w-9 h-9 rounded-xl bg-accent items-center justify-center">
-          <StyledFeather
-            name="layout"
-            size={18}
-            className="text-background"
-          />
+        <ThemeToggle />
+      </View>
+
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 }}>
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 12,
+            backgroundColor: "#FF5A1F",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <StyledFeather name="grid" size={18} color="#FFFFFF" />
         </View>
         <Text
-          className="text-[24px] font-bold text-foreground"
-          style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.5 }}
+          style={{
+            fontFamily: "SpaceGrotesk-Bold",
+            fontSize: 24,
+            color: "#0E0F0C",
+            letterSpacing: -0.5,
+          }}
         >
           Demo Menu
         </Text>
       </View>
 
-      <Text className="text-[13px] text-muted-foreground">
+      <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
         Tap any screen to navigate to it for UI testing.
       </Text>
     </View>

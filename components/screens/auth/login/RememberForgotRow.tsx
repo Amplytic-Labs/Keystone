@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { ControlField, Label, Checkbox } from "heroui-native";
 
 type RememberForgotRowProps = {
   rememberMe: boolean;
@@ -13,40 +14,22 @@ const RememberForgotRow = ({
   onForgotPassword,
 }: RememberForgotRowProps) => {
   return (
-    <View className="flex-row items-center justify-between pt-1">
-      <Pressable
-        onPress={onToggleRemember}
-        hitSlop={8}
-        className="flex-row items-center gap-2.5"
-      >
-        <View
-          className="w-[22px] h-[22px] rounded-[7px] items-center justify-center"
-          style={{
-            borderWidth: 2,
-            borderColor: rememberMe ? "#FF5A1F" : "#C4C4BE",
-            backgroundColor: rememberMe ? "#FF5A1F" : "transparent",
-          }}
-        >
-          {rememberMe && (
-            <View
-              style={{
-                width: 6,
-                height: 10,
-                borderLeftWidth: 2,
-                borderBottomWidth: 2,
-                borderColor: "#FFFFFF",
-                transform: [{ rotate: "45deg" }],
-                marginLeft: 1,
-                marginTop: -2,
-              }}
-            />
-          )}
-        </View>
-        <Text className="text-sm font-medium text-foreground" style={{fontFamily: "Inter-Medium"}}>Remember me</Text>
-      </Pressable>
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 4 }}>
+      <ControlField isSelected={rememberMe} onSelectedChange={onToggleRemember} animation="disable-all">
+        <ControlField.Indicator>
+          <Checkbox />
+        </ControlField.Indicator>
+        <Label>
+          <Label.Text style={{ fontFamily: "Inter-Medium", fontSize: 14, color: "#0E0F0C" }}>
+            Remember me
+          </Label.Text>
+        </Label>
+      </ControlField>
 
       <Pressable onPress={onForgotPassword} hitSlop={8}>
-        <Text className="text-sm font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Forgot password?</Text>
+        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>
+          Forgot password?
+        </Text>
       </Pressable>
     </View>
   );

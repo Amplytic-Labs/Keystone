@@ -1,21 +1,52 @@
 import React from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
-import { withUniwind } from "uniwind";
-import Feather from "@react-native-vector-icons/feather";
+import {
+  StatCardItem,
+  type StatCard,
+  LeaveApprovals,
+  type LeaveRequest,
+  TodaySchedule,
+  type ScheduleItem,
+  QuickLinks,
+  type QuickLink,
+} from "@/components/screens/admin-tabs/overview";
+import { BarChart, type BarDataPoint } from "@/components/common/charts";
 
-const StyledFeather = withUniwind(Feather);
+const STATS: StatCard[] = [
+  { label: "Total Employees", value: "248", sub: "231 active", progress: 93, color: "#0E0F0C", iconName: "users" },
+  { label: "Attendance", value: "89%", sub: "201 present", progress: 89, color: "#FF5A1F", iconName: "check-circle" },
+  { label: "Pending", value: "15", sub: "Approvals", progress: 75, color: "#FF5A1F", iconName: "clock" },
+];
 
-const QUICK_LINKS = [
+const LEAVE_REQUESTS: LeaveRequest[] = [
+  { id: "1", name: "Sarah Kim", type: "Annual Leave", days: 3, initials: "SK" },
+  { id: "2", name: "Mike Chen", type: "Sick Leave", days: 1, initials: "MC" },
+  { id: "3", name: "Lisa Wang", type: "Personal", days: 2, initials: "LW" },
+];
+
+const SCHEDULE: ScheduleItem[] = [
+  { id: "1", time: "09:00", title: "Interview - Senior Dev", type: "interview" },
+  { id: "2", time: "11:00", title: "New Hire Orientation", type: "orientation" },
+  { id: "3", time: "15:00", title: "Exit Interview - John D.", type: "exit" },
+];
+
+const QUICK_LINKS: QuickLink[] = [
   { label: "Company Setup", route: "/(admin)/company-setup", icon: "briefcase" },
-  { label: "Company Settings", route: "/(admin)/company-settings", icon: "settings" },
-  { label: "Employee Management", route: "/(admin)/employee-mgmt", icon: "users" },
-  { label: "Payscale Config", route: "/(admin)/payscale-config", icon: "dollar-sign" },
+  { label: "Payscale", route: "/(admin)/payscale-config", icon: "dollar-sign", badge: "8 grades" },
   { label: "Data Import", route: "/(admin)/data-import", icon: "upload" },
-  { label: "Onboarding Builder", route: "/(admin)/onboarding-builder", icon: "git-branch" },
-] as const;
+  { label: "Onboarding", route: "/(admin)/onboarding-builder", icon: "git-branch", badge: "3 active" },
+];
+
+const HIRING_DATA: BarDataPoint[] = [
+  { label: "Mon", value: 5 },
+  { label: "Tue", value: 8 },
+  { label: "Wed", value: 3 },
+  { label: "Thu", value: 6 },
+  { label: "Fri", value: 4 },
+];
 
 export default function AdminDashboardTab() {
   const insets = useSafeAreaInsets();
@@ -29,58 +60,43 @@ export default function AdminDashboardTab() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
         >
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-Bold",
-              fontSize: 30,
-              color: "#0E0F0C",
-              letterSpacing: -0.75,
-              marginBottom: 24,
-            }}
-          >
-            Admin Overview
-          </Text>
+          <View style={{ marginBottom: 20 }}>
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
+              Good morning,
+            </Text>
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: "#0E0F0C", letterSpacing: -0.5 }}>
+              Admin Overview
+            </Text>
+          </View>
 
-          <View style={{ gap: 10 }}>
-            {QUICK_LINKS.map((link) => (
-              <Pressable
-                key={link.route}
-                onPress={() => router.push(link.route as any)}
-                style={({ pressed }) => ({
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 16,
-                  padding: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  opacity: pressed ? 0.9 : 1,
-                })}
-              >
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    backgroundColor: "#EBE8E0",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <StyledFeather name={link.icon as any} size={20} color="#0E0F0C" />
-                </View>
-                <Text
-                  style={{
-                    fontFamily: "Inter-SemiBold",
-                    fontSize: 15,
-                    color: "#0E0F0C",
-                    flex: 1,
-                  }}
-                >
-                  {link.label}
-                </Text>
-                <StyledFeather name="chevron-right" size={18} color="#8A8A82" />
-              </Pressable>
+          <View style={{ flexDirection: "row", gap: 10, marginBottom: 20 }}>
+            {STATS.map((stat) => (
+              <StatCardItem key={stat.label} stat={stat} />
             ))}
+          </View>
+
+          <View style={{ marginBottom: 20 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+              Weekly Hiring Activity
+            </Text>
+            <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, alignItems: "center" }}>
+              <BarChart data={HIRING_DATA} width={280} height={120} useGradient />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: 20 }}>
+            <LeaveApprovals requests={LEAVE_REQUESTS} />
+          </View>
+
+          <View style={{ marginBottom: 20 }}>
+            <TodaySchedule items={SCHEDULE} />
+          </View>
+
+          <View>
+            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+              Quick Access
+            </Text>
+            <QuickLinks links={QUICK_LINKS} onNavigate={(route) => router.push(route as any)} />
           </View>
         </ScrollView>
       </View>

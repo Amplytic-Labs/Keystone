@@ -5,8 +5,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { LineAreaChart, type LineDataPoint, DonutChart } from "@/components/common/charts";
 
 const StyledFeather = withUniwind(Feather);
+
+const TREND_DATA: LineDataPoint[] = [
+  { label: "W1", value: 180 },
+  { label: "W2", value: 210 },
+  { label: "W3", value: 195 },
+  { label: "W4", value: 230 },
+  { label: "W5", value: 245 },
+  { label: "W6", value: 231 },
+];
+
+const HEADCOUNT_DATA: LineDataPoint[] = [
+  { label: "Jan", value: 220 },
+  { label: "Feb", value: 225 },
+  { label: "Mar", value: 232 },
+  { label: "Apr", value: 241 },
+  { label: "May", value: 248 },
+];
 
 const ANALYTICS_LINKS = [
   { label: "Advanced Analytics", route: "/(advanced)/advanced-analytics", icon: "bar-chart-2" },
@@ -19,11 +37,11 @@ const ANALYTICS_LINKS = [
   { label: "Helpdesk", route: "/(advanced)/helpdesk", icon: "help-circle" },
   { label: "Surveys", route: "/(advanced)/surveys", icon: "check-square" },
   { label: "Benefits", route: "/(advanced)/benefits", icon: "gift" },
-  { label: "Skills Marketplace", route: "/(advanced)/skills-marketplace", icon: "award" },
+  { label: "Skills", route: "/(advanced)/skills-marketplace", icon: "award" },
   { label: "Offboarding", route: "/(advanced)/offboarding", icon: "log-out" },
 ] as const;
 
-export default function AdminAnalyticsTab() {
+const AdminReportsTab = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -35,56 +53,92 @@ export default function AdminAnalyticsTab() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
         >
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-Bold",
-              fontSize: 30,
-              color: "#0E0F0C",
-              letterSpacing: -0.75,
-              marginBottom: 24,
-            }}
-          >
-            Reports & Tools
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
+            Insights
+          </Text>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: "#0E0F0C", letterSpacing: -0.5, marginBottom: 20 }}>
+            Reports & Analytics
           </Text>
 
-          <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: "row", gap: 10, marginBottom: 20 }}>
+            <View style={{ flex: 1, backgroundColor: "#0E0F0C", borderRadius: 16, padding: 14 }}>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "rgba(244, 242, 236, 0.5)", letterSpacing: 1, textTransform: "uppercase" }}>
+                HEADCOUNT
+              </Text>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: "#FF5A1F", marginTop: 4 }}>
+                248
+              </Text>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "rgba(244, 242, 236, 0.6)", marginTop: 2 }}>
+                +12 this month
+              </Text>
+            </View>
+            <View style={{ flex: 1, backgroundColor: "#FFFFFF", borderRadius: 16, padding: 14, alignItems: "center" }}>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "#8A8A82", letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 }}>
+                DEPT
+              </Text>
+              <DonutChart
+                segments={[
+                  { value: 48, color: "#FF5A1F" },
+                  { value: 32, color: "#3B82F6" },
+                  { value: 18, color: "#22C55E" },
+                  { value: 12, color: "#A855F7" },
+                ]}
+                size={72}
+                strokeWidth={8}
+                centerLabel="110"
+                centerSubLabel="Eng"
+              />
+            </View>
+          </View>
+
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+            Attendance Trend (6 weeks)
+          </Text>
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
+            <LineAreaChart data={TREND_DATA} width={280} height={120} showGrid showDots />
+          </View>
+
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+            Headcount Growth
+          </Text>
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
+            <LineAreaChart data={HEADCOUNT_DATA} width={280} height={120} showGrid />
+          </View>
+
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+            All Tools
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             {ANALYTICS_LINKS.map((link) => (
               <Pressable
                 key={link.route}
                 onPress={() => router.push(link.route as any)}
                 style={({ pressed }) => ({
+                  width: "48%",
+                  flexGrow: 1,
+                  flexBasis: 0,
                   backgroundColor: "#FFFFFF",
                   borderRadius: 16,
-                  padding: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
+                  padding: 14,
+                  gap: 10,
                   opacity: pressed ? 0.9 : 1,
                 })}
               >
                 <View
                   style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
                     backgroundColor: "#EBE8E0",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <StyledFeather name={link.icon as any} size={20} color="#0E0F0C" />
+                  <StyledFeather name={link.icon as any} size={18} color="#0E0F0C" />
                 </View>
-                <Text
-                  style={{
-                    fontFamily: "Inter-SemiBold",
-                    fontSize: 15,
-                    color: "#0E0F0C",
-                    flex: 1,
-                  }}
-                >
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: "#0E0F0C" }}>
                   {link.label}
                 </Text>
-                <StyledFeather name="chevron-right" size={18} color="#8A8A82" />
               </Pressable>
             ))}
           </View>
@@ -92,4 +146,6 @@ export default function AdminAnalyticsTab() {
       </View>
     </View>
   );
-}
+};
+
+export default AdminReportsTab;

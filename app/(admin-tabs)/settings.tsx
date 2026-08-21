@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { Switch, ControlField, Label, Description } from "heroui-native";
+import { useState } from "react";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,12 +14,15 @@ const SETTINGS_LINKS = [
   { label: "Company Settings", route: "/(admin)/company-settings", icon: "settings" },
   { label: "Notifications", route: "/(settings)/notifications", icon: "bell" },
   { label: "App Settings", route: "/(settings)/settings", icon: "sliders" },
-  { label: "Company Setup Wizard", route: "/(admin)/company-setup", icon: "briefcase" },
+  { label: "Company Setup", route: "/(admin)/company-setup", icon: "briefcase" },
 ] as const;
 
-export default function AdminSettingsTab() {
+const AdminSettingsTab = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [autoApprove, setAutoApprove] = useState(false);
+  const [emailNotifs, setEmailNotifs] = useState(true);
+  const [weeklyReport, setWeeklyReport] = useState(true);
 
   return (
     <View className="flex-1 bg-background">
@@ -27,19 +32,70 @@ export default function AdminSettingsTab() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
         >
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-Bold",
-              fontSize: 30,
-              color: "#0E0F0C",
-              letterSpacing: -0.75,
-              marginBottom: 24,
-            }}
-          >
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
+            Configuration
+          </Text>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: "#0E0F0C", letterSpacing: -0.5, marginBottom: 20 }}>
             Settings
           </Text>
 
-          <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: "#8A8A82", letterSpacing: 1, textTransform: "uppercase", marginBottom: 10 }}>
+            Quick Toggles
+          </Text>
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 24, gap: 16 }}>
+            <ControlField isSelected={autoApprove} onSelectedChange={setAutoApprove} animation="disable-all">
+              <View style={{ flex: 1 }}>
+                <Label>
+                  <Label.Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#0E0F0C" }}>
+                    Auto-approve Leave
+                  </Label.Text>
+                </Label>
+                <Description style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+                  Automatically approve leave requests under 2 days
+                </Description>
+              </View>
+              <ControlField.Indicator>
+                <Switch.Thumb animation={false} />
+              </ControlField.Indicator>
+            </ControlField>
+
+            <ControlField isSelected={emailNotifs} onSelectedChange={setEmailNotifs} animation="disable-all">
+              <View style={{ flex: 1 }}>
+                <Label>
+                  <Label.Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#0E0F0C" }}>
+                    Email Notifications
+                  </Label.Text>
+                </Label>
+                <Description style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+                  Receive system alerts via email
+                </Description>
+              </View>
+              <ControlField.Indicator>
+                <Switch.Thumb animation={false} />
+              </ControlField.Indicator>
+            </ControlField>
+
+            <ControlField isSelected={weeklyReport} onSelectedChange={setWeeklyReport} animation="disable-all">
+              <View style={{ flex: 1 }}>
+                <Label>
+                  <Label.Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#0E0F0C" }}>
+                    Weekly Reports
+                  </Label.Text>
+                </Label>
+                <Description style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+                  Auto-generate weekly summary every Monday
+                </Description>
+              </View>
+              <ControlField.Indicator>
+                <Switch.Thumb animation={false} />
+              </ControlField.Indicator>
+            </ControlField>
+          </View>
+
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: "#8A8A82", letterSpacing: 1, textTransform: "uppercase", marginBottom: 10 }}>
+            Configuration
+          </Text>
+          <View style={{ gap: 10, marginBottom: 24 }}>
             {SETTINGS_LINKS.map((link) => (
               <Pressable
                 key={link.route}
@@ -47,7 +103,7 @@ export default function AdminSettingsTab() {
                 style={({ pressed }) => ({
                   backgroundColor: "#FFFFFF",
                   borderRadius: 16,
-                  padding: 16,
+                  padding: 14,
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 12,
@@ -56,24 +112,17 @@ export default function AdminSettingsTab() {
               >
                 <View
                   style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
                     backgroundColor: "#EBE8E0",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <StyledFeather name={link.icon as any} size={20} color="#0E0F0C" />
+                  <StyledFeather name={link.icon as any} size={18} color="#0E0F0C" />
                 </View>
-                <Text
-                  style={{
-                    fontFamily: "Inter-SemiBold",
-                    fontSize: 15,
-                    color: "#0E0F0C",
-                    flex: 1,
-                  }}
-                >
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#0E0F0C", flex: 1 }}>
                   {link.label}
                 </Text>
                 <StyledFeather name="chevron-right" size={18} color="#8A8A82" />
@@ -84,4 +133,6 @@ export default function AdminSettingsTab() {
       </View>
     </View>
   );
-}
+};
+
+export default AdminSettingsTab;

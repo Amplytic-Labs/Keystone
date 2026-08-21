@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import { View, Text } from "react-native";
-import Svg, { Path, Defs, LinearGradient, Stop } from "react-native-svg";
+import Svg, { Path, Defs, LinearGradient, Stop, Circle } from "react-native-svg";
 import Animated, {
   useSharedValue,
   useAnimatedProps,
@@ -8,6 +8,7 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
+import { useTheme } from "@/lib/theme-context";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -23,7 +24,6 @@ type LineAreaChartProps = {
   width?: number;
   height?: number;
   strokeColor?: string;
-  fillColor?: string;
   gradientFrom?: string;
   gradientTo?: string;
   showLabels?: boolean;
@@ -32,24 +32,43 @@ type LineAreaChartProps = {
   showDots?: boolean;
   dotColor?: string;
   maxValue?: number;
+  showGrid?: boolean;
+  gridColor?: string;
 };
 
 const LineAreaChart = ({
   data,
   width = 320,
   height = 140,
-  strokeColor = "#FF5A1F",
-  gradientFrom = "rgba(255, 90, 31, 0.25)",
-  gradientTo = "rgba(255, 90, 31, 0)",
+  strokeColor,
+  gradientFrom,
+  gradientTo,
   showLabels = true,
-  labelColor = "#8A8A82",
-  strokeWidth = 2,
+  labelColor,
+  strokeWidth = 2.5,
   showDots = false,
-  dotColor = "#FF5A1F",
+  dotColor,
   maxValue,
+  showGrid = true,
+  gridColor,
 }: LineAreaChartProps) => {
+  const { isDark } = useTheme();
+  const resolvedStroke = strokeColor || (isDark ? "#FF6B2F" : "#FF5A1F");
+  const resolvedGradientFrom = gradientFrom || (isDark ? "rgba(255, 107, 47, 0.25)" : "rgba(255, 90, 31, 0.25)");
+  const resolvedGradientTo = gradientTo || "rgba(255, 90, 31, 0)";
+  const resolvedLabelColor = labelColor || (isDark ? "#9A9B97" : "#8A8A82");
+  const resolvedGridColor = gridColor || (isDark ? "#383936" : "#F4F2EC");
+  const resolvedDotColor = dotColor || resolvedStroke;
+
+  const paddingLeft = 28;
+  const paddingRight = 8;
+  const paddingTop = 8;
+  const paddingBottom = showLabels ? 20 : 8;
+
+  const chartWidth = width - paddingLeft - paddingRight;
+  const chartHeight = height - paddingTop - paddingBottom;
+
   const max = maxValue || Math.max(...data.map((d) => d.value), 1);
-  const chartHeight = height - (showLabels ? 20 : 0);
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -57,28 +76,38 @@ const LineAreaChart = ({
     progress.value = withDelay(100, withTiming(1, { duration: 1000, easing: EASE_OUT }));
   }, [data]);
 
-  const { linePath, areaPath, dotPositions } = useMemo(() => {
-    if (data.length === 0) return { linePath: "", areaPath: "", dotPositions: [] };
+  const { linePath, areaPath, pointPositions, yLabels } = useMemo(() => {
+    if (data.length === 0) {
+      return { linePath: "", areaPath: "", pointPositions: [], yLabels: [] };
+    }
 
-    const stepX = width / Math.max(data.length - 1, 1);
+    const stepX = data.length > 1 ? chartWidth / (data.length - 1) : 0;
     const points = data.map((d, i) => ({
-      x: i * stepX,
-      y: chartHeight - (d.value / max) * chartHeight,
+      x: paddingLeft + i * stepX,
+      y: paddingTop + chartHeight - (d.value / max) * chartHeight,
     }));
 
     let path = `M ${points[0].x} ${points[0].y}`;
     for (let i = 1; i < points.length; i++) {
       const prev = points[i - 1];
       const curr = points[i];
-      const midX = (prev.x + curr.x) / 2;
-      path += ` Q ${prev.x} ${prev.y} ${midX} ${(prev.y + curr.y) / 2}`;
-      path += ` Q ${midX} ${(prev.y + curr.y) / 2} ${curr.x} ${curr.y}`;
+      const c1x = prev.x + (curr.x - prev.x) * 0.5;
+      const c2x = curr.x - (curr.x - prev.x) * 0.5;
+      path += ` C ${c1x} ${prev.y}, ${c2x} ${curr.y}, ${curr.x} ${curr.y}`;
     }
 
-    const area = `${path} L ${width} ${chartHeight} L 0 ${chartHeight} Z`;
+    const area = `${path} L ${points[points.length - 1].x} ${paddingTop + chartHeight} L ${points[0].x} ${paddingTop + chartHeight} Z`;
 
-    return { linePath: path, areaPath: area, dotPositions: points };
-  }, [data, width, chartHeight, max]);
+    const yStepCount = 3;
+    const yStep = max / yStepCount;
+    const yLabels = Array.from({ length: yStepCount + 1 }, (_, i) => {
+      const value = Math.round(yStep * i);
+      const y = paddingTop + chartHeight - (value / max) * chartHeight;
+      return { value, y };
+    });
+
+    return { linePath: path, areaPath: area, pointPositions: points, yLabels };
+  }, [data, chartWidth, chartHeight, max, paddingLeft, paddingTop]);
 
   const animatedLineProps = useAnimatedProps(() => {
     const totalLength = linePath.length * 0.5;
@@ -95,48 +124,70 @@ const LineAreaChart = ({
 
   return (
     <View style={{ width, height }}>
-      <Svg width={width} height={chartHeight}>
+      <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="lineAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={gradientFrom} />
-            <Stop offset="1" stopColor={gradientTo} />
+            <Stop offset="0" stopColor={resolvedGradientFrom} />
+            <Stop offset="1" stopColor={resolvedGradientTo} />
           </LinearGradient>
         </Defs>
+
+        {showGrid &&
+          yLabels.map((label, i) => (
+            <Path
+              key={`grid-${i}`}
+              d={`M ${paddingLeft} ${label.y} L ${width - paddingRight} ${label.y}`}
+              stroke={resolvedGridColor}
+              strokeWidth="1"
+            />
+          ))}
+
         <AnimatedPath d={areaPath} fill="url(#lineAreaGradient)" animatedProps={animatedAreaProps} />
         <AnimatedPath
           d={linePath}
           fill="none"
-          stroke={strokeColor}
+          stroke={resolvedStroke}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeLinejoin="round"
           animatedProps={animatedLineProps}
         />
+
         {showDots &&
-          dotPositions.map((pos, i) => (
-            <View
+          pointPositions.map((pos, i) => (
+            <Circle key={i} cx={pos.x} cy={pos.y} r={3.5} fill={resolvedDotColor} />
+          ))}
+      </Svg>
+
+      {showGrid && (
+        <View style={{ position: "absolute", left: 0, top: 0, width: paddingLeft, height: height - paddingBottom }}>
+          {yLabels.map((label, i) => (
+            <Text
               key={i}
               style={{
                 position: "absolute",
-                left: pos.x - 3,
-                top: pos.y - 3,
-                width: 6,
-                height: 6,
-                borderRadius: 3,
-                backgroundColor: dotColor,
+                right: 4,
+                top: label.y - 6,
+                fontFamily: "Inter-Regular",
+                fontSize: 9,
+                color: resolvedLabelColor,
               }}
-            />
+            >
+              {label.value >= 1000 ? `${(label.value / 1000).toFixed(1)}k` : label.value}
+            </Text>
           ))}
-      </Svg>
+        </View>
+      )}
+
       {showLabels && (
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
+        <View style={{ position: "absolute", bottom: 0, left: paddingLeft, right: paddingRight, flexDirection: "row", justifyContent: "space-between" }}>
           {data.map((d, i) => (
             <Text
               key={i}
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 10,
-                color: labelColor,
+                color: resolvedLabelColor,
               }}
             >
               {d.label}
