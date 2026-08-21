@@ -36,23 +36,23 @@ const AdminTabsLayout = () => {
             elevation: 16,
           }}
         >
-          <TabTrigger name="dashboard" asChild>
+          <TabTrigger name="index" asChild>
             <AdminTabButton icon="layout" label="Overview" />
           </TabTrigger>
           <TabTrigger name="employees" asChild>
             <AdminTabButton icon="users" label="People" />
           </TabTrigger>
           <TabTrigger name="settings" asChild>
-            <AdminTabButton icon="settings" label="Settings" />
+            <AdminTabButton icon="settings" label="Company" />
           </TabTrigger>
           <TabTrigger name="analytics" asChild>
-            <AdminTabButton icon="bar-chart-2" label="Reports" />
+            <AdminTabButton icon="dollar-sign" label="Payscale" />
           </TabTrigger>
         </View>
       </View>
 
       <TabList style={{ display: "none" }}>
-        <TabTrigger name="dashboard" href="/dashboard" />
+        <TabTrigger name="index" href="/" />
         <TabTrigger name="employees" href="/employees" />
         <TabTrigger name="settings" href="/settings" />
         <TabTrigger name="analytics" href="/analytics" />

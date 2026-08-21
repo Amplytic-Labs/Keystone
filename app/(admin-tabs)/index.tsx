@@ -1,112 +1,122 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
+import React, { useMemo, useState } from "react";
+import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
-  StatCardItem,
-  type StatCard,
-  LeaveApprovals,
+  Header,
+  StatsGrid,
+  LeaveRequestsCard,
+  NewHireOnboardingCard,
+  SalaryChangesCard,
+  ExpiringDocumentsCard,
+  ScheduleTimeline,
+  AnnouncementsSection,
+  QuickActionsGrid,
+  SectionHeader,
+  GREETING_NAME,
+  WORKPLACE_NAME,
+  STATS,
+  LEAVE_REQUESTS,
+  NEW_HIRES,
+  SALARY_CHANGES,
+  SCHEDULE_ITEMS,
+  INITIAL_ANNOUNCEMENTS,
+  QUICK_ACTIONS,
+  EXPIRING_DOCUMENTS,
+  ONBOARDING_PROGRESS,
+  type Announcement,
   type LeaveRequest,
-  TodaySchedule,
-  type ScheduleItem,
-  QuickLinks,
-  type QuickLink,
-} from "@/components/screens/admin-tabs/overview";
-import { BarChart, type BarDataPoint } from "@/components/common/charts";
+  type QuickAction,
+} from "@/components/screens/admin/dashboard";
 
-const LEAVE_REQUESTS: LeaveRequest[] = [
-  { id: "1", name: "Sarah Kim", type: "Annual Leave", days: 3, initials: "SK" },
-  { id: "2", name: "Mike Chen", type: "Sick Leave", days: 1, initials: "MC" },
-  { id: "3", name: "Lisa Wang", type: "Personal", days: 2, initials: "LW" },
-];
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+};
 
-const SCHEDULE: ScheduleItem[] = [
-  { id: "1", time: "09:00", title: "Interview - Senior Dev", type: "interview" },
-  { id: "2", time: "11:00", title: "New Hire Orientation", type: "orientation" },
-  { id: "3", time: "15:00", title: "Exit Interview - John D.", type: "exit" },
-];
+const getFormattedDate = () => {
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  };
+  return new Date().toLocaleDateString("en-US", options);
+};
 
-const QUICK_LINKS: QuickLink[] = [
-  { label: "Company Setup", route: "/(admin)/company-setup", icon: "briefcase" },
-  { label: "Payscale", route: "/(admin)/payscale-config", icon: "dollar-sign", badge: "8 grades" },
-  { label: "Data Import", route: "/(admin)/data-import", icon: "upload" },
-  { label: "Onboarding", route: "/(admin)/onboarding-builder", icon: "git-branch", badge: "3 active" },
-];
-
-const HIRING_DATA: BarDataPoint[] = [
-  { label: "Mon", value: 5 },
-  { label: "Tue", value: 8 },
-  { label: "Wed", value: 3 },
-  { label: "Thu", value: 6 },
-  { label: "Fri", value: 4 },
-];
-
-export default function AdminDashboardTab() {
-  const [background, muted] = useThemeColor(["background", "muted"]);
-
+const HRAdminDashboard = () => {
+  const background = useThemeColor("background");
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const foreground = useThemeColor("foreground");
-  const mutedForeground = useThemeColor("muted");
-  const accent = useThemeColor("accent");
-  const surface = useThemeColor("surface");
+  const greeting = useMemo(() => getGreeting(), []);
+  const date = useMemo(() => getFormattedDate(), []);
+  const [announcements, setAnnouncements] = useState<Announcement[]>(
+    INITIAL_ANNOUNCEMENTS,
+  );
+  const [draft, setDraft] = useState("");
 
-  const STATS: StatCard[] = [
-    { label: "Total Employees", value: "248", sub: "231 active", progress: 93, color: foreground, iconName: "users" },
-    { label: "Attendance", value: "89%", sub: "201 present", progress: 89, color: accent, iconName: "check-circle" },
-    { label: "Pending", value: "15", sub: "Approvals", progress: 75, color: accent, iconName: "clock" },
-  ];
+  const handlePost = () => {
+    const text = draft.trim();
+    if (!text) return;
+    const newAnnouncement: Announcement = {
+      id: Date.now(),
+      text,
+      time: "Just now",
+    };
+    setAnnouncements((prev) => [newAnnouncement, ...prev.slice(0, 2)]);
+    setDraft("");
+  };
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
-        >
-          <View style={{ marginBottom: 20 }}>
-            <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: mutedForeground }}>
-              Good morning,
-            </Text>
-            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: foreground, letterSpacing: -0.5 }}>
-              Admin Overview
-            </Text>
-          </View>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+          <Header
+            greeting={greeting}
+            name={GREETING_NAME}
+            workplace={WORKPLACE_NAME}
+            formattedDate={date}
+            notificationCount={3}
+            onBellPress={() => {}}
+          />
 
-          <View style={{ flexDirection: "row", gap: 10, marginBottom: 20 }}>
-            {STATS.map((stat) => (
-              <StatCardItem key={stat.label} stat={stat} />
-            ))}
-          </View>
+          <StatsGrid stats={STATS} />
 
-          <View style={{ marginBottom: 20 }}>
-            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
-              Weekly Hiring Activity
-            </Text>
-            <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, alignItems: "center" }}>
-              <BarChart data={HIRING_DATA} width={280} height={120} useGradient />
+          <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
+            <SectionHeader title="Requires Your Attention" badgeText="11 items" />
+            <View style={{ gap: 12 }}>
+              <LeaveRequestsCard
+                requests={LEAVE_REQUESTS}
+                onApprove={(_r: LeaveRequest) => {}}
+                onReject={(_r: LeaveRequest) => {}}
+                onViewAll={() => {}}
+              />
+              <NewHireOnboardingCard
+                hires={NEW_HIRES}
+                progress={ONBOARDING_PROGRESS}
+                onCompleteSetup={() => {}}
+              />
+              <SalaryChangesCard changes={SALARY_CHANGES} onReviewAll={() => {}} />
+              <ExpiringDocumentsCard documents={EXPIRING_DOCUMENTS} onReview={() => {}} />
             </View>
           </View>
 
-          <View style={{ marginBottom: 20 }}>
-            <LeaveApprovals requests={LEAVE_REQUESTS} />
-          </View>
+          <ScheduleTimeline items={SCHEDULE_ITEMS} onViewCalendar={() => {}} />
 
-          <View style={{ marginBottom: 20 }}>
-            <TodaySchedule items={SCHEDULE} />
-          </View>
+          <AnnouncementsSection
+            announcements={announcements}
+            draft={draft}
+            onDraftChange={setDraft}
+            onPost={handlePost}
+          />
 
-          <View>
-            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
-              Quick Access
-            </Text>
-            <QuickLinks links={QUICK_LINKS} onNavigate={(route) => router.push(route as any)} />
-          </View>
+          <QuickActionsGrid actions={QUICK_ACTIONS} onPress={(_a: QuickAction) => {}} />
         </ScrollView>
       </View>
     </View>
   );
-}
+};
+
+export default HRAdminDashboard;
