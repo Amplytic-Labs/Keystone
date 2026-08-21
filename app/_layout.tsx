@@ -59,15 +59,19 @@ function RootStack() {
   );
 }
 
-function ThemeAwareRoot() {
+function ThemeAwareRoot({ fontsReady }: { fontsReady: boolean }) {
   const { theme, themeLoaded } = useTheme();
   const isDark = theme === "dark";
 
   useEffect(() => {
-    if (themeLoaded) {
+    if (themeLoaded && fontsReady) {
       SplashScreen.hideAsync();
     }
-  }, [themeLoaded]);
+  }, [themeLoaded, fontsReady]);
+
+  if (!fontsReady) {
+    return null;
+  }
 
   return (
     <View
@@ -107,7 +111,7 @@ export default function RootLayout() {
                 },
               }}
             >
-              <ThemeAwareRoot />
+              <ThemeAwareRoot fontsReady={fontsLoaded} />
             </HeroUINativeProvider>
           </RoleProvider>
         </SafeAreaProvider>
