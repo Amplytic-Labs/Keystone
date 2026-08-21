@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import OrgAvatar from "./OrgAvatar";
 import type { OrgPerson } from "./data";
+import { useThemeColor } from "heroui-native";
 
 type MemberNodeProps = {
   member: OrgPerson;
@@ -9,6 +10,8 @@ type MemberNodeProps = {
 };
 
 const MemberNode = ({ member, onPress }: MemberNodeProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <Pressable
       onPress={() => onPress?.(member)}
@@ -31,7 +34,7 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Medium",
               fontSize: 11,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 14,
             }}
           >
@@ -41,7 +44,7 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 9,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {member.title}

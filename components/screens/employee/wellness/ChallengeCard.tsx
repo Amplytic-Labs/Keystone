@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
 import type { Challenge } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -18,6 +19,7 @@ const ChallengeCard = ({
   isActive,
   onToggle,
 }: ChallengeCardProps) => {
+  const mutedForeground = useThemeColor("muted");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 128, 100);
   const remaining =
@@ -94,7 +96,7 @@ const ChallengeCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {typeof challenge.current === "number" && challenge.current % 1 !== 0
@@ -120,7 +122,7 @@ const ChallengeCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {remaining} {challenge.unit} to go!

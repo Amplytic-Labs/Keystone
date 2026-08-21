@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TOP_RISK_EMPLOYEES } from "./data";
 import type { AtRiskEmployee, RiskLevel } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -39,6 +40,12 @@ type AtRiskCardProps = {
 };
 
 const AtRiskCard = ({ employee }: AtRiskCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const riskColor = getRiskColor(employee.riskScore);
   const riskInfo = getRiskLabel(employee.riskLevel);
   const initials = employee.name
@@ -53,7 +60,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 16,
         padding: 16,
         gap: 12,
@@ -99,7 +106,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
                 fontWeight: 600,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {employee.name}
@@ -108,7 +115,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {`${employee.role} • ${employee.department}`}
@@ -154,7 +161,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
           <View
             key={factor}
             style={{
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 9999,
               paddingHorizontal: 10,
               paddingVertical: 4,
@@ -165,7 +172,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
                 fontFamily: "Inter-Medium",
                 fontSize: 11,
                 fontWeight: 500,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {factor}
@@ -180,14 +187,14 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
           justifyContent: "space-between",
           paddingTop: 8,
           borderTopWidth: 1,
-          borderTopColor: "#F4F2EC",
+          borderTopColor: separator,
         }}
       >
         <Text
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           {`Tenure: ${employee.tenureMonths}mo`}
@@ -196,7 +203,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           {`Last review: ${formatReviewDate(employee.lastReview)}`}
@@ -213,6 +220,10 @@ type AtRiskEmployeesSectionProps = {
 const AtRiskEmployeesSection = ({
   onViewReport,
 }: AtRiskEmployeesSectionProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   let criticalCount = 0;
   let highRiskCount = 0;
   for (let i = 0; i < TOP_RISK_EMPLOYEES.length; i++) {
@@ -241,7 +252,7 @@ const AtRiskEmployeesSection = ({
               fontSize: 17,
               fontWeight: 600,
               lineHeight: 22,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 4,
             }}
           >
@@ -313,7 +324,7 @@ const AtRiskEmployeesSection = ({
         style={({ pressed }) => ({
           marginTop: 16,
           padding: 14,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderRadius: 14,
           flexDirection: "row",
           alignItems: "center",
@@ -328,7 +339,7 @@ const AtRiskEmployeesSection = ({
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           View Full Risk Report

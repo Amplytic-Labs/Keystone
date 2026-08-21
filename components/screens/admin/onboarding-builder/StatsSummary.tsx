@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { type Template } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,11 @@ type StatsSummaryProps = {
 };
 
 const StatsSummary = ({ templates }: StatsSummaryProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const activeCount = templates.filter((t) => t.status === "active").length;
   const totalUses = templates.reduce((sum, t) => sum + t.usedCount, 0);
 
@@ -29,7 +35,7 @@ const StatsSummary = ({ templates }: StatsSummaryProps) => {
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 28,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {templates.length}
@@ -48,12 +54,12 @@ const StatsSummary = ({ templates }: StatsSummaryProps) => {
       <View
         style={{
           flex: 1,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 16,
           gap: 6,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         }}
       >
         <Text
@@ -69,7 +75,7 @@ const StatsSummary = ({ templates }: StatsSummaryProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Active
@@ -79,19 +85,19 @@ const StatsSummary = ({ templates }: StatsSummaryProps) => {
       <View
         style={{
           flex: 1,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 16,
           gap: 6,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         }}
       >
         <Text
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 28,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {totalUses}
@@ -100,7 +106,7 @@ const StatsSummary = ({ templates }: StatsSummaryProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Total Uses

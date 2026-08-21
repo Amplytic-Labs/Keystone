@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Select } from "heroui-native";
+import { Select, useThemeColor } from "heroui-native";
 import {
   MOCK_PREVIEW_DATA,
   TARGET_FIELDS,
@@ -30,7 +30,9 @@ const StatPill = ({
   label: string;
   color: string;
   iconName: "check-circle" | "alert-triangle" | "x-circle";
-}) => (
+}) => {
+  const mutedForeground = useThemeColor("muted");
+  return (
   <View style={{ flex: 1, alignItems: "center" }}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 }}>
       <StyledFeather name={iconName} size={14} color={color} />
@@ -48,22 +50,30 @@ const StatPill = ({
       style={{
         fontFamily: "Inter-Regular",
         fontSize: 11,
-        color: "#8A8A82",
+        color: mutedForeground,
       }}
     >
       {label}
     </Text>
   </View>
-);
+  );
+};
 
 const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewStepProps) => {
+  const [background, surfaceTertiary] = useThemeColor(["background", "surface-tertiary"]);
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   const headers = columnMappings.length > 0 ? columnMappings.map((m) => m.sourceColumn) : Object.keys(MOCK_PREVIEW_DATA[0]);
 
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20, gap: 16 }}>
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 16,
           flexDirection: "row",
@@ -71,9 +81,9 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
         }}
       >
         <StatPill count={VALID_ROWS} label="Valid rows" color="#22C55E" iconName="check-circle" />
-        <View style={{ width: 1, backgroundColor: "#E3E0D7" }} />
+        <View style={{ width: 1, backgroundColor: surfaceTertiary }} />
         <StatPill count={WARNING_ROWS} label="Warnings" color="#F59E0B" iconName="alert-triangle" />
-        <View style={{ width: 1, backgroundColor: "#E3E0D7" }} />
+        <View style={{ width: 1, backgroundColor: surfaceTertiary }} />
         <StatPill count={ERROR_ROWS} label="Errors" color="#EF4444" iconName="x-circle" />
       </View>
 
@@ -116,14 +126,14 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
         </View>
       )}
 
-      <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16 }}>
+      <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <StyledFeather name="zap" size={16} color="#FF5A1F" />
           <Text
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Map your columns to our fields
@@ -138,12 +148,12 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
               gap: 12,
               paddingVertical: 10,
               borderBottomWidth: index < columnMappings.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 paddingVertical: 4,
                 paddingHorizontal: 10,
                 borderRadius: 8,
@@ -154,7 +164,7 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 13,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {mapping.sourceColumn}
@@ -186,12 +196,12 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
         ))}
       </View>
 
-      <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16 }}>
+      <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16 }}>
         <Text
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 12,
           }}
         >
@@ -199,7 +209,7 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View>
-            <View style={{ flexDirection: "row", backgroundColor: "#F4F2EC" }}>
+            <View style={{ flexDirection: "row", backgroundColor: background }}>
               {headers.map((header) => (
                 <View
                   key={header}
@@ -208,14 +218,14 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
                     paddingVertical: 10,
                     paddingHorizontal: 8,
                     borderBottomWidth: 1,
-                    borderBottomColor: "#E3E0D7",
+                    borderBottomColor: border,
                   }}
                 >
                   <Text
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 11,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -244,7 +254,7 @@ const PreviewStep = ({ columnMappings, onUpdateMapping, onContinue }: PreviewSte
                         paddingVertical: 10,
                         paddingHorizontal: 8,
                         borderBottomWidth: 1,
-                        borderBottomColor: "#F4F2EC",
+                        borderBottomColor: separator,
                       }}
                     >
                       <Text

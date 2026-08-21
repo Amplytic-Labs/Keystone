@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { ControlField, Checkbox } from "heroui-native";
+import { ControlField, Checkbox, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { OnboardingTask } from "./data";
@@ -14,6 +14,9 @@ type TaskRowProps = {
 };
 
 const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const isLocked = task.status === "locked";
   const isCompleted = task.status === "completed" || isChecked;
   const showBadge =
@@ -23,7 +26,7 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 20,
         padding: 16,
         opacity: isLocked ? 0.7 : 1,
@@ -48,7 +51,7 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {task.title}
@@ -57,7 +60,7 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {task.description}
@@ -90,7 +93,7 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 Available after Day 30

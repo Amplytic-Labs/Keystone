@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { DEPARTMENT_ENGAGEMENT } from "./data";
 import type { DepartmentEngagement } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -18,6 +19,9 @@ const getEnpsColor = (eNPS: number): { bg: string; text: string } => {
 };
 
 const EngagementRow = ({ dept }: EngagementRowProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   const enps = getEnpsColor(dept.eNPS);
   return (
     <View style={{ gap: 6 }}>
@@ -27,7 +31,7 @@ const EngagementRow = ({ dept }: EngagementRowProps) => {
             fontFamily: "Inter-Medium",
             fontSize: 12,
             fontWeight: 500,
-            color: "#0E0F0C",
+            color: foreground,
             width: 80,
           }}
           numberOfLines={1}
@@ -39,7 +43,7 @@ const EngagementRow = ({ dept }: EngagementRowProps) => {
             style={{
               height: 28,
               borderRadius: 8,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               overflow: "hidden",
             }}
           >
@@ -58,7 +62,7 @@ const EngagementRow = ({ dept }: EngagementRowProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 13,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
             width: 34,
             textAlign: "right",
           }}
@@ -92,6 +96,8 @@ const EngagementRow = ({ dept }: EngagementRowProps) => {
 };
 
 const EngagementSection = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const total = DEPARTMENT_ENGAGEMENT.length;
   const avg =
     total > 0
@@ -121,7 +127,7 @@ const EngagementSection = () => {
               fontSize: 17,
               fontWeight: 600,
               lineHeight: 22,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 4,
             }}
           >
@@ -188,7 +194,7 @@ const EngagementSection = () => {
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
               fontWeight: 600,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 4,
             }}
           >
@@ -198,7 +204,7 @@ const EngagementSection = () => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
               lineHeight: 16,
             }}
           >

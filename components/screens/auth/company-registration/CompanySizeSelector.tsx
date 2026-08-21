@@ -1,5 +1,6 @@
 import React from "react";
 import { Text, Pressable } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 const COMPANY_SIZES = ["1-10", "11-50", "51-200", "200+"];
 
@@ -9,6 +10,7 @@ type CompanySizeSelectorProps = {
 };
 
 const CompanySizeSelector = ({ value, onChange }: CompanySizeSelectorProps) => {
+  const border = useThemeColor("border");
   return (
     <Pressable
       className="flex-row gap-2.5"
@@ -25,7 +27,7 @@ const CompanySizeSelector = ({ value, onChange }: CompanySizeSelectorProps) => {
             style={{
               backgroundColor: selected ? "#0E0F0C" : "#FFFFFF",
               borderWidth: selected ? 0 : 1,
-              borderColor: "#E3E0D7",
+              borderColor: border,
             }}
           >
             <Text

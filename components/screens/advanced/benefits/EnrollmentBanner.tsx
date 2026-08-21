@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,7 @@ type EnrollmentBannerProps = {
 };
 
 const EnrollmentBanner = ({ onEnroll }: EnrollmentBannerProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}>
       <LinearGradient
@@ -61,7 +63,7 @@ const EnrollmentBanner = ({ onEnroll }: EnrollmentBannerProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 16,
               fontWeight: 700,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 20,
             }}
           >

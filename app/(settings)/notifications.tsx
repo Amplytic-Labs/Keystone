@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useRole } from "@/components/common/RoleContext";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   FilterTabs,
@@ -13,6 +14,8 @@ import {
 } from "@/components/screens/settings/notifications";
 
 const NotificationsScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { canAccessHRFeatures } = useRole();

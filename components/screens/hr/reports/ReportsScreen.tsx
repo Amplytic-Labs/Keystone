@@ -11,6 +11,8 @@ import AttendanceTrendChart from "./AttendanceTrendChart";
 import ExportActions from "./ExportActions";
 
 const ReportsScreen = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activePeriod, setActivePeriod] = React.useState("This Month");
@@ -35,7 +37,7 @@ const ReportsScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -46,7 +48,7 @@ const ReportsScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >
@@ -83,5 +85,6 @@ const ReportsScreen = () => {
 };
 
 import { METRICS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 export default ReportsScreen;

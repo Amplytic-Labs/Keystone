@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import {
@@ -16,6 +17,8 @@ const TrainingScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeCategory, setActiveCategory] = React.useState("All");
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
 
   return (
     <View className="flex-1 bg-background">
@@ -37,7 +40,7 @@ const TrainingScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -48,7 +51,7 @@ const TrainingScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >

@@ -3,10 +3,12 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { UPCOMING_SESSIONS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const UpcomingSessions = () => {
+  const accent = useThemeColor("accent");
   return (
     <View
       style={{
@@ -99,7 +101,7 @@ const UpcomingSessions = () => {
               style={{
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 11,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {session.attendees}

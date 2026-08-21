@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -21,6 +21,12 @@ const WeekNavigator = ({
   onNext,
   onToday,
 }: WeekNavigatorProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
       <Card
@@ -44,7 +50,7 @@ const WeekNavigator = ({
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -58,7 +64,7 @@ const WeekNavigator = ({
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 15,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {rangeLabel}
@@ -67,7 +73,7 @@ const WeekNavigator = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {subLabel}
@@ -84,7 +90,7 @@ const WeekNavigator = ({
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -109,8 +115,8 @@ const WeekNavigator = ({
               paddingVertical: 8,
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
-              backgroundColor: "#FFFFFF",
+              borderColor: border,
+              backgroundColor: surface,
             }}
           >
             <StyledFeather name="calendar" size={14} color="#0E0F0C" />
@@ -118,7 +124,7 @@ const WeekNavigator = ({
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Today

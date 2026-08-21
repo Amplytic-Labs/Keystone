@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import TripCard from "./TripCard";
 import { filterTripsByTab, tripData, type TravelTabId, type Trip } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,8 @@ type TripsListProps = {
 };
 
 const TripsList = ({ activeTab, onTripPress }: TripsListProps) => {
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const filtered = filterTripsByTab(tripData, activeTab);
 
   return (
@@ -30,7 +33,7 @@ const TripsList = ({ activeTab, onTripPress }: TripsListProps) => {
             justifyContent: "center",
             paddingVertical: 48,
             paddingHorizontal: 24,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 20,
             gap: 12,
           }}
@@ -40,7 +43,7 @@ const TripsList = ({ activeTab, onTripPress }: TripsListProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             No trips found

@@ -1,6 +1,6 @@
 import React from "react";
 import { Text } from "react-native";
-import { Button } from "heroui-native";
+import { Button, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -11,12 +11,13 @@ type SignOutButtonProps = {
 };
 
 export function SignOutButton({ onPress }: SignOutButtonProps) {
+  const surface = useThemeColor("surface");
   return (
     <Button
       variant="ghost"
       onPress={onPress}
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         paddingVertical: 16,
         paddingHorizontal: 20,

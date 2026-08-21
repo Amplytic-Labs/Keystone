@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { travelTabs, type TravelTabId } from "./data";
+import { useThemeColor } from "heroui-native";
 
 type TravelTabsProps = {
   value: TravelTabId;
@@ -8,12 +9,13 @@ type TravelTabsProps = {
 };
 
 const TravelTabs = ({ value, onChange }: TravelTabsProps) => {
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View
         style={{
           flexDirection: "row",
-          backgroundColor: "#EBE8E0",
+          backgroundColor: surfaceSecondary,
           borderRadius: 14,
           padding: 4,
           gap: 4,

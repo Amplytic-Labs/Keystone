@@ -3,18 +3,13 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { MY_REQUESTS, type LeaveStatus } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 type StatusPillStyle = {
   backgroundColor: string;
   color: string;
-};
-
-const STATUS_STYLES: Record<LeaveStatus, StatusPillStyle> = {
-  approved: { backgroundColor: "rgba(34, 197, 94, 0.12)", color: "#16A34A" },
-  pending: { backgroundColor: "rgba(255, 90, 31, 0.12)", color: "#FF5A1F" },
-  rejected: { backgroundColor: "rgba(239, 68, 68, 0.12)", color: "#DC2626" },
 };
 
 type MyRequestsListProps = {
@@ -28,6 +23,14 @@ const MyRequestsList = ({
   onApprove,
   onReject,
 }: MyRequestsListProps) => {
+  const accent = useThemeColor("accent");
+
+  const STATUS_STYLES: Record<LeaveStatus, StatusPillStyle> = {
+    approved: { backgroundColor: "rgba(34, 197, 94, 0.12)", color: "#16A34A" },
+    pending: { backgroundColor: "rgba(255, 90, 31, 0.12)", color: accent },
+    rejected: { backgroundColor: "rgba(239, 68, 68, 0.12)", color: "#DC2626" },
+  };
+
   return (
     <View className="px-6 pb-5">
       <View className="flex-row items-center justify-between mb-3">

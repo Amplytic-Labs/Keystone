@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BarChart, type BarDataPoint } from "@/components/common/charts";
 import type { SurveyResult } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -60,6 +61,9 @@ type RecentResultsSectionProps = {
 };
 
 const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 24 }}>
       <Text
@@ -67,7 +71,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 17,
           fontWeight: 600,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 14,
         }}
       >
@@ -112,7 +116,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
                       fontFamily: "SpaceGrotesk-SemiBold",
                       fontSize: 15,
                       fontWeight: 600,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginTop: 4,
                       marginBottom: 2,
                       lineHeight: 20,
@@ -158,7 +162,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
                     justifyContent: "space-between",
                     paddingHorizontal: 16,
                     paddingVertical: 12,
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 12,
                   }}
                 >
@@ -169,7 +173,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
                         fontFamily: "SpaceGrotesk-Bold",
                         fontSize: 20,
                         fontWeight: 700,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     >
                       {result.rating}/{result.maxRating}
@@ -200,7 +204,7 @@ const RecentResultsSection = ({ results, onViewReport }: RecentResultsSectionPro
                     fontFamily: "Inter-SemiBold",
                     fontSize: 13,
                     fontWeight: 600,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {isBar ? "View Report" : "View Results"}

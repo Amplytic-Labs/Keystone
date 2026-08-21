@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type ExitInterviewCardProps = {
 };
 
 const ExitInterviewCard = ({ onReschedule, onStart }: ExitInterviewCardProps) => {
+  const background = useThemeColor("background");
+
   return (
     <View style={{ marginHorizontal: 24, marginTop: 16 }}>
       <View className="bg-surface rounded-[20px] p-[18px]">
@@ -77,7 +80,7 @@ const ExitInterviewCard = ({ onReschedule, onStart }: ExitInterviewCardProps) =>
               opacity: pressed ? 0.85 : 1,
               paddingVertical: 12,
               paddingHorizontal: 16,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 12,
               flexDirection: "row",
               alignItems: "center",

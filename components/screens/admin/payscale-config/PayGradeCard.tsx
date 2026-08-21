@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import SalaryRangeBar from "./SalaryRangeBar";
 import { type PayGrade, formatCurrency } from "./data";
 
@@ -13,6 +13,11 @@ type PayGradeCardProps = {
 };
 
 const PayGradeCard = ({ grade }: PayGradeCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const [range, setRange] = useState<[number, number]>([grade.minSalary, grade.maxSalary]);
   const midPoint = Math.round((range[0] + range[1]) / 2);
 
@@ -26,7 +31,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 16,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {grade.id}
@@ -43,7 +48,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 13,
-                    color: "#FF5A1F",
+                    color: accent,
                   }}
                 >
                   {grade.title}
@@ -54,7 +59,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {grade.level}
@@ -66,7 +71,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
               flexDirection: "row",
               alignItems: "center",
               gap: 4,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               paddingVertical: 6,
               paddingHorizontal: 10,
               borderRadius: 8,
@@ -77,7 +82,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {grade.employees}
@@ -97,7 +102,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -108,7 +113,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 14,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {formatCurrency(midPoint)}
@@ -124,7 +129,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
             gap: 6,
             paddingVertical: 8,
             paddingHorizontal: 8,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 10,
             opacity: pressed ? 0.85 : 1,
           })}
@@ -134,7 +139,7 @@ const PayGradeCard = ({ grade }: PayGradeCardProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Edit Grade

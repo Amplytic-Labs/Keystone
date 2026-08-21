@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, ViewStyle } from "react-native";
-import { RadioGroup, Radio, Label } from "heroui-native";
+import { RadioGroup, Radio, Label, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -25,6 +25,7 @@ const StarRatingRadio = ({
   size = 16,
   readonly = false,
 }: StarRatingRadioProps) => {
+  const accent = useThemeColor("accent");
   const currentValue = value?.toString() ?? "";
 
   if (readonly) {
@@ -39,7 +40,7 @@ const StarRatingRadio = ({
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 11,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {value?.toFixed(1)}

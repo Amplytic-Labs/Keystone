@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import RolePicker from "@/components/common/RolePicker";
+import { useThemeColor } from "heroui-native";
 import {
   DemoHeader,
   DemoSection,
@@ -51,6 +52,8 @@ const EMPLOYEE_SCREENS: DemoScreen[] = [
   { label: "Documents", route: "/(employee)/documents" },
   { label: "Wellness", route: "/(employee)/wellness" },
   { label: "Recognition", route: "/(employee)/recognition" },
+  { label: "Time Off", route: "/(employee)/time-off" },
+  { label: "Self-Service", route: "/(employee)/self-service" },
 ];
 
 const SETTINGS_SCREENS: DemoScreen[] = [
@@ -83,6 +86,8 @@ const ADMIN_SCREENS: DemoScreen[] = [
 ];
 
 const DemoMenu = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
 

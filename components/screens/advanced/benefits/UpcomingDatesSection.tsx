@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { UpcomingDate } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,7 @@ type UpcomingDatesSectionProps = {
 };
 
 const UpcomingDatesSection = ({ dates }: UpcomingDatesSectionProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 24 }}>
       <View className="bg-surface rounded-[24px] p-5">
@@ -29,7 +31,7 @@ const UpcomingDatesSection = ({ dates }: UpcomingDatesSectionProps) => {
               fontWeight: 600,
               fontSize: 16,
               lineHeight: 20,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Upcoming Dates

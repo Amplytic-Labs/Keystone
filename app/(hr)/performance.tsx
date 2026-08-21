@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import {
@@ -21,11 +22,16 @@ import {
 import type { PerfTab } from "@/components/screens/hr/performance/GoalTabs";
 
 const PerformanceScreen = () => {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<PerfTab>("goals");
   const [isManagerView, setIsManagerView] = React.useState(false);
   const [goals, setGoals] = React.useState<Goal[]>(GOALS);
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
 
   const handleRateChange = (
     goalId: number,
@@ -89,7 +95,7 @@ const PerformanceScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -100,7 +106,7 @@ const PerformanceScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >
@@ -130,8 +136,8 @@ const PerformanceScreen = () => {
                 <QuickStats
                   stats={[
                     { label: "On Track", value: onTrackCount, color: "#22C55E" },
-                    { label: "At Risk", value: atRiskCount, color: "#FF5A1F" },
-                    { label: "Complete", value: completeCount, color: "#0E0F0C" },
+                    { label: "At Risk", value: atRiskCount, color: accent },
+                    { label: "Complete", value: completeCount, color: foreground },
                   ]}
                 />
               </View>

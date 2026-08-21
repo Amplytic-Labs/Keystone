@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,7 @@ type GoalTabsProps = {
 };
 
 const GoalTabs = ({ activeTab, onChange }: GoalTabsProps) => {
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const tabs: { id: PerfTab; label: string; iconName: "target" | "star" }[] = [
     { id: "goals", label: "Goals & OKRs", iconName: "target" },
     { id: "reviews", label: "Reviews", iconName: "star" },
@@ -22,7 +24,7 @@ const GoalTabs = ({ activeTab, onChange }: GoalTabsProps) => {
     <View
       style={{
         flexDirection: "row",
-        backgroundColor: "#EBE8E0",
+        backgroundColor: surfaceSecondary,
         borderRadius: 12,
         padding: 4,
         gap: 4,

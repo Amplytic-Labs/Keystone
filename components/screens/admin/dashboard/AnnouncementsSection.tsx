@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Announcement } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -19,6 +20,12 @@ const AnnouncementsSection = ({
   onDraftChange,
   onPost,
 }: AnnouncementsSectionProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const canPost = draft.trim().length > 0;
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
@@ -34,7 +41,7 @@ const AnnouncementsSection = ({
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 16,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Announcements
@@ -44,11 +51,11 @@ const AnnouncementsSection = ({
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 12,
           padding: 16,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         }}
       >
         <View
@@ -58,7 +65,7 @@ const AnnouncementsSection = ({
             marginBottom: 16,
             paddingBottom: 16,
             borderBottomWidth: 1,
-            borderBottomColor: "#E3E0D7",
+            borderBottomColor: border,
           }}
         >
           <TextInput
@@ -70,8 +77,8 @@ const AnnouncementsSection = ({
               flex: 1,
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#0E0F0C",
-              backgroundColor: "#F4F2EC",
+              color: foreground,
+              backgroundColor: background,
               borderRadius: 10,
               paddingHorizontal: 12,
               paddingVertical: 8,
@@ -107,14 +114,14 @@ const AnnouncementsSection = ({
               style={{
                 paddingVertical: 10,
                 borderBottomWidth: 1,
-                borderBottomColor: "#E3E0D7",
+                borderBottomColor: border,
               }}
             >
               <Text
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 20,
                 }}
               >
@@ -124,7 +131,7 @@ const AnnouncementsSection = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 4,
                 }}
               >

@@ -11,10 +11,17 @@ import {
 } from "./SettingsControls";
 import { DEPARTMENTS, DEPARTMENT_COLORS } from "./data";
 import type { Department } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const DepartmentsTab = () => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const [departments, setDepartments] = useState<Department[]>(DEPARTMENTS);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingDept, setEditingDept] = useState<Department | null>(null);
@@ -84,7 +91,7 @@ const DepartmentsTab = () => {
               alignItems: "center",
               paddingVertical: 14,
               borderBottomWidth: index < departments.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <View
@@ -101,7 +108,7 @@ const DepartmentsTab = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 15,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 20,
                   marginBottom: 2,
                 }}
@@ -128,7 +135,7 @@ const DepartmentsTab = () => {
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 12,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     {dept.head}
@@ -152,7 +159,7 @@ const DepartmentsTab = () => {
                     width: 32,
                     height: 32,
                     borderRadius: 8,
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -210,7 +217,7 @@ const DepartmentsTab = () => {
         >
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 24,
               padding: 24,
               width: "100%",
@@ -221,7 +228,7 @@ const DepartmentsTab = () => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 20,
               }}
             >

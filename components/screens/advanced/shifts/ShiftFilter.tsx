@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Select } from "heroui-native";
+import { Select, useThemeColor } from "heroui-native";
 import { shiftLegend, type ShiftType } from "./data";
 
 type SelectOption = { value: string; label: string } | undefined;
@@ -18,6 +18,7 @@ const filterOptions: { value: string; label: string }[] = [
 ];
 
 const ShiftFilter = ({ value, onValueChange }: ShiftFilterProps) => {
+  const mutedForeground = useThemeColor("muted");
   const selectedOption = filterOptions.find((opt) => opt.value === value);
 
   const handleValueChange = (option: SelectOption) => {
@@ -32,7 +33,7 @@ const ShiftFilter = ({ value, onValueChange }: ShiftFilterProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 12,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         Filter

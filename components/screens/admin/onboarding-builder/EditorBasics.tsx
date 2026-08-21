@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Switch } from "heroui-native";
+import { Switch, useThemeColor } from "heroui-native";
 import { DEPARTMENTS } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -15,6 +15,12 @@ type EditorHeaderProps = {
 };
 
 const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 8 }}>
       <View
@@ -31,7 +37,7 @@ const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps)
             width: 40,
             height: 40,
             borderRadius: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,
@@ -48,9 +54,9 @@ const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps)
         <Pressable
           onPress={onPreview}
           style={({ pressed }) => ({
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             borderRadius: 10,
             paddingVertical: 8,
             paddingHorizontal: 14,
@@ -65,7 +71,7 @@ const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps)
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Preview
@@ -77,7 +83,7 @@ const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps)
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 26,
-          color: "#0E0F0C",
+          color: foreground,
           marginTop: 16,
           marginBottom: 4,
           lineHeight: 31,
@@ -89,7 +95,7 @@ const EditorHeader = ({ title, subtitle, onBack, onPreview }: EditorHeaderProps)
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         {subtitle}
@@ -112,6 +118,11 @@ const STEPS_LIST: { key: "basic" | "tasks" | "documents" | "automation"; label: 
 ];
 
 const EditorStepIndicator = ({ current, onSelect, onPreview }: EditorStepIndicatorProps) => {
+  const background = useThemeColor("background");
+
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
@@ -120,12 +131,12 @@ const EditorStepIndicator = ({ current, onSelect, onPreview }: EditorStepIndicat
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 14,
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
       }}
     >
       {STEPS_LIST.map((step, idx) => {
@@ -188,9 +199,9 @@ const EditorStepIndicator = ({ current, onSelect, onPreview }: EditorStepIndicat
           paddingVertical: 8,
           paddingHorizontal: 14,
           borderRadius: 10,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           opacity: pressed ? 0.85 : 1,
         })}
       >
@@ -199,7 +210,7 @@ const EditorStepIndicator = ({ current, onSelect, onPreview }: EditorStepIndicat
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Preview
@@ -230,6 +241,12 @@ const BasicInfoStep = ({
   preBoardingEnabled,
   onTogglePreBoarding,
 }: BasicInfoStepProps) => {
+  const surfaceTertiary = useThemeColor("surface-tertiary");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 20, gap: 20 }}>
       <View style={{ gap: 8 }}>
@@ -237,7 +254,7 @@ const BasicInfoStep = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Template Name *
@@ -249,15 +266,15 @@ const BasicInfoStep = ({
           placeholderTextColor="#C4C4BE"
           style={{
             width: "100%",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
             paddingVertical: 14,
             paddingHorizontal: 16,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         />
       </View>
@@ -267,7 +284,7 @@ const BasicInfoStep = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Target Department(s)
@@ -285,7 +302,7 @@ const BasicInfoStep = ({
                   borderRadius: 10,
                   backgroundColor: isSelected ? "#FF5A1F" : "#FFFFFF",
                   borderWidth: isSelected ? 0 : 1,
-                  borderColor: "#E3E0D7",
+                  borderColor: border,
                 }}
               >
                 <Text
@@ -305,17 +322,17 @@ const BasicInfoStep = ({
               paddingVertical: 8,
               paddingHorizontal: 14,
               borderRadius: 10,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderWidth: 1,
               borderStyle: "dashed",
-              borderColor: "#E3E0D7",
+              borderColor: border,
             }}
           >
             <Text
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               + More
@@ -329,7 +346,7 @@ const BasicInfoStep = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Default Duration (days)
@@ -339,7 +356,7 @@ const BasicInfoStep = ({
             style={{
               flex: 1,
               height: 6,
-              backgroundColor: "#E3E0D7",
+              backgroundColor: surfaceTertiary,
               borderRadius: 3,
               overflow: "hidden",
             }}
@@ -403,18 +420,18 @@ const BasicInfoStep = ({
           </Pressable>
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "#8A8A82" }}>1 day</Text>
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "#8A8A82" }}>90 days</Text>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground }}>1 day</Text>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground }}>90 days</Text>
         </View>
       </View>
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 16,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -438,7 +455,7 @@ const BasicInfoStep = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Enable Pre-boarding
@@ -447,7 +464,7 @@ const BasicInfoStep = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Include tasks before Day 1

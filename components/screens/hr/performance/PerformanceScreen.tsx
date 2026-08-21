@@ -16,10 +16,14 @@ import FeedbackSummary from "./FeedbackSummary";
 import ReviewList from "./ReviewList";
 import NewReviewButton from "./NewReviewButton";
 import { GOALS, type Goal, type KeyResult } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const PerformanceScreen = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<PerfTab>("goals");
@@ -88,7 +92,7 @@ const PerformanceScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -99,7 +103,7 @@ const PerformanceScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >
@@ -140,7 +144,7 @@ const PerformanceScreen = () => {
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 12,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     Manager Rating Mode Active
@@ -149,7 +153,7 @@ const PerformanceScreen = () => {
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 11,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                       lineHeight: 15,
                     }}
                   >
@@ -171,8 +175,8 @@ const PerformanceScreen = () => {
                 <QuickStats
                   stats={[
                     { label: "On Track", value: onTrackCount, color: "#22C55E" },
-                    { label: "At Risk", value: atRiskCount, color: "#FF5A1F" },
-                    { label: "Complete", value: completeCount, color: "#0E0F0C" },
+                    { label: "At Risk", value: atRiskCount, color: accent },
+                    { label: "Complete", value: completeCount, color: foreground },
                   ]}
                 />
               </View>

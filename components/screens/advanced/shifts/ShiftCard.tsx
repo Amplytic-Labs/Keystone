@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -17,6 +17,8 @@ type ShiftCardProps = {
 };
 
 const ShiftCard = ({ shift }: ShiftCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const shiftColor = getShiftColor(shift.type);
   const isMorning = shift.type === "Morning";
   const badgeTextColor = isMorning ? "#FFFFFF" : "#0E0F0C";
@@ -40,7 +42,7 @@ const ShiftCard = ({ shift }: ShiftCardProps) => {
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 18,
             }}
           >
@@ -50,7 +52,7 @@ const ShiftCard = ({ shift }: ShiftCardProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
               lineHeight: 16,
             }}
           >
@@ -94,7 +96,7 @@ const ShiftCard = ({ shift }: ShiftCardProps) => {
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 13,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 18,
                 }}
                 numberOfLines={1}
@@ -105,7 +107,7 @@ const ShiftCard = ({ shift }: ShiftCardProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   lineHeight: 14,
                 }}
                 numberOfLines={1}
@@ -143,7 +145,7 @@ const ShiftCard = ({ shift }: ShiftCardProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {shift.location}

@@ -5,6 +5,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { NotificationAvatar } from "./NotificationAvatar";
 import { ActionButton } from "./ActionButton";
 import type { Notification } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -17,10 +18,13 @@ export function NotificationCard({
   notification,
   showActions = true,
 }: NotificationCardProps) {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 20,
         padding: 16,
         marginBottom: 12,
@@ -39,7 +43,7 @@ export function NotificationCard({
             fontFamily: "Inter-Bold",
             fontSize: 14,
             fontWeight: "700",
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 20,
           }}
         >
@@ -51,7 +55,7 @@ export function NotificationCard({
             fontFamily: "Inter-Regular",
             fontSize: 13,
             fontWeight: "400",
-            color: "#8A8A82",
+            color: mutedForeground,
             lineHeight: 18,
           }}
         >
@@ -71,7 +75,7 @@ export function NotificationCard({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {notification.time}

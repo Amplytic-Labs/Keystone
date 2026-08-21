@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
 import { ACTIVE_PROJECTS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,8 @@ type ActiveProjectsListProps = {
 };
 
 const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 200, 80);
   return (
@@ -29,7 +32,7 @@ const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
             fontWeight: "600",
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Active Projects
@@ -40,7 +43,7 @@ const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
               fontFamily: "Inter-SemiBold",
               fontSize: 13,
               fontWeight: "600",
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             See all
@@ -80,7 +83,7 @@ const ActiveProjectsList = ({ onSeeAll }: ActiveProjectsListProps) => {
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 14,
                   fontWeight: "600",
-                  color: "#0E0F0C",
+                  color: foreground,
                   marginBottom: 4,
                 }}
               >

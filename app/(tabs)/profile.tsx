@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
   AvatarWithEdit,
@@ -11,7 +12,11 @@ import {
 } from "@/components/screens/tabs/profile";
 
 const EmployeeProfileScreen = () => {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
   const insets = useSafeAreaInsets();
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
 
   return (
     <View className="flex-1 bg-background">
@@ -28,7 +33,7 @@ const EmployeeProfileScreen = () => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 24,
-                color: "#0E0F0C",
+                color: foreground,
                 letterSpacing: -0.5,
                 marginTop: 16,
               }}
@@ -40,7 +45,7 @@ const EmployeeProfileScreen = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 14,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginTop: 4,
               }}
             >
@@ -60,7 +65,7 @@ const EmployeeProfileScreen = () => {
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 10,
-                  color: "#0E0F0C",
+                  color: foreground,
                   textTransform: "uppercase",
                   letterSpacing: 1,
                 }}
@@ -79,7 +84,7 @@ const EmployeeProfileScreen = () => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 2,
                 marginBottom: 12,
@@ -95,7 +100,7 @@ const EmployeeProfileScreen = () => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 2,
                 marginBottom: 12,

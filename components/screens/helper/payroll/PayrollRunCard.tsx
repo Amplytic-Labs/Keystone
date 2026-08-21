@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { PAYROLL_RUN } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,10 @@ type PayrollRunCardProps = {
 };
 
 const PayrollRunCard = ({ onBranchPress, onRunPayroll }: PayrollRunCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20 }}>
       <View
@@ -34,7 +39,7 @@ const PayrollRunCard = ({ onBranchPress, onRunPayroll }: PayrollRunCardProps) =>
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 17,
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.34,
             }}
           >
@@ -74,7 +79,7 @@ const PayrollRunCard = ({ onBranchPress, onRunPayroll }: PayrollRunCardProps) =>
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 12,
             paddingHorizontal: 16,
             paddingVertical: 12,
@@ -93,7 +98,7 @@ const PayrollRunCard = ({ onBranchPress, onRunPayroll }: PayrollRunCardProps) =>
                 fontFamily: "Inter-Medium",
                 fontSize: 14,
                 fontWeight: "500",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {PAYROLL_RUN.branchLabel}
@@ -147,7 +152,7 @@ const PayrollRunCard = ({ onBranchPress, onRunPayroll }: PayrollRunCardProps) =>
               fontFamily: "Inter-Regular",
               fontSize: 12,
               fontWeight: "400",
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {PAYROLL_RUN.lastRunInfo}

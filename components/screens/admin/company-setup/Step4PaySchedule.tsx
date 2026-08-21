@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Select } from "heroui-native";
+import { Select, useThemeColor } from "heroui-native";
 import { DropdownField } from "./FormField";
 import { PAY_FREQUENCIES, CURRENCIES, SUGGESTED_PAY_DATES } from "./data";
 
@@ -26,6 +26,9 @@ type Step4PayScheduleProps = {
 };
 
 const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
 
   const selectedCurrency = CURRENCIES.find((c) => c.code === data.currency);
@@ -42,7 +45,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -141,7 +144,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 15,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {c?.symbol} {c?.code} - {c?.name}
@@ -159,7 +162,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -184,7 +187,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                 gap: 12,
                 height: 52,
                 paddingHorizontal: 18,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 16,
                 borderWidth: 2,
                 borderColor: data.firstPayDate ? "#FF5A1F" : "transparent",
@@ -239,7 +242,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                           style={{
                             fontFamily: "Inter-Regular",
                             fontSize: 14,
-                            color: "#0E0F0C",
+                            color: foreground,
                           }}
                         >
                           {option.label}
@@ -299,7 +302,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Set up pay grades later
@@ -308,7 +311,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
                 lineHeight: 18,
               }}
             >
@@ -331,7 +334,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
               letterSpacing: 0.5,
               textTransform: "uppercase",
             }}
@@ -344,7 +347,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginBottom: 2,
                 }}
               >
@@ -365,7 +368,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginBottom: 2,
                 }}
               >
@@ -386,7 +389,7 @@ const Step4PaySchedule = ({ data, onUpdate }: Step4PayScheduleProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginBottom: 2,
                 }}
               >

@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Switch } from "heroui-native";
+import { Switch, useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -21,6 +21,11 @@ const SummaryStep = ({
   importProgress,
   onStartImport,
 }: SummaryStepProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 24, gap: 20 }}>
       <View
@@ -75,7 +80,7 @@ const SummaryStep = ({
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 18,
           flexDirection: "row",
@@ -95,7 +100,7 @@ const SummaryStep = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 2,
             }}
           >
@@ -105,7 +110,7 @@ const SummaryStep = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             They&apos;ll receive setup instructions automatically
@@ -115,12 +120,12 @@ const SummaryStep = ({
       </View>
 
       {isImporting && (
-        <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 20, alignItems: "center" }}>
+        <View style={{ backgroundColor: surface, borderRadius: 16, padding: 20, alignItems: "center" }}>
           <Text
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 12,
             }}
           >
@@ -130,7 +135,7 @@ const SummaryStep = ({
             style={{
               width: "100%",
               height: 12,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 6,
               overflow: "hidden",
             }}
@@ -148,7 +153,7 @@ const SummaryStep = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginTop: 8,
             }}
           >

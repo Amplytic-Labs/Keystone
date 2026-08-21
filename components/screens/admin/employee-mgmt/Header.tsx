@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,9 @@ type HeaderProps = {
 };
 
 const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -31,7 +35,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 28,
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.75,
               lineHeight: 34,
             }}
@@ -42,7 +46,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginTop: 4,
             }}
           >
@@ -55,7 +59,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
         style={{
           width: "100%",
           height: 48,
-          backgroundColor: "#EBE8E0",
+          backgroundColor: surfaceSecondary,
           borderRadius: 24,
           flexDirection: "row",
           alignItems: "center",
@@ -73,7 +77,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
             flex: 1,
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             padding: 0,
           }}
         />

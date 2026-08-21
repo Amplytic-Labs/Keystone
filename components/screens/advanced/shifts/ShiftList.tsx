@@ -5,6 +5,7 @@ import Feather from "@react-native-vector-icons/feather";
 import ShiftCard from "./ShiftCard";
 import ShiftFilter from "./ShiftFilter";
 import { shiftsData, weekDays } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,10 @@ type ShiftListProps = {
 };
 
 const ShiftList = ({ selectedIndex }: ShiftListProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const [filterValue, setFilterValue] = useState("all");
 
   const selectedDay = weekDays[selectedIndex];
@@ -38,7 +43,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 17,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 22,
               marginBottom: 2,
             }}
@@ -49,7 +54,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {shiftsData.length} shifts scheduled
@@ -62,7 +67,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
             gap: 6,
             paddingHorizontal: 12,
             paddingVertical: 6,
-            backgroundColor: "#EBE8E0",
+            backgroundColor: surfaceSecondary,
             borderRadius: 20,
           }}
         >
@@ -71,7 +76,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {shiftsData.length} staff
@@ -94,7 +99,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
               alignItems: "center",
               justifyContent: "center",
               paddingVertical: 32,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 20,
             }}
           >
@@ -102,7 +107,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 14,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               No shifts match this filter

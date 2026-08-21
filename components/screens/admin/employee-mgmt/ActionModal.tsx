@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Modal, Pressable, ScrollView } from "react-native";
-import { Switch } from "heroui-native";
+import { Switch, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -40,10 +40,14 @@ const MODAL_TITLES: Record<ModalAction, string> = {
 };
 
 const EmployeeHeader = ({ employee }: { employee: Employee }) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
-        backgroundColor: "#F4F2EC",
+        backgroundColor: background,
         borderRadius: 16,
         padding: 14,
         marginBottom: 20,
@@ -77,7 +81,7 @@ const EmployeeHeader = ({ employee }: { employee: Employee }) => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 2,
           }}
         >
@@ -87,7 +91,7 @@ const EmployeeHeader = ({ employee }: { employee: Employee }) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           {employee.employeeId}
@@ -97,12 +101,14 @@ const EmployeeHeader = ({ employee }: { employee: Employee }) => {
   );
 };
 
-const SectionLabel = ({ label }: { label: string }) => (
+const SectionLabel = ({ label }: { label: string }) => {
+  const mutedForeground = useThemeColor("muted");
+  return (
   <Text
     style={{
       fontFamily: "Inter-SemiBold",
       fontSize: 11,
-      color: "#8A8A82",
+      color: mutedForeground,
       letterSpacing: 1.5,
       textTransform: "uppercase",
       marginBottom: 12,
@@ -111,7 +117,8 @@ const SectionLabel = ({ label }: { label: string }) => (
   >
     {label}
   </Text>
-);
+  );
+};
 
 const ActionModal = ({
   visible,
@@ -119,6 +126,13 @@ const ActionModal = ({
   employee,
   onClose,
 }: ActionModalProps) => {
+  const [background, surfaceTertiary] = useThemeColor(["background", "surface-tertiary"]);
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   const [editForm, setEditForm] = useState({
     firstName: "",
     lastName: "",
@@ -179,7 +193,7 @@ const ActionModal = ({
       <View style={{ flex: 1, backgroundColor: "rgba(14, 15, 12, 0.6)", justifyContent: "flex-end" }}>
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderTopLeftRadius: 32,
             borderTopRightRadius: 32,
             maxHeight: "85%",
@@ -194,14 +208,14 @@ const ActionModal = ({
               paddingHorizontal: 24,
               paddingBottom: 16,
               borderBottomWidth: 1,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <Text
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 18,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {MODAL_TITLES[action]}
@@ -216,7 +230,7 @@ const ActionModal = ({
                   width: 32,
                   height: 32,
                   borderRadius: 16,
-                  backgroundColor: "#F4F2EC",
+                  backgroundColor: background,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -319,7 +333,7 @@ const ActionModal = ({
               <View>
                 <View
                   style={{
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 16,
                     padding: 20,
                     marginBottom: 20,
@@ -330,7 +344,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 12,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                       marginBottom: 8,
                       letterSpacing: 0.5,
                       textTransform: "uppercase",
@@ -342,7 +356,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "SpaceGrotesk-Bold",
                       fontSize: 28,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     ${employee.salary.toLocaleString()}
@@ -351,7 +365,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 13,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                       marginTop: 4,
                     }}
                   >
@@ -438,7 +452,7 @@ const ActionModal = ({
                           width: 24,
                           height: 24,
                           borderRadius: 12,
-                          backgroundColor: "#E3E0D7",
+                          backgroundColor: surfaceTertiary,
                           alignItems: "center",
                           justifyContent: "center",
                         }}
@@ -449,7 +463,7 @@ const ActionModal = ({
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 13,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                         }}
                       >
                         Step {item.step}: {item.label}
@@ -490,7 +504,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "SpaceGrotesk-Bold",
                       fontSize: 18,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginBottom: 4,
                     }}
                   >
@@ -500,7 +514,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 13,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     Grade {employee.grade} · ${employee.salary.toLocaleString()}/year
@@ -563,7 +577,7 @@ const ActionModal = ({
                 <View
                   style={{
                     flexDirection: "row",
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 12,
                     padding: 4,
                     marginBottom: 20,
@@ -640,7 +654,7 @@ const ActionModal = ({
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 12,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                         }}
                       >
                         This action requires documented performance issues and HR approval.
@@ -729,7 +743,7 @@ const ActionModal = ({
               <View>
                 <View
                   style={{
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 16,
                     padding: 16,
                     marginBottom: 20,
@@ -742,7 +756,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 13,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     Current Status
@@ -791,7 +805,7 @@ const ActionModal = ({
                         alignItems: "center",
                         gap: 12,
                         padding: 14,
-                        backgroundColor: "#F4F2EC",
+                        backgroundColor: background,
                         borderRadius: 12,
                         marginBottom: 16,
                       }}
@@ -812,7 +826,7 @@ const ActionModal = ({
                         style={{
                           fontFamily: "Inter-Medium",
                           fontSize: 14,
-                          color: "#0E0F0C",
+                          color: foreground,
                           flex: 1,
                         }}
                       >
@@ -853,7 +867,7 @@ const ActionModal = ({
                             style={{
                               fontFamily: "Inter-Regular",
                               fontSize: 12,
-                              color: "#8A8A82",
+                              color: mutedForeground,
                               lineHeight: 16,
                             }}
                           >
@@ -919,7 +933,7 @@ const ActionModal = ({
                   style={{
                     borderWidth: 2,
                     borderStyle: "dashed",
-                    borderColor: "#E3E0D7",
+                    borderColor: border,
                     borderRadius: 16,
                     padding: 24,
                     alignItems: "center",
@@ -931,7 +945,7 @@ const ActionModal = ({
                       width: 48,
                       height: 48,
                       borderRadius: 16,
-                      backgroundColor: "#F4F2EC",
+                      backgroundColor: background,
                       alignItems: "center",
                       justifyContent: "center",
                       marginBottom: 12,
@@ -943,7 +957,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginBottom: 4,
                     }}
                   >
@@ -953,7 +967,7 @@ const ActionModal = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 12,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     PDF, DOC, JPG up to 10MB
@@ -970,7 +984,7 @@ const ActionModal = ({
                         flexDirection: "row",
                         alignItems: "center",
                         padding: 14,
-                        backgroundColor: "#F4F2EC",
+                        backgroundColor: background,
                         borderRadius: 12,
                         gap: 12,
                       }}
@@ -997,7 +1011,7 @@ const ActionModal = ({
                           style={{
                             fontFamily: "Inter-Medium",
                             fontSize: 13,
-                            color: "#0E0F0C",
+                            color: foreground,
                             marginBottom: 2,
                           }}
                         >
@@ -1007,7 +1021,7 @@ const ActionModal = ({
                           style={{
                             fontFamily: "Inter-Regular",
                             fontSize: 11,
-                            color: "#8A8A82",
+                            color: mutedForeground,
                           }}
                         >
                           Uploaded {doc.date}

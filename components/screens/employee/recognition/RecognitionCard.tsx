@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import RecognitionAvatar from "./RecognitionAvatar";
+import { useThemeColor } from "heroui-native";
 import {
   RECOGNITION_TYPES,
   type Recognition,
@@ -21,6 +22,12 @@ const RecognitionCard = ({
   isLiked,
   onLikeToggle,
 }: RecognitionCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const separator = useThemeColor("separator");
   const typeConfig = RECOGNITION_TYPES[recognition.type];
   const likeCount = recognition.likes + (isLiked ? 1 : 0);
 
@@ -43,14 +50,14 @@ const RecognitionCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 13,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 18,
             }}
           >
             <Text style={{ fontFamily: "Inter-SemiBold" }}>
               {recognition.from.name}
             </Text>
-            <Text style={{ color: "#8A8A82" }}> praised </Text>
+            <Text style={{ color: mutedForeground }}> praised </Text>
             <Text style={{ fontFamily: "Inter-SemiBold" }}>
               {recognition.to.name}
             </Text>
@@ -59,7 +66,7 @@ const RecognitionCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginTop: 4,
             }}
           >
@@ -108,7 +115,7 @@ const RecognitionCard = ({
           justifyContent: "space-between",
           paddingTop: 12,
           borderTopWidth: 1,
-          borderTopColor: "#F4F2EC",
+          borderTopColor: separator,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -122,7 +129,7 @@ const RecognitionCard = ({
                 paddingHorizontal: 8,
                 paddingVertical: 4,
                 borderRadius: 9999,
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
               }}
             >
               <Text style={{ fontSize: 12 }}>{reaction.emoji}</Text>
@@ -152,7 +159,7 @@ const RecognitionCard = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 12,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               +{recognition.points}

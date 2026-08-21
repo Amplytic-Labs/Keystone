@@ -2,20 +2,24 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const BrowseLibraryButton = () => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <Pressable
       style={({ pressed }) => ({
         opacity: pressed ? 0.85 : 1,
         width: "100%",
         height: 52,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 16,
         borderWidth: 1.5,
-        borderColor: "#E3E0D7",
+        borderColor: border,
         borderStyle: "dashed",
         flexDirection: "row",
         alignItems: "center",
@@ -28,7 +32,7 @@ const BrowseLibraryButton = () => {
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 14,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         Browse Course Library

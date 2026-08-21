@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -27,6 +28,9 @@ const AdvancedHeader = ({
   avatarTextColor = "#0E0F0C",
   titleSize = 24,
 }: AdvancedHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 }}>
       <View
@@ -43,7 +47,7 @@ const AdvancedHeader = ({
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: titleSize,
-                color: "#0E0F0C",
+                color: foreground,
                 lineHeight: titleSize + 4,
                 letterSpacing: -0.5,
               }}
@@ -56,7 +60,7 @@ const AdvancedHeader = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
                 numberOfLines={1}
@@ -78,7 +82,7 @@ const AdvancedHeader = ({
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: "#EBE8E0",
+                backgroundColor: surfaceSecondary,
                 alignItems: "center",
                 justifyContent: "center",
               }}

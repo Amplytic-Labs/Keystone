@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -16,6 +17,9 @@ const QuickActionsSection = ({
   onDownloadCards,
   onContactAdmin,
 }: QuickActionsSectionProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 24 }}>
       <Text
@@ -24,7 +28,7 @@ const QuickActionsSection = ({
           fontWeight: 600,
           fontSize: 18,
           lineHeight: 24,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 16,
         }}
       >
@@ -42,7 +46,7 @@ const QuickActionsSection = ({
             gap: 8,
             paddingHorizontal: 16,
             paddingVertical: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
           })}
         >
@@ -92,9 +96,9 @@ const QuickActionsSection = ({
             gap: 8,
             paddingHorizontal: 16,
             paddingVertical: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             borderRadius: 14,
           })}
         >

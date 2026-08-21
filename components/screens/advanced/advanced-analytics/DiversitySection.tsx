@@ -5,6 +5,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { DonutChart, type DonutSegment } from "@/components/common/charts";
 import { DIVERSITY_METRICS } from "./data";
 import type { DiversitySegment } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -44,6 +45,9 @@ const DiversityDonut = ({
 };
 
 const DiversitySection = () => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   const mainData = DIVERSITY_METRICS[0];
   const miniData = DIVERSITY_METRICS.slice(1);
   const total = mainData.segments.reduce((sum, s) => sum + s.value, 0);
@@ -67,7 +71,7 @@ const DiversitySection = () => {
             fontSize: 17,
             fontWeight: 600,
             lineHeight: 22,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Diversity Metrics
@@ -79,7 +83,7 @@ const DiversitySection = () => {
             gap: 6,
             paddingHorizontal: 12,
             paddingVertical: 6,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 9999,
           }}
         >
@@ -89,7 +93,7 @@ const DiversitySection = () => {
               fontFamily: "Inter-SemiBold",
               fontSize: 11,
               fontWeight: 600,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             DEI Score: A-
@@ -138,7 +142,7 @@ const DiversitySection = () => {
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 13,
                   fontWeight: 600,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {`${seg.percentage}%`}
@@ -154,7 +158,7 @@ const DiversitySection = () => {
             key={metric.category}
             style={{
               flex: 1,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 14,
               padding: 14,
               alignItems: "center",

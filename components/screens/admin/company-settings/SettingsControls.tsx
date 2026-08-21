@@ -3,6 +3,7 @@ import { View, Text, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { ComponentProps } from "react";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -27,13 +28,16 @@ export const SettingsInputField = ({
   multiline = false,
   keyboardType = "default",
 }: SettingsInputFieldProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginBottom: 14 }}>
       <Text
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 12,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginBottom: 6,
           letterSpacing: 0.3,
         }}
@@ -47,7 +51,7 @@ export const SettingsInputField = ({
           backgroundColor: "#F9F8F6",
           borderRadius: 12,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           overflow: "hidden",
         }}
       >
@@ -74,7 +78,7 @@ export const SettingsInputField = ({
             flex: 1,
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             padding: 12,
             minHeight: multiline ? 72 : undefined,
           }}
@@ -95,13 +99,16 @@ export const SettingsDisplayField = ({
   value,
   iconName,
 }: SettingsDisplayFieldProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginBottom: 14 }}>
       <Text
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 12,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginBottom: 6,
           letterSpacing: 0.3,
         }}
@@ -115,7 +122,7 @@ export const SettingsDisplayField = ({
           backgroundColor: "#F9F8F6",
           borderRadius: 12,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           padding: 12,
           gap: 10,
         }}
@@ -125,7 +132,7 @@ export const SettingsDisplayField = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {value}
@@ -144,6 +151,7 @@ export const SettingsSectionHeader = ({
   title,
   trailing,
 }: SettingsSectionHeaderProps) => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
@@ -159,7 +167,7 @@ export const SettingsSectionHeader = ({
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 11,
-          color: "#8A8A82",
+          color: mutedForeground,
           letterSpacing: 1.5,
           textTransform: "uppercase",
         }}
@@ -176,10 +184,11 @@ type SettingsCardProps = {
 };
 
 export const SettingsCard = ({ children }: SettingsCardProps) => {
+  const surface = useThemeColor("surface");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 20,
         paddingHorizontal: 16,
         marginBottom: 16,
@@ -208,6 +217,7 @@ export const SettingsButton = ({
   fullWidth,
   size = "default",
 }: SettingsButtonProps) => {
+  const themeBorder = useThemeColor("border");
   const bg =
     variant === "primary"
       ? "#FF5A1F"
@@ -220,8 +230,8 @@ export const SettingsButton = ({
       : variant === "outline"
         ? "#0E0F0C"
         : "#FF5A1F";
-  const border =
-    variant === "outline" ? { borderWidth: 1.5, borderColor: "#E3E0D7" } : {};
+  const borderStyle =
+    variant === "outline" ? { borderWidth: 1.5, borderColor: themeBorder } : {};
 
   return (
     <View
@@ -235,7 +245,7 @@ export const SettingsButton = ({
         paddingVertical: size === "small" ? 8 : 10,
         paddingHorizontal: size === "small" ? 16 : 20,
         width: fullWidth ? "100%" : undefined,
-        ...border,
+        ...borderStyle,
       }}
       onTouchEnd={onPress}
     >

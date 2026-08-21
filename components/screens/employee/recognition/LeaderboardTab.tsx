@@ -3,8 +3,11 @@ import { View, Text } from "react-native";
 import LeaderboardPodium from "./LeaderboardPodium";
 import LeaderboardRow from "./LeaderboardRow";
 import { LEADERBOARD } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const LeaderboardTab = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
       <View style={{ marginBottom: 16 }}>
@@ -12,7 +15,7 @@ const LeaderboardTab = () => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Monthly Champions
@@ -21,7 +24,7 @@ const LeaderboardTab = () => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >

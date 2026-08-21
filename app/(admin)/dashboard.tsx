@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   StatsGrid,
@@ -46,6 +47,8 @@ const getFormattedDate = () => {
 };
 
 const HRAdminDashboard = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const greeting = useMemo(() => getGreeting(), []);
   const date = useMemo(() => getFormattedDate(), []);

@@ -1,11 +1,14 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 type TicketsListProps = {
   onViewAll?: () => void;
 };
 
 const TicketsList = ({ onViewAll }: TicketsListProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 24 }}>
       <View
@@ -21,7 +24,7 @@ const TicketsList = ({ onViewAll }: TicketsListProps) => {
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: -0.3,
           }}
         >
@@ -32,7 +35,7 @@ const TicketsList = ({ onViewAll }: TicketsListProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 13,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View All

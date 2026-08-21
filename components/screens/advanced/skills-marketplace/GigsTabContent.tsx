@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { GIG_OPPORTUNITIES } from "./data";
 import type { GigOpportunity } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,12 @@ type GigCardProps = {
 };
 
 const GigCard = ({ gig, onApply }: GigCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   return (
     <View
       className="bg-surface rounded-[18px]"
@@ -51,7 +58,7 @@ const GigCard = ({ gig, onApply }: GigCardProps) => {
                     fontFamily: "Inter-Bold",
                     fontSize: 10,
                     fontWeight: 700,
-                    color: "#FF5A1F",
+                    color: accent,
                   }}
                 >
                   HOT
@@ -63,7 +70,7 @@ const GigCard = ({ gig, onApply }: GigCardProps) => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 15,
                 fontWeight: 700,
-                color: "#0E0F0C",
+                color: foreground,
                 lineHeight: 20,
                 marginBottom: 6,
               }}
@@ -111,7 +118,7 @@ const GigCard = ({ gig, onApply }: GigCardProps) => {
               paddingHorizontal: 10,
               paddingVertical: 4,
               borderRadius: 9999,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
             }}
           >
             <Text
@@ -129,7 +136,7 @@ const GigCard = ({ gig, onApply }: GigCardProps) => {
           paddingHorizontal: 16,
           paddingVertical: 12,
           borderTopWidth: 1,
-          borderTopColor: "#F4F2EC",
+          borderTopColor: separator,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -187,6 +194,10 @@ type GigsTabContentProps = {
 };
 
 const GigsTabContent = ({ onApply, onBrowseAll }: GigsTabContentProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 16, gap: 12 }}>
       <View
@@ -203,7 +214,7 @@ const GigsTabContent = ({ onApply, onBrowseAll }: GigsTabContentProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 16,
               fontWeight: 700,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Internal Gig Opportunities
@@ -214,7 +225,7 @@ const GigsTabContent = ({ onApply, onBrowseAll }: GigsTabContentProps) => {
             fontFamily: "Inter-SemiBold",
             fontSize: 12,
             fontWeight: 600,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {GIG_OPPORTUNITIES.length} open
@@ -236,11 +247,11 @@ const GigsTabContent = ({ onApply, onBrowseAll }: GigsTabContentProps) => {
           opacity: pressed ? 0.9 : 1,
           width: "100%",
           height: 48,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 14,
           borderWidth: 1.5,
           borderStyle: "dashed",
-          borderColor: "#E3E0D7",
+          borderColor: border,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
@@ -253,7 +264,7 @@ const GigsTabContent = ({ onApply, onBrowseAll }: GigsTabContentProps) => {
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Browse All Gigs

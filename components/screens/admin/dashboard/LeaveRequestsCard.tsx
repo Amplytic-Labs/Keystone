@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { LeaveRequest } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,9 @@ type LeaveRequestItemProps = {
 };
 
 const LeaveRequestItem = ({ request, onApprove, onReject }: LeaveRequestItemProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
@@ -21,7 +25,7 @@ const LeaveRequestItem = ({ request, onApprove, onReject }: LeaveRequestItemProp
         justifyContent: "space-between",
         paddingVertical: 10,
         borderBottomWidth: 1,
-        borderBottomColor: "#E3E0D7",
+        borderBottomColor: border,
       }}
     >
       <View style={{ flex: 1, marginRight: 12 }}>
@@ -29,7 +33,7 @@ const LeaveRequestItem = ({ request, onApprove, onReject }: LeaveRequestItemProp
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
           numberOfLines={1}
         >
@@ -39,7 +43,7 @@ const LeaveRequestItem = ({ request, onApprove, onReject }: LeaveRequestItemProp
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >
@@ -101,14 +105,19 @@ const LeaveRequestsCard = ({
   onReject,
   onViewAll,
 }: LeaveRequestsCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
       }}
     >
       <View
@@ -137,7 +146,7 @@ const LeaveRequestsCard = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Leave Requests
@@ -146,7 +155,7 @@ const LeaveRequestsCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {requests.length} pending approval
@@ -188,7 +197,7 @@ const LeaveRequestsCard = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View All Requests

@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import { useThemeColor } from "heroui-native";
 import {
   EARNINGS,
   TOTAL_EARNINGS,
@@ -16,6 +17,12 @@ import {
 } from "./data";
 
 const SalaryBreakdownCard = () => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20 }}>
       <View
@@ -32,7 +39,7 @@ const SalaryBreakdownCard = () => {
               fontFamily: "Inter-Bold",
               fontSize: 13,
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: 0.5,
               textTransform: "uppercase",
             }}
@@ -54,7 +61,7 @@ const SalaryBreakdownCard = () => {
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
                   fontWeight: "400",
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {item.label}
@@ -64,7 +71,7 @@ const SalaryBreakdownCard = () => {
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 15,
                   fontWeight: "600",
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {item.amount}
@@ -87,7 +94,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Bold",
                 fontSize: 14,
                 fontWeight: "700",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Total Earnings
@@ -97,7 +104,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
                 fontWeight: "700",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {TOTAL_EARNINGS}
@@ -105,7 +112,7 @@ const SalaryBreakdownCard = () => {
           </View>
         </View>
 
-        <View style={{ height: 1, backgroundColor: "#EBE8E0" }} />
+        <View style={{ height: 1, backgroundColor: surfaceSecondary }} />
 
         <View style={{ gap: 12 }}>
           <Text
@@ -113,7 +120,7 @@ const SalaryBreakdownCard = () => {
               fontFamily: "Inter-Bold",
               fontSize: 13,
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: 0.5,
               textTransform: "uppercase",
             }}
@@ -135,7 +142,7 @@ const SalaryBreakdownCard = () => {
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
                   fontWeight: "400",
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {item.label}
@@ -145,7 +152,7 @@ const SalaryBreakdownCard = () => {
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 15,
                   fontWeight: "600",
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {item.amount}
@@ -168,7 +175,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Bold",
                 fontSize: 14,
                 fontWeight: "700",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Total Deductions
@@ -178,7 +185,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
                 fontWeight: "700",
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {TOTAL_DEDUCTIONS}
@@ -186,7 +193,7 @@ const SalaryBreakdownCard = () => {
           </View>
         </View>
 
-        <View style={{ height: 1, backgroundColor: "#EBE8E0" }} />
+        <View style={{ height: 1, backgroundColor: surfaceSecondary }} />
 
         <View style={{ gap: 12 }}>
           <Text
@@ -194,7 +201,7 @@ const SalaryBreakdownCard = () => {
               fontFamily: "Inter-Bold",
               fontSize: 13,
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: 0.5,
               textTransform: "uppercase",
             }}
@@ -214,7 +221,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Regular",
                 fontSize: 14,
                 fontWeight: "400",
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               LOP Days
@@ -224,7 +231,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 15,
                 fontWeight: "600",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {LOP_DAYS}
@@ -243,7 +250,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Regular",
                 fontSize: 14,
                 fontWeight: "400",
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               LOP Amount
@@ -275,7 +282,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Bold",
                 fontSize: 14,
                 fontWeight: "700",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Total LOP Adjustment
@@ -297,7 +304,7 @@ const SalaryBreakdownCard = () => {
           style={{
             gap: 8,
             padding: 16,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 16,
           }}
         >
@@ -313,7 +320,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
                 fontWeight: "400",
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {GROSS_PAY_LABEL}
@@ -323,7 +330,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 14,
                 fontWeight: "600",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {GROSS_PAY_VALUE}
@@ -341,7 +348,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
                 fontWeight: "400",
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {LESS_DEDUCTIONS_LABEL}
@@ -372,7 +379,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "Inter-Bold",
                 fontSize: 14,
                 fontWeight: "700",
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Net Pay (with LOP)
@@ -382,7 +389,7 @@ const SalaryBreakdownCard = () => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 18,
                 fontWeight: "700",
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {NET_PAY_WITH_LOP}

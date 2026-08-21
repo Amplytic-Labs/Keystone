@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Dependent } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -17,6 +18,10 @@ const DependentsSection = ({
   onAddDependent,
   canAddDependent,
 }: DependentsSectionProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const separator = useThemeColor("separator");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 24 }}>
       <View
@@ -37,7 +42,7 @@ const DependentsSection = ({
                 fontWeight: 600,
                 fontSize: 16,
                 lineHeight: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 2,
               }}
             >
@@ -61,7 +66,7 @@ const DependentsSection = ({
                   gap: 12,
                   paddingVertical: 12,
                   borderBottomWidth: isLast ? 0 : 1,
-                  borderBottomColor: "#F4F2EC",
+                  borderBottomColor: separator,
                 }}
               >
                 <View
@@ -112,7 +117,7 @@ const DependentsSection = ({
               opacity: pressed ? 0.85 : 1,
               marginTop: 12,
               paddingVertical: 12,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderWidth: 2,
               borderStyle: "dashed",
               borderColor: "#D5D3CC",
@@ -129,7 +134,7 @@ const DependentsSection = ({
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Add Dependent

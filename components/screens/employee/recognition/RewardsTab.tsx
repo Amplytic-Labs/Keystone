@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import RewardCard from "./RewardCard";
+import { useThemeColor } from "heroui-native";
 import {
   REWARDS,
   REWARD_CATEGORIES,
@@ -16,6 +17,8 @@ const RewardsTab = ({
   activeCategory = "All",
   onCategoryPress,
 }: RewardsTabProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
       <View style={{ marginBottom: 16 }}>
@@ -23,7 +26,7 @@ const RewardsTab = ({
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Redeem Points
@@ -32,7 +35,7 @@ const RewardsTab = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >

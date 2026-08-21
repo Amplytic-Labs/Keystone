@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Switch } from "heroui-native";
+import { Switch, useThemeColor } from "heroui-native";
 import {
   type DocumentRequirement,
   type AutomationRule,
@@ -28,6 +28,10 @@ const DocumentsStep = ({
   onToggleExpiry,
   onAddDocument,
 }: DocumentsStepProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 20, gap: 16 }}>
       <View
@@ -58,7 +62,7 @@ const DocumentsStep = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Configure which documents new hires must submit during onboarding.
@@ -72,7 +76,7 @@ const DocumentsStep = ({
             <View
               key={doc.id}
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 14,
                 paddingVertical: 14,
                 paddingHorizontal: 16,
@@ -102,7 +106,7 @@ const DocumentsStep = ({
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                       flexShrink: 1,
                     }}
                     numberOfLines={1}
@@ -135,7 +139,7 @@ const DocumentsStep = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 11,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     {doc.conditional}
@@ -156,7 +160,7 @@ const DocumentsStep = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 9,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     Expiry
@@ -179,9 +183,9 @@ const DocumentsStep = ({
         onPress={onAddDocument}
         style={({ pressed }) => ({
           width: "100%",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderWidth: 2,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderStyle: "dashed",
           borderRadius: 14,
           paddingVertical: 14,
@@ -224,6 +228,8 @@ const AutomationStep = ({
   maxReminders,
   onMaxRemindersChange,
 }: AutomationStepProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 20, gap: 16 }}>
       <View
@@ -254,7 +260,7 @@ const AutomationStep = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Configure automatic actions to streamline your onboarding process.
@@ -299,7 +305,7 @@ const AutomationStep = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {rule.name}
@@ -308,7 +314,7 @@ const AutomationStep = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {rule.description}
@@ -464,6 +470,11 @@ const PreviewBody = ({
   tasks,
   preBoardingEnabled,
 }: PreviewBodyProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const visiblePhases = PHASES.filter((p) => (p === "preboarding" ? preBoardingEnabled : true));
   return (
     <View>
@@ -513,7 +524,7 @@ const PreviewBody = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 13,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             Software Engineer • Starting March 25
@@ -572,7 +583,7 @@ const PreviewBody = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 8,
             textAlign: "right",
           }}
@@ -608,7 +619,7 @@ const PreviewBody = ({
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
                   }}
@@ -621,12 +632,12 @@ const PreviewBody = ({
                   <View
                     key={task.id}
                     style={{
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: surface,
                       borderRadius: 14,
                       paddingVertical: 14,
                       paddingHorizontal: 16,
                       borderWidth: 1,
-                      borderColor: "#E3E0D7",
+                      borderColor: border,
                       flexDirection: "row",
                       alignItems: "center",
                       gap: 12,
@@ -638,7 +649,7 @@ const PreviewBody = ({
                         style={{
                           fontFamily: "Inter-Medium",
                           fontSize: 13,
-                          color: "#0E0F0C",
+                          color: foreground,
                         }}
                       >
                         {task.name}
@@ -647,7 +658,7 @@ const PreviewBody = ({
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 11,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                         }}
                       >
                         {task.timing}
@@ -666,7 +677,7 @@ const PreviewBody = ({
                           style={{
                             fontFamily: "Inter-SemiBold",
                             fontSize: 10,
-                            color: "#FF5A1F",
+                            color: accent,
                           }}
                         >
                           Required
@@ -692,12 +703,17 @@ type BottomNavProps = {
 };
 
 const BottomNav = ({ isLastStep, isFirstStep, onBack, onContinue }: BottomNavProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderTopWidth: 1,
-        borderTopColor: "#E3E0D7",
+        borderTopColor: border,
         paddingVertical: 16,
         paddingHorizontal: 24,
         paddingBottom: 28,
@@ -709,9 +725,9 @@ const BottomNav = ({ isLastStep, isFirstStep, onBack, onContinue }: BottomNavPro
         onPress={onBack}
         style={({ pressed }) => ({
           flex: 1,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderRadius: 14,
           paddingVertical: 14,
           flexDirection: "row",
@@ -726,7 +742,7 @@ const BottomNav = ({ isLastStep, isFirstStep, onBack, onContinue }: BottomNavPro
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {isFirstStep ? "Cancel" : "Back"}
@@ -772,12 +788,17 @@ type PreviewBottomNavProps = {
 };
 
 const PreviewBottomNav = ({ onBack, onTestRun }: PreviewBottomNavProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderTopWidth: 1,
-        borderTopColor: "#E3E0D7",
+        borderTopColor: border,
         paddingVertical: 16,
         paddingHorizontal: 24,
         paddingBottom: 28,
@@ -789,9 +810,9 @@ const PreviewBottomNav = ({ onBack, onTestRun }: PreviewBottomNavProps) => {
         onPress={onBack}
         style={({ pressed }) => ({
           flex: 1,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderRadius: 14,
           paddingVertical: 14,
           flexDirection: "row",
@@ -806,7 +827,7 @@ const PreviewBottomNav = ({ onBack, onTestRun }: PreviewBottomNavProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Back to Editor
@@ -852,6 +873,9 @@ type PreviewHeaderProps = {
 };
 
 const PreviewHeader = ({ templateName, onBack }: PreviewHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 8 }}>
       <View
@@ -868,7 +892,7 @@ const PreviewHeader = ({ templateName, onBack }: PreviewHeaderProps) => {
             width: 40,
             height: 40,
             borderRadius: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,
@@ -910,7 +934,7 @@ const PreviewHeader = ({ templateName, onBack }: PreviewHeaderProps) => {
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 26,
-          color: "#0E0F0C",
+          color: foreground,
           marginTop: 16,
           marginBottom: 4,
           lineHeight: 31,
@@ -922,7 +946,7 @@ const PreviewHeader = ({ templateName, onBack }: PreviewHeaderProps) => {
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         What your new hire will see

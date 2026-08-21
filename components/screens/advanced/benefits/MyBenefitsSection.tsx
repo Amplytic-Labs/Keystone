@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Benefit, IconName } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type BenefitCardProps = {
 };
 
 const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   const statusBg =
     benefit.status === "Enrolled"
       ? "rgba(34, 197, 94, 0.12)"
@@ -41,7 +45,7 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -86,7 +90,7 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               fontWeight: 600,
               fontSize: 14,
               lineHeight: 18,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 4,
             }}
           >
@@ -112,7 +116,7 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontWeight: 700,
               fontSize: 16,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {benefit.cost}
@@ -130,6 +134,8 @@ type MyBenefitsSectionProps = {
 };
 
 const MyBenefitsSection = ({ benefits, onViewAll }: MyBenefitsSectionProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   const rows: Benefit[][] = [];
   for (let i = 0; i < benefits.length; i += 2) {
     rows.push(benefits.slice(i, i + 2));
@@ -152,7 +158,7 @@ const MyBenefitsSection = ({ benefits, onViewAll }: MyBenefitsSectionProps) => {
               fontWeight: 600,
               fontSize: 18,
               lineHeight: 24,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 2,
             }}
           >
@@ -168,7 +174,7 @@ const MyBenefitsSection = ({ benefits, onViewAll }: MyBenefitsSectionProps) => {
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
               fontWeight: 600,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View All

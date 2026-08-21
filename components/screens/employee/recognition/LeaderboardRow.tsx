@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import RecognitionAvatar from "./RecognitionAvatar";
 import type { LeaderboardEntry } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type LeaderboardRowProps = {
 };
 
 const LeaderboardRow = ({ entry }: LeaderboardRowProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   return (
     <View
       className="bg-surface rounded-2xl"
@@ -40,7 +44,7 @@ const LeaderboardRow = ({ entry }: LeaderboardRowProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {entry.name}
@@ -49,7 +53,7 @@ const LeaderboardRow = ({ entry }: LeaderboardRowProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >
@@ -69,7 +73,7 @@ const LeaderboardRow = ({ entry }: LeaderboardRowProps) => {
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 14,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {entry.points.toLocaleString()}

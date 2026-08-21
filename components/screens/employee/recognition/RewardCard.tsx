@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { MY_STATS, type Reward } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type RewardCardProps = {
 };
 
 const RewardCard = ({ reward }: RewardCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const isPremium = reward.category === "Premium";
   const canRedeem =
     reward.available && MY_STATS.pointsThisMonth >= reward.pointsCost;
@@ -47,7 +50,7 @@ const RewardCard = ({ reward }: RewardCardProps) => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 2,
           }}
         >
@@ -57,7 +60,7 @@ const RewardCard = ({ reward }: RewardCardProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           {reward.description}

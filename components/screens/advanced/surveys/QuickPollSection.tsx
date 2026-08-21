@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { RadioGroup } from "heroui-native";
+import { RadioGroup, useThemeColor } from "heroui-native";
 import { ProgressBar } from "@/components/common/charts";
 import type { QuickPoll, PollOption } from "./types";
 
@@ -13,6 +13,8 @@ type QuickPollSectionProps = {
 };
 
 const QuickPollSection = ({ poll }: QuickPollSectionProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const [selected, setSelected] = useState<string | undefined>(undefined);
 
   return (
@@ -46,7 +48,7 @@ const QuickPollSection = ({ poll }: QuickPollSectionProps) => {
               fontFamily: "Inter-SemiBold",
               fontSize: 11,
               fontWeight: 600,
-              color: "#8A8A82",
+              color: mutedForeground,
               textTransform: "uppercase",
               letterSpacing: 0.5,
             }}
@@ -60,7 +62,7 @@ const QuickPollSection = ({ poll }: QuickPollSectionProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 15,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 16,
             lineHeight: 22,
           }}
@@ -102,7 +104,7 @@ const QuickPollSection = ({ poll }: QuickPollSectionProps) => {
                           fontFamily: "Inter-Medium",
                           fontSize: 14,
                           fontWeight: 500,
-                          color: "#0E0F0C",
+                          color: foreground,
                         }}
                       >
                         {option.label}

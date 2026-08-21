@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 import {
   PHASES,
   getPhaseColor,
@@ -38,6 +39,13 @@ const TasksBuilderStep = ({
   onAddTask,
   onCloseAddMenu,
 }: TasksBuilderStepProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const requiredCount = tasks.filter((t) => t.required).length;
 
   return (
@@ -46,12 +54,12 @@ const TasksBuilderStep = ({
         <View style={{ flexDirection: "row", gap: 12 }}>
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 12,
               paddingVertical: 10,
               paddingHorizontal: 14,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
+              borderColor: border,
               flexDirection: "row",
               alignItems: "center",
               gap: 8,
@@ -62,7 +70,7 @@ const TasksBuilderStep = ({
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {tasks.length}
@@ -71,7 +79,7 @@ const TasksBuilderStep = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Total Tasks
@@ -93,7 +101,7 @@ const TasksBuilderStep = ({
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {requiredCount}
@@ -102,7 +110,7 @@ const TasksBuilderStep = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               Required
@@ -122,10 +130,10 @@ const TasksBuilderStep = ({
               <View
                 key={phase}
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: surface,
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: "#E3E0D7",
+                  borderColor: border,
                   overflow: "hidden",
                 }}
               >
@@ -138,7 +146,7 @@ const TasksBuilderStep = ({
                     alignItems: "center",
                     justifyContent: "space-between",
                     borderBottomWidth: isExpanded ? 1 : 0,
-                    borderBottomColor: "#E3E0D7",
+                    borderBottomColor: border,
                     opacity: pressed ? 0.85 : 1,
                   })}
                 >
@@ -155,7 +163,7 @@ const TasksBuilderStep = ({
                       style={{
                         fontFamily: "Inter-SemiBold",
                         fontSize: 13,
-                        color: "#0E0F0C",
+                        color: foreground,
                         flexShrink: 1,
                       }}
                       numberOfLines={1}
@@ -164,7 +172,7 @@ const TasksBuilderStep = ({
                     </Text>
                     <View
                       style={{
-                        backgroundColor: "#F4F2EC",
+                        backgroundColor: background,
                         paddingVertical: 2,
                         paddingHorizontal: 8,
                         borderRadius: 8,
@@ -174,7 +182,7 @@ const TasksBuilderStep = ({
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 11,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                         }}
                       >
                         {phaseTasks.length} tasks
@@ -215,7 +223,7 @@ const TasksBuilderStep = ({
                               width: 22,
                               height: 22,
                               borderRadius: 6,
-                              backgroundColor: "#F4F2EC",
+                              backgroundColor: background,
                               alignItems: "center",
                               justifyContent: "center",
                             }}
@@ -224,7 +232,7 @@ const TasksBuilderStep = ({
                               style={{
                                 fontFamily: "SpaceGrotesk-Bold",
                                 fontSize: 11,
-                                color: "#8A8A82",
+                                color: mutedForeground,
                               }}
                             >
                               {index + 1}
@@ -246,7 +254,7 @@ const TasksBuilderStep = ({
                                 style={{
                                   fontFamily: "Inter-SemiBold",
                                   fontSize: 13,
-                                  color: "#0E0F0C",
+                                  color: foreground,
                                 }}
                                 numberOfLines={1}
                               >
@@ -259,7 +267,7 @@ const TasksBuilderStep = ({
                                   style={{
                                     fontFamily: "Inter-Regular",
                                     fontSize: 11,
-                                    color: "#8A8A82",
+                                    color: mutedForeground,
                                   }}
                                   numberOfLines={1}
                                 >
@@ -317,9 +325,9 @@ const TasksBuilderStep = ({
           onPress={onToggleAddMenu}
           style={({ pressed }) => ({
             width: "100%",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderWidth: 2,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             borderStyle: "dashed",
             borderRadius: 14,
             paddingVertical: 14,
@@ -335,7 +343,7 @@ const TasksBuilderStep = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             Add Task
@@ -346,10 +354,10 @@ const TasksBuilderStep = ({
           <View
             style={{
               marginTop: 8,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
+              borderColor: border,
               shadowColor: "#0E0F0C",
               shadowOpacity: 0.12,
               shadowRadius: 32,
@@ -389,7 +397,7 @@ const TasksBuilderStep = ({
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 13,
-                      color: "#0E0F0C",
+                      color: foreground,
                       flex: 1,
                     }}
                   >
@@ -403,9 +411,9 @@ const TasksBuilderStep = ({
               onPress={onCloseAddMenu}
               style={({ pressed }) => ({
                 paddingVertical: 12,
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderTopWidth: 1,
-                borderTopColor: "#E3E0D7",
+                borderTopColor: border,
                 alignItems: "center",
                 opacity: pressed ? 0.85 : 1,
               })}
@@ -414,7 +422,7 @@ const TasksBuilderStep = ({
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 Cancel

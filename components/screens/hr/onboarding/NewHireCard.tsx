@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 type NewHireCardProps = {
   completedTasks: number;
@@ -7,6 +8,7 @@ type NewHireCardProps = {
 };
 
 const NewHireCard = ({ completedTasks, totalTasks }: NewHireCardProps) => {
+  const accent = useThemeColor("accent");
   return (
     <View
       style={{
@@ -53,7 +55,7 @@ const NewHireCard = ({ completedTasks, totalTasks }: NewHireCardProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           Senior Engineer

@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { ControlField, Label, Checkbox } from "heroui-native";
+import { ControlField, Label, Checkbox, useThemeColor } from "heroui-native";
 
 type RememberForgotRowProps = {
   rememberMe: boolean;
@@ -13,6 +13,8 @@ const RememberForgotRow = ({
   onToggleRemember,
   onForgotPassword,
 }: RememberForgotRowProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 4 }}>
       <ControlField isSelected={rememberMe} onSelectedChange={onToggleRemember} animation="disable-all">
@@ -20,14 +22,14 @@ const RememberForgotRow = ({
           <Checkbox />
         </ControlField.Indicator>
         <Label>
-          <Label.Text style={{ fontFamily: "Inter-Medium", fontSize: 14, color: "#0E0F0C" }}>
+          <Label.Text style={{ fontFamily: "Inter-Medium", fontSize: 14, color: foreground }}>
             Remember me
           </Label.Text>
         </Label>
       </ControlField>
 
       <Pressable onPress={onForgotPassword} hitSlop={8}>
-        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>
+        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: accent }}>
           Forgot password?
         </Text>
       </Pressable>

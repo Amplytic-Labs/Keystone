@@ -1,8 +1,10 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { shiftLegend } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const ShiftLegend = () => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
       <View
@@ -39,7 +41,7 @@ const ShiftLegend = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {item.label}

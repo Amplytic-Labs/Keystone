@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import { useRole } from "@/components/common/RoleContext";
@@ -22,10 +23,13 @@ import {
 } from "@/components/screens/settings/settings";
 
 const SettingsScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { userRole, canAccessHRFeatures } = useRole();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const foreground = useThemeColor("foreground");
 
   const currentRole = ROLE_CONFIG[userRole];
   const canViewOrganizationSettings = canAccessHRFeatures();
@@ -81,7 +85,7 @@ const SettingsScreen = () => {
                 fontSize: 30,
                 fontWeight: "700",
                 lineHeight: 38,
-                color: "#0E0F0C",
+                color: foreground,
                 letterSpacing: -0.5,
               }}
             >

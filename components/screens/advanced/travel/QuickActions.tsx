@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type QuickActionsProps = {
 };
 
 const QuickActions = ({ onNewRequest, onPolicy }: QuickActionsProps) => {
+  const foreground = useThemeColor("foreground");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View
@@ -65,7 +68,7 @@ const QuickActions = ({ onNewRequest, onPolicy }: QuickActionsProps) => {
               paddingHorizontal: 16,
               paddingVertical: 14,
               borderRadius: 14,
-              backgroundColor: "#EBE8E0",
+              backgroundColor: surfaceSecondary,
             }}
           >
             <StyledFeather name="file-text" size={16} color="#0E0F0C" />
@@ -73,7 +76,7 @@ const QuickActions = ({ onNewRequest, onPolicy }: QuickActionsProps) => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Policy

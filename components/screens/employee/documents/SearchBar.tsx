@@ -2,6 +2,7 @@ import React from "react";
 import { View, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -16,6 +17,7 @@ const SearchBar = ({
   onChangeText,
   placeholder = "Search documents...",
 }: SearchBarProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
       <View
@@ -38,7 +40,7 @@ const SearchBar = ({
             marginLeft: 12,
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             padding: 0,
           }}
         />

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
   DashboardHeader,
@@ -20,66 +21,6 @@ const USER = {
   greeting: "Good Morning",
   avatarInitials: "AR",
 };
-
-const METRICS: MetricCardProps[] = [
-  {
-    title: "Team",
-    value: 18,
-    subtitle: "17 active",
-    progress: 94,
-    color: "#0E0F0C",
-  },
-  {
-    title: "Attendance",
-    value: "95",
-    subtitle: "-",
-    progress: 95,
-    color: "#FF5A1F",
-    showPercentage: true,
-  },
-  {
-    title: "Pending",
-    value: 2,
-    subtitle: "Pending Items",
-    progress: 10,
-    color: "#FF5A1F",
-  },
-];
-
-const QUICK_ACTIONS: QuickAction[] = [
-  {
-    id: 1,
-    label: "Apply Leave",
-    iconName: "calendar",
-    bgColor: "#FF5A1F",
-    value: "12 days left",
-    color: "#FFFFFF",
-  },
-  {
-    id: 2,
-    label: "View Payslip",
-    iconName: "credit-card",
-    bgColor: "#EBE8E0",
-    value: "March 2025",
-    color: "#0E0F0C",
-  },
-  {
-    id: 3,
-    label: "Request Asset",
-    iconName: "package",
-    bgColor: "#EBE8E0",
-    value: "2 pending",
-    color: "#0E0F0C",
-  },
-  {
-    id: 4,
-    label: "Training",
-    iconName: "book-open",
-    bgColor: "#EBE8E0",
-    value: "1 course",
-    color: "#0E0F0C",
-  },
-];
 
 const ACTIVITIES: Activity[] = [
   {
@@ -113,7 +54,71 @@ const ACTIVITIES: Activity[] = [
 ];
 
 const DashboardScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+
+  const METRICS: MetricCardProps[] = [
+    {
+      title: "Team",
+      value: 18,
+      subtitle: "17 active",
+      progress: 94,
+      color: foreground,
+    },
+    {
+      title: "Attendance",
+      value: "95",
+      subtitle: "-",
+      progress: 95,
+      color: accent,
+      showPercentage: true,
+    },
+    {
+      title: "Pending",
+      value: 2,
+      subtitle: "Pending Items",
+      progress: 10,
+      color: accent,
+    },
+  ];
+
+  const QUICK_ACTIONS: QuickAction[] = [
+    {
+      id: 1,
+      label: "Apply Leave",
+      iconName: "calendar",
+      bgColor: "#FF5A1F",
+      value: "12 days left",
+      color: "#FFFFFF",
+    },
+    {
+      id: 2,
+      label: "View Payslip",
+      iconName: "credit-card",
+      bgColor: "#EBE8E0",
+      value: "March 2025",
+      color: foreground,
+    },
+    {
+      id: 3,
+      label: "Request Asset",
+      iconName: "package",
+      bgColor: "#EBE8E0",
+      value: "2 pending",
+      color: foreground,
+    },
+    {
+      id: 4,
+      label: "Training",
+      iconName: "book-open",
+      bgColor: "#EBE8E0",
+      value: "1 course",
+      color: foreground,
+    },
+  ];
 
   return (
     <View className="flex-1 bg-background">

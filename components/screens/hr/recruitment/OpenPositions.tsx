@@ -3,10 +3,14 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { OPEN_POSITIONS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const OpenPositions = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
       <View
@@ -21,7 +25,7 @@ const OpenPositions = () => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 17,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Open Positions ({OPEN_POSITIONS.length})
@@ -35,7 +39,7 @@ const OpenPositions = () => {
             key={pos.id}
             style={({ pressed }) => ({
               opacity: pressed ? 0.95 : 1,
-              backgroundColor: "#EBE8E0",
+              backgroundColor: surfaceSecondary,
               borderRadius: 16,
               paddingVertical: 14,
               paddingHorizontal: 16,
@@ -49,7 +53,7 @@ const OpenPositions = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {pos.title}
@@ -58,7 +62,7 @@ const OpenPositions = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {pos.department} · {pos.candidates}{" "}

@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Chip } from "heroui-native";
+import { Chip, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Candidate, SourceType } from "./data";
@@ -21,6 +21,8 @@ type SourceChipProps = {
 };
 
 const SourceChip = ({ source, label }: SourceChipProps) => {
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View
       style={{
@@ -29,7 +31,7 @@ const SourceChip = ({ source, label }: SourceChipProps) => {
         gap: 3,
         paddingVertical: 2,
         paddingHorizontal: 8,
-        backgroundColor: "#EBE8E0",
+        backgroundColor: surfaceSecondary,
         borderRadius: 10,
       }}
     >
@@ -38,7 +40,7 @@ const SourceChip = ({ source, label }: SourceChipProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 9,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         {label}
@@ -68,12 +70,17 @@ const CandidateCard = ({
   onNotesChange,
   notesInput = "",
 }: CandidateCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const isExpandable = candidate.expandable;
 
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         padding: 18,
       }}
@@ -115,7 +122,7 @@ const CandidateCard = ({
               style={{
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {candidate.name}
@@ -127,7 +134,7 @@ const CandidateCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 13,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {candidate.role}
@@ -153,7 +160,7 @@ const CandidateCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {candidate.appliedAgo}
@@ -195,7 +202,7 @@ const CandidateCard = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 12,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 Interview Notes
@@ -204,7 +211,7 @@ const CandidateCard = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 10,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginLeft: "auto",
                 }}
               >
@@ -214,7 +221,7 @@ const CandidateCard = ({
 
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 padding: 12,
                 borderRadius: 12,
               }}
@@ -247,8 +254,8 @@ const CandidateCard = ({
                 borderRadius: 12,
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#0E0F0C",
-                backgroundColor: "#FFFFFF",
+                color: foreground,
+                backgroundColor: surface,
                 textAlignVertical: "top",
               }}
             />
@@ -256,7 +263,7 @@ const CandidateCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginTop: 4,
                 textAlign: "right",
               }}

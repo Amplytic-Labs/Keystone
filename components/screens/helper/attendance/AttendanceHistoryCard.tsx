@@ -3,10 +3,13 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { HISTORY_DATA } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const AttendanceHistoryCard = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
       <View
@@ -22,7 +25,7 @@ const AttendanceHistoryCard = () => {
             fontFamily: "SpaceGrotesk-Bold",
             fontWeight: "700",
             fontSize: 17,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Recent History
@@ -52,7 +55,7 @@ const AttendanceHistoryCard = () => {
                       fontFamily: "Inter-Medium",
                       fontWeight: "500",
                       fontSize: 13,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     {item.date}
@@ -109,7 +112,7 @@ const AttendanceHistoryCard = () => {
                       fontFamily: "SpaceGrotesk-SemiBold",
                       fontWeight: "600",
                       fontSize: 12,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     {item.checkIn}
@@ -125,7 +128,7 @@ const AttendanceHistoryCard = () => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 11,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       {item.hours}

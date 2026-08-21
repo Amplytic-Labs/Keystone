@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -10,11 +11,17 @@ import { BackButton } from "@/components/common/BackButton";
 const StyledFeather = withUniwind(Feather);
 
 const ForgotPasswordScreen = () => {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [emailFocused, setEmailFocused] = useState(false);
   const [sent, setSent] = useState(false);
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
 
   const handleSend = () => {
     if (email.trim()) {
@@ -55,7 +62,7 @@ const ForgotPasswordScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 28,
-                  color: "#0E0F0C",
+                  color: foreground,
                   letterSpacing: -0.5,
                   marginBottom: 8,
                 }}
@@ -66,7 +73,7 @@ const ForgotPasswordScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   textAlign: "center",
                   lineHeight: 20,
                 }}
@@ -82,7 +89,7 @@ const ForgotPasswordScreen = () => {
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 13,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginBottom: 8,
                       paddingLeft: 4,
                     }}
@@ -96,10 +103,10 @@ const ForgotPasswordScreen = () => {
                       alignItems: "center",
                       paddingLeft: 18,
                       paddingRight: 16,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: surface,
                       borderRadius: 16,
                       borderWidth: 2,
-                      borderColor: emailFocused ? "#FF5A1F" : "#E3E0D7",
+                      borderColor: emailFocused ? "#FF5A1F" : border,
                     }}
                   >
                     <StyledFeather
@@ -124,7 +131,7 @@ const ForgotPasswordScreen = () => {
                         marginLeft: 12,
                         fontFamily: "Inter-Regular",
                         fontSize: 15,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     />
                   </View>
@@ -176,7 +183,7 @@ const ForgotPasswordScreen = () => {
                   style={{
                     fontFamily: "SpaceGrotesk-Bold",
                     fontSize: 22,
-                    color: "#0E0F0C",
+                    color: foreground,
                     marginBottom: 8,
                   }}
                 >
@@ -186,7 +193,7 @@ const ForgotPasswordScreen = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 14,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     textAlign: "center",
                     lineHeight: 20,
                     marginBottom: 24,

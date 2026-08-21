@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { LineAreaChart, type LineDataPoint } from "@/components/common/charts";
 import { HIRING_TREND, ATTRITION_TREND } from "./data";
 import type { TrendPoint } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const CHART_WIDTH = 332;
 const CHART_HEIGHT = 130;
@@ -58,6 +59,7 @@ const DualLineChart = ({ primary, secondary }: DualLineChartProps) => {
 };
 
 const TrendChartsSection = () => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       className="bg-surface rounded-[24px] p-5"
@@ -69,7 +71,7 @@ const TrendChartsSection = () => {
           fontSize: 17,
           fontWeight: 600,
           lineHeight: 22,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 4,
         }}
       >

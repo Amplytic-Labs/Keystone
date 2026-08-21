@@ -3,6 +3,7 @@ import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   RecruitmentHeader,
   PipelineStats,
@@ -14,6 +15,8 @@ import {
 } from "@/components/screens/hr/recruitment";
 
 const RecruitmentScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeStage, setActiveStage] = React.useState("All Candidates");

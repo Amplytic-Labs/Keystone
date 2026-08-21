@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import type { DocumentItem } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -18,6 +18,10 @@ const DocumentCard = ({
   onDownloadPress,
   onMorePress,
 }: DocumentCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <Card
       variant="default"
@@ -47,7 +51,7 @@ const DocumentCard = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {document.title}
@@ -57,7 +61,7 @@ const DocumentCard = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           {document.meta}
@@ -91,7 +95,7 @@ const DocumentCard = ({
               width: 32,
               height: 32,
               borderRadius: 10,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
               opacity: pressed ? 0.85 : 1,
@@ -106,7 +110,7 @@ const DocumentCard = ({
               width: 32,
               height: 32,
               borderRadius: 10,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
               opacity: pressed ? 0.85 : 1,

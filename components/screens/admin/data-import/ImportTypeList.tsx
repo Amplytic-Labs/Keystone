@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { IMPORT_TYPES, type ImportType } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,12 @@ type ImportTypeListProps = {
 };
 
 const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 24, gap: 12 }}>
       {IMPORT_TYPES.map((type) => (
@@ -18,7 +25,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
           key={type.id}
           onPress={() => onSelect(type)}
           style={({ pressed }) => ({
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 20,
             padding: 18,
             flexDirection: "row",
@@ -50,7 +57,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 15,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {type.title}
@@ -61,7 +68,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {type.description}
@@ -71,7 +78,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
                 <View
                   key={field}
                   style={{
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     paddingVertical: 3,
                     paddingHorizontal: 8,
                     borderRadius: 8,
@@ -81,7 +88,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 11,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     {field}
@@ -93,7 +100,7 @@ const ImportTypeList = ({ onSelect }: ImportTypeListProps) => {
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 11,
-                    color: "#FF5A1F",
+                    color: accent,
                     paddingVertical: 3,
                     paddingHorizontal: 8,
                   }}

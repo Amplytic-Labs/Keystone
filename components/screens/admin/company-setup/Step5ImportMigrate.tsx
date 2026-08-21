@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { MOCK_IMPORTED_EMPLOYEES } from "./data";
 import type { ImportedEmployee, ImportMethod } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,6 +21,14 @@ const Step5ImportMigrate = ({
   hasFile,
   onUpdate,
 }: Step5ImportMigrateProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   const [showPreview, setShowPreview] = useState(hasFile);
 
   const handleFileSelect = () => {
@@ -40,7 +49,7 @@ const Step5ImportMigrate = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -148,11 +157,11 @@ const Step5ImportMigrate = ({
               <View
                 style={{
                   minHeight: 160,
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: surface,
                   borderRadius: 16,
                   borderWidth: 2,
                   borderStyle: "dashed",
-                  borderColor: "#E3E0D7",
+                  borderColor: border,
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 12,
@@ -164,7 +173,7 @@ const Step5ImportMigrate = ({
                     width: 56,
                     height: 56,
                     borderRadius: 14,
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -176,7 +185,7 @@ const Step5ImportMigrate = ({
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 15,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginBottom: 4,
                     }}
                   >
@@ -186,7 +195,7 @@ const Step5ImportMigrate = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 13,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                     }}
                   >
                     or click to browse files
@@ -197,7 +206,7 @@ const Step5ImportMigrate = ({
           ) : (
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 16,
                 borderWidth: 2,
                 borderColor: "#22C55E",
@@ -224,7 +233,7 @@ const Step5ImportMigrate = ({
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 14,
-                    color: "#0E0F0C",
+                    color: foreground,
                     marginBottom: 2,
                   }}
                 >
@@ -269,10 +278,10 @@ const Step5ImportMigrate = ({
             <View
               style={{
                 height: 44,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
@@ -284,7 +293,7 @@ const Step5ImportMigrate = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 Download CSV Template
@@ -305,7 +314,7 @@ const Step5ImportMigrate = ({
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 13,
-                    color: "#0E0F0C",
+                    color: foreground,
                     letterSpacing: 0.6,
                     textTransform: "uppercase",
                   }}
@@ -328,7 +337,7 @@ const Step5ImportMigrate = ({
                       style={{
                         fontFamily: "Inter-SemiBold",
                         fontSize: 13,
-                        color: "#FF5A1F",
+                        color: accent,
                       }}
                     >
                       {showPreview ? "Hide" : "Show"} preview
@@ -346,21 +355,21 @@ const Step5ImportMigrate = ({
               {showPreview && (
                 <View
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: surface,
                     borderRadius: 14,
                     borderWidth: 1,
-                    borderColor: "#E3E0D7",
+                    borderColor: border,
                     overflow: "hidden",
                   }}
                 >
                   <View
                     style={{
                       flexDirection: "row",
-                      backgroundColor: "#F4F2EC",
+                      backgroundColor: background,
                       paddingVertical: 10,
                       paddingHorizontal: 12,
                       borderBottomWidth: 1,
-                      borderBottomColor: "#E3E0D7",
+                      borderBottomColor: border,
                     }}
                   >
                     {["First", "Last", "Email", "Dept", "Role"].map((h) => (
@@ -370,7 +379,7 @@ const Step5ImportMigrate = ({
                           flex: 1,
                           fontFamily: "Inter-SemiBold",
                           fontSize: 11,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                           letterSpacing: 0.5,
                           textTransform: "uppercase",
                         }}
@@ -388,7 +397,7 @@ const Step5ImportMigrate = ({
                           paddingVertical: 10,
                           paddingHorizontal: 12,
                           borderBottomWidth: idx < importedData.length - 1 ? 1 : 0,
-                          borderBottomColor: "#F4F2EC",
+                          borderBottomColor: separator,
                           alignItems: "center",
                         }}
                       >
@@ -397,7 +406,7 @@ const Step5ImportMigrate = ({
                             flex: 1,
                             fontFamily: "Inter-Medium",
                             fontSize: 13,
-                            color: "#0E0F0C",
+                            color: foreground,
                           }}
                         >
                           {emp.firstName}
@@ -407,7 +416,7 @@ const Step5ImportMigrate = ({
                             flex: 1,
                             fontFamily: "Inter-Regular",
                             fontSize: 13,
-                            color: "#0E0F0C",
+                            color: foreground,
                           }}
                         >
                           {emp.lastName}
@@ -417,7 +426,7 @@ const Step5ImportMigrate = ({
                             flex: 1.5,
                             fontFamily: "Inter-Regular",
                             fontSize: 13,
-                            color: "#8A8A82",
+                            color: mutedForeground,
                           }}
                           numberOfLines={1}
                         >
@@ -434,14 +443,14 @@ const Step5ImportMigrate = ({
                               paddingVertical: 4,
                               paddingHorizontal: 8,
                               borderRadius: 6,
-                              backgroundColor: "#F4F2EC",
+                              backgroundColor: background,
                             }}
                           >
                             <Text
                               style={{
                                 fontFamily: "Inter-Regular",
                                 fontSize: 12,
-                                color: "#0E0F0C",
+                                color: foreground,
                               }}
                             >
                               {emp.department}
@@ -453,7 +462,7 @@ const Step5ImportMigrate = ({
                             flex: 1,
                             fontFamily: "Inter-Regular",
                             fontSize: 12,
-                            color: "#8A8A82",
+                            color: mutedForeground,
                           }}
                           numberOfLines={1}
                         >
@@ -472,11 +481,11 @@ const Step5ImportMigrate = ({
       {importMethod === "fresh" && (
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             padding: 24,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             alignItems: "center",
           }}
         >
@@ -497,7 +506,7 @@ const Step5ImportMigrate = ({
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 18,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 8,
             }}
           >
@@ -507,7 +516,7 @@ const Step5ImportMigrate = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
               lineHeight: 20,
               textAlign: "center",
             }}

@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { CAREER_PATH } from "./data";
 import type { CareerPathStep } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -203,6 +204,8 @@ const QuickActionCard = ({
   iconColor,
   onPress,
 }: QuickActionCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   return (
     <Pressable
       onPress={onPress}
@@ -211,7 +214,7 @@ const QuickActionCard = ({
         opacity: pressed ? 0.9 : 1,
         flex: 1,
         padding: 14,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 14,
         gap: 8,
       })}
@@ -233,7 +236,7 @@ const QuickActionCard = ({
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 13,
           fontWeight: 600,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         {title}

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader } from "@/components/screens/advanced/_shared";
+import { useThemeColor } from "heroui-native";
 import {
   WeekNavigator,
   MiniCalendarGrid,
@@ -13,6 +14,8 @@ import {
 } from "@/components/screens/advanced/shifts";
 
 const ShiftSchedulingScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [selectedDayIndex, setSelectedDayIndex] = useState(2);

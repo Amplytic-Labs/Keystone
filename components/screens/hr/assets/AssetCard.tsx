@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { Chip } from "heroui-native";
+import { Chip, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Asset } from "./data";
@@ -25,6 +25,12 @@ const AssetCard = ({
   onReturn,
   onDispose,
 }: AssetCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const showActions = isAdmin && asset.status === "assigned";
   const isInactive = asset.assignee && !asset.assignee.active;
 
@@ -33,7 +39,7 @@ const AssetCard = ({
       onPress={onPress}
       style={({ pressed }) => ({
         opacity: pressed ? 0.97 : 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         overflow: "hidden",
       })}
@@ -58,7 +64,7 @@ const AssetCard = ({
               style={{
                 width: 48,
                 height: 48,
-                backgroundColor: "#EBE8E0",
+                backgroundColor: surfaceSecondary,
                 borderRadius: 16,
                 alignItems: "center",
                 justifyContent: "center",
@@ -73,7 +79,7 @@ const AssetCard = ({
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 15,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {asset.name}
@@ -82,7 +88,7 @@ const AssetCard = ({
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {asset.id}
@@ -182,7 +188,7 @@ const AssetCard = ({
       <View
         style={{
           height: 1,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           marginVertical: 12,
           marginHorizontal: 16,
         }}
@@ -204,7 +210,7 @@ const AssetCard = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 10,
-              color: "#0E0F0C",
+              color: foreground,
               maxWidth: 80,
             }}
           >
@@ -218,7 +224,7 @@ const AssetCard = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 10,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {asset.purchaseDate}
@@ -231,7 +237,7 @@ const AssetCard = ({
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 11,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             ${formatCurrency(asset.purchaseValue)}
@@ -255,7 +261,7 @@ const AssetCard = ({
       <View
         style={{
           height: 1,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           marginVertical: 12,
           marginHorizontal: 16,
         }}
@@ -309,7 +315,7 @@ const AssetCard = ({
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 12,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {asset.assignee.name}
@@ -318,7 +324,7 @@ const AssetCard = ({
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 10,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {asset.assignee.department}
@@ -335,7 +341,7 @@ const AssetCard = ({
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Unassigned

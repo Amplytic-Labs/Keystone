@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -10,6 +11,8 @@ type ManagerInfoBannerProps = {
 };
 
 const ManagerInfoBanner = ({ visible }: ManagerInfoBannerProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   if (!visible) return null;
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 12 }}>
@@ -30,7 +33,7 @@ const ManagerInfoBanner = ({ visible }: ManagerInfoBannerProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Manager Rating Mode Active
@@ -39,7 +42,7 @@ const ManagerInfoBanner = ({ visible }: ManagerInfoBannerProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
               lineHeight: 15,
             }}
           >

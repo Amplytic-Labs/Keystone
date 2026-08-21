@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,9 @@ type AssetHeaderProps = {
 };
 
 const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, gap: 20 }}>
       <View
@@ -29,7 +33,7 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 24,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 30,
               letterSpacing: -0.5,
             }}
@@ -70,7 +74,7 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
         style={({ pressed }) => ({
           opacity: pressed ? 0.85 : 1,
           height: 48,
-          backgroundColor: "#EBE8E0",
+          backgroundColor: surfaceSecondary,
           borderRadius: 24,
           flexDirection: "row",
           alignItems: "center",
@@ -83,7 +87,7 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 15,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Search assets...

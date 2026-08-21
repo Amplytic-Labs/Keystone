@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { HelpStat } from "./data";
@@ -12,6 +12,8 @@ type StatCardProps = {
 };
 
 const StatCard = ({ stat }: StatCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <Card
       className="bg-surface"
@@ -41,7 +43,7 @@ const StatCard = ({ stat }: StatCardProps) => {
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 18,
           lineHeight: 24,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         {stat.value}
@@ -50,7 +52,7 @@ const StatCard = ({ stat }: StatCardProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 10,
-          color: "#8A8A82",
+          color: mutedForeground,
           textAlign: "center",
           letterSpacing: 0.2,
         }}

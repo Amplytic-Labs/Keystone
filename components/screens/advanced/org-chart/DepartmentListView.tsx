@@ -1,10 +1,14 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import OrgNode from "./OrgNode";
 import { orgData } from "./data";
 
 const DepartmentListView = () => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ gap: 12 }}>
       {orgData.departments.map((dept) => (
@@ -19,7 +23,7 @@ const DepartmentListView = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 16,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {dept.name}
@@ -28,7 +32,7 @@ const DepartmentListView = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >
@@ -37,7 +41,7 @@ const DepartmentListView = () => {
             </View>
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderRadius: 9999,
                 paddingHorizontal: 10,
                 paddingVertical: 4,
@@ -47,7 +51,7 @@ const DepartmentListView = () => {
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {dept.head.teamSize} members

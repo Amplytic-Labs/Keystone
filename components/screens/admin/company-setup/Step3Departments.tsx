@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { PRESET_DEPARTMENTS } from "./data";
 import type { Department } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -16,6 +17,13 @@ const Step3Departments = ({
   departments,
   onUpdateDepartments,
 }: Step3DepartmentsProps) => {
+  const [background, surfaceTertiary] = useThemeColor(["background", "surface-tertiary"]);
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const [newDeptName, setNewDeptName] = useState("");
 
   const addDepartment = (name: string) => {
@@ -51,7 +59,7 @@ const Step3Departments = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -66,7 +74,7 @@ const Step3Departments = ({
               alignItems: "center",
               height: 48,
               paddingHorizontal: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 16,
               borderWidth: 2,
               borderColor: "transparent",
@@ -86,7 +94,7 @@ const Step3Departments = ({
                 flex: 1,
                 fontFamily: "Inter-Regular",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
                 padding: 0,
               }}
             />
@@ -120,7 +128,7 @@ const Step3Departments = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -143,9 +151,9 @@ const Step3Departments = ({
                   paddingVertical: 8,
                   paddingHorizontal: 14,
                   borderRadius: 999,
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: surface,
                   borderWidth: 1,
-                  borderColor: "#E3E0D7",
+                  borderColor: border,
                 }}
               >
                 <StyledFeather name="plus" size={14} color="#0E0F0C" />
@@ -153,7 +161,7 @@ const Step3Departments = ({
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 13,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {preset}
@@ -191,7 +199,7 @@ const Step3Departments = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 13,
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: 0.6,
               textTransform: "uppercase",
             }}
@@ -207,11 +215,11 @@ const Step3Departments = ({
               <View
                 key={dept.id}
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: surface,
                   borderRadius: 14,
                   padding: 16,
                   borderWidth: 1,
-                  borderColor: "#E3E0D7",
+                  borderColor: border,
                   gap: 10,
                 }}
               >
@@ -235,7 +243,7 @@ const Step3Departments = ({
                         width: 36,
                         height: 36,
                         borderRadius: 10,
-                        backgroundColor: "#F4F2EC",
+                        backgroundColor: background,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
@@ -244,7 +252,7 @@ const Step3Departments = ({
                         style={{
                           fontFamily: "SpaceGrotesk-Bold",
                           fontSize: 14,
-                          color: "#0E0F0C",
+                          color: foreground,
                         }}
                       >
                         {dept.name.charAt(0)}
@@ -254,7 +262,7 @@ const Step3Departments = ({
                       style={{
                         fontFamily: "Inter-SemiBold",
                         fontSize: 15,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     >
                       {dept.name}
@@ -296,7 +304,7 @@ const Step3Departments = ({
                       flex: 1,
                       fontFamily: "Inter-Regular",
                       fontSize: 13,
-                      color: "#0E0F0C",
+                      color: foreground,
                       paddingVertical: 4,
                       paddingHorizontal: 0,
                     }}
@@ -311,11 +319,11 @@ const Step3Departments = ({
       {departments.length > 0 && (
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             padding: 16,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
           }}
         >
           <View
@@ -331,7 +339,7 @@ const Step3Departments = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Organization Preview
@@ -356,12 +364,12 @@ const Step3Departments = ({
                 Company
               </Text>
             </View>
-            <View style={{ width: 2, height: 12, backgroundColor: "#E3E0D7" }} />
+            <View style={{ width: 2, height: 12, backgroundColor: surfaceTertiary }} />
             <View
               style={{
                 width: Math.min(departments.length * 60, 300),
                 height: 2,
-                backgroundColor: "#E3E0D7",
+                backgroundColor: surfaceTertiary,
               }}
             />
             <View
@@ -379,21 +387,21 @@ const Step3Departments = ({
                   style={{ alignItems: "center", gap: 4 }}
                 >
                   <View
-                    style={{ width: 2, height: 12, backgroundColor: "#E3E0D7" }}
+                    style={{ width: 2, height: 12, backgroundColor: surfaceTertiary }}
                   />
                   <View
                     style={{
                       paddingVertical: 6,
                       paddingHorizontal: 12,
                       borderRadius: 8,
-                      backgroundColor: "#F4F2EC",
+                      backgroundColor: background,
                     }}
                   >
                     <Text
                       style={{
                         fontFamily: "Inter-Medium",
                         fontSize: 11,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     >
                       {dept.name.length > 12
@@ -416,7 +424,7 @@ const Step3Departments = ({
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 11,
-                      color: "#FF5A1F",
+                      color: accent,
                     }}
                   >
                     +{departments.length - 6} more

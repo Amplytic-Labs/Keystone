@@ -3,6 +3,7 @@ import { View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   PayscaleHeader,
   TabNav,
@@ -16,6 +17,8 @@ import {
 } from "@/components/screens/admin/payscale-config";
 
 const PayscaleConfigScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<PayscaleTabKey>("grades");

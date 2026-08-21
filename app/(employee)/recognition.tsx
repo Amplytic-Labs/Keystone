@@ -3,6 +3,7 @@ import { View, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   RecognitionHeader,
   StatsGrid,
@@ -16,6 +17,8 @@ import {
 } from "@/components/screens/employee/recognition";
 
 const RecognitionScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<RecognitionTabId>("feed");

@@ -3,10 +3,14 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { statsData } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const StatsRow = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 20 }}>
       <View style={{ flexDirection: "row", gap: 10 }}>
@@ -14,7 +18,7 @@ const StatsRow = () => {
           <View key={stat.label} style={{ flex: 1, minWidth: 80 }}>
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 16,
                 paddingHorizontal: 12,
                 paddingVertical: 14,
@@ -39,7 +43,7 @@ const StatsRow = () => {
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 18,
                   lineHeight: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {stat.value}
@@ -48,7 +52,7 @@ const StatsRow = () => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 10,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   textAlign: "center",
                   letterSpacing: 0.2,
                 }}

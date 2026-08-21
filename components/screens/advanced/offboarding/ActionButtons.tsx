@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type ActionButtonsProps = {
 };
 
 const ActionButtons = ({ onViewChecklist, onProcessOffboarding }: ActionButtonsProps) => {
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 16, marginBottom: 8, gap: 10 }}>
       <Pressable
@@ -21,9 +24,9 @@ const ActionButtons = ({ onViewChecklist, onProcessOffboarding }: ActionButtonsP
           width: "100%",
           paddingVertical: 16,
           paddingHorizontal: 20,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderRadius: 16,
           flexDirection: "row",
           alignItems: "center",

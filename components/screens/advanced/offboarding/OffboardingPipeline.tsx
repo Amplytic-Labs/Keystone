@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { PipelineStep as StepType } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type OffboardingPipelineProps = {
 };
 
 const OffboardingPipeline = ({ steps }: OffboardingPipelineProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 16 }}>
       <View
@@ -26,7 +29,7 @@ const OffboardingPipeline = ({ steps }: OffboardingPipelineProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Offboarding Pipeline
@@ -133,7 +136,7 @@ const OffboardingPipeline = ({ steps }: OffboardingPipelineProps) => {
                         fontFamily: "Inter-SemiBold",
                         fontSize: 11,
                         fontWeight: 600,
-                        color: "#FF5A1F",
+                        color: accent,
                       }}
                     >
                       In Progress

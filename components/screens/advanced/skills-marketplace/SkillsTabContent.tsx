@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Chip } from "heroui-native";
+import { Chip, useThemeColor } from "heroui-native";
 import { ProgressBar } from "@/components/common/charts";
 import { CATEGORY_CONFIG, CATEGORY_FILTERS, MY_SKILLS, SKILL_GAPS, PRIORITY_CONFIG } from "./data";
 import type { Skill, SkillGap } from "./types";
@@ -15,6 +15,7 @@ type CategoryFilterProps = {
 };
 
 const CategoryFilter = ({ selected, onSelect }: CategoryFilterProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 16 }}>
       <ScrollView
@@ -56,6 +57,7 @@ type SkillTagProps = {
 };
 
 const SkillTag = ({ skill }: SkillTagProps) => {
+  const foreground = useThemeColor("foreground");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max((screenWidth - 114) / 2, 80);
   const config = CATEGORY_CONFIG[skill.category];
@@ -89,7 +91,7 @@ const SkillTag = ({ skill }: SkillTagProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 13,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
             flexShrink: 1,
           }}
           numberOfLines={1}
@@ -134,6 +136,9 @@ type SkillGapBarProps = {
 };
 
 const SkillGapBar = ({ gap }: SkillGapBarProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   const config = PRIORITY_CONFIG[gap.priority];
   return (
     <View
@@ -146,7 +151,7 @@ const SkillGapBar = ({ gap }: SkillGapBarProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 13,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
             flexShrink: 1,
           }}
         >
@@ -177,7 +182,7 @@ const SkillGapBar = ({ gap }: SkillGapBarProps) => {
         style={{
           position: "relative",
           height: 24,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderRadius: 8,
           overflow: "hidden",
         }}
@@ -251,6 +256,7 @@ type SkillsTabContentProps = {
 };
 
 const SkillsTabContent = ({ selectedCategory, onSelectCategory }: SkillsTabContentProps) => {
+  const foreground = useThemeColor("foreground");
   const filteredSkills =
     selectedCategory === "all"
       ? MY_SKILLS
@@ -290,7 +296,7 @@ const SkillsTabContent = ({ selectedCategory, onSelectCategory }: SkillsTabConte
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
                 fontWeight: 700,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Skill Gaps Analysis

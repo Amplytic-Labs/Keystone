@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, TextInput, ScrollView } from "react-native";
-import { Dialog } from "heroui-native";
+import { Dialog, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { SOURCE_OPTIONS } from "./data";
@@ -12,35 +12,44 @@ type AddCandidateDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const FieldLabel = ({ children }: { children: React.ReactNode }) => (
+const FieldLabel = ({ children }: { children: React.ReactNode }) => {
+  const foreground = useThemeColor("foreground");
+  return (
   <Text
     style={{
       fontFamily: "Inter-Medium",
       fontSize: 13,
-      color: "#0E0F0C",
+      color: foreground,
       marginBottom: 6,
     }}
   >
     {children}
   </Text>
-);
-
-const inputStyle = {
-  paddingVertical: 12,
-  paddingHorizontal: 14,
-  borderWidth: 1,
-  borderColor: "#EBE8E0",
-  borderRadius: 12,
-  fontFamily: "Inter-Regular" as const,
-  fontSize: 14,
-  color: "#0E0F0C",
-  backgroundColor: "#FFFFFF",
+  );
 };
 
 const AddCandidateDialog = ({
   isOpen,
   onOpenChange,
 }: AddCandidateDialogProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
+
+  const inputStyle = {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: surfaceSecondary,
+    borderRadius: 12,
+    fontFamily: "Inter-Regular" as const,
+    fontSize: 14,
+    color: foreground,
+    backgroundColor: surface,
+  };
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [position, setPosition] = React.useState("");
@@ -77,7 +86,7 @@ const AddCandidateDialog = ({
         <Dialog.Overlay />
         <Dialog.Content
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             padding: 24,
@@ -98,7 +107,7 @@ const AddCandidateDialog = ({
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 20,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Add New Candidate
@@ -192,7 +201,7 @@ const AddCandidateDialog = ({
                       width: 48,
                       height: 48,
                       borderRadius: 24,
-                      backgroundColor: "#EBE8E0",
+                      backgroundColor: surfaceSecondary,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
@@ -204,7 +213,7 @@ const AddCandidateDialog = ({
                       style={{
                         fontFamily: "Inter-SemiBold",
                         fontSize: 14,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     >
                       Upload Resume (PDF, DOC)
@@ -213,7 +222,7 @@ const AddCandidateDialog = ({
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       Max 5MB • Drag & drop or click to browse
@@ -265,7 +274,7 @@ const AddCandidateDialog = ({
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 11,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     marginTop: 4,
                     textAlign: "right",
                   }}
@@ -290,7 +299,7 @@ const AddCandidateDialog = ({
                 opacity: pressed ? 0.9 : 1,
                 paddingVertical: 14,
                 paddingHorizontal: 20,
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderRadius: 14,
                 alignItems: "center",
                 justifyContent: "center",
@@ -300,7 +309,7 @@ const AddCandidateDialog = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 Cancel

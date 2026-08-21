@@ -6,6 +6,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
+import { useThemeColor } from "heroui-native";
 import {
   SignInButton,
   HeroMark,
@@ -26,6 +27,8 @@ const FEATURES: Feature[] = [
 ];
 
 export default function WelcomeScreen() {
+  const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
 

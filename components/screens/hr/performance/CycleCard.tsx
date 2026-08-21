@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,7 @@ type CycleCardProps = {
 };
 
 const CycleCard = ({ avgProgress }: CycleCardProps) => {
+  const accent = useThemeColor("accent");
   return (
     <View>
       <LinearGradient
@@ -48,7 +50,7 @@ const CycleCard = ({ avgProgress }: CycleCardProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {avgProgress}% avg progress

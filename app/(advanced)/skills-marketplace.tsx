@@ -13,8 +13,11 @@ import {
   MentorsTabContent,
 } from "@/components/screens/advanced/skills-marketplace";
 import type { TabId } from "@/components/screens/advanced/skills-marketplace";
+import { useThemeColor } from "heroui-native";
 
 const SkillsMarketplaceScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabId>("skills");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");

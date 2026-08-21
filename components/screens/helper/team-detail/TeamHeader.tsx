@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
 import { TEAM_DATA } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -14,6 +15,8 @@ type TeamHeaderProps = {
 };
 
 const TeamHeader = ({ onInvitePress, showInvite = true }: TeamHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const router = useRouter();
 
   return (
@@ -65,7 +68,7 @@ const TeamHeader = ({ onInvitePress, showInvite = true }: TeamHeaderProps) => {
           fontSize: 28,
           lineHeight: 34,
           letterSpacing: -0.5,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         {TEAM_DATA.name}
@@ -74,7 +77,7 @@ const TeamHeader = ({ onInvitePress, showInvite = true }: TeamHeaderProps) => {
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginTop: 4,
         }}
       >

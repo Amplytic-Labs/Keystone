@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader, AddFab } from "@/components/screens/advanced/_shared";
+import { useThemeColor } from "heroui-native";
 import {
   ExpenseSummary,
   ExpenseTabStrip,
@@ -14,6 +15,8 @@ import {
 } from "@/components/screens/advanced/expenses";
 
 const ExpenseManagementScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ExpenseTabId>("my-claims");

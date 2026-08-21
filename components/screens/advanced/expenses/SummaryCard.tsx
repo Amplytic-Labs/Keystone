@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 
 type SummaryCardProps = {
   title: string;
@@ -10,6 +10,8 @@ type SummaryCardProps = {
 };
 
 const SummaryCard = ({ title, value, subtitle, accentColor }: SummaryCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <Card
       className="bg-surface"
@@ -33,7 +35,7 @@ const SummaryCard = ({ title, value, subtitle, accentColor }: SummaryCardProps) 
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 18,
             lineHeight: 24,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {value}
@@ -43,7 +45,7 @@ const SummaryCard = ({ title, value, subtitle, accentColor }: SummaryCardProps) 
             fontFamily: "Inter-SemiBold",
             fontSize: 11,
             letterSpacing: 0.3,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 2,
           }}
         >
@@ -54,7 +56,7 @@ const SummaryCard = ({ title, value, subtitle, accentColor }: SummaryCardProps) 
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 9,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {subtitle}

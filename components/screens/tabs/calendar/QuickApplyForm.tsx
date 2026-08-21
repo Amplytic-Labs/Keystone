@@ -8,10 +8,13 @@ import {
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { LEAVE_TYPES } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const QuickApplyForm = () => {
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const [isHalfDay, setIsHalfDay] = useState(false);
   const [reasonText, setReasonText] = useState("");
   const [leaveTypeOpen, setLeaveTypeOpen] = useState(false);
@@ -65,7 +68,7 @@ const QuickApplyForm = () => {
                   className="px-3.5 py-3"
                   style={{
                     borderBottomWidth: idx < LEAVE_TYPES.length - 1 ? 1 : 0,
-                    borderBottomColor: "#F4F2EC",
+                    borderBottomColor: separator,
                     backgroundColor:
                       selectedType === type ? "#F9F8F5" : "transparent",
                   }}
@@ -123,7 +126,7 @@ const QuickApplyForm = () => {
                 width: 22,
                 height: 22,
                 borderRadius: 11,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 position: "absolute",
                 top: 2,
                 left: isHalfDay ? 20 : 2,

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { ProgressRing } from "@/components/common/charts";
+import { useThemeColor } from "heroui-native";
 import {
   WELLNESS_SCORE,
   getScoreColor,
@@ -12,6 +13,7 @@ type WellnessScoreCardProps = {
 };
 
 const WellnessScoreCard = ({ score = WELLNESS_SCORE }: WellnessScoreCardProps) => {
+  const mutedForeground = useThemeColor("muted");
   const color = getScoreColor(score);
   return (
     <View
@@ -22,7 +24,7 @@ const WellnessScoreCard = ({ score = WELLNESS_SCORE }: WellnessScoreCardProps) =
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 10,
-          color: "#8A8A82",
+          color: mutedForeground,
           textTransform: "uppercase",
           letterSpacing: 0.8,
           marginBottom: 8,

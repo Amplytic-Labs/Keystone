@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,12 +13,16 @@ type QuickActionsBarProps = {
 };
 
 const QuickActionsBar = ({ onAdd, onBulk, onExport }: QuickActionsBarProps) => {
+  const background = useThemeColor("background");
+
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderTopWidth: 1,
-        borderTopColor: "#E3E0D7",
+        borderTopColor: border,
         paddingHorizontal: 24,
         paddingTop: 16,
         paddingBottom: 32,
@@ -93,7 +98,7 @@ const QuickActionsBar = ({ onAdd, onBulk, onExport }: QuickActionsBarProps) => {
             width: 48,
             height: 48,
             borderRadius: 24,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             alignItems: "center",
             justifyContent: "center",
           }}

@@ -5,6 +5,7 @@ import Feather from "@react-native-vector-icons/feather";
 import StatusBadge from "./StatusBadge";
 import { ACTION_ITEMS } from "./data";
 import type { ActionItem, Employee } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -42,6 +43,12 @@ const EmployeeCard = ({
   onToggle,
   onAction,
 }: EmployeeCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   return (
     <View>
       <Pressable
@@ -51,7 +58,7 @@ const EmployeeCard = ({
       >
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             borderBottomLeftRadius: isExpanded ? 0 : 24,
@@ -90,7 +97,7 @@ const EmployeeCard = ({
                   style={{
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 15,
-                    color: "#0E0F0C",
+                    color: foreground,
                     lineHeight: 20,
                   }}
                   numberOfLines={1}
@@ -103,7 +110,7 @@ const EmployeeCard = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
                 numberOfLines={1}
               >
@@ -114,14 +121,14 @@ const EmployeeCard = ({
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 11,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {employee.employeeId}
                 </Text>
                 <View
                   style={{
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 6,
                     paddingVertical: 2,
                     paddingHorizontal: 8,
@@ -131,7 +138,7 @@ const EmployeeCard = ({
                     style={{
                       fontFamily: "SpaceGrotesk-Medium",
                       fontSize: 11,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     {employee.salaryDisplay}
@@ -151,14 +158,14 @@ const EmployeeCard = ({
       {isExpanded && (
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderBottomLeftRadius: 24,
             borderBottomRightRadius: 24,
             paddingVertical: 16,
             paddingHorizontal: 20,
             gap: 10,
             borderTopWidth: 1,
-            borderTopColor: "#F4F2EC",
+            borderTopColor: separator,
           }}
         >
           {ACTION_ITEMS.map((item) => {

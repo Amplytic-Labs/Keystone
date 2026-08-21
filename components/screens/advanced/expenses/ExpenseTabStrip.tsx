@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { expenseTabs, type ExpenseTabId } from "./data";
+import { useThemeColor } from "heroui-native";
 
 type ExpenseTabStripProps = {
   value: ExpenseTabId;
@@ -8,12 +9,13 @@ type ExpenseTabStripProps = {
 };
 
 const ExpenseTabStrip = ({ value, onChange }: ExpenseTabStripProps) => {
+  const border = useThemeColor("border");
   return (
     <View
       style={{
         flexDirection: "row",
         borderBottomWidth: 1,
-        borderBottomColor: "#E3E0D7",
+        borderBottomColor: border,
         gap: 4,
       }}
     >

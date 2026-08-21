@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { STREAK_DAYS, PERSONAL_BEST_STREAK } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -15,6 +16,8 @@ const StreakCard = ({
   streakDays = STREAK_DAYS,
   personalBest = PERSONAL_BEST_STREAK,
 }: StreakCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
@@ -52,7 +55,7 @@ const StreakCard = ({
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 28,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {streakDays}
@@ -61,7 +64,7 @@ const StreakCard = ({
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >

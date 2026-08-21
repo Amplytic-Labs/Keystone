@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { MARKETPLACE_STATS } from "./data";
 import type { IconName } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -16,6 +17,7 @@ type StatCardProps = {
 };
 
 const StatCard = ({ iconName, value, label, color, trend }: StatCardProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       className="bg-surface rounded-[14px] p-[14px]"
@@ -40,7 +42,7 @@ const StatCard = ({ iconName, value, label, color, trend }: StatCardProps) => {
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 22,
             fontWeight: 700,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 26,
           }}
         >

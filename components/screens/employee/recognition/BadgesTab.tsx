@@ -2,8 +2,11 @@ import React from "react";
 import { View, Text } from "react-native";
 import BadgeCard from "./BadgeCard";
 import { BADGES } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const BadgesTab = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const earnedCount = BADGES.filter((b) => b.earned).length;
   return (
     <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
@@ -12,7 +15,7 @@ const BadgesTab = () => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           My Badges
@@ -21,7 +24,7 @@ const BadgesTab = () => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >

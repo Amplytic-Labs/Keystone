@@ -2,6 +2,7 @@ import React, { type ComponentProps } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -24,13 +25,14 @@ export function InfoRow({
   isLast = false,
   onCopy,
 }: InfoRowProps) {
+  const separator = useThemeColor("separator");
   const valueFontFamily = showCopy ? "Inter-SemiBold" : "Inter-Medium";
   return (
     <View
       className="flex-row items-center px-4 py-4 gap-3"
       style={
         !isLast
-          ? { borderBottomWidth: 1, borderBottomColor: "#F4F2EC" }
+          ? { borderBottomWidth: 1, borderBottomColor: separator }
           : undefined
       }
     >

@@ -8,8 +8,11 @@ import NewHireCard from "./NewHireCard";
 import ProgressOverview from "./ProgressOverview";
 import TaskRow from "./TaskRow";
 import { ONBOARDING_TASKS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const OnboardingScreen = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -49,7 +52,7 @@ const OnboardingScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -60,7 +63,7 @@ const OnboardingScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >

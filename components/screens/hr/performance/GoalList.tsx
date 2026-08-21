@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, useWindowDimensions } from "react-native";
-import { Accordion } from "heroui-native";
+import { Accordion, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
@@ -50,6 +50,10 @@ const KeyResultRow = ({
   isManagerView: boolean;
   onRate: (rating: number) => void;
 }) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const separator = useThemeColor("separator");
   return (
     <View
       style={{
@@ -58,7 +62,7 @@ const KeyResultRow = ({
         gap: 10,
         paddingBottom: isLast ? 0 : 10,
         borderBottomWidth: isLast ? 0 : 1,
-        borderBottomColor: "#F4F2EC",
+        borderBottomColor: separator,
       }}
     >
       <View
@@ -76,7 +80,7 @@ const KeyResultRow = ({
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 11,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {kr.weight}%
@@ -88,7 +92,7 @@ const KeyResultRow = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 17,
           }}
         >
@@ -98,7 +102,7 @@ const KeyResultRow = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
             lineHeight: 14,
           }}
         >
@@ -118,7 +122,7 @@ const KeyResultRow = ({
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Rate:
@@ -133,7 +137,7 @@ const KeyResultRow = ({
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 11,
-                  color: "#FF5A1F",
+                  color: accent,
                 }}
               >
                 {kr.rating.toFixed(1)}
@@ -153,6 +157,11 @@ const KeyResultRow = ({
 };
 
 const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 104, 80);
   return (
@@ -174,7 +183,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
             key={goal.id}
             value={goal.id.toString()}
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 18,
               overflow: "hidden",
             }}
@@ -197,7 +206,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                     style={{
                       fontFamily: "SpaceGrotesk-SemiBold",
                       fontSize: 15,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginTop: 4,
                       lineHeight: 20,
                     }}
@@ -208,7 +217,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 11,
-                      color: "#8A8A82",
+                      color: mutedForeground,
                       marginTop: 2,
                       lineHeight: 14,
                     }}
@@ -225,7 +234,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                 }}
               >
                 <StatusBadge status={goal.status} />
-                <Accordion.Indicator iconProps={{ size: 16, color: "#8A8A82" }} />
+                <Accordion.Indicator iconProps={{ size: 16, color: mutedForeground }} />
               </View>
             </Accordion.Trigger>
 
@@ -248,7 +257,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 11,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       Final Rating:
@@ -257,7 +266,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "SpaceGrotesk-Bold",
                         fontSize: 14,
-                        color: "#FF5A1F",
+                        color: accent,
                       }}
                     >
                       {goal.finalRating.toFixed(1)}
@@ -266,7 +275,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 10,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       / 5.0
@@ -286,7 +295,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       Progress
@@ -295,7 +304,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "SpaceGrotesk-SemiBold",
                         fontSize: 13,
-                        color: "#0E0F0C",
+                        color: foreground,
                       }}
                     >
                       {goal.progress}%
@@ -330,7 +339,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       Due: {goal.dueDate}
@@ -367,7 +376,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 11,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       {goal.owner}
@@ -379,7 +388,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
               <View
                 style={{
                   borderTopWidth: 1,
-                  borderTopColor: "#F4F2EC",
+                  borderTopColor: separator,
                   marginTop: 14,
                   paddingTop: 14,
                   backgroundColor: "#FAFAF8",
@@ -401,7 +410,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 12,
-                      color: "#0E0F0C",
+                      color: foreground,
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
                     }}

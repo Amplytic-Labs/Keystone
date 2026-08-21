@@ -3,10 +3,13 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TEAM_STATS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const TeamStatsRow = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View style={{ flexDirection: "row", gap: 8 }}>
@@ -30,7 +33,7 @@ const TeamStatsRow = () => {
                 fontWeight: "700",
                 fontSize: 17,
                 lineHeight: 20,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {stat.value}
@@ -40,7 +43,7 @@ const TeamStatsRow = () => {
                 fontFamily: "Inter-Medium",
                 fontSize: 9,
                 fontWeight: "500",
-                color: "#8A8A82",
+                color: mutedForeground,
                 textAlign: "center",
               }}
             >

@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
 import { type Step } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,8 @@ type ImportHeaderProps = {
 };
 
 const ImportHeader = ({ step, onBack }: ImportHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const isComplete = step === "complete";
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: step === "select" ? 8 : 16 }}>
@@ -35,7 +38,7 @@ const ImportHeader = ({ step, onBack }: ImportHeaderProps) => {
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 28,
-          color: "#0E0F0C",
+          color: foreground,
           marginTop: step === "select" ? 16 : 0,
           marginBottom: 4,
           lineHeight: 34,
@@ -47,7 +50,7 @@ const ImportHeader = ({ step, onBack }: ImportHeaderProps) => {
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         {isComplete ? "Your data has been successfully imported" : "Migrate your existing data in minutes"}

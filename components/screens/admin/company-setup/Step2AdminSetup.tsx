@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import FormField from "./FormField";
 import type { AdminRole } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -44,6 +45,7 @@ const getPasswordStrength = (pwd: string): PwdStrength => {
 };
 
 const Step2AdminSetup = ({ data, onUpdate }: Step2AdminSetupProps) => {
+  const foreground = useThemeColor("foreground");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -187,7 +189,7 @@ const Step2AdminSetup = ({ data, onUpdate }: Step2AdminSetupProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}

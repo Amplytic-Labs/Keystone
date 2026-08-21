@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { LEARNING_COURSES, MARKETPLACE_STATS } from "./data";
 import type { LearningCourse } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,9 @@ type CourseCardProps = {
 };
 
 const CourseCard = ({ course }: CourseCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   return (
     <View
       className="bg-surface rounded-[16px]"
@@ -45,7 +49,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 13,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 18,
           }}
           numberOfLines={1}
@@ -70,7 +74,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
             style={{
               flex: 1,
               height: 5,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 9999,
               overflow: "hidden",
             }}
@@ -91,7 +95,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 10,
                 fontWeight: 600,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {course.rating}
@@ -118,6 +122,8 @@ const CourseCard = ({ course }: CourseCardProps) => {
 };
 
 const LearningTabContent = () => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 16, gap: 14 }}>
       <View
@@ -134,7 +140,7 @@ const LearningTabContent = () => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 16,
               fontWeight: 700,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Recommended for You
@@ -166,7 +172,7 @@ const LearningTabContent = () => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 24,
               fontWeight: 700,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {MARKETPLACE_STATS.coursesCompleted}

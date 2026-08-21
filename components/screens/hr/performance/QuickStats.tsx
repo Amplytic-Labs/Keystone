@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 type StatItem = {
   label: string;
@@ -12,6 +13,8 @@ type QuickStatsProps = {
 };
 
 const QuickStats = ({ stats }: QuickStatsProps) => {
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
       {stats.map((stat) => (
@@ -19,7 +22,7 @@ const QuickStats = ({ stats }: QuickStatsProps) => {
           key={stat.label}
           style={{
             flex: 1,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
             paddingVertical: 12,
             paddingHorizontal: 10,
@@ -30,7 +33,7 @@ const QuickStats = ({ stats }: QuickStatsProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {stat.label}

@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { DEPARTMENTS, SALARY_STRUCTURES } from "./data";
 import SalaryStructureCard from "./SalaryStructureCard";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,17 +14,20 @@ type DepartmentSelectorProps = {
 };
 
 const DepartmentSelector = ({ selected, onChange }: DepartmentSelectorProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const selectedLabel = DEPARTMENTS.find((d) => d.id === selected)?.label || "Select Department";
 
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 16,
         padding: 4,
         gap: 4,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
       }}
     >
       <View
@@ -41,7 +45,7 @@ const DepartmentSelector = ({ selected, onChange }: DepartmentSelectorProps) => 
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {selectedLabel}
@@ -97,6 +101,9 @@ type SalaryStructuresTabProps = {
 };
 
 const SalaryStructuresTab = ({ selectedDepartment, onDepartmentChange }: SalaryStructuresTabProps) => {
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const structures = SALARY_STRUCTURES[selectedDepartment] || [];
   const deptLabel = DEPARTMENTS.find((d) => d.id === selectedDepartment)?.label || selectedDepartment;
   const capitalized = deptLabel.charAt(0).toUpperCase() + deptLabel.slice(1);
@@ -160,13 +167,13 @@ const SalaryStructuresTab = ({ selectedDepartment, onDepartmentChange }: SalaryS
       ) : (
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 20,
             padding: 24,
             alignItems: "center",
             gap: 8,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
           }}
         >
           <StyledFeather name="info" size={24} color="#8A8A82" />
@@ -174,7 +181,7 @@ const SalaryStructuresTab = ({ selectedDepartment, onDepartmentChange }: SalaryS
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 13,
-              color: "#8A8A82",
+              color: mutedForeground,
               textAlign: "center",
             }}
           >
@@ -203,7 +210,7 @@ const SalaryStructuresTab = ({ selectedDepartment, onDepartmentChange }: SalaryS
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Add New Role

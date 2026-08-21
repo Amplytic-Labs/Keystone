@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TEAM_EVENTS, type TeamEvent } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -25,6 +26,9 @@ const eventIconBg = (type: TeamEvent["type"]) => {
 };
 
 const UpcomingEventsList = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const separator = useThemeColor("separator");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <Text
@@ -32,7 +36,7 @@ const UpcomingEventsList = () => {
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 16,
           fontWeight: "600",
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 10,
         }}
       >
@@ -57,7 +61,7 @@ const UpcomingEventsList = () => {
                 alignItems: "center",
                 gap: 12,
                 paddingBottom: isLast ? 0 : 10,
-                borderBottomColor: "#F4F2EC",
+                borderBottomColor: separator,
                 borderBottomWidth: isLast ? 0 : 1,
               }}
             >
@@ -83,7 +87,7 @@ const UpcomingEventsList = () => {
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 13,
                     fontWeight: "600",
-                    color: "#0E0F0C",
+                    color: foreground,
                     marginBottom: 1,
                   }}
                 >
@@ -93,7 +97,7 @@ const UpcomingEventsList = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 11,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {event.time}

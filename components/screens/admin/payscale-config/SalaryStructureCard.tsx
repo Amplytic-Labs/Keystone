@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text } from "react-native";
-import { Card, Slider } from "heroui-native";
+import { Card, Slider, useThemeColor } from "heroui-native";
 import {
   type SalaryStructure,
   formatCurrency,
@@ -25,6 +25,9 @@ const ALLOWANCE_MAX = 30000;
 const ALLOWANCE_STEP = 500;
 
 const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const [baseRange, setBaseRange] = useState<[number, number]>([
     structure.baseMin,
     structure.baseMax,
@@ -61,7 +64,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               flex: 1,
             }}
             numberOfLines={1}
@@ -80,7 +83,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 12,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {formatCurrency(baseRange[0])} - {formatCurrency(baseRange[1])}
@@ -100,7 +103,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -113,7 +116,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
                   style={{
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 12,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {state.values.map((v) => formatCurrency(v)).join(" - ")}
@@ -152,7 +155,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -165,7 +168,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
                   style={{
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 12,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {state.values.map((v) => formatPercent(v)).join(" - ")}
@@ -204,7 +207,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -217,7 +220,7 @@ const SalaryStructureCard = ({ structure }: SalaryStructureCardProps) => {
                   style={{
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 12,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {formatAllowance(state.values[0])}

@@ -3,6 +3,7 @@ import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   TemplateListView,
   EditorHeader,
@@ -31,6 +32,8 @@ import {
 const EDITOR_STEPS_ORDER: EditorStepType[] = ["basic", "tasks", "documents", "automation"];
 
 const OnboardingWorkflowBuilder = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
 

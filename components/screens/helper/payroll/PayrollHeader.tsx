@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
 import { CURRENT_PAYROLL_MONTH } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,7 @@ type PayrollHeaderProps = {
 };
 
 const PayrollHeader = ({ onMonthPress }: PayrollHeaderProps) => {
+  const foreground = useThemeColor("foreground");
   const router = useRouter();
 
   return (
@@ -40,7 +42,7 @@ const PayrollHeader = ({ onMonthPress }: PayrollHeaderProps) => {
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 30,
             fontWeight: "700",
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: -0.75,
             lineHeight: 36,
           }}
@@ -67,7 +69,7 @@ const PayrollHeader = ({ onMonthPress }: PayrollHeaderProps) => {
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
             fontWeight: "600",
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {CURRENT_PAYROLL_MONTH}

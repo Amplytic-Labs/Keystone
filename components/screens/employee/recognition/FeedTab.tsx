@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import RecognitionCard from "./RecognitionCard";
 import { RECOGNITIONS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -14,6 +15,9 @@ type FeedTabProps = {
 };
 
 const FeedTab = ({ likedIds, onLikeToggle, onLoadMore }: FeedTabProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 20, marginTop: 20, gap: 14 }}>
       <View style={{ marginBottom: 0 }}>
@@ -21,7 +25,7 @@ const FeedTab = ({ likedIds, onLikeToggle, onLoadMore }: FeedTabProps) => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Recent Celebrations
@@ -30,7 +34,7 @@ const FeedTab = ({ likedIds, onLikeToggle, onLoadMore }: FeedTabProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >
@@ -63,7 +67,7 @@ const FeedTab = ({ likedIds, onLikeToggle, onLoadMore }: FeedTabProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           Load more celebrations

@@ -3,7 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
-import { Button } from "heroui-native";
+import { Button, useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +13,7 @@ type DocumentsHeaderProps = {
 };
 
 const DocumentsHeader = ({ onBackPress, onUploadPress }: DocumentsHeaderProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       style={{
@@ -32,7 +33,7 @@ const DocumentsHeader = ({ onBackPress, onUploadPress }: DocumentsHeaderProps) =
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 30,
             lineHeight: 36,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: -0.75,
           }}
         >

@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -25,6 +26,10 @@ const Header = ({
   notificationCount,
   onBellPress,
 }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -50,7 +55,7 @@ const Header = ({
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 lineHeight: 26,
               }}
               numberOfLines={2}
@@ -89,7 +94,7 @@ const Header = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {formattedDate}
@@ -108,9 +113,9 @@ const Header = ({
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
+              borderColor: border,
               alignItems: "center",
               justifyContent: "center",
             }}

@@ -2,8 +2,11 @@ import React from "react";
 import { View, Text } from "react-native";
 import StatsCard from "./StatsCard";
 import { statsData } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const DepartmentStats = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
       <View style={{ marginBottom: 12 }}>
@@ -11,7 +14,7 @@ const DepartmentStats = () => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 22,
             marginBottom: 2,
           }}
@@ -22,7 +25,7 @@ const DepartmentStats = () => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Overview of organizational metrics

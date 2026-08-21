@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Popover } from "heroui-native";
+import { Popover, useThemeColor } from "heroui-native";
 import { BackButton } from "@/components/common/BackButton";
 
 const StyledFeather = withUniwind(Feather);
@@ -13,6 +13,12 @@ type PayscaleHeaderProps = {
 };
 
 const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 16 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -24,7 +30,7 @@ const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   letterSpacing: -0.5,
                   lineHeight: 28,
                 }}
@@ -40,7 +46,7 @@ const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
                         width: 22,
                         height: 22,
                         borderRadius: 11,
-                        backgroundColor: "#F4F2EC",
+                        backgroundColor: background,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
@@ -69,7 +75,7 @@ const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 lineHeight: 16,
               }}
               numberOfLines={1}
@@ -85,9 +91,9 @@ const PayscaleHeader = ({ onBack, onSettings }: PayscaleHeaderProps) => {
             width: 44,
             height: 44,
             borderRadius: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,

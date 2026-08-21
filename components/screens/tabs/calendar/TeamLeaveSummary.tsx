@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { TEAM_STATS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const chunk = <T,>(arr: T[], size: number): T[][] => {
   const result: T[][] = [];
@@ -11,6 +12,8 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 };
 
 const TeamLeaveSummary = () => {
+  const background = useThemeColor("background");
+
   const rows = chunk(TEAM_STATS, 2);
   return (
     <View className="px-6 pb-5">
@@ -24,7 +27,7 @@ const TeamLeaveSummary = () => {
               <View
                 key={colIdx}
                 className="flex-1 p-3 rounded-[12px]"
-                style={{ backgroundColor: "#F4F2EC" }}
+                style={{ backgroundColor: background }}
               >
                 <Text className="text-[11px] font-medium text-muted-foreground" style={{fontFamily: "Inter-Medium"}}>
                   {stat.label}

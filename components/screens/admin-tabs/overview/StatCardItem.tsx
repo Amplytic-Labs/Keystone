@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressRing } from "@/components/common/charts";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -18,11 +19,15 @@ export type StatCard = {
 type StatCardProps = { stat: StatCard };
 
 const StatCardItem = ({ stat }: StatCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 16,
         padding: 14,
         gap: 10,
@@ -34,7 +39,7 @@ const StatCardItem = ({ stat }: StatCardProps) => {
             width: 32,
             height: 32,
             borderRadius: 10,
-            backgroundColor: "#EBE8E0",
+            backgroundColor: surfaceSecondary,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -49,10 +54,10 @@ const StatCardItem = ({ stat }: StatCardProps) => {
         />
       </View>
       <View>
-        <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: "#0E0F0C" }}>
+        <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
           {stat.value}
         </Text>
-        <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "#8A8A82", marginTop: 2 }}>
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: mutedForeground, marginTop: 2 }}>
           {stat.label}
         </Text>
         <Text style={{ fontFamily: "Inter-Medium", fontSize: 10, color: stat.color, marginTop: 2 }}>

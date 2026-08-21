@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 import {
   expenseClaims,
   getCategoryIconStyle,
@@ -17,6 +18,11 @@ type ExpenseClaimCardProps = {
 };
 
 const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const iconStyle = getCategoryIconStyle(claim.category);
   const statusStyle = getStatusStyle(claim.status);
 
@@ -34,7 +40,7 @@ const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
           alignItems: "center",
           gap: 14,
           padding: 16,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 20,
         }}
       >
@@ -64,7 +70,7 @@ const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
                 flexShrink: 1,
               }}
               numberOfLines={1}
@@ -75,7 +81,7 @@ const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {claim.amount}
@@ -93,7 +99,7 @@ const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {claim.category} · {claim.date}
@@ -125,7 +131,7 @@ const ExpenseClaimCard = ({ claim, onPress }: ExpenseClaimCardProps) => {
             width: 36,
             height: 44,
             borderRadius: 8,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderWidth: 1,
             borderColor: "#D5D3CC",
             borderStyle: "dashed",

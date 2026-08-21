@@ -2,10 +2,12 @@ import React, { useState, useEffect } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const CheckInCard = () => {
+  const accent = useThemeColor("accent");
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [checkInTime, setCheckInTime] = useState<Date | null>(null);
   const [currentTime, setCurrentTime] = useState("");
@@ -105,7 +107,7 @@ const CheckInCard = () => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 42,
               lineHeight: 48,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {displayTime}

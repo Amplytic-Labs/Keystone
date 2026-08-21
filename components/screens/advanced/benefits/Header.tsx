@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,8 @@ type HeaderProps = {
 };
 
 const Header = ({ onBellPress }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const router = useRouter();
   return (
     <View
@@ -32,7 +35,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 24,
               fontWeight: 700,
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.5,
               lineHeight: 28,
             }}
@@ -59,7 +62,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
               width: 40,
               height: 40,
               borderRadius: 20,
-              backgroundColor: "#EBE8E0",
+              backgroundColor: surfaceSecondary,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -84,7 +87,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "#EBE8E0",
+            backgroundColor: surfaceSecondary,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -94,7 +97,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 14,
               fontWeight: 600,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             AR

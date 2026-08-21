@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { KEY_METRICS } from "./data";
 import type { MetricCardData } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,7 @@ type KeyMetricCardProps = {
 };
 
 const KeyMetricCard = ({ metric }: KeyMetricCardProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       className="bg-surface rounded-[20px] p-4"
@@ -40,7 +42,7 @@ const KeyMetricCard = ({ metric }: KeyMetricCardProps) => {
           fontSize: 28,
           fontWeight: 700,
           lineHeight: 32,
-          color: "#0E0F0C",
+          color: foreground,
           letterSpacing: -1,
         }}
       >

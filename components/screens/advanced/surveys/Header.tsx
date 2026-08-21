@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type HeaderProps = {
 };
 
 const Header = ({ onBellPress }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const router = useRouter();
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 }}>
@@ -31,7 +35,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
                 fontSize: 30,
                 fontWeight: 700,
                 lineHeight: 36,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 4,
                 letterSpacing: -0.5,
               }}
@@ -57,9 +61,9 @@ const Header = ({ onBellPress }: HeaderProps) => {
                 width: 42,
                 height: 42,
                 borderRadius: 14,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 alignItems: "center",
                 justifyContent: "center",
               }}

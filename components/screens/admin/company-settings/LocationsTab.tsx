@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Modal, Pressable } from "react-native";
-import { Switch, ControlField, Label, Description } from "heroui-native";
+import { Switch, ControlField, Label, Description, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -16,6 +16,10 @@ import type { CompanyLocation } from "./types";
 const StyledFeather = withUniwind(Feather);
 
 const LocationsTab = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const [locations, setLocations] = useState<CompanyLocation[]>(LOCATIONS);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newLocation, setNewLocation] = useState({
@@ -64,7 +68,7 @@ const LocationsTab = () => {
             style={{
               paddingVertical: 16,
               borderBottomWidth: index < locations.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <View
@@ -113,7 +117,7 @@ const LocationsTab = () => {
                       style={{
                         fontFamily: "SpaceGrotesk-SemiBold",
                         fontSize: 15,
-                        color: "#0E0F0C",
+                        color: foreground,
                         lineHeight: 20,
                       }}
                     >
@@ -128,7 +132,7 @@ const LocationsTab = () => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                         marginTop: 2,
                       }}
                     >
@@ -147,7 +151,7 @@ const LocationsTab = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
                 lineHeight: 18,
                 paddingLeft: 50,
                 marginBottom: location.phone ? 6 : 0,
@@ -170,7 +174,7 @@ const LocationsTab = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {location.phone}
@@ -208,7 +212,7 @@ const LocationsTab = () => {
         >
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 24,
               padding: 24,
               width: "100%",
@@ -219,7 +223,7 @@ const LocationsTab = () => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 20,
               }}
             >
@@ -277,7 +281,7 @@ const LocationsTab = () => {
                 justifyContent: "space-between",
                 paddingVertical: 14,
                 borderTopWidth: 1,
-                borderTopColor: "#F4F2EC",
+                borderTopColor: separator,
                 marginTop: 8,
               }}
             >
@@ -287,7 +291,7 @@ const LocationsTab = () => {
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     Set as Primary Location
@@ -297,7 +301,7 @@ const LocationsTab = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     marginTop: 2,
                   }}
                 >

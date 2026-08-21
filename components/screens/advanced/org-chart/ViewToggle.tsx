@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,11 +12,12 @@ type ViewToggleProps = {
 };
 
 const ViewToggle = ({ value, onChange }: ViewToggleProps) => {
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View
       style={{
         flexDirection: "row",
-        backgroundColor: "#EBE8E0",
+        backgroundColor: surfaceSecondary,
         borderRadius: 14,
         padding: 4,
         gap: 4,

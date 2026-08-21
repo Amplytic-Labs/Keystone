@@ -3,10 +3,12 @@ import { View, Text, Pressable, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TODAY_CHECK_IN, TODAY_WORK_HOURS, IS_LATE, OVERTIME_HOURS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const TodayStatusCard = () => {
+  const accent = useThemeColor("accent");
   const [isCheckedIn, setIsCheckedIn] = useState(true);
   const [notes, setNotes] = useState("");
 
@@ -59,7 +61,7 @@ const TodayStatusCard = () => {
                   fontSize: 42,
                   lineHeight: 48,
                   letterSpacing: -1.26,
-                  color: "#FF5A1F",
+                  color: accent,
                 }}
               >
                 {TODAY_CHECK_IN}

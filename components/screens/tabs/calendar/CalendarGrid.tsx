@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 import {
   WEEKDAYS,
   MONTH_NAMES,
@@ -11,6 +12,8 @@ import {
 const StyledFeather = withUniwind(Feather);
 
 const CalendarGrid = () => {
+  const background = useThemeColor("background");
+
   const [currentDate, setCurrentDate] = useState(new Date(2026, 2, 18));
 
   const calendarDays = useMemo(() => generateCalendarDays(), []);
@@ -35,7 +38,7 @@ const CalendarGrid = () => {
               width: 32,
               height: 32,
               borderRadius: 10,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
             }}
           >
             <StyledFeather name="chevron-left" size={18} className="text-foreground" />
@@ -51,7 +54,7 @@ const CalendarGrid = () => {
               width: 32,
               height: 32,
               borderRadius: 10,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
             }}
           >
             <StyledFeather name="chevron-right" size={18} className="text-foreground" />

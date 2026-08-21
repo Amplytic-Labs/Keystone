@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Slider } from "heroui-native";
+import { Slider, useThemeColor } from "heroui-native";
 
 type ProgressOverviewProps = {
   completedTasks: number;
@@ -8,6 +8,7 @@ type ProgressOverviewProps = {
 };
 
 const ProgressOverview = ({ completedTasks, totalTasks }: ProgressOverviewProps) => {
+  const mutedForeground = useThemeColor("muted");
   const progressPercent =
     totalTasks === 0 ? 0 : (completedTasks / totalTasks) * 100;
 
@@ -35,7 +36,7 @@ const ProgressOverview = ({ completedTasks, totalTasks }: ProgressOverviewProps)
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 13,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginTop: 8,
           textAlign: "right",
         }}

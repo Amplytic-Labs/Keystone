@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { PREVIOUS_PAYSLIPS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,11 @@ type PreviousPayslipsListProps = {
 };
 
 const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+  const separator = useThemeColor("separator");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20 }}>
       <View
@@ -35,7 +41,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 17,
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.34,
             }}
           >
@@ -57,7 +63,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
                 fontWeight: "600",
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               View All
@@ -76,7 +82,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                 justifyContent: "space-between",
                 alignItems: "center",
                 paddingVertical: 12,
-                borderBottomColor: "#F4F2EC",
+                borderBottomColor: separator,
                 borderBottomWidth: isLast ? 0 : 1,
               }}
             >
@@ -92,7 +98,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                     fontFamily: "Inter-Medium",
                     fontSize: 14,
                     fontWeight: "500",
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {payslip.month}
@@ -114,7 +120,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                       fontFamily: "Inter-SemiBold",
                       fontSize: 11,
                       fontWeight: "600",
-                      color: "#FF5A1F",
+                      color: accent,
                     }}
                   >
                     {payslip.status}
@@ -134,7 +140,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 15,
                     fontWeight: "600",
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {payslip.amount}
@@ -146,7 +152,7 @@ const PreviousPayslipsList = ({ onViewAll, onDownload }: PreviousPayslipsListPro
                     opacity: pressed ? 0.85 : 1,
                     width: 32,
                     height: 32,
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 10,
                     alignItems: "center",
                     justifyContent: "center",

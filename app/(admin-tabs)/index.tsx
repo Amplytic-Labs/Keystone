@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
   StatCardItem,
@@ -14,12 +15,6 @@ import {
   type QuickLink,
 } from "@/components/screens/admin-tabs/overview";
 import { BarChart, type BarDataPoint } from "@/components/common/charts";
-
-const STATS: StatCard[] = [
-  { label: "Total Employees", value: "248", sub: "231 active", progress: 93, color: "#0E0F0C", iconName: "users" },
-  { label: "Attendance", value: "89%", sub: "201 present", progress: 89, color: "#FF5A1F", iconName: "check-circle" },
-  { label: "Pending", value: "15", sub: "Approvals", progress: 75, color: "#FF5A1F", iconName: "clock" },
-];
 
 const LEAVE_REQUESTS: LeaveRequest[] = [
   { id: "1", name: "Sarah Kim", type: "Annual Leave", days: 3, initials: "SK" },
@@ -49,8 +44,20 @@ const HIRING_DATA: BarDataPoint[] = [
 ];
 
 export default function AdminDashboardTab() {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+
+  const STATS: StatCard[] = [
+    { label: "Total Employees", value: "248", sub: "231 active", progress: 93, color: foreground, iconName: "users" },
+    { label: "Attendance", value: "89%", sub: "201 present", progress: 89, color: accent, iconName: "check-circle" },
+    { label: "Pending", value: "15", sub: "Approvals", progress: 75, color: accent, iconName: "clock" },
+  ];
 
   return (
     <View className="flex-1 bg-background">
@@ -61,10 +68,10 @@ export default function AdminDashboardTab() {
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
         >
           <View style={{ marginBottom: 20 }}>
-            <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: mutedForeground }}>
               Good morning,
             </Text>
-            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: "#0E0F0C", letterSpacing: -0.5 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: foreground, letterSpacing: -0.5 }}>
               Admin Overview
             </Text>
           </View>
@@ -76,10 +83,10 @@ export default function AdminDashboardTab() {
           </View>
 
           <View style={{ marginBottom: 20 }}>
-            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
               Weekly Hiring Activity
             </Text>
-            <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, alignItems: "center" }}>
+            <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, alignItems: "center" }}>
               <BarChart data={HIRING_DATA} width={280} height={120} useGradient />
             </View>
           </View>
@@ -93,7 +100,7 @@ export default function AdminDashboardTab() {
           </View>
 
           <View>
-            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
               Quick Access
             </Text>
             <QuickLinks links={QUICK_LINKS} onNavigate={(route) => router.push(route as any)} />

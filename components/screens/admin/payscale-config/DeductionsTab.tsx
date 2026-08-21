@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import DeductionItem from "./DeductionItem";
+import { useThemeColor } from "heroui-native";
 import {
   DEDUCTIONS_BENEFITS,
   EARNINGS_NAMES,
@@ -18,12 +19,14 @@ type DeductionsTabProps = {
   onToggle: (id: number) => void;
 };
 
-const SectionLabel = ({ label }: { label: string }) => (
+const SectionLabel = ({ label }: { label: string }) => {
+  const mutedForeground = useThemeColor("muted");
+  return (
   <Text
     style={{
       fontFamily: "Inter-Bold",
       fontSize: 12,
-      color: "#8A8A82",
+      color: mutedForeground,
       textTransform: "uppercase",
       letterSpacing: 0.5,
       paddingLeft: 4,
@@ -31,9 +34,12 @@ const SectionLabel = ({ label }: { label: string }) => (
   >
     {label}
   </Text>
-);
+  );
+};
 
 const DeductionsTab = ({ benefits, onToggle }: DeductionsTabProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const activeCount = benefits.filter((b) => b.active).length;
   const earnings = benefits.filter((b) => EARNINGS_NAMES.includes(b.name));
   const deductions = benefits.filter((b) => DEDUCTIONS_NAMES.includes(b.name));
@@ -53,7 +59,7 @@ const DeductionsTab = ({ benefits, onToggle }: DeductionsTabProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 18,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Pay Components
@@ -62,7 +68,7 @@ const DeductionsTab = ({ benefits, onToggle }: DeductionsTabProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {activeCount} of {benefits.length} components active
@@ -112,7 +118,7 @@ const DeductionsTab = ({ benefits, onToggle }: DeductionsTabProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Add Custom Component

@@ -2,12 +2,15 @@ import React from "react";
 import { View, Text } from "react-native";
 import { LineAreaChart } from "@/components/common/charts";
 import { ATTENDANCE_TREND } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const AttendanceTrendChart = () => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         padding: 20,
       }}
@@ -16,7 +19,7 @@ const AttendanceTrendChart = () => {
         style={{
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 17,
-          color: "#0E0F0C",
+          color: foreground,
           lineHeight: 22,
           marginBottom: 16,
         }}

@@ -1,5 +1,6 @@
 import React, { useRef, type ComponentRef } from "react";
 import { View, TextInput } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 type OtpInputProps = {
   value: string[];
@@ -18,6 +19,8 @@ const OtpInput = ({
   activeIndex,
   onActiveIndexChange,
 }: OtpInputProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   const refs = useRef<Array<TextInputInstance | null>>([]);
 
   const handleChange = (index: number, text: string) => {
@@ -57,13 +60,13 @@ const OtpInput = ({
             maxLength={1}
             className="w-12 h-12 rounded-xl text-center"
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderWidth: 2,
               borderColor: isActive ? "#FF5A1F" : "#E3E0D7",
               fontSize: 20,
               fontFamily: "Inter-Bold",
               fontWeight: "700",
-              color: "#0E0F0C",
+              color: foreground,
             }}
           />
         );

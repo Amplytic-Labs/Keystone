@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -18,6 +18,10 @@ type TicketCardProps = {
 };
 
 const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const priorityStyle = priorityColors[ticket.priority];
   const statusStyle = statusStyles[ticket.status];
 
@@ -64,7 +68,7 @@ const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 letterSpacing: 0.5,
               }}
             >
@@ -74,7 +78,7 @@ const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {ticket.timeAgo}
@@ -85,7 +89,7 @@ const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 15,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 20,
             }}
           >
@@ -102,7 +106,7 @@ const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
           >
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderRadius: 6,
                 paddingHorizontal: 10,
                 paddingVertical: 4,
@@ -112,7 +116,7 @@ const TicketCard = ({ ticket, onPress }: TicketCardProps) => {
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 11,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {ticket.category}

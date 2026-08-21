@@ -2,6 +2,7 @@ import React from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   AttendanceHeader,
   MonthlyStatsCards,
@@ -11,6 +12,8 @@ import {
 } from "@/components/screens/helper/attendance";
 
 const AttendanceScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
 
   return (

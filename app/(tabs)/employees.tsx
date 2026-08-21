@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   EmployeeHeader,
   DepartmentFilterPills,
@@ -12,6 +13,8 @@ import {
 } from "@/components/screens/tabs/employees";
 
 const EmployeeDirectoryScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeDepartment, setActiveDepartment] = useState("All");

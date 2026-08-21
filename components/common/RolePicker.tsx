@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { useRole, type UserRole } from "./RoleContext";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -45,6 +46,12 @@ const ROLE_OPTIONS: RoleOption[] = [
 ];
 
 const RolePicker = () => {
+  const border = useThemeColor("border");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const [isOpen, setIsOpen] = useState(false);
   const { userRole, setUserRole } = useRole();
 
@@ -70,7 +77,7 @@ const RolePicker = () => {
           {isOpen && (
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderRadius: 20,
                 padding: 8,
                 minWidth: 240,
@@ -80,7 +87,7 @@ const RolePicker = () => {
                 shadowOffset: { width: 0, height: 12 },
                 elevation: 16,
                 borderWidth: 1,
-                borderColor: "#F4F2EC",
+                borderColor: border,
               }}
             >
               <View
@@ -88,7 +95,7 @@ const RolePicker = () => {
                   paddingHorizontal: 14,
                   paddingVertical: 12,
                   borderBottomWidth: 1,
-                  borderBottomColor: "#F4F2EC",
+                  borderBottomColor: separator,
                   marginBottom: 4,
                 }}
               >
@@ -98,7 +105,7 @@ const RolePicker = () => {
                     fontSize: 11,
                     letterSpacing: 1,
                     textTransform: "uppercase",
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   Simulate View As
@@ -149,7 +156,7 @@ const RolePicker = () => {
                         style={{
                           fontFamily: "Inter-SemiBold",
                           fontSize: 13,
-                          color: "#0E0F0C",
+                          color: foreground,
                           lineHeight: 18,
                         }}
                       >
@@ -159,7 +166,7 @@ const RolePicker = () => {
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 11,
-                          color: "#8A8A82",
+                          color: mutedForeground,
                           lineHeight: 14,
                         }}
                       >
@@ -186,7 +193,7 @@ const RolePicker = () => {
                   paddingHorizontal: 14,
                   paddingVertical: 8,
                   borderTopWidth: 1,
-                  borderTopColor: "#F4F2EC",
+                  borderTopColor: separator,
                   marginTop: 4,
                 }}
               >
@@ -210,7 +217,7 @@ const RolePicker = () => {
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 9999,
               paddingHorizontal: 16,
               paddingVertical: 10,
@@ -221,7 +228,7 @@ const RolePicker = () => {
               shadowOffset: { width: 0, height: 4 },
               elevation: 8,
               borderWidth: 1,
-              borderColor: "#F4F2EC",
+              borderColor: border,
               opacity: pressed ? 0.9 : 1,
             })}
           >
@@ -245,7 +252,7 @@ const RolePicker = () => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
                 letterSpacing: 0.2,
               }}
             >

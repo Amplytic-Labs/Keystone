@@ -2,8 +2,11 @@ import React from "react";
 import { View, Text } from "react-native";
 import SummaryCard from "./SummaryCard";
 import { summaryData } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const ExpenseSummary = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}>
       <View style={{ marginBottom: 16 }}>
@@ -11,7 +14,7 @@ const ExpenseSummary = () => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 24,
             marginBottom: 4,
           }}
@@ -22,7 +25,7 @@ const ExpenseSummary = () => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
           }}
         >
           Your claims summary at a glance

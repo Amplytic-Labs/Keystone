@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   FeaturedAnnouncementCard,
@@ -14,6 +15,8 @@ import {
 } from "@/components/screens/tabs/announcements";
 
 const AnnouncementsScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const [activeCategory, setActiveCategory] = useState("all");
 

@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import GoalCard from "./GoalCard";
 import { goalTabs, type Goal, type GoalTabId } from "./data";
+import { useThemeColor } from "heroui-native";
 
 type GoalsListProps = {
   goals: Goal[];
@@ -24,6 +25,8 @@ const GoalsList = ({
   onRateChange,
   onViewAll,
 }: GoalsListProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20, gap: 14 }}>
       <View
@@ -37,7 +40,7 @@ const GoalsList = ({
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {getSectionTitle(activeTab)}
@@ -47,7 +50,7 @@ const GoalsList = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 13,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View all

@@ -5,10 +5,12 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { LinearGradient } from "expo-linear-gradient";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const Header = () => {
+  const foreground = useThemeColor("foreground");
   const router = useRouter();
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 8 }}>
@@ -56,7 +58,7 @@ const Header = () => {
               fontSize: 26,
               fontWeight: 700,
               lineHeight: 32,
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.5,
             }}
           >

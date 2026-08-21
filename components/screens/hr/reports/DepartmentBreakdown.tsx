@@ -2,14 +2,17 @@ import React from "react";
 import { View, Text, useWindowDimensions } from "react-native";
 import { ProgressBar } from "@/components/common/charts";
 import { DEPARTMENTS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const DepartmentBreakdown = () => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 80, 80);
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         padding: 20,
       }}
@@ -18,7 +21,7 @@ const DepartmentBreakdown = () => {
         style={{
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 17,
-          color: "#0E0F0C",
+          color: foreground,
           lineHeight: 22,
           marginBottom: 20,
         }}
@@ -41,7 +44,7 @@ const DepartmentBreakdown = () => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 13,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {dept.name}
@@ -50,7 +53,7 @@ const DepartmentBreakdown = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {dept.count}

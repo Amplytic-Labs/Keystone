@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -19,6 +20,8 @@ const ExpiringDocumentsCard = ({
   documents,
   onReview,
 }: ExpiringDocumentsCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
@@ -55,7 +58,7 @@ const ExpiringDocumentsCard = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Expiring Documents
@@ -85,7 +88,7 @@ const ExpiringDocumentsCard = ({
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {doc.text}

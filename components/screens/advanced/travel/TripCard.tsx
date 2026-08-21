@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import StatusBadge from "./StatusBadge";
@@ -15,6 +15,9 @@ type TripCardProps = {
 };
 
 const TripCard = ({ trip, onPress }: TripCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const separator = useThemeColor("separator");
   return (
     <Pressable
       onPress={() => onPress?.(trip)}
@@ -37,7 +40,7 @@ const TripCard = ({ trip, onPress }: TripCardProps) => {
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 15,
                 lineHeight: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 4,
               }}
             >
@@ -57,7 +60,7 @@ const TripCard = ({ trip, onPress }: TripCardProps) => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {trip.destination}
@@ -89,7 +92,7 @@ const TripCard = ({ trip, onPress }: TripCardProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {trip.startDate} - {trip.endDate}, {trip.year}
@@ -103,7 +106,7 @@ const TripCard = ({ trip, onPress }: TripCardProps) => {
             alignItems: "center",
             paddingTop: 10,
             borderTopWidth: 1,
-            borderTopColor: "#F4F2EC",
+            borderTopColor: separator,
           }}
         >
           <View
@@ -118,7 +121,7 @@ const TripCard = ({ trip, onPress }: TripCardProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 16,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {trip.cost}

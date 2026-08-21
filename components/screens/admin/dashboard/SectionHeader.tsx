@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,6 +21,8 @@ const SectionHeader = ({
   actionText,
   onAction,
 }: SectionHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View
       style={{
@@ -33,7 +36,7 @@ const SectionHeader = ({
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 16,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         {title}
@@ -68,7 +71,7 @@ const SectionHeader = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {actionText}

@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { ScheduleItem } from "./types";
 import { SCHEDULE_TYPE_META } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,11 @@ type ScheduleTimelineProps = {
 };
 
 const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const surfaceTertiary = useThemeColor("surface-tertiary" as never);
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
       <View
@@ -27,7 +33,7 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 16,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Today's Schedule
@@ -41,7 +47,7 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View Calendar
@@ -51,11 +57,11 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 12,
           padding: 16,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         }}
       >
         {items.map((item, idx) => {
@@ -75,7 +81,7 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 12,
-                    color: "#FF5A1F",
+                    color: accent,
                     textAlign: "right",
                     width: "100%",
                   }}
@@ -86,7 +92,7 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
                   style={{
                     width: 2,
                     flex: 1,
-                    backgroundColor: "#E3E0D7",
+                    backgroundColor: surfaceTertiary,
                     marginTop: 4,
                   }}
                 />
@@ -96,7 +102,7 @@ const ScheduleTimeline = ({ items, onViewCalendar }: ScheduleTimelineProps) => {
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 14,
-                    color: "#0E0F0C",
+                    color: foreground,
                     lineHeight: 18,
                   }}
                 >

@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -17,6 +18,7 @@ const RecruitmentHeader = ({
   onAddCandidate,
   showAddButton,
 }: RecruitmentHeaderProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       style={{
@@ -34,7 +36,7 @@ const RecruitmentHeader = ({
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 24,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 30,
             letterSpacing: -0.5,
           }}

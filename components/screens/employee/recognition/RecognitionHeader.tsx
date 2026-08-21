@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
 import { MY_STATS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,8 @@ type RecognitionHeaderProps = {
 };
 
 const RecognitionHeader = ({ onBackPress }: RecognitionHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
@@ -34,7 +37,7 @@ const RecognitionHeader = ({ onBackPress }: RecognitionHeaderProps) => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 28,
                 lineHeight: 34,
-                color: "#0E0F0C",
+                color: foreground,
                 letterSpacing: -0.5,
               }}
             >
@@ -46,7 +49,7 @@ const RecognitionHeader = ({ onBackPress }: RecognitionHeaderProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginTop: 2,
             }}
           >

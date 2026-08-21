@@ -2,14 +2,17 @@ import React from "react";
 import { View, Text, useWindowDimensions } from "react-native";
 import { ProgressBar } from "@/components/common/charts";
 import { FEEDBACK_SUMMARY } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const FeedbackSummary = () => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 157, 80);
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 18,
         padding: 16,
       }}
@@ -18,7 +21,7 @@ const FeedbackSummary = () => {
         style={{
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 15,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 14,
         }}
       >
@@ -47,7 +50,7 @@ const FeedbackSummary = () => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 12,
-                color: "#0E0F0C",
+                color: foreground,
                 minWidth: 75,
                 textAlign: "right",
               }}

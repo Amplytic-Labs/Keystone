@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { LineAreaChart } from "@/components/common/charts";
 import { MOOD_HISTORY } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const CHART_WIDTH = 280;
 const CHART_HEIGHT = 120;
@@ -43,6 +44,7 @@ type MoodTrendChartCardProps = {
 };
 
 const MoodTrendChartCard = ({ averageLabel = "Average: Good 😊" }: MoodTrendChartCardProps) => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       className="bg-surface rounded-3xl p-5"
@@ -108,7 +110,7 @@ const MoodTrendChartCard = ({ averageLabel = "Average: Good 😊" }: MoodTrendCh
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {averageLabel}

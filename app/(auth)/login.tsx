@@ -6,6 +6,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
+import { useThemeColor } from "heroui-native";
 import {
   EmailField,
   PasswordField,
@@ -18,6 +19,8 @@ import {
 const StyledFeather = withUniwind(Feather);
 
 export default function LoginScreen() {
+  const [accent, background, border, foreground, muted] = useThemeColor(["accent", "background", "border", "foreground", "muted"]);
+
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

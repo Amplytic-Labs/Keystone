@@ -1,8 +1,10 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { UPCOMING_HOLIDAYS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const UpcomingHolidays = () => {
+  const accent = useThemeColor("accent");
   return (
     <View className="px-6 pb-5">
       <Text className="text-[17px] font-semibold text-foreground mb-3" style={{fontFamily: "Inter-SemiBold"}}>
@@ -34,7 +36,7 @@ const UpcomingHolidays = () => {
               </Text>
               <Text
                 className="text-[13px] font-semibold"
-                style={{fontFamily: "Inter-SemiBold", color: "#FF5A1F" }}
+                style={{fontFamily: "Inter-SemiBold", color: accent }}
               >
                 {holiday.day}, {holiday.date}
               </Text>

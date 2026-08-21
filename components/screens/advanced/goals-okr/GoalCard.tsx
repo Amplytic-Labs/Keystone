@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card, Slider } from "heroui-native";
+import { Card, Slider, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import KeyResultItem from "./KeyResultItem";
@@ -15,6 +15,9 @@ type GoalCardProps = {
 };
 
 const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const statusStyle = getStatusStyle(goal.status);
   const totalWeight = goal.keyResults.reduce((sum, kr) => sum + kr.weight, 0);
   const isWeightComplete = totalWeight === 100;
@@ -31,7 +34,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 16,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 22,
             }}
           >
@@ -41,7 +44,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginTop: 4,
               lineHeight: 16,
             }}
@@ -86,7 +89,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Final Rating:
@@ -95,7 +98,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 16,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {goal.finalRating.toFixed(1)}
@@ -104,7 +107,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             / 5.0
@@ -125,7 +128,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Key Results
@@ -141,7 +144,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
               Weights: {totalWeight}/100%
             </Text>
             {!isWeightComplete ? (
-              <Text style={{ fontSize: 10, color: "#FF5A1F" }}>⚠</Text>
+              <Text style={{ fontSize: 10, color: accent }}>⚠</Text>
             ) : null}
           </View>
         </View>
@@ -170,7 +173,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Progress
@@ -179,7 +182,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 13,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {goal.progress}%
@@ -232,7 +235,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {goal.owner}
@@ -245,7 +248,7 @@ const GoalCard = ({ goal, isManagerView, onRateChange }: GoalCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {goal.dueDate}

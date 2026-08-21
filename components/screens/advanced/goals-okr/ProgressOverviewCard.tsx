@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressRing } from "@/components/common/charts";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -22,6 +23,7 @@ const ProgressOverviewCard = ({
   quarterLabel = "Q1 2025",
   onQuarterPress,
 }: ProgressOverviewCardProps) => {
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 8 }}>
       <LinearGradient
@@ -100,7 +102,7 @@ const ProgressOverviewCard = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 13,
-                  color: "#FF5A1F",
+                  color: accent,
                 }}
               >
                 {quarterLabel}

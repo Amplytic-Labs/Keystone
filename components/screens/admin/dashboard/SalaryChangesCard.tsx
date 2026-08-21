@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { SalaryChange } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,9 @@ type SalaryChangeItemProps = {
 };
 
 const SalaryChangeItem = ({ change }: SalaryChangeItemProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
@@ -19,7 +23,7 @@ const SalaryChangeItem = ({ change }: SalaryChangeItemProps) => {
         justifyContent: "space-between",
         paddingVertical: 10,
         borderBottomWidth: 1,
-        borderBottomColor: "#E3E0D7",
+        borderBottomColor: border,
       }}
     >
       <View style={{ flex: 1, marginRight: 8 }}>
@@ -27,7 +31,7 @@ const SalaryChangeItem = ({ change }: SalaryChangeItemProps) => {
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
           numberOfLines={1}
         >
@@ -37,7 +41,7 @@ const SalaryChangeItem = ({ change }: SalaryChangeItemProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
           numberOfLines={1}
@@ -73,14 +77,20 @@ type SalaryChangesCardProps = {
 };
 
 const SalaryChangesCard = ({ changes, onReviewAll }: SalaryChangesCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
       }}
     >
       <View
@@ -109,7 +119,7 @@ const SalaryChangesCard = ({ changes, onReviewAll }: SalaryChangesCardProps) => 
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Salary Changes
@@ -118,7 +128,7 @@ const SalaryChangesCard = ({ changes, onReviewAll }: SalaryChangesCardProps) => 
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Awaiting your approval
@@ -142,7 +152,7 @@ const SalaryChangesCard = ({ changes, onReviewAll }: SalaryChangesCardProps) => 
         <View
           style={{
             marginTop: 12,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 10,
             paddingVertical: 8,
             paddingHorizontal: 12,
@@ -154,7 +164,7 @@ const SalaryChangesCard = ({ changes, onReviewAll }: SalaryChangesCardProps) => 
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Review All Changes

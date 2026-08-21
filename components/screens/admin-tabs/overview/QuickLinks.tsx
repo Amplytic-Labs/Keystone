@@ -2,6 +2,7 @@ import React, { type ComponentProps } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,6 +21,10 @@ type QuickLinksProps = {
 };
 
 const QuickLinks = ({ links, onNavigate }: QuickLinksProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
       {links.map((link) => (
@@ -30,7 +35,7 @@ const QuickLinks = ({ links, onNavigate }: QuickLinksProps) => {
             width: "48%",
             flexGrow: 1,
             flexBasis: 0,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             padding: 14,
             gap: 10,
@@ -42,7 +47,7 @@ const QuickLinks = ({ links, onNavigate }: QuickLinksProps) => {
               width: 36,
               height: 36,
               borderRadius: 10,
-              backgroundColor: "#EBE8E0",
+              backgroundColor: surfaceSecondary,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -50,11 +55,11 @@ const QuickLinks = ({ links, onNavigate }: QuickLinksProps) => {
             <StyledFeather name={link.icon} size={18} color="#0E0F0C" />
           </View>
           <View>
-            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: "#0E0F0C" }}>
+            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: foreground }}>
               {link.label}
             </Text>
             {link.badge && (
-              <Text style={{ fontFamily: "Inter-Medium", fontSize: 11, color: "#FF5A1F", marginTop: 2 }}>
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 11, color: accent, marginTop: 2 }}>
                 {link.badge}
               </Text>
             )}

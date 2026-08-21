@@ -6,6 +6,7 @@ import ListHeader from "./ListHeader";
 import StatsSummary from "./StatsSummary";
 import TemplateCard from "./TemplateCard";
 import { type Template } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -32,6 +33,8 @@ const TemplateListView = ({
   onDelete,
   onMore,
 }: TemplateListViewProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
       <ListHeader
@@ -54,7 +57,7 @@ const TemplateListView = ({
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 16,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Your Templates
@@ -63,7 +66,7 @@ const TemplateListView = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {templates.length} templates

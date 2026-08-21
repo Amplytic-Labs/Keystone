@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { WELCOME_CHECKLIST } from "./data";
 import type { WelcomeChecklistItem } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,6 +21,13 @@ const Step6Complete = ({
   onGoToDashboard,
   onInviteTeam,
 }: Step6CompleteProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const [checklist, setChecklist] = useState<WelcomeChecklistItem[]>(
     WELCOME_CHECKLIST,
   );
@@ -38,7 +46,7 @@ const Step6Complete = ({
     {
       label: "Employees",
       value: employeeCount.toString(),
-      color: "#FF5A1F",
+      color: accent,
     },
   ];
 
@@ -73,7 +81,7 @@ const Step6Complete = ({
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 28,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: -0.75,
             marginBottom: 8,
             textAlign: "center",
@@ -85,12 +93,12 @@ const Step6Complete = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 15,
-            color: "#8A8A82",
+            color: mutedForeground,
             lineHeight: 22,
             textAlign: "center",
           }}
         >
-          <Text style={{ color: "#0E0F0C", fontFamily: "Inter-Bold" }}>
+          <Text style={{ color: foreground, fontFamily: "Inter-Bold" }}>
             {companyName || "Your Company"}
           </Text>{" "}
           is ready to go.
@@ -103,11 +111,11 @@ const Step6Complete = ({
       <View
         style={{
           width: "100%",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 16,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         }}
       >
         <View
@@ -123,7 +131,7 @@ const Step6Complete = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             What is next?
@@ -153,7 +161,7 @@ const Step6Complete = ({
                     height: 22,
                     borderRadius: 11,
                     borderWidth: item.done ? 0 : 2,
-                    borderColor: "#E3E0D7",
+                    borderColor: border,
                     backgroundColor: item.done ? "#22C55E" : "transparent",
                     alignItems: "center",
                     justifyContent: "center",
@@ -219,10 +227,10 @@ const Step6Complete = ({
           style={{
             width: "100%",
             height: 52,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
@@ -234,7 +242,7 @@ const Step6Complete = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 15,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Invite Team Members
@@ -254,7 +262,7 @@ const Step6Complete = ({
             key={idx}
             style={{
               flex: 1,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 12,
               paddingVertical: 12,
               paddingHorizontal: 8,
@@ -275,7 +283,7 @@ const Step6Complete = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textAlign: "center",
               }}
             >

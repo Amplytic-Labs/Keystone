@@ -2,6 +2,7 @@ import React from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   TimePeriodSelect,
@@ -14,6 +15,8 @@ import {
 } from "@/components/screens/advanced/advanced-analytics";
 
 const AdvancedAnalyticsScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
 
   return (

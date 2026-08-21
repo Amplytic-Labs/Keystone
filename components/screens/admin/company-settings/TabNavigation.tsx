@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { ComponentProps } from "react";
 import type { TabId } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -28,12 +29,13 @@ type TabNavigationProps = {
 };
 
 const TabNavigation = ({ activeTab, onSelect }: TabNavigationProps) => {
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
       <View
         style={{
           flexDirection: "row",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 14,
           padding: 4,
           gap: 4,

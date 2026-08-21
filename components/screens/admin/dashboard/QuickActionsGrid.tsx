@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { QuickAction } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,13 +13,18 @@ type QuickActionsGridProps = {
 };
 
 const QuickActionsGrid = ({ actions, onPress }: QuickActionsGridProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
       <Text
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 16,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 12,
         }}
       >
@@ -44,9 +50,9 @@ const QuickActionsGrid = ({ actions, onPress }: QuickActionsGridProps) => {
                 width: (354 - 20) / 3,
                 padding: 12,
                 borderRadius: 12,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 alignItems: "center",
                 gap: 8,
               }}
@@ -56,7 +62,7 @@ const QuickActionsGrid = ({ actions, onPress }: QuickActionsGridProps) => {
                   width: 40,
                   height: 40,
                   borderRadius: 10,
-                  backgroundColor: "#F4F2EC",
+                  backgroundColor: background,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -67,7 +73,7 @@ const QuickActionsGrid = ({ actions, onPress }: QuickActionsGridProps) => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 11,
-                  color: "#0E0F0C",
+                  color: foreground,
                   textAlign: "center",
                   lineHeight: 14,
                 }}

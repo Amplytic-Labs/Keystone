@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import FormField, { DropdownField } from "./FormField";
 import { INDUSTRIES, COMPANY_SIZES } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -21,6 +22,9 @@ type Step1CompanyBasicsProps = {
 };
 
 const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const [showIndustryDropdown, setShowIndustryDropdown] = useState(false);
 
   return (
@@ -55,7 +59,7 @@ const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -123,7 +127,7 @@ const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#0E0F0C",
+            color: foreground,
             letterSpacing: 0.6,
             textTransform: "uppercase",
           }}
@@ -131,7 +135,7 @@ const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
           Company Logo{" "}
           <Text
             style={{
-              color: "#8A8A82",
+              color: mutedForeground,
               fontFamily: "Inter-Regular",
               textTransform: "none",
             }}
@@ -185,7 +189,7 @@ const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 13,
-                    color: "#FF5A1F",
+                    color: accent,
                   }}
                 >
                   Logo uploaded
@@ -198,7 +202,7 @@ const Step1CompanyBasics = ({ data, onUpdate }: Step1CompanyBasicsProps) => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 13,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   Drag and drop or click to upload

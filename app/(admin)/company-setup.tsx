@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import {
@@ -43,9 +44,13 @@ const INITIAL_FORM_DATA: FormData = {
 };
 
 const CompanySetupWizardScreen = () => {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
   const insets = useSafeAreaInsets();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM_DATA);
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
 
   const updateFormData = (field: string, value: string | boolean | Department[] | AdminRole | ImportedEmployee[]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -127,7 +132,7 @@ const CompanySetupWizardScreen = () => {
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
                 letterSpacing: 0.5,
               }}
             >
@@ -137,7 +142,7 @@ const CompanySetupWizardScreen = () => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 26,
-                color: "#0E0F0C",
+                color: foreground,
                 letterSpacing: -0.75,
                 lineHeight: 32,
               }}
@@ -148,7 +153,7 @@ const CompanySetupWizardScreen = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 14,
-                color: "#8A8A82",
+                color: mutedForeground,
                 lineHeight: 20,
                 marginTop: 4,
               }}

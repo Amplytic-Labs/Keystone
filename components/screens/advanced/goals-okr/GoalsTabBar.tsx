@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { goalTabs, type GoalTabId } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,12 +13,13 @@ type GoalsTabBarProps = {
 };
 
 const GoalsTabBar = ({ value, onChange }: GoalsTabBarProps) => {
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24 }}>
       <View
         style={{
           flexDirection: "row",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 14,
           padding: 4,
           gap: 4,

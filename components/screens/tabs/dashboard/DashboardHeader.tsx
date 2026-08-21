@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -24,6 +25,7 @@ const DashboardHeader = ({
   onBellPress,
   onAvatarPress,
 }: DashboardHeaderProps) => {
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View
       className="flex-row justify-between items-start"
@@ -75,7 +77,7 @@ const DashboardHeader = ({
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "#EBE8E0",
+            backgroundColor: surfaceSecondary,
           }}
         >
           <StyledFeather name="bell" size={18} className="text-foreground" />

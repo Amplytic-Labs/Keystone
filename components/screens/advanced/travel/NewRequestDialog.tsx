@@ -6,8 +6,7 @@ import {
   TextField,
   Input,
   Label,
-  Button,
-} from "heroui-native";
+  Button, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -28,6 +27,8 @@ const purposeOptions = [
 ];
 
 const NewRequestDialog = ({ isOpen, onOpenChange, onSubmit }: NewRequestDialogProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const [title, setTitle] = useState("");
   const [destination, setDestination] = useState("");
   const [purpose, setPurpose] = useState<{ value: string; label: string } | undefined>(undefined);
@@ -45,7 +46,7 @@ const NewRequestDialog = ({ isOpen, onOpenChange, onSubmit }: NewRequestDialogPr
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 18,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               New Travel Request
@@ -56,7 +57,7 @@ const NewRequestDialog = ({ isOpen, onOpenChange, onSubmit }: NewRequestDialogPr
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginTop: 4,
               }}
             >
@@ -89,7 +90,7 @@ const NewRequestDialog = ({ isOpen, onOpenChange, onSubmit }: NewRequestDialogPr
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 13,
-                    color: "#0E0F0C",
+                    color: foreground,
                     marginBottom: 6,
                   }}
                 >
@@ -157,7 +158,7 @@ const NewRequestDialog = ({ isOpen, onOpenChange, onSubmit }: NewRequestDialogPr
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 13,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   Cancel

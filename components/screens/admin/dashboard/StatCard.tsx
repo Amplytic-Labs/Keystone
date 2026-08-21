@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { StatCard as StatCardType, StatChangeType } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -17,6 +18,8 @@ type StatCardProps = {
 };
 
 const StatCard = ({ stat }: StatCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const isHighlighted = stat.isHighlighted;
   const changeColor = stat.change ? CHANGE_COLORS[stat.changeType ?? "neutral"] : "#8A8A82";
 
@@ -55,7 +58,7 @@ const StatCard = ({ stat }: StatCardProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 10,
-          color: "#8A8A82",
+          color: mutedForeground,
           letterSpacing: 0.8,
           textTransform: "uppercase",
           marginBottom: 4,
@@ -67,7 +70,7 @@ const StatCard = ({ stat }: StatCardProps) => {
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 20,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 2,
         }}
       >
@@ -92,7 +95,7 @@ const StatCard = ({ stat }: StatCardProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {stat.subtext}

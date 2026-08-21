@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { WellnessResource } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,7 @@ type ResourceCardProps = {
 };
 
 const ResourceCard = ({ resource }: ResourceCardProps) => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <Pressable
       className="bg-surface rounded-2xl p-4"
@@ -48,7 +50,7 @@ const ResourceCard = ({ resource }: ResourceCardProps) => {
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 11,
-          color: "#8A8A82",
+          color: mutedForeground,
           lineHeight: 14,
         }}
       >

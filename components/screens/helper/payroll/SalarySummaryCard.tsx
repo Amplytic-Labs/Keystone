@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { SALARY_SUMMARY } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,7 @@ type SalarySummaryCardProps = {
 };
 
 const SalarySummaryCard = ({ onDownload }: SalarySummaryCardProps) => {
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 4 }}>
       <View
@@ -41,7 +43,7 @@ const SalarySummaryCard = ({ onDownload }: SalarySummaryCardProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 52,
               fontWeight: "700",
-              color: "#FF5A1F",
+              color: accent,
               lineHeight: 56,
               letterSpacing: -1.56,
             }}

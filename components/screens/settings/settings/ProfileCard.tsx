@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Avatar } from "heroui-native";
+import { Avatar, useThemeColor } from "heroui-native";
 
 type ProfileCardProps = {
   initials: string;
@@ -17,12 +17,15 @@ export function ProfileCard({
   roleLabel,
   roleColor,
 }: ProfileCardProps) {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const badgeBg = `${roleColor}20`;
 
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 24,
         padding: 20,
         flexDirection: "row",
@@ -58,7 +61,7 @@ export function ProfileCard({
             fontSize: 18,
             fontWeight: "700",
             lineHeight: 24,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {name}
@@ -67,7 +70,7 @@ export function ProfileCard({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             lineHeight: 18,
           }}
         >

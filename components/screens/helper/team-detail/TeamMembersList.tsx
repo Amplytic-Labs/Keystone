@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TEAM_MEMBERS, TEAM_DATA } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,9 @@ type TeamMembersListProps = {
 };
 
 const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const visibleMembers = TEAM_MEMBERS.slice(0, 4);
   const hasMore = TEAM_DATA.memberCount > 4;
 
@@ -29,7 +33,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
             fontWeight: "600",
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Members
@@ -39,7 +43,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
             fontWeight: "600",
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           {TEAM_DATA.memberCount} members
@@ -88,7 +92,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 13,
                   fontWeight: "600",
-                  color: "#0E0F0C",
+                  color: foreground,
                   marginBottom: 1,
                 }}
               >
@@ -98,7 +102,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 11,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {member.role}
@@ -124,7 +128,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 10,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {member.statusText}
@@ -158,7 +162,7 @@ const TeamMembersList = ({ onViewAll }: TeamMembersListProps) => {
                 fontFamily: "Inter-Medium",
                 fontSize: 13,
                 fontWeight: "500",
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               View all {TEAM_DATA.memberCount} members

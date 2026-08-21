@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,12 +12,17 @@ type BottomActionBarProps = {
 };
 
 const BottomActionBar = ({ onPreview, onSave }: BottomActionBarProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderTopWidth: 1,
-        borderTopColor: "#E3E0D7",
+        borderTopColor: border,
         paddingVertical: 16,
         paddingHorizontal: 24,
         paddingBottom: 32,
@@ -34,9 +40,9 @@ const BottomActionBar = ({ onPreview, onSave }: BottomActionBarProps) => {
           gap: 8,
           paddingVertical: 14,
           paddingHorizontal: 20,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderRadius: 14,
           opacity: pressed ? 0.85 : 1,
         })}
@@ -46,7 +52,7 @@ const BottomActionBar = ({ onPreview, onSave }: BottomActionBarProps) => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Preview Payslip

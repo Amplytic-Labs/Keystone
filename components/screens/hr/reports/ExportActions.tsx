@@ -2,10 +2,14 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const ExportActions = () => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
       <Pressable
@@ -42,12 +46,12 @@ const ExportActions = () => {
           alignItems: "center",
           justifyContent: "center",
           gap: 8,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 14,
           paddingVertical: 14,
           paddingHorizontal: 20,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
         })}
       >
         <StyledFeather name="share-2" size={18} color="#0E0F0C" />
@@ -55,7 +59,7 @@ const ExportActions = () => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Share

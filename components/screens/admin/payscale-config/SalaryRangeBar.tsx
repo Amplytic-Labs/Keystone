@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text } from "react-native";
-import { Slider } from "heroui-native";
+import { Slider, useThemeColor } from "heroui-native";
 import { formatCurrency } from "./data";
 
 type SalaryRangeBarProps = {
@@ -27,6 +27,8 @@ const SalaryRangeBar = ({
   onChange,
   isDisabled = false,
 }: SalaryRangeBarProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const [range, setRange] = useState<[number, number]>([min, max]);
 
   const handleChange = (next: number | number[]) => {
@@ -51,7 +53,7 @@ const SalaryRangeBar = ({
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
             textTransform: "uppercase",
             letterSpacing: 0.5,
           }}
@@ -64,7 +66,7 @@ const SalaryRangeBar = ({
               style={{
                 fontFamily: "SpaceGrotesk-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               {state.values.map((v) => formatCurrency(v)).join(" - ")}

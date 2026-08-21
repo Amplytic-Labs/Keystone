@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { type Template } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -15,17 +16,24 @@ type TemplateCardProps = {
 };
 
 const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: TemplateCardProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const isActive = template.status === "active";
   const deptLabel = template.departments.includes("All") ? "All Depts" : template.departments.join(", ");
 
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 20,
         padding: 20,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
         gap: 14,
       }}
     >
@@ -36,7 +44,7 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
                 flexShrink: 1,
               }}
               numberOfLines={2}
@@ -68,7 +76,7 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {template.description}
@@ -83,7 +91,7 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
             width: 32,
             height: 32,
             borderRadius: 8,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,
@@ -96,26 +104,26 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
       <View style={{ flexDirection: "row", gap: 16, flexWrap: "wrap" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <StyledFeather name="clipboard" size={14} color="#8A8A82" />
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground }}>
             {template.tasksCount} tasks
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <StyledFeather name="clock" size={14} color="#8A8A82" />
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground }}>
             {template.duration} days
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <StyledFeather name="users" size={14} color="#8A8A82" />
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground }}>
             {deptLabel}
           </Text>
         </View>
         {template.usedCount > 0 && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <StyledFeather name="star" size={14} color="#FF5A1F" />
-            <Text style={{ fontFamily: "Inter-Medium", fontSize: 12, color: "#FF5A1F" }}>
+            <Text style={{ fontFamily: "Inter-Medium", fontSize: 12, color: accent }}>
               Used {template.usedCount}x
             </Text>
           </View>
@@ -152,9 +160,9 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
           onPress={onDuplicate}
           style={({ pressed }) => ({
             flex: 1,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             borderRadius: 12,
             paddingVertical: 12,
             flexDirection: "row",
@@ -169,7 +177,7 @@ const TemplateCard = ({ template, onEdit, onDuplicate, onDelete, onMore }: Templ
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 13,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Duplicate

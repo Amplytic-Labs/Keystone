@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Separator } from "heroui-native";
+import { Separator, useThemeColor } from "heroui-native";
 import { RECENT_ACTIVITIES, type ActivityEntry } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -25,6 +25,10 @@ const iconForType = (type: ActivityEntry["type"]) => {
 };
 
 const ActivityItem = ({ entry }: ActivityItemProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ alignItems: "stretch" }}>
       <View
@@ -40,7 +44,7 @@ const ActivityItem = ({ entry }: ActivityItemProps) => {
             width: 28,
             height: 28,
             borderRadius: 8,
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -56,7 +60,7 @@ const ActivityItem = ({ entry }: ActivityItemProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 13,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {entry.text}
@@ -65,7 +69,7 @@ const ActivityItem = ({ entry }: ActivityItemProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {entry.time}
@@ -78,6 +82,7 @@ const ActivityItem = ({ entry }: ActivityItemProps) => {
 };
 
 const RecentActivity = () => {
+  const foreground = useThemeColor("foreground");
   return (
     <View
       className="bg-surface rounded-3xl p-5"
@@ -88,7 +93,7 @@ const RecentActivity = () => {
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 16,
           lineHeight: 22,
-          color: "#0E0F0C",
+          color: foreground,
           marginBottom: 4,
         }}
       >

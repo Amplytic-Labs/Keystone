@@ -3,10 +3,13 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ATTENDANCE_CHART_DATA } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const AttendanceOverviewCard = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
       <View
@@ -30,7 +33,7 @@ const AttendanceOverviewCard = () => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontWeight: "700",
                 fontSize: 18,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Monthly Overview
@@ -39,7 +42,7 @@ const AttendanceOverviewCard = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Daily attendance this month

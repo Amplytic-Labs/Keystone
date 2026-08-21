@@ -2,19 +2,23 @@ import React from "react";
 import { View, Text } from "react-native";
 import { REVIEWS, STATUS_CONFIG, type Review } from "./data";
 import StarRatingRadio from "./StarRatingRadio";
+import { useThemeColor } from "heroui-native";
 
 type ReviewListProps = {
   isManagerView: boolean;
 };
 
 const ReviewList = ({ isManagerView }: ReviewListProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ gap: 10 }}>
       <Text
         style={{
           fontFamily: "SpaceGrotesk-SemiBold",
           fontSize: 17,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         {isManagerView ? "Team Reviews" : "Upcoming Reviews"}
@@ -26,7 +30,7 @@ const ReviewList = ({ isManagerView }: ReviewListProps) => {
           <View
             key={review.id}
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 16,
               padding: 14,
               flexDirection: "row",
@@ -60,7 +64,7 @@ const ReviewList = ({ isManagerView }: ReviewListProps) => {
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                   marginBottom: 2,
                 }}
               >
@@ -70,7 +74,7 @@ const ReviewList = ({ isManagerView }: ReviewListProps) => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {review.role}
@@ -102,7 +106,7 @@ const ReviewList = ({ isManagerView }: ReviewListProps) => {
                     style={{
                       fontFamily: "SpaceGrotesk-SemiBold",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     {review.rating}

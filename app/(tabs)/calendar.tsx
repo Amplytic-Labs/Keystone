@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   HeaderBar,
   TabSwitcher,
@@ -23,6 +24,8 @@ const canApproveReject =
   USER_ROLE === "admin" || USER_ROLE === "hr" || USER_ROLE === "manager";
 
 const LeaveManagementScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<LeaveTab>("myleave");
 

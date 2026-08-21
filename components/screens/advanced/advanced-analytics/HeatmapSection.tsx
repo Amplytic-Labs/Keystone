@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { ATTRITION_HEATMAP } from "./data";
 import type { HeatmapCell } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const getRiskColor = (score: number): string => {
   if (score >= 70) return "#DC2626";
@@ -50,6 +51,9 @@ const HeatmapCellView = ({ cell }: HeatmapCellViewProps) => {
 };
 
 const HeatmapSection = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const separator = useThemeColor("separator");
   const departments = Array.from(new Set(ATTRITION_HEATMAP.map((h) => h.department)));
   const roles = Array.from(new Set(ATTRITION_HEATMAP.map((h) => h.role)));
   const slicedDepts = departments.slice(0, 5);
@@ -83,7 +87,7 @@ const HeatmapSection = () => {
               fontSize: 17,
               fontWeight: 600,
               lineHeight: 22,
-              color: "#0E0F0C",
+              color: foreground,
               marginBottom: 4,
             }}
           >
@@ -127,7 +131,7 @@ const HeatmapSection = () => {
                 fontFamily: "Inter-SemiBold",
                 fontSize: 10,
                 fontWeight: 600,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Dept \ Role
@@ -140,7 +144,7 @@ const HeatmapSection = () => {
                   fontFamily: "Inter-SemiBold",
                   fontSize: 9,
                   fontWeight: 600,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   textAlign: "center",
                 }}
                 numberOfLines={1}
@@ -159,7 +163,7 @@ const HeatmapSection = () => {
                   fontFamily: "Inter-Medium",
                   fontSize: 11,
                   fontWeight: 500,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
                 numberOfLines={1}
               >
@@ -185,7 +189,7 @@ const HeatmapSection = () => {
           alignItems: "center",
           paddingTop: 12,
           borderTopWidth: 1,
-          borderTopColor: "#F4F2EC",
+          borderTopColor: separator,
         }}
       >
         <Text className="text-[11px] text-muted-foreground">Risk Level</Text>

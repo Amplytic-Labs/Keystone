@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,13 +21,18 @@ type LeaveApprovalsProps = {
 };
 
 const LeaveApprovals = ({ requests, onApprove, onReject }: LeaveApprovalsProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   return (
-    <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16 }}>
+    <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 15, color: "#0E0F0C" }}>
+        <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 15, color: foreground }}>
           Pending Approvals
         </Text>
-        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: "#FF5A1F" }}>
+        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: accent }}>
           {requests.length} pending
         </Text>
       </View>
@@ -40,7 +46,7 @@ const LeaveApprovals = ({ requests, onApprove, onReject }: LeaveApprovalsProps) 
             justifyContent: "space-between",
             paddingVertical: 10,
             borderBottomWidth: index < requests.length - 1 ? 1 : 0,
-            borderBottomColor: "#F4F2EC",
+            borderBottomColor: separator,
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
@@ -54,15 +60,15 @@ const LeaveApprovals = ({ requests, onApprove, onReject }: LeaveApprovalsProps) 
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: "#FF5A1F" }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: accent }}>
                 {req.initials}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: "#0E0F0C" }}>
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground }}>
                 {req.name}
               </Text>
-              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "#8A8A82" }}>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground }}>
                 {req.type} ({req.days} {req.days === 1 ? "day" : "days"})
               </Text>
             </View>

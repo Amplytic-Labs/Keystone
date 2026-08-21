@@ -5,6 +5,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 import {
   IndustryDropdown,
   CompanySizeSelector,
@@ -18,6 +19,8 @@ const FIELD_WRAPPER_CLASS =
   "h-[52px] flex-row items-center gap-3 px-[18px] bg-surface rounded-2xl";
 
 export default function CompanyRegistrationScreen() {
+  const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);
+
   const [companyName, setCompanyName] = useState("");
   const [industry, setIndustry] = useState("");
   const [size, setSize] = useState("");

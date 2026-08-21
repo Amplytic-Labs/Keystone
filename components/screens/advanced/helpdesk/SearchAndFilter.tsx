@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,8 @@ type SearchAndFilterProps = {
 };
 
 const SearchAndFilter = ({ query, onQueryChange, onFilterPress }: SearchAndFilterProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 }}>
@@ -21,7 +24,7 @@ const SearchAndFilter = ({ query, onQueryChange, onFilterPress }: SearchAndFilte
             flexDirection: "row",
             alignItems: "center",
             gap: 10,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
             paddingHorizontal: 16,
             paddingVertical: 12,
@@ -36,7 +39,7 @@ const SearchAndFilter = ({ query, onQueryChange, onFilterPress }: SearchAndFilte
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               flex: 1,
               padding: 0,
             }}
@@ -53,7 +56,7 @@ const SearchAndFilter = ({ query, onQueryChange, onFilterPress }: SearchAndFilte
               width: 48,
               height: 48,
               borderRadius: 14,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               alignItems: "center",
               justifyContent: "center",
             }}

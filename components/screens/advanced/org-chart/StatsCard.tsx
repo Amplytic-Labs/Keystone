@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Card } from "heroui-native";
+import { Card, useThemeColor } from "heroui-native";
 import type { OrgStat } from "./data";
 
 type StatsCardProps = {
@@ -8,6 +8,8 @@ type StatsCardProps = {
 };
 
 const StatsCard = ({ stat }: StatsCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <Card
       className="bg-surface"
@@ -24,7 +26,7 @@ const StatsCard = ({ stat }: StatsCardProps) => {
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 22,
           }}
         >
@@ -34,7 +36,7 @@ const StatsCard = ({ stat }: StatsCardProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 10,
-            color: "#8A8A82",
+            color: mutedForeground,
             lineHeight: 14,
           }}
         >

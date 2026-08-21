@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Metric } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,11 +14,14 @@ type MetricCardProps = {
 const CARD_WIDTH = 156;
 
 const MetricCard = ({ metric }: MetricCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View
       style={{
         width: CARD_WIDTH,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 20,
         padding: 16,
         gap: 12,
@@ -44,7 +48,7 @@ const MetricCard = ({ metric }: MetricCardProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 13,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         {metric.label}
@@ -54,7 +58,7 @@ const MetricCard = ({ metric }: MetricCardProps) => {
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 32,
-          color: "#0E0F0C",
+          color: foreground,
           lineHeight: 36,
           letterSpacing: -1,
         }}

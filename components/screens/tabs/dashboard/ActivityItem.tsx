@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 export type Activity = {
   id: number;
@@ -21,6 +22,7 @@ const ActivityItem = ({
   isLast = false,
   onPress,
 }: ActivityItemProps) => {
+  const separator = useThemeColor("separator");
   const textColor =
     activity.avatarTextColor ?? (activity.avatarColor === "#EBE8E0" ? "#0E0F0C" : "#FFFFFF");
 
@@ -36,7 +38,7 @@ const ActivityItem = ({
           gap: 12,
           paddingVertical: 12,
           borderBottomWidth: isLast ? 0 : 1,
-          borderBottomColor: "#F4F2EC",
+          borderBottomColor: separator,
         }}
       >
         <View

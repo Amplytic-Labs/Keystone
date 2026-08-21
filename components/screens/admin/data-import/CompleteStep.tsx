@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,14 +12,20 @@ type CompleteStepProps = {
   onAddMore: () => void;
 };
 
-const SUMMARY_ROWS = [
-  { label: "Total processed", value: "5", color: "#0E0F0C" },
+const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteStepProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+
+  const SUMMARY_ROWS = [
+  { label: "Total processed", value: "5", color: foreground },
   { label: "Successfully imported", value: "4", color: "#22C55E" },
   { label: "With warnings", value: "1", color: "#F59E0B" },
-  { label: "Failed", value: "0", color: "#8A8A82" },
+  { label: "Failed", value: "0", color: mutedForeground },
 ];
-
-const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteStepProps) => {
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 32, gap: 24, alignItems: "center" }}>
       <View
@@ -50,7 +57,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
           style={{
             fontFamily: "SpaceGrotesk-Bold",
             fontSize: 26,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 8,
             textAlign: "center",
           }}
@@ -72,14 +79,14 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 13,
-            color: "#8A8A82",
+            color: mutedForeground,
             textAlign: "center",
           }}
         >
           1 record had warnings —{" "}
           <Text
             style={{
-              color: "#FF5A1F",
+              color: accent,
               fontFamily: "Inter-Medium",
             }}
           >
@@ -90,7 +97,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 20,
           padding: 20,
           width: "100%",
@@ -100,7 +107,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             marginBottom: 16,
           }}
         >
@@ -116,14 +123,14 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
                 alignItems: "center",
                 paddingBottom: i < 3 ? 12 : 0,
                 borderBottomWidth: i < 3 ? 1 : 0,
-                borderBottomColor: "#F4F2EC",
+                borderBottomColor: separator,
               }}
             >
               <Text
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {item.label}
@@ -161,7 +168,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Invitation emails sent
@@ -170,7 +177,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginTop: 2,
               }}
             >
@@ -212,10 +219,10 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
           style={({ pressed }) => ({
             width: "100%",
             height: 48,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             borderWidth: 2,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
@@ -228,7 +235,7 @@ const CompleteStep = ({ sendInvitations, onGoToDashboard, onAddMore }: CompleteS
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Add More Data

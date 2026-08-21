@@ -1,11 +1,14 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { useThemeColor } from "heroui-native";
 
 type ExpenseListProps = {
   onViewAll?: () => void;
 };
 
 const ExpenseList = ({ onViewAll }: ExpenseListProps) => {
+  const foreground = useThemeColor("foreground");
+  const accent = useThemeColor("accent");
   return (
     <View style={{ paddingHorizontal: 20 }}>
       <View
@@ -21,7 +24,7 @@ const ExpenseList = ({ onViewAll }: ExpenseListProps) => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 18,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 24,
           }}
         >
@@ -32,7 +35,7 @@ const ExpenseList = ({ onViewAll }: ExpenseListProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             View all

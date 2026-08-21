@@ -15,10 +15,15 @@ import {
   WEEK_DAYS,
 } from "./data";
 import type { WorkingDays } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const GeneralTab = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   const [companyName, setCompanyName] = useState(COMPANY_INFO_DEFAULTS.companyName);
   const [regNumber, setRegNumber] = useState(COMPANY_INFO_DEFAULTS.regNumber);
   const [foundedDate, setFoundedDate] = useState(COMPANY_INFO_DEFAULTS.foundedDate);
@@ -50,7 +55,7 @@ const GeneralTab = () => {
             gap: 16,
             paddingBottom: 16,
             borderBottomWidth: 1,
-            borderBottomColor: "#F4F2EC",
+            borderBottomColor: separator,
             marginBottom: 16,
           }}
         >
@@ -88,7 +93,7 @@ const GeneralTab = () => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 2,
               }}
             >
@@ -98,7 +103,7 @@ const GeneralTab = () => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Tap to change
@@ -233,7 +238,7 @@ const GeneralTab = () => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginBottom: 6,
                 letterSpacing: 0.3,
               }}
@@ -247,7 +252,7 @@ const GeneralTab = () => {
                 backgroundColor: "#F9F8F6",
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 padding: 12,
                 gap: 10,
               }}
@@ -260,7 +265,7 @@ const GeneralTab = () => {
                   flex: 1,
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                   padding: 0,
                 }}
               />
@@ -271,7 +276,7 @@ const GeneralTab = () => {
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginBottom: 6,
                 letterSpacing: 0.3,
               }}
@@ -285,7 +290,7 @@ const GeneralTab = () => {
                 backgroundColor: "#F9F8F6",
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 padding: 12,
                 gap: 10,
               }}
@@ -298,7 +303,7 @@ const GeneralTab = () => {
                   flex: 1,
                   fontFamily: "Inter-Regular",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                   padding: 0,
                 }}
               />

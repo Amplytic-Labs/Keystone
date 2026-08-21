@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Modal, Pressable } from "react-native";
-import { Switch, ControlField, Label, Description } from "heroui-native";
+import { Switch, ControlField, Label, Description, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import {
@@ -20,6 +20,10 @@ import type { DocumentPolicy, Holiday } from "./types";
 const StyledFeather = withUniwind(Feather);
 
 const PoliciesHolidaysTab = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const [timeOffPolicies] = useState(TIME_OFF_POLICIES);
   const [holidays, setHolidays] = useState<Holiday[]>(HOLIDAYS);
   const [documentPolicies, setDocumentPolicies] = useState<DocumentPolicy[]>(
@@ -65,7 +69,7 @@ const PoliciesHolidaysTab = () => {
             style={{
               paddingVertical: 14,
               borderBottomWidth: index < timeOffPolicies.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <View
@@ -80,7 +84,7 @@ const PoliciesHolidaysTab = () => {
                   style={{
                     fontFamily: "SpaceGrotesk-SemiBold",
                     fontSize: 15,
-                    color: "#0E0F0C",
+                    color: foreground,
                     lineHeight: 20,
                     marginBottom: 4,
                   }}
@@ -103,7 +107,7 @@ const PoliciesHolidaysTab = () => {
                       style={{
                         fontFamily: "Inter-Regular",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       • {policy.details}
@@ -137,7 +141,7 @@ const PoliciesHolidaysTab = () => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
               letterSpacing: 1.5,
               textTransform: "uppercase",
             }}
@@ -156,7 +160,7 @@ const PoliciesHolidaysTab = () => {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: index < holidays.length - 1 ? 1 : 0,
-              borderBottomColor: "#F4F2EC",
+              borderBottomColor: separator,
             }}
           >
             <View
@@ -184,7 +188,7 @@ const PoliciesHolidaysTab = () => {
                   style={{
                     fontFamily: "Inter-Medium",
                     fontSize: 14,
-                    color: "#0E0F0C",
+                    color: foreground,
                   }}
                 >
                   {holiday.name}
@@ -193,7 +197,7 @@ const PoliciesHolidaysTab = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     marginTop: 2,
                   }}
                 >
@@ -246,7 +250,7 @@ const PoliciesHolidaysTab = () => {
                 justifyContent: "space-between",
                 paddingVertical: 14,
                 borderBottomWidth: index < documentPolicies.length - 1 ? 1 : 0,
-                borderBottomColor: "#F4F2EC",
+                borderBottomColor: separator,
               }}
             >
               <View style={{ flex: 1, paddingRight: 12 }}>
@@ -255,7 +259,7 @@ const PoliciesHolidaysTab = () => {
                     style={{
                       fontFamily: "Inter-Medium",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                       marginBottom: 2,
                     }}
                   >
@@ -266,7 +270,7 @@ const PoliciesHolidaysTab = () => {
                   style={{
                     fontFamily: "Inter-Regular",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                   }}
                 >
                   {policy.description}
@@ -298,7 +302,7 @@ const PoliciesHolidaysTab = () => {
         >
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 24,
               padding: 24,
               width: "100%",
@@ -309,7 +313,7 @@ const PoliciesHolidaysTab = () => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 20,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 20,
               }}
             >

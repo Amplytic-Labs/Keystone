@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Select } from "heroui-native";
+import { Select, useThemeColor } from "heroui-native";
 import type { ComponentProps } from "react";
 
 const StyledFeather = withUniwind(Feather);
@@ -43,7 +43,11 @@ const FormField = ({
   rightAction,
   caption,
 }: FormFieldProps) => {
-  const border = filled ? "#FF5A1F" : "transparent";
+  const themeBorder = useThemeColor("border");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const borderColor = filled ? "#FF5A1F" : "transparent";
   const boxShadow = filled
     ? "0 0 0 1px #FF5A1F"
     : "0 0 0 1px #E3E0D7";
@@ -54,7 +58,7 @@ const FormField = ({
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 13,
-          color: "#0E0F0C",
+          color: foreground,
           letterSpacing: 0.6,
           textTransform: "uppercase",
         }}
@@ -68,10 +72,10 @@ const FormField = ({
           gap: 12,
           height: 52,
           paddingHorizontal: 18,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           borderWidth: 2,
-          borderColor: border,
+          borderColor: themeBorder,
           shadowColor: "#000",
           shadowOpacity: 0,
           shadowRadius: 0,
@@ -93,7 +97,7 @@ const FormField = ({
             flex: 1,
             fontFamily: "Inter-Regular",
             fontSize: 15,
-            color: "#0E0F0C",
+            color: foreground,
             padding: 0,
           }}
         />
@@ -137,6 +141,9 @@ export const DropdownField = ({
   leadingIcon,
   renderOption,
 }: DropdownFieldProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const separator = useThemeColor("separator");
   const selectOptions: SelectOption[] = options.map((option) => ({
     value: option,
     label: option,
@@ -151,7 +158,7 @@ export const DropdownField = ({
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 13,
-          color: "#0E0F0C",
+          color: foreground,
           letterSpacing: 0.6,
           textTransform: "uppercase",
         }}
@@ -180,7 +187,7 @@ export const DropdownField = ({
               gap: 12,
               height: 52,
               paddingHorizontal: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: surface,
               borderRadius: 16,
               borderWidth: 2,
               borderColor: filled ? "#FF5A1F" : "transparent",
@@ -229,14 +236,14 @@ export const DropdownField = ({
                         paddingHorizontal: 4,
                         backgroundColor: isSelected ? "#FFF5ED" : "transparent",
                         borderBottomWidth: isLast ? 0 : 1,
-                        borderBottomColor: "#F4F2EC",
+                        borderBottomColor: separator,
                       }}
                     >
                       <Text
                         style={{
                           fontFamily: "Inter-Regular",
                           fontSize: 15,
-                          color: "#0E0F0C",
+                          color: foreground,
                         }}
                       >
                         {option.label}

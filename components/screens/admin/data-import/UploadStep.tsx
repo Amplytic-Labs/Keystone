@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { type ImportType } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -21,12 +22,19 @@ const UploadStep = ({
   onDownloadTemplate,
   onDownloadSample,
 }: UploadStepProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   if (!selectedType) return null;
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 24, gap: 20 }}>
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           paddingVertical: 14,
           paddingHorizontal: 18,
@@ -52,7 +60,7 @@ const UploadStep = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {selectedType.title}
@@ -61,7 +69,7 @@ const UploadStep = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {selectedType.description}
@@ -72,12 +80,12 @@ const UploadStep = ({
       <Pressable
         onPress={onUpload}
         style={({ pressed }) => ({
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 20,
           paddingVertical: 40,
           paddingHorizontal: 24,
           borderWidth: 2,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           borderStyle: "dashed",
           alignItems: "center",
           opacity: pressed ? 0.92 : 1,
@@ -90,7 +98,7 @@ const UploadStep = ({
                 width: 64,
                 height: 64,
                 borderRadius: 32,
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 16,
@@ -102,7 +110,7 @@ const UploadStep = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 8,
               }}
             >
@@ -112,7 +120,7 @@ const UploadStep = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 13,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Supported formats: .csv, .xlsx, .xls
@@ -147,7 +155,7 @@ const UploadStep = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 15,
-                color: "#0E0F0C",
+                color: foreground,
                 marginBottom: 8,
               }}
             >
@@ -171,7 +179,7 @@ const UploadStep = ({
 
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           borderRadius: 16,
           padding: 20,
           alignItems: "center",
@@ -181,7 +189,7 @@ const UploadStep = ({
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginBottom: 16,
           }}
         >
@@ -220,7 +228,7 @@ const UploadStep = ({
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 13,
-              color: "#FF5A1F",
+              color: accent,
               textDecorationLine: "underline",
             }}
           >

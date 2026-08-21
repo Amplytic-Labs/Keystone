@@ -3,6 +3,7 @@ import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   ImportHeader,
   ImportTypeList,
@@ -18,6 +19,8 @@ import {
 } from "@/components/screens/admin/data-import";
 
 const DataImportWizard = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<Step>("select");

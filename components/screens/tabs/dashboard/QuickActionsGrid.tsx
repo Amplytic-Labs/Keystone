@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import QuickActionCard from "./QuickActionCard";
 import { type QuickAction } from "./QuickActionCard";
+import { useThemeColor } from "heroui-native";
 
 type QuickActionsGridProps = {
   title: string;
@@ -14,6 +15,7 @@ const QuickActionsGrid = ({
   actions,
   onActionPress,
 }: QuickActionsGridProps) => {
+  const foreground = useThemeColor("foreground");
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
       <View style={{ marginBottom: 14 }}>
@@ -21,7 +23,7 @@ const QuickActionsGrid = ({
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 22,
           }}
         >

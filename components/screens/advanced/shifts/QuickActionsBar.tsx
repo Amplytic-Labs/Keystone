@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type QuickActionsBarProps = {
 };
 
 const QuickActionsBar = ({ onAddShift, onCopyWeek, onSwap }: QuickActionsBarProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
       <View style={{ flexDirection: "row", gap: 10 }}>
@@ -61,8 +65,8 @@ const QuickActionsBar = ({ onAddShift, onCopyWeek, onSwap }: QuickActionsBarProp
               paddingVertical: 14,
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
-              backgroundColor: "#FFFFFF",
+              borderColor: border,
+              backgroundColor: surface,
             }}
           >
             <StyledFeather name="calendar" size={16} color="#0E0F0C" />
@@ -70,7 +74,7 @@ const QuickActionsBar = ({ onAddShift, onCopyWeek, onSwap }: QuickActionsBarProp
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Copy Week
@@ -93,8 +97,8 @@ const QuickActionsBar = ({ onAddShift, onCopyWeek, onSwap }: QuickActionsBarProp
               paddingVertical: 14,
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: "#E3E0D7",
-              backgroundColor: "#FFFFFF",
+              borderColor: border,
+              backgroundColor: surface,
             }}
           >
             <StyledFeather name="users" size={16} color="#0E0F0C" />
@@ -102,7 +106,7 @@ const QuickActionsBar = ({ onAddShift, onCopyWeek, onSwap }: QuickActionsBarProp
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               Swap

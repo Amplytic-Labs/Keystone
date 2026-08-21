@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { CURRENT_MONTH } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,8 @@ type AttendanceHeaderProps = {
 };
 
 const AttendanceHeader = ({ onPrevMonth, onNextMonth }: AttendanceHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, gap: 16 }}>
       <Text
@@ -21,7 +24,7 @@ const AttendanceHeader = ({ onPrevMonth, onNextMonth }: AttendanceHeaderProps) =
           fontSize: 30,
           lineHeight: 36,
           letterSpacing: -0.75,
-          color: "#0E0F0C",
+          color: foreground,
         }}
       >
         Attendance
@@ -33,7 +36,7 @@ const AttendanceHeader = ({ onPrevMonth, onNextMonth }: AttendanceHeaderProps) =
           alignItems: "center",
           justifyContent: "space-between",
           height: 44,
-          backgroundColor: "#EBE8E0",
+          backgroundColor: surfaceSecondary,
           borderRadius: 22,
           paddingHorizontal: 8,
         }}
@@ -58,7 +61,7 @@ const AttendanceHeader = ({ onPrevMonth, onNextMonth }: AttendanceHeaderProps) =
             fontFamily: "SpaceGrotesk-SemiBold",
             fontWeight: "600",
             fontSize: 16,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {CURRENT_MONTH}

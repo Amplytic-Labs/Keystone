@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { Separator, ControlField, Label, Description, Switch } from "heroui-native";
+import { Separator, ControlField, Label, Description, Switch, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { IconName } from "./data";
@@ -28,13 +28,17 @@ export function SettingsMenuItem({
   onPress,
   isLast = false,
 }: SettingsMenuItemProps) {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const leftContent = (
     <View
       style={{
         width: 36,
         height: 36,
         borderRadius: 12,
-        backgroundColor: "#F4F2EC",
+        backgroundColor: background,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -64,7 +68,7 @@ export function SettingsMenuItem({
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 14,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 20,
                 }}
               >
@@ -76,7 +80,7 @@ export function SettingsMenuItem({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   lineHeight: 16,
                 }}
               >
@@ -116,7 +120,7 @@ export function SettingsMenuItem({
               fontFamily: "Inter-Medium",
               fontSize: 14,
               fontWeight: "500",
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 20,
             }}
           >
@@ -127,7 +131,7 @@ export function SettingsMenuItem({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 lineHeight: 16,
               }}
             >

@@ -3,6 +3,7 @@ import { View, FlatList } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   AssetHeader,
   AssetStats,
@@ -15,6 +16,8 @@ import {
 } from "@/components/screens/hr/assets";
 
 const AssetsScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeCategory, setActiveCategory] = React.useState("All");

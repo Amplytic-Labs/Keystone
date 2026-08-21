@@ -5,8 +5,11 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader } from "@/components/screens/advanced/_shared";
 import { ViewToggle, OrgTreeCard, DepartmentListView, DepartmentStats } from "@/components/screens/advanced/org-chart";
+import { useThemeColor } from "heroui-native";
 
 const OrganizationChartScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [viewMode, setViewMode] = useState<"hierarchy" | "list">("hierarchy");

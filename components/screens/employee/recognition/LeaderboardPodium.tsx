@@ -5,10 +5,12 @@ import Feather from "@react-native-vector-icons/feather";
 import { LinearGradient } from "expo-linear-gradient";
 import RecognitionAvatar from "./RecognitionAvatar";
 import { LEADERBOARD } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const LeaderboardPodium = () => {
+  const foreground = useThemeColor("foreground");
   const first = LEADERBOARD[0];
   const second = LEADERBOARD[1];
   const third = LEADERBOARD[2];
@@ -30,7 +32,7 @@ const LeaderboardPodium = () => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 11,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {second.name.split(" ")[0]}
@@ -93,7 +95,7 @@ const LeaderboardPodium = () => {
           style={{
             fontFamily: "Inter-Bold",
             fontSize: 12,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {first.name.split(" ")[0]}
@@ -142,7 +144,7 @@ const LeaderboardPodium = () => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 11,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {third.name.split(" ")[0]}

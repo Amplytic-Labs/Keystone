@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -42,8 +43,16 @@ const ANALYTICS_LINKS = [
 ] as const;
 
 const AdminReportsTab = () => {
+  const [background, muted] = useThemeColor(["background", "muted"]);
+
+  const surfaceSecondary = useThemeColor("surface-secondary");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
 
   return (
     <View className="flex-1 bg-background">
@@ -53,10 +62,10 @@ const AdminReportsTab = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 20, paddingTop: 12 }}
         >
-          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82" }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: mutedForeground }}>
             Insights
           </Text>
-          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: "#0E0F0C", letterSpacing: -0.5, marginBottom: 20 }}>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 24, color: foreground, letterSpacing: -0.5, marginBottom: 20 }}>
             Reports & Analytics
           </Text>
 
@@ -65,20 +74,20 @@ const AdminReportsTab = () => {
               <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "rgba(244, 242, 236, 0.5)", letterSpacing: 1, textTransform: "uppercase" }}>
                 HEADCOUNT
               </Text>
-              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: "#FF5A1F", marginTop: 4 }}>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: accent, marginTop: 4 }}>
                 248
               </Text>
               <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "rgba(244, 242, 236, 0.6)", marginTop: 2 }}>
                 +12 this month
               </Text>
             </View>
-            <View style={{ flex: 1, backgroundColor: "#FFFFFF", borderRadius: 16, padding: 14, alignItems: "center" }}>
-              <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: "#8A8A82", letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 }}>
+            <View style={{ flex: 1, backgroundColor: surface, borderRadius: 16, padding: 14, alignItems: "center" }}>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 10, color: mutedForeground, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 }}>
                 DEPT
               </Text>
               <DonutChart
                 segments={[
-                  { value: 48, color: "#FF5A1F" },
+                  { value: 48, color: accent },
                   { value: 32, color: "#3B82F6" },
                   { value: 18, color: "#22C55E" },
                   { value: 12, color: "#A855F7" },
@@ -91,21 +100,21 @@ const AdminReportsTab = () => {
             </View>
           </View>
 
-          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
             Attendance Trend (6 weeks)
           </Text>
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
+          <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
             <LineAreaChart data={TREND_DATA} width={280} height={120} showGrid showDots />
           </View>
 
-          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
             Headcount Growth
           </Text>
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
+          <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, marginBottom: 20, alignItems: "center" }}>
             <LineAreaChart data={HEADCOUNT_DATA} width={280} height={120} showGrid />
           </View>
 
-          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#0E0F0C", marginBottom: 12 }}>
+          <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground, marginBottom: 12 }}>
             All Tools
           </Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -117,7 +126,7 @@ const AdminReportsTab = () => {
                   width: "48%",
                   flexGrow: 1,
                   flexBasis: 0,
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: surface,
                   borderRadius: 16,
                   padding: 14,
                   gap: 10,
@@ -129,14 +138,14 @@ const AdminReportsTab = () => {
                     width: 36,
                     height: 36,
                     borderRadius: 10,
-                    backgroundColor: "#EBE8E0",
+                    backgroundColor: surfaceSecondary,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
                   <StyledFeather name={link.icon as any} size={18} color="#0E0F0C" />
                 </View>
-                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: "#0E0F0C" }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: foreground }}>
                   {link.label}
                 </Text>
               </Pressable>

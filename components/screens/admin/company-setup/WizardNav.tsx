@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -20,6 +21,7 @@ const WizardNav = ({
   onSkip,
   canSkip,
 }: WizardNavProps) => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingTop: 20, paddingHorizontal: 24, paddingBottom: 32, gap: 10 }}>
       <Pressable
@@ -67,7 +69,7 @@ const WizardNav = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 14,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               Skip for now

@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Switch } from "heroui-native";
+import { Switch, useThemeColor } from "heroui-native";
 import { type DeductionBenefit } from "./data";
 
 type DeductionItemProps = {
@@ -9,17 +9,24 @@ type DeductionItemProps = {
 };
 
 const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 16,
         padding: 16,
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
         opacity: item.active ? 1 : 0.6,
       }}
     >
@@ -29,7 +36,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {item.name}
@@ -58,7 +65,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
           ) : (
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 paddingVertical: 2,
                 paddingHorizontal: 6,
                 borderRadius: 4,
@@ -68,7 +75,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 10,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 Optional
@@ -81,14 +88,14 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 14,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {item.value}
           </Text>
           <View
             style={{
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               paddingVertical: 3,
               paddingHorizontal: 8,
               borderRadius: 6,
@@ -98,7 +105,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {item.type}
@@ -109,7 +116,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 10,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               Editable

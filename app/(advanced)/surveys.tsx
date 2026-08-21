@@ -2,6 +2,7 @@ import React from "react";
 import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   EngagementScoreCard,
@@ -17,6 +18,8 @@ import {
 } from "@/components/screens/advanced/surveys";
 
 const SurveysScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
 
   return (

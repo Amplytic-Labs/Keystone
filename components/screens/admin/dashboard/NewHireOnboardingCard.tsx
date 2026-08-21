@@ -4,6 +4,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
 import type { NewHire } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type NewHireItemProps = {
 };
 
 const NewHireItem = ({ hire }: NewHireItemProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View
       style={{
@@ -20,7 +24,7 @@ const NewHireItem = ({ hire }: NewHireItemProps) => {
         gap: 12,
         paddingVertical: 8,
         borderBottomWidth: 1,
-        borderBottomColor: "#E3E0D7",
+        borderBottomColor: border,
       }}
     >
       <View
@@ -40,7 +44,7 @@ const NewHireItem = ({ hire }: NewHireItemProps) => {
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {hire.name}
@@ -49,7 +53,7 @@ const NewHireItem = ({ hire }: NewHireItemProps) => {
           style={{
             fontFamily: "Inter-Regular",
             fontSize: 12,
-            color: "#8A8A82",
+            color: mutedForeground,
             marginTop: 2,
           }}
         >
@@ -71,16 +75,20 @@ const NewHireOnboardingCard = ({
   progress,
   onCompleteSetup,
 }: NewHireOnboardingCardProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 64, 80);
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: "#E3E0D7",
+        borderColor: border,
       }}
     >
       <View
@@ -109,7 +117,7 @@ const NewHireOnboardingCard = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 14,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               New Hire Onboarding
@@ -118,7 +126,7 @@ const NewHireOnboardingCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {hires.length} starting this week
@@ -139,7 +147,7 @@ const NewHireOnboardingCard = ({
           marginTop: 12,
           paddingTop: 12,
           borderTopWidth: 1,
-          borderTopColor: "#E3E0D7",
+          borderTopColor: border,
         }}
       >
         <View
@@ -154,7 +162,7 @@ const NewHireOnboardingCard = ({
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 12,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Setup Progress
@@ -163,7 +171,7 @@ const NewHireOnboardingCard = ({
             style={{
               fontFamily: "Inter-SemiBold",
               fontSize: 12,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {progress}%

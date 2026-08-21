@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -25,6 +26,8 @@ const BudgetOverviewCard = ({
   remainingAmount = "$16,550",
   tripsThisQuarter = "6 trips",
 }: BudgetOverviewCardProps) => {
+  const mutedForeground = useThemeColor("muted");
+  const accent = useThemeColor("accent");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 88, 80);
   return (
@@ -47,7 +50,7 @@ const BudgetOverviewCard = ({
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -101,7 +104,7 @@ const BudgetOverviewCard = ({
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 11,
-                color: "#FF5A1F",
+                color: accent,
               }}
             >
               {progressPercent}%
@@ -131,7 +134,7 @@ const BudgetOverviewCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginBottom: 2,
               }}
             >
@@ -152,7 +155,7 @@ const BudgetOverviewCard = ({
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 10,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginBottom: 2,
               }}
             >

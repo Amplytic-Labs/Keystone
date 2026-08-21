@@ -6,6 +6,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
 import { SettingsButton } from "./SettingsControls";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -14,6 +15,8 @@ type SettingsHeaderProps = {
 };
 
 const SettingsHeader = ({ onSave }: SettingsHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -49,7 +52,7 @@ const SettingsHeader = ({ onSave }: SettingsHeaderProps) => {
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 28,
-          color: "#0E0F0C",
+          color: foreground,
           letterSpacing: -0.5,
           lineHeight: 34,
           marginTop: 8,
@@ -61,7 +64,7 @@ const SettingsHeader = ({ onSave }: SettingsHeaderProps) => {
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginTop: 4,
         }}
       >

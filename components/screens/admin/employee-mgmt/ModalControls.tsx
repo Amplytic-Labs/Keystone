@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { ComponentProps } from "react";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -27,13 +28,18 @@ export const ModalInput = ({
   keyboardType = "default",
   multiline = false,
 }: ModalInputProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const border = useThemeColor("border");
   return (
     <View style={{ marginBottom: 16 }}>
       <Text
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 12,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginBottom: 6,
           letterSpacing: 0.5,
           textTransform: "uppercase",
@@ -45,12 +51,12 @@ export const ModalInput = ({
         style={{
           flexDirection: "row",
           alignItems: multiline ? "flex-start" : "center",
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           borderRadius: 12,
           paddingHorizontal: 14,
           height: multiline ? undefined : 44,
           borderWidth: 1,
-          borderColor: "#E3E0D7",
+          borderColor: border,
           paddingVertical: multiline ? 12 : 0,
         }}
       >
@@ -72,7 +78,7 @@ export const ModalInput = ({
             flex: 1,
             fontFamily: "Inter-Regular",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
             padding: 0,
             minHeight: multiline ? 80 : undefined,
           }}
@@ -103,6 +109,12 @@ export const ModalSelect = ({
   onSelect,
   variant = "default",
 }: ModalSelectProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
+  const separator = useThemeColor("separator");
   return (
     <View style={{ marginBottom: 16 }}>
       <Text
@@ -123,12 +135,12 @@ export const ModalSelect = ({
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#F4F2EC",
+            backgroundColor: background,
             borderRadius: 12,
             paddingHorizontal: 14,
             height: 44,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
           }}
         >
           <Text
@@ -148,12 +160,12 @@ export const ModalSelect = ({
       {open && (
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 12,
             marginTop: 4,
             paddingVertical: 4,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             maxHeight: 200,
           }}
         >
@@ -173,7 +185,7 @@ export const ModalSelect = ({
                     paddingHorizontal: 14,
                     backgroundColor: isSelected ? "#FFF5ED" : "transparent",
                     borderBottomWidth: isLast ? 0 : 1,
-                    borderBottomColor: "#F4F2EC",
+                    borderBottomColor: separator,
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -183,7 +195,7 @@ export const ModalSelect = ({
                     style={{
                       fontFamily: "Inter-Regular",
                       fontSize: 14,
-                      color: "#0E0F0C",
+                      color: foreground,
                     }}
                   >
                     {option}
@@ -262,6 +274,9 @@ type ModalCancelButtonProps = {
 };
 
 export const ModalCancelButton = ({ label, onPress }: ModalCancelButtonProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
   return (
     <Pressable
       onPress={onPress}
@@ -273,7 +288,7 @@ export const ModalCancelButton = ({ label, onPress }: ModalCancelButtonProps) =>
           width: "100%",
           height: 48,
           borderRadius: 24,
-          backgroundColor: "#F4F2EC",
+          backgroundColor: background,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -282,7 +297,7 @@ export const ModalCancelButton = ({ label, onPress }: ModalCancelButtonProps) =>
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 14,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           {label}

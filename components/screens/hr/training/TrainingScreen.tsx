@@ -9,8 +9,11 @@ import UpcomingSessions from "./UpcomingSessions";
 import CategoryFilter from "./CategoryFilter";
 import CourseList from "./CourseList";
 import BrowseLibraryButton from "./BrowseLibraryButton";
+import { useThemeColor } from "heroui-native";
 
 const TrainingScreen = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeCategory, setActiveCategory] = React.useState("All");
@@ -35,7 +38,7 @@ const TrainingScreen = () => {
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 24,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 30,
                   letterSpacing: -0.5,
                 }}
@@ -46,7 +49,7 @@ const TrainingScreen = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginTop: 2,
                 }}
               >

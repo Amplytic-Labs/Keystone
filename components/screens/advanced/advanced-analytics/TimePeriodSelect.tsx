@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Select } from "heroui-native";
+import { Select, useThemeColor } from "heroui-native";
 import { TIME_PERIODS } from "./data";
 import type { IconName } from "./types";
 
@@ -11,6 +11,7 @@ const StyledFeather = withUniwind(Feather);
 type TimePeriodSelectProps = {};
 
 const TimePeriodSelect = ({}: TimePeriodSelectProps) => {
+  const surface = useThemeColor("surface");
   const [period, setPeriod] = useState(TIME_PERIODS[1]);
 
   return (
@@ -28,7 +29,7 @@ const TimePeriodSelect = ({}: TimePeriodSelectProps) => {
           width: 36,
           height: 36,
           borderRadius: 12,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: surface,
           alignItems: "center",
           justifyContent: "center",
         }}

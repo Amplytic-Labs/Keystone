@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Tabs } from "heroui-native";
+import { Tabs, useThemeColor } from "heroui-native";
 import type { FilterType } from "./types";
 import { FILTER_TABS } from "./data";
 
@@ -11,6 +11,7 @@ type FilterTabsProps = {
 };
 
 const FilterTabs = ({ activeFilter, onSelect, count }: FilterTabsProps) => {
+  const mutedForeground = useThemeColor("muted");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 16 }}>
       <Tabs
@@ -63,7 +64,7 @@ const FilterTabs = ({ activeFilter, onSelect, count }: FilterTabsProps) => {
         style={{
           fontFamily: "Inter-Medium",
           fontSize: 12,
-          color: "#8A8A82",
+          color: mutedForeground,
           marginTop: 8,
         }}
       >

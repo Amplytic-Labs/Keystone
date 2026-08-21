@@ -2,8 +2,10 @@ import React from "react";
 import { View, Text, useWindowDimensions } from "react-native";
 import { ProgressBar } from "@/components/common/charts";
 import { STORAGE_USAGE } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StorageCard = () => {
+  const accent = useThemeColor("accent");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = screenWidth - 80;
 
@@ -37,7 +39,7 @@ const StorageCard = () => {
           style={{
             fontFamily: "Inter-SemiBold",
             fontSize: 13,
-            color: "#FF5A1F",
+            color: accent,
           }}
         >
           Manage

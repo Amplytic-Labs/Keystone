@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, TextInput } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +14,10 @@ type ListHeaderProps = {
 };
 
 const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: ListHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 8 }}>
       <View
@@ -29,7 +34,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
             width: 40,
             height: 40,
             borderRadius: 12,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,
@@ -78,7 +83,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
         style={{
           fontFamily: "SpaceGrotesk-Bold",
           fontSize: 28,
-          color: "#0E0F0C",
+          color: foreground,
           marginTop: 16,
           marginBottom: 4,
           lineHeight: 34,
@@ -90,7 +95,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
         style={{
           fontFamily: "Inter-Regular",
           fontSize: 14,
-          color: "#8A8A82",
+          color: mutedForeground,
         }}
       >
         Design new hire experiences
@@ -100,7 +105,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
         <View
           style={{
             flex: 1,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
             paddingVertical: 12,
             paddingHorizontal: 16,
@@ -108,7 +113,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
             alignItems: "center",
             gap: 10,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
           }}
         >
           <StyledFeather name="search" size={16} color="#8A8A82" />
@@ -121,7 +126,7 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
               flex: 1,
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#0E0F0C",
+              color: foreground,
               padding: 0,
             }}
           />
@@ -130,10 +135,10 @@ const ListHeader = ({ onBack, onNewTemplate, searchQuery, onSearchChange }: List
           style={({ pressed }) => ({
             width: 44,
             height: 44,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 14,
             borderWidth: 1,
-            borderColor: "#E3E0D7",
+            borderColor: border,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.85 : 1,

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Checkbox } from "heroui-native";
+import { Checkbox, useThemeColor } from "heroui-native";
 import type { AssetItem } from "./types";
 
 const StyledFeather = withUniwind(Feather);
@@ -12,6 +12,8 @@ type AssetChecklistProps = {
 };
 
 const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
+  const foreground = useThemeColor("foreground");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   const [items, setItems] = useState(initialItems);
 
   const toggleItem = (id: number) => {
@@ -39,7 +41,7 @@ const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 16,
             fontWeight: 600,
-            color: "#0E0F0C",
+            color: foreground,
           }}
         >
           Asset Return Checklist
@@ -75,7 +77,7 @@ const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
                   width: 32,
                   height: 32,
                   borderRadius: 8,
-                  backgroundColor: "#EBE8E0",
+                  backgroundColor: surfaceSecondary,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -116,7 +118,7 @@ const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 13,
               fontWeight: 600,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             {returnedCount} of {items.length} returned

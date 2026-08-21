@@ -3,10 +3,14 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { TRAINING_STATS } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const StatsRow = () => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
     <View style={{ flexDirection: "row", gap: 12 }}>
       {TRAINING_STATS.map((stat) => (
@@ -14,7 +18,7 @@ const StatsRow = () => {
           key={stat.label}
           style={{
             flex: 1,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 16,
             padding: 14,
             gap: 8,
@@ -36,7 +40,7 @@ const StatsRow = () => {
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 22,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 26,
             }}
           >
@@ -46,7 +50,7 @@ const StatsRow = () => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 11,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             {stat.label}

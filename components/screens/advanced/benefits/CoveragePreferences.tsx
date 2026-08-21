@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Switch, ControlField, Label, Description, Select } from "heroui-native";
+import { Switch, ControlField, Label, Description, Select, useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -13,6 +13,7 @@ const PLAN_YEAR_OPTIONS = [
 ];
 
 const CoveragePreferences = () => {
+  const foreground = useThemeColor("foreground");
   const [autoRenew, setAutoRenew] = useState(true);
   const [planYear, setPlanYear] = useState<{ value: string; label: string } | undefined>(
     PLAN_YEAR_OPTIONS[0]
@@ -31,7 +32,7 @@ const CoveragePreferences = () => {
               fontFamily: "SpaceGrotesk-SemiBold",
               fontSize: 14,
               fontWeight: 600,
-              color: "#0E0F0C",
+              color: foreground,
             }}
           >
             Coverage Preferences

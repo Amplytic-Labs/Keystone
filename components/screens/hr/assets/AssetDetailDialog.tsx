@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
-import { Dialog } from "heroui-native";
+import { Dialog, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import type { Asset } from "./data";
@@ -28,10 +28,13 @@ const DetailCell = ({
   value: string;
   valueColor?: string;
 }) => {
+  const background = useThemeColor("background");
+
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
-        backgroundColor: "#F4F2EC",
+        backgroundColor: background,
         borderRadius: 14,
         padding: 14,
       }}
@@ -49,7 +52,7 @@ const DetailCell = ({
           style={{
             fontFamily: "Inter-Medium",
             fontSize: 11,
-            color: "#8A8A82",
+            color: mutedForeground,
             textTransform: "uppercase",
             letterSpacing: 0.5,
           }}
@@ -77,6 +80,12 @@ const AssetDetailDialog = ({
   onOpenChange,
   isAdmin,
 }: AssetDetailDialogProps) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   if (!asset) return null;
   const isInactive = asset.assignee && !asset.assignee.active;
   const showActions = isAdmin && asset.status === "assigned";
@@ -87,7 +96,7 @@ const AssetDetailDialog = ({
         <Dialog.Overlay />
         <Dialog.Content
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: surface,
             borderRadius: 24,
             padding: 24,
             maxHeight: "85%",
@@ -107,7 +116,7 @@ const AssetDetailDialog = ({
               style={{
                 width: 56,
                 height: 56,
-                backgroundColor: "#EBE8E0",
+                backgroundColor: surfaceSecondary,
                 borderRadius: 18,
                 alignItems: "center",
                 justifyContent: "center",
@@ -120,7 +129,7 @@ const AssetDetailDialog = ({
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 18,
-                  color: "#0E0F0C",
+                  color: foreground,
                 }}
               >
                 {asset.name}
@@ -129,7 +138,7 @@ const AssetDetailDialog = ({
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 13,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                 }}
               >
                 {asset.id}
@@ -180,7 +189,7 @@ const AssetDetailDialog = ({
 
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderRadius: 16,
                 padding: 16,
                 marginBottom: 20,
@@ -190,7 +199,7 @@ const AssetDetailDialog = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 12,
-                  color: "#8A8A82",
+                  color: mutedForeground,
                   marginBottom: 12,
                   textTransform: "uppercase",
                   letterSpacing: 0.5,
@@ -303,7 +312,7 @@ const AssetDetailDialog = ({
             {asset.assignee && (
               <View
                 style={{
-                  backgroundColor: "#F4F2EC",
+                  backgroundColor: background,
                   borderRadius: 16,
                   padding: 16,
                   marginBottom: 20,
@@ -313,7 +322,7 @@ const AssetDetailDialog = ({
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     marginBottom: 12,
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
@@ -355,7 +364,7 @@ const AssetDetailDialog = ({
                       style={{
                         fontFamily: "Inter-SemiBold",
                         fontSize: 15,
-                        color: "#0E0F0C",
+                        color: foreground,
                         marginBottom: 2,
                       }}
                     >
@@ -365,7 +374,7 @@ const AssetDetailDialog = ({
                       style={{
                         fontFamily: "Inter-Medium",
                         fontSize: 12,
-                        color: "#8A8A82",
+                        color: mutedForeground,
                       }}
                     >
                       {asset.assignee.department}
@@ -384,7 +393,7 @@ const AssetDetailDialog = ({
 
             <View
               style={{
-                backgroundColor: "#F4F2EC",
+                backgroundColor: background,
                 borderRadius: 16,
                 padding: 16,
                 marginBottom: 20,
@@ -403,7 +412,7 @@ const AssetDetailDialog = ({
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 12,
-                    color: "#8A8A82",
+                    color: mutedForeground,
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
                   }}
@@ -415,7 +424,7 @@ const AssetDetailDialog = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#0E0F0C",
+                  color: foreground,
                   lineHeight: 20,
                 }}
               >
@@ -429,7 +438,7 @@ const AssetDetailDialog = ({
                   style={{
                     flex: 1,
                     height: 48,
-                    backgroundColor: "#F4F2EC",
+                    backgroundColor: background,
                     borderRadius: 14,
                     flexDirection: "row",
                     alignItems: "center",
@@ -452,7 +461,7 @@ const AssetDetailDialog = ({
                   style={{
                     flex: 1,
                     height: 48,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: surface,
                     borderRadius: 14,
                     borderWidth: 1.5,
                     borderColor: "#EF4444",

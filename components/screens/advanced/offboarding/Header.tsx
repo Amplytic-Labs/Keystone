@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -12,6 +13,9 @@ type HeaderProps = {
 };
 
 const Header = ({ onBack, onBellPress }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surfaceSecondary = useThemeColor("surface-secondary");
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -22,7 +26,7 @@ const Header = ({ onBack, onBellPress }: HeaderProps) => {
               style={{
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 24,
-                color: "#0E0F0C",
+                color: foreground,
                 lineHeight: 28,
                 letterSpacing: -0.5,
               }}
@@ -33,7 +37,7 @@ const Header = ({ onBack, onBellPress }: HeaderProps) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 12,
-                color: "#8A8A82",
+                color: mutedForeground,
                 marginTop: 2,
               }}
             >
@@ -53,7 +57,7 @@ const Header = ({ onBack, onBellPress }: HeaderProps) => {
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: "#EBE8E0",
+                backgroundColor: surfaceSecondary,
                 alignItems: "center",
                 justifyContent: "center",
               }}
@@ -78,7 +82,7 @@ const Header = ({ onBack, onBellPress }: HeaderProps) => {
               width: 40,
               height: 40,
               borderRadius: 20,
-              backgroundColor: "#EBE8E0",
+              backgroundColor: surfaceSecondary,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -88,7 +92,7 @@ const Header = ({ onBack, onBellPress }: HeaderProps) => {
                 fontFamily: "SpaceGrotesk-Bold",
                 fontSize: 14,
                 fontWeight: 600,
-                color: "#0E0F0C",
+                color: foreground,
               }}
             >
               AR

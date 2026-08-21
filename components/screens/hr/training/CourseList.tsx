@@ -5,17 +5,23 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar, ProgressRing } from "@/components/common/charts";
 import { COURSES, type Course } from "./data";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 const CourseCard = ({ course }: { course: Course }) => {
+  const background = useThemeColor("background");
+
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   const { width: screenWidth } = useWindowDimensions();
   const isCompleted = course.status === "completed";
   const isNotStarted = course.status === "not-started";
   const barWidth = Math.max(screenWidth - 228, 80);
 
   const cardStyle: ViewStyle = {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: surface,
     borderRadius: 20,
     overflow: "hidden",
     flexDirection: "row",
@@ -56,7 +62,7 @@ const CourseCard = ({ course }: { course: Course }) => {
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: 15,
-            color: "#0E0F0C",
+            color: foreground,
             lineHeight: 20,
           }}
         >
@@ -70,7 +76,7 @@ const CourseCard = ({ course }: { course: Course }) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {course.duration}
@@ -82,7 +88,7 @@ const CourseCard = ({ course }: { course: Course }) => {
               style={{
                 fontFamily: "Inter-Regular",
                 fontSize: 11,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {course.enrolled} enrolled
@@ -118,7 +124,7 @@ const CourseCard = ({ course }: { course: Course }) => {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               alignItems: "center",
               justifyContent: "center",
             }}

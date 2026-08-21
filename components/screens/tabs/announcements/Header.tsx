@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Popover } from "heroui-native";
+import { Popover, useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -19,6 +19,10 @@ type HeaderProps = {
 };
 
 const Header = ({ onBellPress, onDateFilterChange }: HeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const border = useThemeColor("border");
   const [activeDateFilter, setActiveDateFilter] = useState("all");
 
   return (
@@ -29,7 +33,7 @@ const Header = ({ onBellPress, onDateFilterChange }: HeaderProps) => {
             style={{
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 30,
-              color: "#0E0F0C",
+              color: foreground,
               lineHeight: 36,
               letterSpacing: -0.75,
               marginBottom: 4,
@@ -41,7 +45,7 @@ const Header = ({ onBellPress, onDateFilterChange }: HeaderProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 14,
-              color: "#8A8A82",
+              color: mutedForeground,
             }}
           >
             Stay updated with company news
@@ -57,9 +61,9 @@ const Header = ({ onBellPress, onDateFilterChange }: HeaderProps) => {
                     width: 42,
                     height: 42,
                     borderRadius: 14,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: surface,
                     borderWidth: 1,
-                    borderColor: "#E3E0D7",
+                    borderColor: border,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -128,9 +132,9 @@ const Header = ({ onBellPress, onDateFilterChange }: HeaderProps) => {
                 width: 42,
                 height: 42,
                 borderRadius: 14,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: surface,
                 borderWidth: 1,
-                borderColor: "#E3E0D7",
+                borderColor: border,
                 alignItems: "center",
                 justifyContent: "center",
               }}

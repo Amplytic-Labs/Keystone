@@ -2,12 +2,14 @@ import React from "react";
 import { View, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import type { CurrentEmployee } from "./types";
+import { useThemeColor } from "heroui-native";
 
 type CurrentEmployeeCardProps = {
   employee: CurrentEmployee;
 };
 
 const CurrentEmployeeCard = ({ employee }: CurrentEmployeeCardProps) => {
+  const accent = useThemeColor("accent");
   return (
     <View style={{ marginHorizontal: 24, marginTop: 16 }}>
       <LinearGradient
@@ -59,7 +61,7 @@ const CurrentEmployeeCard = ({ employee }: CurrentEmployeeCardProps) => {
             style={{
               fontFamily: "Inter-Regular",
               fontSize: 13,
-              color: "#FF5A1F",
+              color: accent,
             }}
           >
             {employee.title}

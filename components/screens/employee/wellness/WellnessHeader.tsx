@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -11,6 +12,8 @@ type WellnessHeaderProps = {
 };
 
 const WellnessHeader = ({ onBackPress }: WellnessHeaderProps) => {
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   return (
     <View
       style={{
@@ -29,7 +32,7 @@ const WellnessHeader = ({ onBackPress }: WellnessHeaderProps) => {
             style={{
               fontFamily: "Inter-Medium",
               fontSize: 13,
-              color: "#8A8A82",
+              color: mutedForeground,
               marginBottom: 2,
             }}
           >
@@ -41,7 +44,7 @@ const WellnessHeader = ({ onBackPress }: WellnessHeaderProps) => {
               fontFamily: "SpaceGrotesk-Bold",
               fontSize: 26,
               lineHeight: 30,
-              color: "#0E0F0C",
+              color: foreground,
               letterSpacing: -0.5,
             }}
           >

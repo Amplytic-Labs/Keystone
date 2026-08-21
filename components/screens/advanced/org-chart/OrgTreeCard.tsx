@@ -1,11 +1,15 @@
 import React from "react";
 import { View } from "react-native";
-import { Card } from "heroui-native";
+import { Card,
+  useThemeColor,
+} from "heroui-native";
 import OrgNode from "./OrgNode";
 import MemberNode from "./MemberNode";
 import { orgData } from "./data";
 
 const OrgTreeCard = () => {
+  const surfaceTertiary = useThemeColor("surface-tertiary");
+
   return (
     <Card
       className="bg-surface"
@@ -19,7 +23,7 @@ const OrgTreeCard = () => {
         style={{
           width: 2,
           height: 16,
-          backgroundColor: "#E3E0D7",
+          backgroundColor: surfaceTertiary,
           alignSelf: "center",
         }}
       />
@@ -27,7 +31,7 @@ const OrgTreeCard = () => {
       <View
         style={{
           height: 2,
-          backgroundColor: "#E3E0D7",
+          backgroundColor: surfaceTertiary,
           marginHorizontal: 18,
           marginBottom: 8,
         }}
@@ -54,7 +58,7 @@ const OrgTreeCard = () => {
               style={{
                 width: 2,
                 height: 8,
-                backgroundColor: "#E3E0D7",
+                backgroundColor: surfaceTertiary,
               }}
             />
             <OrgNode person={dept.head} />
@@ -62,7 +66,7 @@ const OrgTreeCard = () => {
               style={{
                 width: 2,
                 height: 8,
-                backgroundColor: "#E3E0D7",
+                backgroundColor: surfaceTertiary,
               }}
             />
             <View style={{ gap: 4, alignItems: "center" }}>

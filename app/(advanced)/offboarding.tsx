@@ -3,6 +3,7 @@ import { View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { useThemeColor } from "heroui-native";
 import {
   Header,
   ActiveOffboardingsCard,
@@ -18,6 +19,8 @@ import {
 } from "@/components/screens/advanced/offboarding";
 
 const OffboardingScreen = () => {
+  const background = useThemeColor("background");
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
 

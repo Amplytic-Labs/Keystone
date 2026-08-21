@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import OrgAvatar from "./OrgAvatar";
 import type { OrgPerson } from "./data";
+import { useThemeColor } from "heroui-native";
 
 type OrgNodeProps = {
   person: OrgPerson;
@@ -11,6 +12,9 @@ type OrgNodeProps = {
 };
 
 const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeProps) => {
+  const background = useThemeColor("background");
+
+  const mutedForeground = useThemeColor("muted");
   const nodePaddingHorizontal = isCompact ? 10 : isCEO ? 14 : 14;
   const nodePaddingVertical = isCompact ? 8 : isCEO ? 12 : 12;
   const avatarSize = isCompact ? 28 : isCEO ? 44 : 36;
@@ -61,7 +65,7 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
         {person.teamSize ? (
           <View
             style={{
-              backgroundColor: "#F4F2EC",
+              backgroundColor: background,
               borderRadius: 9999,
               paddingHorizontal: 6,
               paddingVertical: 2,
@@ -72,7 +76,7 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 9,
-                color: "#8A8A82",
+                color: mutedForeground,
               }}
             >
               {person.teamSize} members
