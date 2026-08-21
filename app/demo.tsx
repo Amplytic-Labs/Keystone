@@ -12,6 +12,7 @@ import {
 
 const AUTH_SCREENS: DemoScreen[] = [
   { label: "Login", route: "/(auth)/login" },
+  { label: "Forgot Password", route: "/(auth)/forgot-password" },
   { label: "Company Register", route: "/(auth)/company-register" },
   { label: "Employee Register", route: "/(auth)/employee-register" },
 ];
@@ -22,6 +23,13 @@ const TAB_SCREENS: DemoScreen[] = [
   { label: "Employees", route: "/(tabs)/employees" },
   { label: "Calendar", route: "/(tabs)/calendar" },
   { label: "Profile", route: "/(tabs)/profile" },
+];
+
+const ADMIN_TAB_SCREENS: DemoScreen[] = [
+  { label: "Admin Overview", route: "/(admin-tabs)" },
+  { label: "Admin People", route: "/(admin-tabs)/employees" },
+  { label: "Admin Settings", route: "/(admin-tabs)/settings" },
+  { label: "Admin Reports", route: "/(admin-tabs)/analytics" },
 ];
 
 const HELPER_SCREENS: DemoScreen[] = [
@@ -109,6 +117,11 @@ const DemoMenu = () => {
           <DemoSection
             title="Tabs"
             screens={TAB_SCREENS}
+            onNavigate={handleNavigate}
+          />
+          <DemoSection
+            title="Admin Tabs"
+            screens={ADMIN_TAB_SCREENS}
             onNavigate={handleNavigate}
           />
           <DemoSection

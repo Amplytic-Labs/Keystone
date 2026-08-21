@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -17,6 +18,7 @@ import {
 const StyledFeather = withUniwind(Feather);
 
 export default function LoginScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -104,7 +106,7 @@ export default function LoginScreen() {
             <RememberForgotRow
               rememberMe={rememberMe}
               onToggleRemember={() => setRememberMe((r) => !r)}
-              onForgotPassword={() => {}}
+              onForgotPassword={() => router.push("/(auth)/forgot-password")}
             />
 
             <Pressable

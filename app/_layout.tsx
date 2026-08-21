@@ -37,6 +37,7 @@ function RootStack() {
       <Stack.Screen name="demo" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(admin-tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(helper)" options={{ headerShown: false }} />
       <Stack.Screen name="(hr)" options={{ headerShown: false }} />
       <Stack.Screen name="(employee)" options={{ headerShown: false }} />
