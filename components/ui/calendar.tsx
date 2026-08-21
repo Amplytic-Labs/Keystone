@@ -89,7 +89,7 @@ export interface CalendarItem {
 }
 
 export interface CalendarProps {
-  data: CalendarItem[];
+  data?: readonly CalendarItem[];
   /** Year to open on. Defaults to the current real year. */
   year?: number;
   /** When true, ranged-item caps can be long-pressed and dragged. */
@@ -126,7 +126,7 @@ const STRIP_SOFT_ALPHA = 0.18;
  *  between strips in adjacent rows so each row reads as its own pill. */
 const STRIP_INSET = 2;
 
-const EMPTY_ITEMS: readonly CalendarItem[] = Object.freeze([]) as CalendarItem[];
+const EMPTY_ITEMS = Object.freeze([]) as unknown as readonly CalendarItem[];
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -330,7 +330,7 @@ interface CellLayer {
   itemId: ISODate;
 }
 
-const EMPTY_LAYERS: readonly CellLayer[] = Object.freeze([]) as CellLayer[];
+const EMPTY_LAYERS = Object.freeze([]) as unknown as readonly CellLayer[];
 
 /* ========================================================================== */
 /*  Day cell — memoised, stable props only                                     */
@@ -829,7 +829,6 @@ export function Calendar({
   return (
     <View
       testID={testID}
-      // @ts-expect-error — className exists on View at runtime with nativewind/uniwind
       className={className}
       style={[{ width: "100%" }, style]}
     >

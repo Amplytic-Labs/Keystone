@@ -8,6 +8,8 @@ import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
 } from "react-native-reanimated";
+import { View } from "react-native";
+
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
   strict: false,
@@ -15,12 +17,12 @@ configureReanimatedLogger({
 
 import "../global.css";
 import { ThemeProvider, useTheme } from "../lib/theme-context";
-import { View } from "react-native";
+import { StatusBar } from "@/components/common/StatusBar";
 
 function RootStack() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const backgroundColor = isDark ? "#0f1419" : "#f7f9fb";
+  const backgroundColor = isDark ? "#1a1b18" : "#F4F2EC";
 
   return (
     <Stack
@@ -30,6 +32,14 @@ function RootStack() {
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(helper)" options={{ headerShown: false }} />
+      <Stack.Screen name="(hr)" options={{ headerShown: false }} />
+      <Stack.Screen name="(employee)" options={{ headerShown: false }} />
+      <Stack.Screen name="(settings)" options={{ headerShown: false }} />
+      <Stack.Screen name="(advanced)" options={{ headerShown: false }} />
+      <Stack.Screen name="(admin)" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -37,6 +47,7 @@ function RootStack() {
 function ThemeAwareRoot() {
   const { theme, themeLoaded } = useTheme();
   const isDark = theme === "dark";
+
   useEffect(() => {
     if (themeLoaded) {
       SplashScreen.hideAsync();
@@ -45,8 +56,9 @@ function ThemeAwareRoot() {
 
   return (
     <View
-      style={{ flex: 1, backgroundColor: isDark ? "#0f1419" : "#f7f9fb" }}
+      style={{ flex: 1, backgroundColor: isDark ? "#1a1b18" : "#F4F2EC" }}
     >
+      <StatusBar />
       <RootStack />
     </View>
   );
@@ -54,13 +66,11 @@ function ThemeAwareRoot() {
 
 export default function RootLayout() {
   const [fontsLoaded, error] = useFonts({
-    // Almarai — 4 weights (Light 300, Regular 400, Bold 700, ExtraBold 800)
     "Almarai-Light": require("../assets/fonts/Almarai-Light.ttf"),
     "Almarai-Regular": require("../assets/fonts/Almarai-Regular.ttf"),
     "Almarai-Bold": require("../assets/fonts/Almarai-Bold.ttf"),
     "Almarai-ExtraBold": require("../assets/fonts/Almarai-ExtraBold.ttf"),
   });
-
 
   return (
     <ThemeProvider>
