@@ -64,13 +64,8 @@ export default function CompanyRegistrationScreen() {
               <View
                 className={FIELD_WRAPPER_CLASS}
                 style={{
-                  borderWidth: 2,
-                  borderColor: companyName ? "#FF5A1F" : "transparent",
-                  shadowColor: "#E3E0D7",
-                  shadowOpacity: 1,
-                  shadowRadius: 0,
-                  shadowOffset: { width: 0, height: 0 },
-                  elevation: 0,
+                  borderWidth: companyName ? 2 : 1.5,
+                  borderColor: companyName ? "#FF5A1F" : "#E3E0D7",
                 }}
               >
                 <StyledFeather name="briefcase" size={18} className="text-muted-foreground" />
@@ -99,12 +94,8 @@ export default function CompanyRegistrationScreen() {
               <View
                 className={FIELD_WRAPPER_CLASS}
                 style={{
-                  borderWidth: 2,
-                  borderColor: country ? "#FF5A1F" : "transparent",
-                  shadowColor: "#E3E0D7",
-                  shadowOpacity: 1,
-                  shadowRadius: 0,
-                  shadowOffset: { width: 0, height: 0 },
+                  borderWidth: country ? 2 : 1.5,
+                  borderColor: country ? "#FF5A1F" : "#E3E0D7",
                 }}
               >
                 <StyledFeather name="globe" size={18} className="text-muted-foreground" />

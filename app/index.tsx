@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -7,7 +8,6 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import {
   SignInButton,
-  HeroCard,
   type Slide,
   FeatureBadges,
   type Feature,
@@ -54,7 +54,11 @@ const FEATURES: Feature[] = [
 export default function WelcomeScreen() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const slide = SLIDES[currentSlide];
+
+  const goToTabs = () => router.replace("/(tabs)");
+  const goToLogin = () => router.push("/(auth)/login");
 
   return (
     <View className="flex-1 bg-background">
@@ -63,16 +67,10 @@ export default function WelcomeScreen() {
         <View className="flex-1 px-7">
           <View className="pt-3 pb-4 flex-row justify-between items-center">
             <KeystoneLogo size={42} />
-            <SignInButton onPress={() => {}} />
+            <SignInButton onPress={goToLogin} />
           </View>
 
           <View className="flex-1 pt-8 pb-6 justify-center">
-            <HeroCard
-              slide={slide}
-              totalSlides={SLIDES.length}
-              currentSlide={currentSlide}
-            />
-
             <View className="mb-8">
               <View className="flex-row items-center gap-2 mb-3">
                 <StyledFeather
@@ -103,17 +101,17 @@ export default function WelcomeScreen() {
 
             <FeatureBadges features={FEATURES} />
 
-            <GetStartedButton onPress={() => {}} />
+            <GetStartedButton onPress={goToTabs} />
 
-            <CompanyAccountLink onPress={() => {}} />
+            <CompanyAccountLink onPress={goToLogin} />
           </View>
 
           <FooterNav
             totalSlides={SLIDES.length}
             currentSlide={currentSlide}
             onSlideChange={setCurrentSlide}
-            onSkip={() => {}}
-            onGetStarted={() => {}}
+            onSkip={goToTabs}
+            onGetStarted={goToTabs}
           />
         </View>
       </View>

@@ -89,12 +89,8 @@ export default function EmployeeRegisterScreen() {
               <View
                 className={EMAIL_FIELD_WRAPPER}
                 style={{
-                  borderWidth: 2,
-                  borderColor: email ? "#FF5A1F" : "transparent",
-                  shadowColor: "#E3E0D7",
-                  shadowOpacity: 1,
-                  shadowRadius: 0,
-                  shadowOffset: { width: 0, height: 0 },
+                  borderWidth: email ? 2 : 1.5,
+                  borderColor: email ? "#FF5A1F" : "#E3E0D7",
                 }}
               >
                 <StyledFeather name="mail" size={18} className="text-muted-foreground" />

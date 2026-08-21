@@ -36,9 +36,8 @@ const IndustryDropdown = ({ value, onChange }: IndustryDropdownProps) => {
         onPress={toggle}
         className="w-full h-[52px] px-[18px] bg-surface rounded-2xl flex-row items-center justify-between"
         style={{
-          borderWidth: 2,
-          borderColor: value ? "#FF5A1F" : "transparent",
-          boxShadow: "0 0 0 1px #E3E0D7",
+          borderWidth: value ? 2 : 1.5,
+          borderColor: value ? "#FF5A1F" : "#E3E0D7",
         }}
       >
         <Text
@@ -52,8 +51,10 @@ const IndustryDropdown = ({ value, onChange }: IndustryDropdownProps) => {
 
       {open && (
         <View
-          className="absolute top-[calc(100%+4px)] left-0 right-0 bg-surface rounded-2xl overflow-hidden"
+          className="absolute left-0 right-0 bg-surface rounded-2xl overflow-hidden"
           style={{
+            top: "100%",
+            marginTop: 4,
             shadowColor: "#0E0F0C",
             shadowOpacity: 0.12,
             shadowRadius: 12,
