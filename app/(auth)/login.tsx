@@ -113,7 +113,7 @@ export default function LoginScreen() {
             />
 
             <Pressable
-              onPress={() => {}}
+              onPress={() => router.replace("/(tabs)")}
               className="w-full h-14 rounded-[18px] bg-foreground flex-row items-center justify-center gap-2.5 mt-1.5"
               style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
             >
@@ -130,16 +130,16 @@ export default function LoginScreen() {
             </View>
 
             <View className="flex-row gap-3">
-              <GoogleButton onPress={() => {}} />
-              <MicrosoftButton onPress={() => {}} />
+              <GoogleButton onPress={() => router.replace("/(tabs)")} />
+              <MicrosoftButton onPress={() => router.replace("/(tabs)")} />
             </View>
           </View>
 
           <View className="mt-auto px-7 pt-8 pb-8">
-            <RegisterCompanyCta onRegisterCompany={() => {}} />
+            <RegisterCompanyCta onRegisterCompany={() => router.push("/(auth)/company-register")} />
 
             <Pressable
-              onPress={() => {}}
+              onPress={() => router.push("/(auth)/employee-register")}
               hitSlop={8}
               className="items-center"
             >

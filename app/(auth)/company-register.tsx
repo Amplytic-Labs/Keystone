@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -19,6 +20,7 @@ const FIELD_WRAPPER_CLASS =
   "h-[52px] flex-row items-center gap-3 px-[18px] bg-surface rounded-2xl";
 
 export default function CompanyRegistrationScreen() {
+  const router = useRouter();
   const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);
 
   const [companyName, setCompanyName] = useState("");
@@ -39,7 +41,7 @@ export default function CompanyRegistrationScreen() {
         >
           <View className="pt-3 px-6 pb-6">
             <View className="mb-5">
-              <BackButton onPress={() => {}} />
+              <BackButton onPress={() => router.back()} />
             </View>
 
             <Text className="text-[13px] font-semibold text-muted-foreground tracking-[0.5px] mb-2" style={{fontFamily: "Inter-SemiBold"}}>
@@ -115,7 +117,7 @@ export default function CompanyRegistrationScreen() {
             <View className="flex-1" />
 
             <Pressable
-              onPress={() => {}}
+              onPress={() => router.push("/(admin)/company-setup")}
               className="w-full h-14 rounded-[28px] bg-foreground flex-row items-center justify-center mt-4"
               style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
             >
@@ -124,7 +126,7 @@ export default function CompanyRegistrationScreen() {
               </Text>
             </Pressable>
 
-            <Pressable onPress={() => {}} hitSlop={8} className="items-center my-4">
+            <Pressable onPress={() => router.push("/(auth)/login")} hitSlop={8} className="items-center my-4">
               <Text className="text-sm text-muted-foreground">
                 Already have an account?{" "}
                 <Text className="font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Sign in</Text>

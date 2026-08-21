@@ -94,7 +94,7 @@ const ManagerModeToggle = ({ enabled, onToggle }: ManagerModeToggleProps) => {
         </View>
         <ControlField.Indicator>
           <Switch>
-            <Switch.Thumb className="size-[18px]" />
+            <Switch.Thumb />
           </Switch>
         </ControlField.Indicator>
       </ControlField>

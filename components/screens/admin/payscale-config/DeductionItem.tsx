@@ -132,7 +132,7 @@ const DeductionItem = ({ item, onToggle }: DeductionItemProps) => {
           onSelectedChange={() => !item.mandatory && onToggle(item.id)}
           className="w-[44px] h-[26px]"
         >
-          <Switch.Thumb className="w-[20px] h-[20px]" />
+          <Switch.Thumb />
         </Switch>
       </View>
     </View>

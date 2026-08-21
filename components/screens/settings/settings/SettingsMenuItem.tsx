@@ -89,7 +89,7 @@ export function SettingsMenuItem({
             ) : null}
           </View>
           <ControlField.Indicator>
-            <Switch className="w-[48px] h-[28px] rounded-[14px]">
+            <Switch>
               <Switch.Thumb
                 className="w-[22px] h-[22px] bg-white rounded-full"
               />

@@ -820,7 +820,7 @@ const ActionModal = ({
                         }
                         className="w-[44px] h-[26px]"
                       >
-                        <Switch.Thumb className="w-[20px] h-[20px]" />
+                        <Switch.Thumb />
                       </Switch>
                       <Text
                         style={{

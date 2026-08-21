@@ -309,8 +309,8 @@ const LocationsTab = () => {
                 </Description>
               </View>
               <ControlField.Indicator>
-                <Switch className="w-[44px] h-[26px]">
-                  <Switch.Thumb className="w-[20px] h-[20px]" />
+                <Switch>
+                  <Switch.Thumb />
                 </Switch>
               </ControlField.Indicator>
             </ControlField>

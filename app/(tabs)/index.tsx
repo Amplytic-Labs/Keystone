@@ -1,5 +1,6 @@
 import React from "react";
 import { View, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -54,6 +55,7 @@ const ACTIVITIES: Activity[] = [
 ];
 
 const DashboardScreen = () => {
+  const router = useRouter();
   const background = useThemeColor("background");
 
   const insets = useSafeAreaInsets();
@@ -144,7 +146,20 @@ const DashboardScreen = () => {
 
           <CheckInCard />
 
-          <QuickActionsGrid title="Quick Actions" actions={QUICK_ACTIONS} />
+          <QuickActionsGrid
+            title="Quick Actions"
+            actions={QUICK_ACTIONS}
+            onActionPress={(action) => {
+              const routes: Record<number, string> = {
+                1: "/(tabs)/calendar",
+                2: "/(helper)/payroll",
+                3: "/(hr)/assets",
+                4: "/(hr)/training",
+              };
+              const route = routes[action.id];
+              if (route) router.push(route as any);
+            }}
+          />
 
           <RecentActivityCard
             title="Recent Activity"

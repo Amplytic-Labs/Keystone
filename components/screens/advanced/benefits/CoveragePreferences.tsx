@@ -66,8 +66,8 @@ const CoveragePreferences = () => {
             </Description>
           </View>
           <ControlField.Indicator>
-            <Switch className="w-[44px] h-[26px]">
-              <Switch.Thumb className="size-[18px]" />
+            <Switch>
+              <Switch.Thumb />
             </Switch>
           </ControlField.Indicator>
         </ControlField>

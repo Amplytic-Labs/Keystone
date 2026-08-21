@@ -17,7 +17,7 @@ const RememberForgotRow = ({
   const accent = useThemeColor("accent");
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 4 }}>
-      <ControlField isSelected={rememberMe} onSelectedChange={onToggleRemember} animation="disable-all">
+      <ControlField isSelected={rememberMe} onSelectedChange={onToggleRemember}>
         <ControlField.Indicator>
           <Checkbox />
         </ControlField.Indicator>

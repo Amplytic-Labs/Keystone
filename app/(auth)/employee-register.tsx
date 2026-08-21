@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
@@ -19,6 +20,7 @@ const formatTime = (seconds: number) => {
 };
 
 export default function EmployeeRegisterScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
@@ -63,7 +65,7 @@ export default function EmployeeRegisterScreen() {
         >
           <View className="pt-3 px-8 pb-6">
             <View className="mb-6">
-              <BackButton onPress={() => {}} />
+              <BackButton onPress={() => router.back()} />
             </View>
 
             <Text
@@ -156,7 +158,7 @@ export default function EmployeeRegisterScreen() {
                 </View>
 
                 <Pressable
-                  onPress={() => {}}
+                  onPress={() => router.replace("/(tabs)")}
                   disabled={!isOtpComplete}
                   className="w-full h-14 rounded-[28px] flex-row items-center justify-center gap-2.5 mt-3"
                   style={{
@@ -188,7 +190,7 @@ export default function EmployeeRegisterScreen() {
             </View>
 
             <Pressable
-              onPress={() => {}}
+              onPress={() => router.replace("/(tabs)")}
               className="w-full h-[52px] bg-surface rounded-2xl flex-row items-center justify-center gap-2.5"
               style={({ pressed }) => ({
                 borderWidth: 2,

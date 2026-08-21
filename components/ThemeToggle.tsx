@@ -12,9 +12,9 @@ const ThemeToggle = () => {
     <Switch
       isSelected={!isDark}
       onSelectedChange={handleChange}
-      className="w-[52px] h-[30px]"
+      
     >
-      <Switch.Thumb className="size-[22px]" />
+      <Switch.Thumb />
       <Switch.StartContent className="inset-s-2">
         {!isDark && <Ionicons name="sunny-outline" size={14} color="#854d0e" />}
       </Switch.StartContent>
