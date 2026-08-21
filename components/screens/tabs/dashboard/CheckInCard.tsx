@@ -104,7 +104,7 @@ const CheckInCard = () => {
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
           <Text
             style={{
-              fontFamily: "SpaceGrotesk-Bold",
+              fontFamily: "Almarai-Bold",
               fontSize: 42,
               lineHeight: 48,
               color: accent,

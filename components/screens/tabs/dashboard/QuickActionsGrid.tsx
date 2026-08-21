@@ -31,15 +31,39 @@ const QuickActionsGrid = ({
         </Text>
       </View>
 
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        {actions.map((action) => (
-          <View key={action.id} style={{ width: "48%", flexGrow: 1, flexBasis: 0 }}>
+      <View style={{ flexDirection: "column", gap: 10, marginHorizontal:'auto' }}>
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ width: "48%" }}>
             <QuickActionCard
-              action={action}
-              onPress={onActionPress ? () => onActionPress(action) : undefined}
+              action={actions[0]}
+              onPress={actions[0] ? () => onActionPress?.(actions[0]) : undefined}
             />
           </View>
-        ))}
+          {actions[1] && (
+            <View style={{ width: "48%" }}>
+              <QuickActionCard
+                action={actions[1]}
+                onPress={() => onActionPress?.(actions[1])}
+              />
+            </View>
+          )}
+        </View>
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ width: "48%" }}>
+            <QuickActionCard
+              action={actions[2]}
+              onPress={actions[2] ? () => onActionPress?.(actions[2]) : undefined}
+            />
+          </View>
+          {actions[3] && (
+            <View style={{ width: "48%" }}>
+              <QuickActionCard
+                action={actions[3]}
+                onPress={() => onActionPress?.(actions[3])}
+              />
+            </View>
+          )}
+        </View>
       </View>
     </View>
   );
