@@ -9,6 +9,7 @@ import {
   ReanimatedLogLevel,
 } from "react-native-reanimated";
 import { View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -75,15 +76,17 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <HeroUINativeProvider
-          config={{
-            devInfo: {
-              stylingPrinciples: false,
-            },
-          }}
-        >
-          <ThemeAwareRoot />
-        </HeroUINativeProvider>
+        <SafeAreaProvider>
+          <HeroUINativeProvider
+            config={{
+              devInfo: {
+                stylingPrinciples: false,
+              },
+            }}
+          >
+            <ThemeAwareRoot />
+          </HeroUINativeProvider>
+        </SafeAreaProvider>
       </GestureHandlerRootView>
     </ThemeProvider>
   );

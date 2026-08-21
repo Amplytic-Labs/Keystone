@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -24,6 +24,7 @@ export default function EmployeeRegisterScreen() {
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [countdown, setCountdown] = useState(45);
   const [activeIndex, setActiveIndex] = useState(0);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (!otpSent || countdown <= 0) return;
@@ -53,7 +54,7 @@ export default function EmployeeRegisterScreen() {
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <SafeAreaView edges={["top"]} className="flex-1">
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ flexGrow: 1 }}
@@ -217,7 +218,7 @@ export default function EmployeeRegisterScreen() {
             </Text>
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }

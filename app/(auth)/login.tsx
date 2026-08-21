@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -23,11 +23,12 @@ export default function LoginScreen() {
   const [rememberMe, setRememberMe] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <SafeAreaView edges={["top"]} className="flex-1">
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View
           className="absolute inset-0"
           pointerEvents="none"
@@ -144,7 +145,7 @@ export default function LoginScreen() {
             </Pressable>
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }

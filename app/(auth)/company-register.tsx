@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -22,11 +22,12 @@ export default function CompanyRegistrationScreen() {
   const [industry, setIndustry] = useState("");
   const [size, setSize] = useState("");
   const [country, setCountry] = useState("");
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <SafeAreaView edges={["top"]} className="flex-1">
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ flexGrow: 1 }}
@@ -137,7 +138,7 @@ export default function CompanyRegistrationScreen() {
             </Pressable>
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }

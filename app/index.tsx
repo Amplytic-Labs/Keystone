@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -53,12 +53,13 @@ const FEATURES: Feature[] = [
 
 export default function WelcomeScreen() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const insets = useSafeAreaInsets();
   const slide = SLIDES[currentSlide];
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <SafeAreaView edges={["top"]} className="flex-1">
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View className="flex-1 px-7">
           <View className="pt-3 pb-4 flex-row justify-between items-center">
             <KeystoneLogo size={42} />
@@ -115,7 +116,7 @@ export default function WelcomeScreen() {
             onGetStarted={() => {}}
           />
         </View>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }
