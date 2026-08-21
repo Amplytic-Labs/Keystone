@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { Switch } from "heroui-native";
 import { LEAVE_TYPES } from "./data";
 import { useThemeColor } from "heroui-native";
 
@@ -110,34 +111,13 @@ const QuickApplyForm = () => {
               )}
             </View>
           </View>
-          <Pressable
-            onPress={() => setIsHalfDay((v) => !v)}
-            hitSlop={8}
-            style={{
-              width: 44,
-              height: 26,
-              borderRadius: 13,
-              backgroundColor: isHalfDay ? "#FF5A1F" : "#D1CEC6",
-              padding: 0,
-            }}
+          <Switch
+            isSelected={isHalfDay}
+            onSelectedChange={setIsHalfDay}
+            className="w-[44px] h-[26px]"
           >
-            <View
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: 11,
-                backgroundColor: surface,
-                position: "absolute",
-                top: 2,
-                left: isHalfDay ? 20 : 2,
-                shadowColor: "#000000",
-                shadowOpacity: 0.15,
-                shadowRadius: 3,
-                shadowOffset: { width: 0, height: 1 },
-                elevation: 2,
-              }}
-            />
-          </Pressable>
+            <Switch.Thumb className="w-[22px] h-[22px]" />
+          </Switch>
         </View>
 
         <View className="px-3.5 py-3 rounded-[14px] bg-background">

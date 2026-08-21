@@ -26,6 +26,8 @@ type LineAreaChartProps = {
   strokeColor?: string;
   gradientFrom?: string;
   gradientTo?: string;
+  gradientFromOpacity?: number;
+  gradientToOpacity?: number;
   showLabels?: boolean;
   labelColor?: string;
   strokeWidth?: number;
@@ -43,6 +45,8 @@ const LineAreaChart = ({
   strokeColor,
   gradientFrom,
   gradientTo,
+  gradientFromOpacity = 0.4,
+  gradientToOpacity = 0,
   showLabels = true,
   labelColor,
   strokeWidth = 2.5,
@@ -54,8 +58,8 @@ const LineAreaChart = ({
 }: LineAreaChartProps) => {
   const { isDark } = useTheme();
   const resolvedStroke = strokeColor || (isDark ? "#FF6B2F" : "#FF5A1F");
-  const resolvedGradientFrom = gradientFrom || (isDark ? "rgba(255, 107, 47, 0.25)" : "rgba(255, 90, 31, 0.25)");
-  const resolvedGradientTo = gradientTo || "rgba(255, 90, 31, 0)";
+  const resolvedGradientFrom = gradientFrom || resolvedStroke;
+  const resolvedGradientTo = gradientTo || resolvedStroke;
   const resolvedLabelColor = labelColor || (isDark ? "#9A9B97" : "#8A8A82");
   const resolvedGridColor = gridColor || (isDark ? "#383936" : "#F4F2EC");
   const resolvedDotColor = dotColor || resolvedStroke;
@@ -122,13 +126,18 @@ const LineAreaChart = ({
     };
   });
 
+  const gradientId = useMemo(
+    () => `lineAreaGradient-${Math.random().toString(36).substr(2, 9)}`,
+    []
+  );
+
   return (
     <View style={{ width, height }}>
       <Svg width={width} height={height}>
         <Defs>
-          <LinearGradient id="lineAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={resolvedGradientFrom} />
-            <Stop offset="1" stopColor={resolvedGradientTo} />
+          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={resolvedGradientFrom} stopOpacity={gradientFromOpacity} />
+            <Stop offset="1" stopColor={resolvedGradientTo} stopOpacity={gradientToOpacity} />
           </LinearGradient>
         </Defs>
 
@@ -142,7 +151,7 @@ const LineAreaChart = ({
             />
           ))}
 
-        <AnimatedPath d={areaPath} fill="url(#lineAreaGradient)" animatedProps={animatedAreaProps} />
+        <AnimatedPath d={areaPath} fill={`url(#${gradientId})`} animatedProps={animatedAreaProps} />
         <AnimatedPath
           d={linePath}
           fill="none"
