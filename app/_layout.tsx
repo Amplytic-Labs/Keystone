@@ -19,6 +19,7 @@ configureReanimatedLogger({
 import "../global.css";
 import { ThemeProvider, useTheme } from "../lib/theme-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import { RoleProvider } from "@/components/common/RoleContext";
 
 function RootStack() {
   const { theme } = useTheme();
@@ -68,6 +69,14 @@ function ThemeAwareRoot() {
 
 export default function RootLayout() {
   const [fontsLoaded, error] = useFonts({
+    "Inter-Regular": require("../assets/fonts/Inter-Regular.ttf"),
+    "Inter-Medium": require("../assets/fonts/Inter-Medium.ttf"),
+    "Inter-SemiBold": require("../assets/fonts/Inter-SemiBold.ttf"),
+    "Inter-Bold": require("../assets/fonts/Inter-Bold.ttf"),
+    "SpaceGrotesk-Regular": require("../assets/fonts/SpaceGrotesk-Regular.ttf"),
+    "SpaceGrotesk-Medium": require("../assets/fonts/SpaceGrotesk-Medium.ttf"),
+    "SpaceGrotesk-SemiBold": require("../assets/fonts/SpaceGrotesk-SemiBold.ttf"),
+    "SpaceGrotesk-Bold": require("../assets/fonts/SpaceGrotesk-Bold.ttf"),
     "Almarai-Light": require("../assets/fonts/Almarai-Light.ttf"),
     "Almarai-Regular": require("../assets/fonts/Almarai-Regular.ttf"),
     "Almarai-Bold": require("../assets/fonts/Almarai-Bold.ttf"),
@@ -78,15 +87,17 @@ export default function RootLayout() {
     <ThemeProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
-          <HeroUINativeProvider
-            config={{
-              devInfo: {
-                stylingPrinciples: false,
-              },
-            }}
-          >
-            <ThemeAwareRoot />
-          </HeroUINativeProvider>
+          <RoleProvider>
+            <HeroUINativeProvider
+              config={{
+                devInfo: {
+                  stylingPrinciples: false,
+                },
+              }}
+            >
+              <ThemeAwareRoot />
+            </HeroUINativeProvider>
+          </RoleProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>
     </ThemeProvider>

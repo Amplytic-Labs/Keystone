@@ -32,7 +32,7 @@ const LeaveManagementScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
           <HeaderBar onApply={handleApply} />
           <TabSwitcher activeTab={activeTab} onChange={setActiveTab} />
 

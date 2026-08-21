@@ -21,8 +21,8 @@ const AnnouncementsScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <Header onBackPress={() => {}} onBellPress={() => {}} />
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+          <Header onBellPress={() => {}} />
 
           <FeaturedAnnouncementCard
             announcement={FEATURED_ANNOUNCEMENT}

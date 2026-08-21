@@ -5,6 +5,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import {
   DashboardHeader,
   MetricsRow,
+  CheckInCard,
   QuickActionsGrid,
   RecentActivityCard,
   type MetricCardProps,
@@ -13,7 +14,7 @@ import {
 } from "@/components/screens/tabs/dashboard";
 
 const USER = {
-  name: "Alex Rivera",
+  name: "Alex",
   role: "Software Engineer",
   company: "Engineering Team",
   greeting: "Good Morning",
@@ -118,7 +119,10 @@ const DashboardScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 120 }}
+        >
           <DashboardHeader
             greeting={USER.greeting}
             name={USER.name}
@@ -132,6 +136,8 @@ const DashboardScreen = () => {
             subtitle="Today snapshot"
             cards={METRICS}
           />
+
+          <CheckInCard />
 
           <QuickActionsGrid title="Quick Actions" actions={QUICK_ACTIONS} />
 

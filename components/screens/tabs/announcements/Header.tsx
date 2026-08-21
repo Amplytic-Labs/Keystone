@@ -6,52 +6,69 @@ import Feather from "@react-native-vector-icons/feather";
 const StyledFeather = withUniwind(Feather);
 
 type HeaderProps = {
-  onBackPress: () => void;
   onBellPress: () => void;
 };
 
-const Header = ({ onBackPress, onBellPress }: HeaderProps) => {
+const Header = ({ onBellPress }: HeaderProps) => {
   return (
-    <View className="pt-3 pb-4 px-6 flex-row justify-between items-start">
-      <View className="flex-row items-center gap-3 flex-1">
-        <Pressable
-          onPress={onBackPress}
-          hitSlop={8}
-          className="w-11 h-11 rounded-xl bg-surface items-center justify-center"
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.85 : 1,
-            shadowColor: "#0E0F0C",
-            shadowOpacity: 0.08,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 2 },
-            elevation: 4,
-          })}
-        >
-          <StyledFeather name="arrow-left" size={20} className="text-foreground" />
-        </Pressable>
-
-        <View className="flex-1">
+    <View style={{ paddingTop: 12, paddingBottom: 16, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <View style={{ flex: 1 }}>
           <Text
-            className="text-[30px] font-bold text-foreground"
-            style={{ lineHeight: 36, letterSpacing: -0.5, marginBottom: 4 }}
+            style={{
+              fontFamily: "SpaceGrotesk-Bold",
+              fontSize: 30,
+              color: "#0E0F0C",
+              lineHeight: 36,
+              letterSpacing: -0.75,
+              marginBottom: 4,
+            }}
           >
             Announcements
           </Text>
-          <Text className="text-[14px] text-muted-foreground">
+          <Text
+            style={{
+              fontFamily: "Inter-Regular",
+              fontSize: 14,
+              color: "#8A8A82",
+            }}
+          >
             Stay updated with company news
           </Text>
         </View>
-      </View>
 
-      <Pressable
-        onPress={onBellPress}
-        hitSlop={8}
-        className="w-[42px] h-[42px] rounded-[14px] bg-surface border border-border items-center justify-center"
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-      >
-        <StyledFeather name="bell" size={18} className="text-foreground" />
-        <View className="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent" />
-      </Pressable>
+        <Pressable
+          onPress={onBellPress}
+          hitSlop={8}
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+        >
+          <View
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 14,
+              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "#E3E0D7",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <StyledFeather name="bell" size={18} color="#0E0F0C" />
+            <View
+              style={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: "#FF5A1F",
+              }}
+            />
+          </View>
+        </Pressable>
+      </View>
     </View>
   );
 };

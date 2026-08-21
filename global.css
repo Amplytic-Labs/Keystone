@@ -20,6 +20,16 @@
   --font-bold: 'Geist-Bold';
   --font-extrabold: 'Geist-ExtraBold';
   --font-light: 'Geist-Light';
+
+  --font-inter: 'Inter-Regular';
+  --font-inter-medium: 'Inter-Medium';
+  --font-inter-semibold: 'Inter-SemiBold';
+  --font-inter-bold: 'Inter-Bold';
+
+  --font-space-grotesk: 'SpaceGrotesk-Regular';
+  --font-space-grotesk-medium: 'SpaceGrotesk-Medium';
+  --font-space-grotesk-semibold: 'SpaceGrotesk-SemiBold';
+  --font-space-grotesk-bold: 'SpaceGrotesk-Bold';
 }
 
 @layer theme {

@@ -3,6 +3,7 @@ import { View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import RolePicker from "@/components/common/RolePicker";
 import {
   DemoHeader,
   DemoSection,
@@ -92,6 +93,7 @@ const DemoMenu = () => {
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
+      <RolePicker />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <ScrollView
           contentContainerStyle={{ paddingBottom: 32 }}

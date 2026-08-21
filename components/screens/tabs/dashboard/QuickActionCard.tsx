@@ -40,7 +40,6 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
       hitSlop={4}
       style={({ pressed }) => ({
         opacity: pressed ? 0.92 : 1,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
       <View
@@ -48,8 +47,7 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
           backgroundColor: action.bgColor,
           borderRadius: 20,
           padding: 16,
-          width: 165,
-          height: 130,
+          minHeight: 130,
           justifyContent: "space-between",
           shadowColor: "#000",
           shadowOffset: { width: 0, height: 2 },
@@ -78,8 +76,8 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
         <View>
           <Text
             style={{
+              fontFamily: "Inter-SemiBold",
               fontSize: 13,
-              fontWeight: "600",
               color: labelColor,
               marginBottom: 3,
               lineHeight: 18,
@@ -87,7 +85,13 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
           >
             {action.label}
           </Text>
-          <Text style={{ fontSize: 11, color: valueColor }}>
+          <Text
+            style={{
+              fontFamily: "Inter-Regular",
+              fontSize: 11,
+              color: valueColor,
+            }}
+          >
             {action.value}
           </Text>
         </View>

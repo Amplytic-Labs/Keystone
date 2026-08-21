@@ -18,23 +18,25 @@ const QuickActionsGrid = ({
     <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
       <View style={{ marginBottom: 14 }}>
         <Text
-          className="text-foreground"
-          style={{ fontSize: 16, fontWeight: "600", lineHeight: 22 }}
+          style={{
+            fontFamily: "SpaceGrotesk-SemiBold",
+            fontSize: 16,
+            color: "#0E0F0C",
+            lineHeight: 22,
+          }}
         >
           {title}
         </Text>
       </View>
 
-      <View
-        className="flex-row flex-wrap"
-        style={{ gap: 10 }}
-      >
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {actions.map((action) => (
-          <QuickActionCard
-            key={action.id}
-            action={action}
-            onPress={onActionPress ? () => onActionPress(action) : undefined}
-          />
+          <View key={action.id} style={{ width: "48%", flexGrow: 1, flexBasis: 0 }}>
+            <QuickActionCard
+              action={action}
+              onPress={onActionPress ? () => onActionPress(action) : undefined}
+            />
+          </View>
         ))}
       </View>
     </View>

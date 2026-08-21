@@ -3,6 +3,7 @@ export { default as DashboardHeader } from "./DashboardHeader";
 export { default as MetricCard } from "./MetricCard";
 export { type MetricCardProps } from "./MetricCard";
 export { default as MetricsRow } from "./MetricsRow";
+export { default as CheckInCard } from "./CheckInCard";
 export { default as QuickActionCard } from "./QuickActionCard";
 export { type QuickAction } from "./QuickActionCard";
 export { default as QuickActionsGrid } from "./QuickActionsGrid";

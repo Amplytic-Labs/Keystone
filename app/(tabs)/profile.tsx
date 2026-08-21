@@ -1,10 +1,8 @@
 import React from "react";
 import { View, Text, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import {
-  ProfileBackButton,
   AvatarWithEdit,
   StatsRow,
   PersonalInfoCard,
@@ -14,68 +12,101 @@ import {
 
 const EmployeeProfileScreen = () => {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/(tabs)");
-    }
-  };
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View className="relative pt-3 pb-6 items-center px-6">
-            <View className="absolute top-3 left-6">
-              <ProfileBackButton onPress={handleBack} />
-            </View>
-
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 120 }}
+        >
+          <View style={{ paddingTop: 12, paddingBottom: 24, alignItems: "center", paddingHorizontal: 24 }}>
             <AvatarWithEdit onEdit={() => {}} />
 
             <Text
-              className="text-[24px] font-bold text-foreground"
-              style={{ letterSpacing: -0.5 }}
+              style={{
+                fontFamily: "SpaceGrotesk-Bold",
+                fontSize: 24,
+                color: "#0E0F0C",
+                letterSpacing: -0.5,
+                marginTop: 16,
+              }}
             >
               Sarah Kim
             </Text>
 
-            <Text className="text-sm text-muted-foreground mt-1">
+            <Text
+              style={{
+                fontFamily: "Inter-Regular",
+                fontSize: 14,
+                color: "#8A8A82",
+                marginTop: 4,
+              }}
+            >
               sarah.kim@keystone.app
             </Text>
 
             <View
-              className="mt-3 px-3.5 py-1.5 rounded-full"
-              style={{ backgroundColor: "rgba(255, 90, 31, 0.2)" }}
+              style={{
+                marginTop: 12,
+                paddingHorizontal: 14,
+                paddingVertical: 6,
+                borderRadius: 9999,
+                backgroundColor: "rgba(255, 90, 31, 0.2)",
+              }}
             >
-              <Text className="text-[10px] font-semibold text-foreground uppercase tracking-[1px]">
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 10,
+                  color: "#0E0F0C",
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                }}
+              >
                 Active
               </Text>
             </View>
           </View>
 
-          <View className="px-6 mb-6">
+          <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
             <StatsRow />
           </View>
 
-          <View className="px-6 mb-6">
-            <Text className="text-[10px] font-medium text-muted-foreground uppercase tracking-[2px] mb-3">
+          <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
+            <Text
+              style={{
+                fontFamily: "Inter-Medium",
+                fontSize: 10,
+                color: "#8A8A82",
+                textTransform: "uppercase",
+                letterSpacing: 2,
+                marginBottom: 12,
+              }}
+            >
               Personal Info
             </Text>
             <PersonalInfoCard />
           </View>
 
-          <View className="px-6 mb-7">
-            <Text className="text-[10px] font-medium text-muted-foreground uppercase tracking-[2px] mb-3">
+          <View style={{ paddingHorizontal: 24, marginBottom: 28 }}>
+            <Text
+              style={{
+                fontFamily: "Inter-Medium",
+                fontSize: 10,
+                color: "#8A8A82",
+                textTransform: "uppercase",
+                letterSpacing: 2,
+                marginBottom: 12,
+              }}
+            >
               Work Info
             </Text>
             <WorkInfoCard />
           </View>
 
-          <View className="px-6 mb-8">
+          <View style={{ paddingHorizontal: 24, marginBottom: 32 }}>
             <QuickActions />
           </View>
         </ScrollView>
