@@ -1,18 +1,140 @@
-import React from "react";
-import { View, Text } from "react-native";
+import React, { useState } from "react";
+import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { BackButton } from "@/components/common/BackButton";
+import { useRole } from "@/components/common/RoleContext";
+import {
+  ProfileCard,
+  SettingsCard,
+  SettingsMenuItem,
+  SignOutButton,
+  VersionText,
+  ROLE_CONFIG,
+  PROFILE_DATA,
+  ACCOUNT_ITEMS,
+  PREFERENCES_ITEMS,
+  ORGANIZATION_ITEMS,
+  SUPPORT_ITEMS,
+  APP_VERSION,
+  type SettingsItem,
+} from "@/components/screens/settings/settings";
 
 const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { userRole, canAccessHRFeatures } = useRole();
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+
+  const currentRole = ROLE_CONFIG[userRole];
+  const canViewOrganizationSettings = canAccessHRFeatures();
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
+  const renderItem = (item: SettingsItem, isLast: boolean) => (
+    <SettingsMenuItem
+      key={item.id}
+      iconName={item.iconName}
+      label={item.label}
+      subtitle={item.subtitle}
+      hasToggle={item.hasToggle}
+      toggleValue={item.hasToggle ? notificationsEnabled : undefined}
+      onToggle={
+        item.hasToggle ? setNotificationsEnabled : undefined
+      }
+      onPress={() => {}}
+      isLast={isLast}
+    />
+  );
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-1 items-center justify-center">
-          <Text>SettingsScreen</Text>
-        </View>
+      <View
+        style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 32 }}
+        >
+          <View
+            style={{
+              paddingHorizontal: 24,
+              paddingTop: 12,
+              paddingBottom: 20,
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <BackButton onPress={handleBack} />
+            <Text
+              style={{
+                marginLeft: 12,
+                fontFamily: "SpaceGrotesk-Bold",
+                fontSize: 30,
+                fontWeight: "700",
+                lineHeight: 38,
+                color: "#0E0F0C",
+                letterSpacing: -0.5,
+              }}
+            >
+              Settings
+            </Text>
+          </View>
+
+          <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
+            <ProfileCard
+              initials={PROFILE_DATA.initials}
+              name={PROFILE_DATA.name}
+              email={PROFILE_DATA.email}
+              roleLabel={currentRole.label}
+              roleColor={currentRole.color}
+            />
+          </View>
+
+          <View style={{ paddingHorizontal: 24 }}>
+            <SettingsCard title="ACCOUNT">
+              {ACCOUNT_ITEMS.map((item, index) =>
+                renderItem(item, index === ACCOUNT_ITEMS.length - 1)
+              )}
+            </SettingsCard>
+
+            <SettingsCard title="PREFERENCES">
+              {PREFERENCES_ITEMS.map((item, index) =>
+                renderItem(item, index === PREFERENCES_ITEMS.length - 1)
+              )}
+            </SettingsCard>
+
+            {canViewOrganizationSettings && (
+              <SettingsCard title="ORGANIZATION">
+                {ORGANIZATION_ITEMS.map((item, index) =>
+                  renderItem(item, index === ORGANIZATION_ITEMS.length - 1)
+                )}
+              </SettingsCard>
+            )}
+
+            <SettingsCard title="SUPPORT">
+              {SUPPORT_ITEMS.map((item, index) =>
+                renderItem(item, index === SUPPORT_ITEMS.length - 1)
+              )}
+            </SettingsCard>
+          </View>
+
+          <View style={{ paddingHorizontal: 24, marginTop: 24 }}>
+            <SignOutButton onPress={() => {}} />
+          </View>
+
+          <View style={{ paddingTop: 32, paddingBottom: 32 }}>
+            <VersionText version={APP_VERSION} />
+          </View>
+        </ScrollView>
       </View>
     </View>
   );

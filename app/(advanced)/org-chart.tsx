@@ -1,18 +1,37 @@
-import React from "react";
-import { View, Text } from "react-native";
+import React, { useState } from "react";
+import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { AdvancedHeader } from "@/components/screens/advanced/_shared";
+import { ViewToggle, OrgTreeCard, DepartmentListView, DepartmentStats } from "@/components/screens/advanced/org-chart";
 
 const OrganizationChartScreen = () => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const [viewMode, setViewMode] = useState<"hierarchy" | "list">("hierarchy");
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-1 items-center justify-center">
-          <Text>OrganizationChartScreen</Text>
-        </View>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+          <AdvancedHeader
+            title="Organization"
+            subtitle="Company Structure"
+            onBack={() => router.back()}
+          />
+
+          <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
+            <ViewToggle value={viewMode} onChange={setViewMode} />
+          </View>
+
+          <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
+            {viewMode === "hierarchy" ? <OrgTreeCard /> : <DepartmentListView />}
+          </View>
+
+          <DepartmentStats />
+        </ScrollView>
       </View>
     </View>
   );

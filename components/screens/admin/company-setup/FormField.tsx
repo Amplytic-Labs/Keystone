@@ -1,0 +1,248 @@
+import React from "react";
+import { View, Text, TextInput, Pressable } from "react-native";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
+import type { ComponentProps } from "react";
+
+const StyledFeather = withUniwind(Feather);
+
+type IconName = ComponentProps<typeof Feather>["name"];
+
+type FormFieldProps = {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder?: string;
+  iconName?: IconName;
+  keyboardType?: "default" | "email-address" | "phone-pad" | "numeric";
+  secureTextEntry?: boolean;
+  filled?: boolean;
+  trailingIcon?: "check" | "alert" | null;
+  trailingIconColor?: string;
+  rightAction?: React.ReactNode;
+  caption?: React.ReactNode;
+};
+
+const FormField = ({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  iconName,
+  keyboardType = "default",
+  secureTextEntry = false,
+  filled,
+  trailingIcon,
+  trailingIconColor,
+  rightAction,
+  caption,
+}: FormFieldProps) => {
+  const border = filled ? "#FF5A1F" : "transparent";
+  const boxShadow = filled
+    ? "0 0 0 1px #FF5A1F"
+    : "0 0 0 1px #E3E0D7";
+
+  return (
+    <View style={{ flexDirection: "column", gap: 8 }}>
+      <Text
+        style={{
+          fontFamily: "Inter-SemiBold",
+          fontSize: 13,
+          color: "#0E0F0C",
+          letterSpacing: 0.6,
+          textTransform: "uppercase",
+        }}
+      >
+        {label}
+      </Text>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          height: 52,
+          paddingHorizontal: 18,
+          backgroundColor: "#FFFFFF",
+          borderRadius: 16,
+          borderWidth: 2,
+          borderColor: border,
+          shadowColor: "#000",
+          shadowOpacity: 0,
+          shadowRadius: 0,
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 0,
+        }}
+      >
+        {iconName && (
+          <StyledFeather name={iconName} size={18} color="#8A8A82" />
+        )}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#C4C4BE"
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
+          style={{
+            flex: 1,
+            fontFamily: "Inter-Regular",
+            fontSize: 15,
+            color: "#0E0F0C",
+            padding: 0,
+          }}
+        />
+        {trailingIcon === "check" && (
+          <StyledFeather name="check-circle" size={18} color={trailingIconColor ?? "#FF5A1F"} />
+        )}
+        {trailingIcon === "alert" && (
+          <StyledFeather name="alert-circle" size={18} color={trailingIconColor ?? "#EF4444"} />
+        )}
+        {rightAction}
+      </View>
+      {caption}
+    </View>
+  );
+};
+
+export default FormField;
+
+type DropdownFieldProps = {
+  label: string;
+  value: string;
+  placeholder?: string;
+  open: boolean;
+  onToggle: () => void;
+  options: string[];
+  onSelect: (option: string) => void;
+  filled?: boolean;
+  leadingIcon?: IconName;
+  renderOption?: (option: string, isSelected: boolean) => React.ReactNode;
+};
+
+export const DropdownField = ({
+  label,
+  value,
+  placeholder = "Select...",
+  open,
+  onToggle,
+  options,
+  onSelect,
+  filled,
+  leadingIcon,
+  renderOption,
+}: DropdownFieldProps) => {
+  return (
+    <View style={{ flexDirection: "column", gap: 8 }}>
+      <Text
+        style={{
+          fontFamily: "Inter-SemiBold",
+          fontSize: 13,
+          color: "#0E0F0C",
+          letterSpacing: 0.6,
+          textTransform: "uppercase",
+        }}
+      >
+        {label}
+      </Text>
+      <Pressable onPress={onToggle} hitSlop={6}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            height: 52,
+            paddingHorizontal: 18,
+            backgroundColor: "#FFFFFF",
+            borderRadius: 16,
+            borderWidth: 2,
+            borderColor: filled ? "#FF5A1F" : "transparent",
+          }}
+        >
+          <View
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            {leadingIcon && (
+              <StyledFeather name={leadingIcon} size={18} color="#8A8A82" />
+            )}
+            <Text
+              style={{
+                fontFamily: "Inter-Regular",
+                fontSize: 15,
+                color: value ? "#0E0F0C" : "#C4C4BE",
+              }}
+              numberOfLines={1}
+            >
+              {value || placeholder}
+            </Text>
+          </View>
+          <StyledFeather name="chevron-down" size={18} color="#8A8A82" />
+        </View>
+      </Pressable>
+      {open && (
+        <View
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderRadius: 16,
+            marginTop: 4,
+            paddingVertical: 4,
+            shadowColor: "#0E0F0C",
+            shadowOpacity: 0.12,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: 8,
+            maxHeight: 280,
+          }}
+        >
+          {options.map((option, idx) => {
+            const isSelected = option === value;
+            const isLast = idx === options.length - 1;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => onSelect(option)}
+                hitSlop={4}
+                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+              >
+                {renderOption ? (
+                  renderOption(option, isSelected)
+                ) : (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      paddingVertical: 14,
+                      paddingHorizontal: 18,
+                      backgroundColor: isSelected ? "#FFF5ED" : "transparent",
+                      borderBottomWidth: isLast ? 0 : 1,
+                      borderBottomColor: "#F4F2EC",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: "Inter-Regular",
+                        fontSize: 15,
+                        color: "#0E0F0C",
+                      }}
+                    >
+                      {option}
+                    </Text>
+                    {isSelected && (
+                      <StyledFeather name="check" size={16} color="#FF5A1F" />
+                    )}
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+};

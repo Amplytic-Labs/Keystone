@@ -1,0 +1,90 @@
+import React from "react";
+import { View, Text } from "react-native";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
+import { KEY_METRICS } from "./data";
+import type { MetricCardData } from "./types";
+
+const StyledFeather = withUniwind(Feather);
+
+type KeyMetricCardProps = {
+  metric: MetricCardData;
+};
+
+const KeyMetricCard = ({ metric }: KeyMetricCardProps) => {
+  return (
+    <View
+      className="bg-surface rounded-[20px] p-4"
+      style={{ gap: 12, flex: 1 }}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 12,
+          backgroundColor: metric.iconBg,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <StyledFeather name={metric.iconName} size={20} color={metric.iconColor} />
+      </View>
+
+      <Text className="text-[13px] text-muted-foreground" style={{ fontFamily: "Inter-Medium", fontWeight: 500 }}>
+        {metric.label}
+      </Text>
+
+      <Text
+        style={{
+          fontFamily: "SpaceGrotesk-Bold",
+          fontSize: 28,
+          fontWeight: 700,
+          lineHeight: 32,
+          color: "#0E0F0C",
+          letterSpacing: -1,
+        }}
+      >
+        {metric.value}
+      </Text>
+
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        {metric.isPositive ? (
+          <StyledFeather name="arrow-down-right" size={14} color="#22C55E" />
+        ) : (
+          <StyledFeather name="arrow-up-right" size={14} color="#FF5A1F" />
+        )}
+        <Text
+          style={{
+            fontFamily: "Inter-SemiBold",
+            fontSize: 12,
+            fontWeight: 600,
+            color: metric.isPositive ? "#22C55E" : "#FF5A1F",
+          }}
+        >
+          {metric.change}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+const KeyMetricsSection = () => {
+  const rows: MetricCardData[][] = [];
+  for (let i = 0; i < KEY_METRICS.length; i += 2) {
+    rows.push(KEY_METRICS.slice(i, i + 2));
+  }
+
+  return (
+    <View style={{ paddingHorizontal: 24, marginTop: 16, gap: 12 }}>
+      {rows.map((row, rowIndex) => (
+        <View key={rowIndex} style={{ flexDirection: "row", gap: 12 }}>
+          {row.map((metric) => (
+            <KeyMetricCard key={metric.id} metric={metric} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+};
+
+export default KeyMetricsSection;

@@ -1,7 +1,15 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
+import {
+  PayrollHeader,
+  SalarySummaryCard,
+  SalaryBreakdownCard,
+  QuickStatsCards,
+  PayrollRunCard,
+  PreviousPayslipsList,
+} from "@/components/screens/helper/payroll";
 
 const PayrollScreen = () => {
   const insets = useSafeAreaInsets();
@@ -10,9 +18,22 @@ const PayrollScreen = () => {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-1 items-center justify-center">
-          <Text>PayrollScreen</Text>
-        </View>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 32 }}
+        >
+          <PayrollHeader />
+
+          <SalarySummaryCard />
+
+          <SalaryBreakdownCard />
+
+          <QuickStatsCards />
+
+          <PayrollRunCard />
+
+          <PreviousPayslipsList />
+        </ScrollView>
       </View>
     </View>
   );

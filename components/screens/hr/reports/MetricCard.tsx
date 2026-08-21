@@ -1,0 +1,85 @@
+import React from "react";
+import { View, Text } from "react-native";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
+import type { Metric } from "./data";
+
+const StyledFeather = withUniwind(Feather);
+
+type MetricCardProps = {
+  metric: Metric;
+};
+
+const CARD_WIDTH = 156;
+
+const MetricCard = ({ metric }: MetricCardProps) => {
+  return (
+    <View
+      style={{
+        width: CARD_WIDTH,
+        backgroundColor: "#FFFFFF",
+        borderRadius: 20,
+        padding: 16,
+        gap: 12,
+      }}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: metric.iconBg,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <StyledFeather
+          name={metric.iconName}
+          size={20}
+          color={metric.iconColor}
+        />
+      </View>
+
+      <Text
+        style={{
+          fontFamily: "Inter-Medium",
+          fontSize: 13,
+          color: "#8A8A82",
+        }}
+      >
+        {metric.label}
+      </Text>
+
+      <Text
+        style={{
+          fontFamily: "SpaceGrotesk-Bold",
+          fontSize: 32,
+          color: "#0E0F0C",
+          lineHeight: 36,
+          letterSpacing: -1,
+        }}
+      >
+        {metric.value}
+      </Text>
+
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        <StyledFeather
+          name={metric.isPositive ? "arrow-up" : "arrow-down"}
+          size={14}
+          color={metric.isPositive ? "#22C55E" : "#FF5A1F"}
+        />
+        <Text
+          style={{
+            fontFamily: "Inter-SemiBold",
+            fontSize: 12,
+            color: metric.isPositive ? "#22C55E" : "#FF5A1F",
+          }}
+        >
+          {metric.change}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+export default MetricCard;
