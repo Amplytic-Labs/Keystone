@@ -9,6 +9,7 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { useTheme } from "@/lib/theme-context";
+import { useThemeColor } from "heroui-native";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -31,6 +32,8 @@ type LineAreaChartProps = {
   showLabels?: boolean;
   labelColor?: string;
   strokeWidth?: number;
+  smoothCurve?: boolean;
+  dashed?: boolean;
   showDots?: boolean;
   dotColor?: string;
   maxValue?: number;
@@ -50,6 +53,8 @@ const LineAreaChart = ({
   showLabels = true,
   labelColor,
   strokeWidth = 2.5,
+  smoothCurve = true,
+  dashed = false,
   showDots = false,
   dotColor,
   maxValue,
@@ -57,6 +62,7 @@ const LineAreaChart = ({
   gridColor,
 }: LineAreaChartProps) => {
   const { isDark } = useTheme();
+  const surface = useThemeColor("surface");
   const resolvedStroke = strokeColor || (isDark ? "#FF6B2F" : "#FF5A1F");
   const resolvedGradientFrom = gradientFrom || resolvedStroke;
   const resolvedGradientTo = gradientTo || resolvedStroke;
@@ -64,7 +70,7 @@ const LineAreaChart = ({
   const resolvedGridColor = gridColor || (isDark ? "#383936" : "#F4F2EC");
   const resolvedDotColor = dotColor || resolvedStroke;
 
-  const paddingLeft = 28;
+  const paddingLeft = 15;
   const paddingRight = 8;
   const paddingTop = 8;
   const paddingBottom = showLabels ? 20 : 8;
@@ -95,9 +101,13 @@ const LineAreaChart = ({
     for (let i = 1; i < points.length; i++) {
       const prev = points[i - 1];
       const curr = points[i];
-      const c1x = prev.x + (curr.x - prev.x) * 0.5;
-      const c2x = curr.x - (curr.x - prev.x) * 0.5;
-      path += ` C ${c1x} ${prev.y}, ${c2x} ${curr.y}, ${curr.x} ${curr.y}`;
+      if (smoothCurve) {
+        const c1x = prev.x + (curr.x - prev.x) * 0.5;
+        const c2x = curr.x - (curr.x - prev.x) * 0.5;
+        path += ` C ${c1x} ${prev.y}, ${c2x} ${curr.y}, ${curr.x} ${curr.y}`;
+      } else {
+        path += ` L ${curr.x} ${curr.y}`;
+      }
     }
 
     const area = `${path} L ${points[points.length - 1].x} ${paddingTop + chartHeight} L ${points[0].x} ${paddingTop + chartHeight} Z`;
@@ -111,14 +121,19 @@ const LineAreaChart = ({
     });
 
     return { linePath: path, areaPath: area, pointPositions: points, yLabels };
-  }, [data, chartWidth, chartHeight, max, paddingLeft, paddingTop]);
+  }, [data, chartWidth, chartHeight, max, paddingLeft, paddingTop, smoothCurve]);
 
   const animatedLineProps = useAnimatedProps(() => {
-    const totalLength = linePath.length * 0.5;
+    const animationLength = chartWidth + chartHeight;
     return {
-      strokeDasharray: `${totalLength * progress.value} ${totalLength * 2}`,
+      strokeDasharray: dashed
+        ? "6 5"
+        : `${animationLength} ${animationLength}`,
+      strokeDashoffset: dashed
+        ? 0
+        : animationLength * (1 - progress.value),
     };
-  });
+  }, [dashed, chartWidth, chartHeight]);
 
   const animatedAreaProps = useAnimatedProps(() => {
     return {
@@ -133,16 +148,14 @@ const LineAreaChart = ({
 
   return (
     <View style={{ width, height }}>
-      <Svg width={width} height={height}>
-        <Defs>
-          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={resolvedGradientFrom} stopOpacity={gradientFromOpacity} />
-            <Stop offset="1" stopColor={resolvedGradientTo} stopOpacity={gradientToOpacity} />
-          </LinearGradient>
-        </Defs>
-
-        {showGrid &&
-          yLabels.map((label, i) => (
+      {showGrid && (
+        <Svg
+          width={width}
+          height={height}
+          style={{ position: "absolute", left: 0, top: 0 }}
+          pointerEvents="none"
+        >
+          {yLabels.map((label, i) => (
             <Path
               key={`grid-${i}`}
               d={`M ${paddingLeft} ${label.y} L ${width - paddingRight} ${label.y}`}
@@ -150,6 +163,16 @@ const LineAreaChart = ({
               strokeWidth="1"
             />
           ))}
+        </Svg>
+      )}
+
+      <Svg width={width} height={height} style={{ position: "absolute", left: 0, top: 0 }}>
+        <Defs>
+          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={resolvedGradientFrom} stopOpacity={gradientFromOpacity} />
+            <Stop offset="1" stopColor={resolvedGradientTo} stopOpacity={gradientToOpacity} />
+          </LinearGradient>
+        </Defs>
 
         <AnimatedPath d={areaPath} fill={`url(#${gradientId})`} animatedProps={animatedAreaProps} />
         <AnimatedPath
@@ -164,7 +187,11 @@ const LineAreaChart = ({
 
         {showDots &&
           pointPositions.map((pos, i) => (
-            <Circle key={i} cx={pos.x} cy={pos.y} r={3.5} fill={resolvedDotColor} />
+            <React.Fragment key={i}>
+              <Circle cx={pos.x} cy={pos.y} r={6} fill={resolvedDotColor} />
+              <Circle cx={pos.x} cy={pos.y} r={4} fill={surface} />
+              <Circle cx={pos.x} cy={pos.y} r={2.5} fill={resolvedDotColor} />
+            </React.Fragment>
           ))}
       </Svg>
 

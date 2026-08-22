@@ -32,9 +32,11 @@ const DepartmentStats = () => {
         </Text>
       </View>
 
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {statsData.map((stat) => (
-          <StatsCard key={stat.label} stat={stat} />
+          <View key={stat.label} style={{ width: "48%" }}>
+            <StatsCard stat={stat} />
+          </View>
         ))}
       </View>
     </View>

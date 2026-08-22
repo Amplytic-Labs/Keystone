@@ -32,31 +32,39 @@ const ExpenseSummary = () => {
         </Text>
       </View>
 
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <SummaryCard
-          title="Pending"
-          value={summaryData.pending.amount}
-          subtitle={`${summaryData.pending.count} claims`}
-          accentColor="#FF5A1F"
-        />
-        <SummaryCard
-          title="Approved"
-          value={summaryData.approved.amount}
-          subtitle={`${summaryData.approved.count} claims`}
-          accentColor="#22C55E"
-        />
-        <SummaryCard
-          title="Rejected"
-          value={summaryData.rejected.amount}
-          subtitle={`${summaryData.rejected.count} claim`}
-          accentColor="#8A8A82"
-        />
-        <SummaryCard
-          title="This Month"
-          value={summaryData.thisMonth.spent}
-          subtitle="spent"
-          accentColor="#0E0F0C"
-        />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+        <View style={{ width: "48%" }}>
+          <SummaryCard
+            title="Pending"
+            value={summaryData.pending.amount}
+            subtitle={`${summaryData.pending.count} claims`}
+            accentColor="#FF5A1F"
+          />
+        </View>
+        <View style={{ width: "48%" }}>
+          <SummaryCard
+            title="Approved"
+            value={summaryData.approved.amount}
+            subtitle={`${summaryData.approved.count} claims`}
+            accentColor="#22C55E"
+          />
+        </View>
+        <View style={{ width: "48%" }}>
+          <SummaryCard
+            title="Rejected"
+            value={summaryData.rejected.amount}
+            subtitle={`${summaryData.rejected.count} claim`}
+            accentColor="#8A8A82"
+          />
+        </View>
+        <View style={{ width: "48%" }}>
+          <SummaryCard
+            title="This Month"
+            value={summaryData.thisMonth.spent}
+            subtitle="spent"
+            accentColor="#0E0F0C"
+          />
+        </View>
       </View>
     </View>
   );

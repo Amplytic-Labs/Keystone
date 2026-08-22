@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { statsData } from "./data";
@@ -13,9 +13,9 @@ const StatsRow = () => {
   const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 20 }}>
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {statsData.map((stat) => (
-          <View key={stat.label} style={{ flex: 1, minWidth: 80 }}>
+          <View key={stat.label} style={{ width: "48%" }}>
             <View
               style={{
                 backgroundColor: surface,

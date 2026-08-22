@@ -39,6 +39,8 @@ const ProgressBar = ({
   const clampedProgress = Math.max(0, Math.min(100, progress));
   const fillWidth = (clampedProgress / 100) * width;
   const resolvedRadius = radius ?? height / 2;
+  const trackRadius = Math.min(resolvedRadius, width / 2, height / 2);
+  const fillRadius = Math.min(trackRadius, fillWidth / 2);
 
   const animatedWidth = useSharedValue(0);
 
@@ -61,16 +63,16 @@ const ProgressBar = ({
           y={0}
           width={width}
           height={height}
-          rx={resolvedRadius}
-          ry={resolvedRadius}
+          rx={trackRadius}
+          ry={trackRadius}
           fill={trackColor}
         />
         <AnimatedRect
           x={0}
           y={0}
           height={height}
-          rx={resolvedRadius}
-          ry={resolvedRadius}
+          rx={fillRadius}
+          ry={fillRadius}
           fill={color}
           animatedProps={animatedProps}
         />

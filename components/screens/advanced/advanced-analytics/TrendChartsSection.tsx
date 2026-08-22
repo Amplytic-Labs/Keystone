@@ -1,14 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { LineAreaChart, type LineDataPoint } from "@/components/common/charts";
 import { HIRING_TREND, ATTRITION_TREND } from "./data";
 import type { TrendPoint } from "./types";
 import { useThemeColor } from "heroui-native";
 
-const CHART_WIDTH = 332;
 const CHART_HEIGHT = 130;
 const ATTRITION_HEIGHT = 100;
 const HIRING_MAX = 45;
+const SECTION_HORIZONTAL_PADDING = 20;
 
 const toLineData = (points: TrendPoint[]): LineDataPoint[] =>
   points.map((p) => ({ label: p.month, value: p.value }));
@@ -21,36 +21,39 @@ const toSecondaryLineData = (points: TrendPoint[]): LineDataPoint[] =>
 type DualLineChartProps = {
   primary: TrendPoint[];
   secondary: TrendPoint[];
+  width: number;
 };
 
-const DualLineChart = ({ primary, secondary }: DualLineChartProps) => {
+const DualLineChart = ({ primary, secondary, width }: DualLineChartProps) => {
   return (
-    <View style={{ width: CHART_WIDTH, height: CHART_HEIGHT, position: "relative" }}>
+    <View style={{ width, height: CHART_HEIGHT, position: "relative" }}>
       <LineAreaChart
-        data={toSecondaryLineData(secondary)}
-        width={CHART_WIDTH}
+        data={toLineData(primary)}
+        width={width}
         height={CHART_HEIGHT}
-        strokeColor="rgba(14, 15, 12, 0.5)"
-        gradientFrom="rgba(0,0,0,0)"
-        gradientTo="rgba(0,0,0,0)"
-        strokeWidth={2}
-        showDots={false}
-        showLabels={false}
+        strokeColor="#FF5A1F"
+        gradientFrom="rgba(255, 90, 31, 0.25)"
+        gradientTo="rgba(255, 90, 31, 0.02)"
+        strokeWidth={2.5}
+        smoothCurve={false}
+        showDots={true}
+        dotColor="#FF5A1F"
+        showLabels={true}
+        labelColor="#8A8A82"
         maxValue={HIRING_MAX}
       />
       <View style={{ position: "absolute", top: 0, left: 0 }}>
         <LineAreaChart
-          data={toLineData(primary)}
-          width={CHART_WIDTH}
+          data={toSecondaryLineData(secondary)}
+          width={width}
           height={CHART_HEIGHT}
-          strokeColor="#FF5A1F"
-          gradientFrom="rgba(255, 90, 31, 0.25)"
-          gradientTo="rgba(255, 90, 31, 0.02)"
-          strokeWidth={2.5}
-          showDots={true}
-          dotColor="#FF5A1F"
-          showLabels={true}
-          labelColor="#8A8A82"
+          strokeColor="rgb(1, 1, 1)"
+          gradientFrom="rgba(0,0,0,0)"
+          gradientTo="rgba(0,0,0,0)"
+          strokeWidth={2}
+          dashed={true}
+          showDots={false}
+          showLabels={false}
           maxValue={HIRING_MAX}
         />
       </View>
@@ -60,10 +63,15 @@ const DualLineChart = ({ primary, secondary }: DualLineChartProps) => {
 
 const TrendChartsSection = () => {
   const foreground = useThemeColor("foreground");
+  const [chartWidth, setChartWidth] = useState(0);
+
   return (
     <View
       className="bg-surface rounded-[24px] p-5"
       style={{ marginHorizontal: 24, marginTop: 16 }}
+      onLayout={({ nativeEvent }) =>
+        setChartWidth(Math.max(0, nativeEvent.layout.width - SECTION_HORIZONTAL_PADDING))
+      }
     >
       <Text
         style={{
@@ -109,7 +117,7 @@ const TrendChartsSection = () => {
               style={{
                 width: 12,
                 height: 3,
-                backgroundColor: "#0E0F0C",
+                backgroundColor: "#000000",
                 borderRadius: 2,
                 opacity: 0.5,
               }}
@@ -118,7 +126,13 @@ const TrendChartsSection = () => {
           </View>
         </View>
 
-        <DualLineChart primary={HIRING_TREND} secondary={HIRING_TREND} />
+        {chartWidth > 0 && (
+          <DualLineChart
+            primary={HIRING_TREND}
+            secondary={HIRING_TREND}
+            width={chartWidth}
+          />
+        )}
       </View>
 
       <View>
@@ -148,19 +162,22 @@ const TrendChartsSection = () => {
           </Text>
         </View>
 
-        <LineAreaChart
-          data={toLineData(ATTRITION_TREND)}
-          width={CHART_WIDTH}
-          height={ATTRITION_HEIGHT}
-          strokeColor="#0E0F0C"
-          gradientFrom="rgba(14, 15, 12, 0.25)"
-          gradientTo="rgba(14, 15, 12, 0.02)"
-          strokeWidth={2.5}
-          showDots={true}
-          dotColor="#0E0F0C"
-          showLabels={true}
-          labelColor="#8A8A82"
-        />
+        {chartWidth > 0 && (
+          <LineAreaChart
+            data={toLineData(ATTRITION_TREND)}
+            width={chartWidth}
+            height={ATTRITION_HEIGHT}
+            strokeColor="#0E0F0C"
+            gradientFrom="rgba(14, 15, 12, 0.25)"
+            gradientTo="rgba(14, 15, 12, 0.02)"
+            strokeWidth={2.5}
+            smoothCurve={false}
+            showDots={true}
+            dotColor="#0E0F0C"
+            showLabels={true}
+            labelColor="#8A8A82"
+          />
+        )}
       </View>
     </View>
   );

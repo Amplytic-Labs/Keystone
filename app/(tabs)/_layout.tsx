@@ -3,9 +3,14 @@ import { View } from "react-native";
 import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TabButton from "@/components/common/TabButton";
+import { useTheme } from "@/lib/theme-context";
 
 const TabsLayout = () => {
   const insets = useSafeAreaInsets();
+  const { isDark } = useTheme();
+  const tabBarBackground = isDark ? "#1A1B18" : "#F4F2EC";
+  const tabBarShadow = isDark ? "rgba(0,0,0,0.45)" : "rgba(0,0,0,0.12)";
+  const tabBarBorder = isDark ? "#383936" : "#E3E0D7";
 
   return (
     <Tabs>
@@ -25,12 +30,14 @@ const TabsLayout = () => {
         <View
           style={{
             flexDirection: "row",
-            backgroundColor: "#0E0F0C",
+            backgroundColor: tabBarBackground,
+            borderColor: tabBarBorder,
+            borderWidth: 1,
             borderRadius: 24,
             paddingVertical: 8,
             paddingHorizontal: 4,
-            shadowColor: "#000000",
-            shadowOpacity: 0.25,
+            shadowColor: tabBarShadow,
+            shadowOpacity: 1,
             shadowRadius: 20,
             shadowOffset: { width: 0, height: 8 },
             elevation: 16,

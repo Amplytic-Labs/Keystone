@@ -114,7 +114,7 @@ const QuickApplyForm = () => {
           <Switch
             isSelected={isHalfDay}
             onSelectedChange={setIsHalfDay}
-            className="w-[44px] h-[26px]"
+            className="w-[50px] h-[24px]"
           >
             <Switch.Thumb />
           </Switch>

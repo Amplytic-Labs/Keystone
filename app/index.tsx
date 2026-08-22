@@ -47,7 +47,7 @@ export default function WelcomeScreen() {
           </View>
 
           <View className="flex-1 pt-2 pb-2 justify-center">
-            <HeroMark />
+            
 
             <View className="mb-7">
               <View className="flex-row items-center gap-2 mb-3">

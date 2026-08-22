@@ -42,10 +42,12 @@ const CourseCard = ({ course }: { course: Course }) => {
           justifyContent: "center",
         }}
       >
-        <StyledFeather
-          name={isCompleted ? "check-circle" : "book-open"}
-          size={isCompleted ? 32 : 28}
-          color={isCompleted ? "#FFFFFF" : "rgba(255,255,255,0.9)"}
+        <ProgressRing
+              progress={course.progress}
+              size={60}
+              strokeWidth={4}
+              centerLabel={`${course.progress}%`}
+              centerLabelColor="#0E0F0C"
         />
       </LinearGradient>
 
@@ -133,13 +135,7 @@ const CourseCard = ({ course }: { course: Course }) => {
           </View>
         ) : (
           <View style={{ alignItems: "center", justifyContent: "center" }}>
-            <ProgressRing
-              progress={course.progress}
-              size={40}
-              strokeWidth={4}
-              centerLabel={`${course.progress}%`}
-              centerLabelColor="#0E0F0C"
-            />
+            
           </View>
         )}
       </View>

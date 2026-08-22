@@ -21,7 +21,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
   return (
     <View
       style={{
-        paddingTop: Math.max(16, insets.top + 12),
+        paddingTop: Math.max(insets.top),
         paddingHorizontal: 24,
         paddingBottom: 16,
         alignItems: "center",
@@ -40,7 +40,7 @@ const Header = ({ searchQuery, onSearchChange }: HeaderProps) => {
               lineHeight: 34,
             }}
           >
-            Employee Management
+            Employees
           </Text>
           <Text
             style={{

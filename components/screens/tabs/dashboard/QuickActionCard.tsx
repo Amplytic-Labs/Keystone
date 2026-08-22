@@ -2,6 +2,7 @@ import React, { type ComponentProps } from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -24,15 +25,20 @@ type QuickActionCardProps = {
 const ACCENT_BG = "#FF5A1F";
 
 const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
-  const isAccent = action.bgColor === ACCENT_BG;
+  const accent = useThemeColor("accent");
+  const foreground = useThemeColor("foreground");
+  const muted = useThemeColor("muted");
+  const cardBackground = useThemeColor("card");
+
+  const isAccent = action.bgColor === ACCENT_BG || action.bgColor === accent;
 
   const iconContainerBg = isAccent
-    ? "rgba(255, 255, 255, 0.25)"
-    : "#FFFFFF";
+    ? "rgba(255, 255, 255, 0.22)"
+    : cardBackground;
 
-  const labelColor = isAccent ? "#FFFFFF" : action.color;
-  const valueColor = isAccent ? "rgba(255, 255, 255, 0.75)" : "#8A8A82";
-  const iconColor = isAccent ? "#FFFFFF" : "#0E0F0C";
+  const labelColor = isAccent ? "#FFFFFF" : action.color || foreground;
+  const valueColor = isAccent ? "rgba(255, 255, 255, 0.75)" : muted;
+  const iconColor = isAccent ? "#FFFFFF" : foreground;
 
   return (
     <Pressable
@@ -66,11 +72,7 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
             justifyContent: "center",
           }}
         >
-          <StyledFeather
-            name={action.iconName}
-            size={20}
-            color={iconColor}
-          />
+          <StyledFeather name={action.iconName} size={20} color={iconColor} />
         </View>
 
         <View>
