@@ -1377,13 +1377,51 @@ Returns paginated list (most recent first).
 
 ---
 
+### 3.15 Device Tokens (2 endpoints)
+
+#### 3.15.1 `POST /api/device-tokens`
+
+**Purpose**: Register an Expo push notification token for the calling user.
+
+**Auth**: Self (any authenticated user).
+
+**Input schema**:
+```typescript
+const RegisterDeviceTokenSchema = z.object({
+  companyId: z.string().length(36),
+  expo_token: z.string().regex(/^ExponentPushToken\[\w+\]$/),  // validate Expo format
+  platform: z.enum(['ios', 'android', 'web']),
+  app_version: z.string().max(50).optional(),
+});
+```
+
+**Mandatory checks**:
+1-5. Standard.
+6. Idempotency: check if `expo_token` already exists for this user. If yes, mark `is_active = true` (re-activation on login) and return existing row.
+7. Insert `device_tokens` row with per-row RLS: `read = [user(self)]`, `update = [user(self)]`, `delete = [user(self), team(companyId, 'owner')]`.
+8. Audit log: `action = 'device_token_registered'` (optional — may be too noisy; consider skipping for this endpoint).
+
+---
+
+#### 3.15.2 `DELETE /api/device-tokens/:id`
+
+**Purpose**: Deactivate a device token (called on logout).
+
+**Auth**: Self (only own tokens).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: token's `user_id === callerUserId`.
+7. Update `device_tokens.is_active = false` (soft delete — keep history).
+8. Don't actually delete the row (allows re-activation if user logs in again on same device).
+
+---
+
 ## 4. Helper Functions (server-side)
 
 These are not endpoints — they're internal utilities called by endpoints.
 
 ### 4.1 `recomputeUserLabels(userId)`
-
-**Purpose**: Sync a user's labels with their current team memberships. Must be called after every membership change.
 
 **Implementation**:
 ```typescript
@@ -1442,11 +1480,245 @@ async function recomputeUserLabels(userId: string): Promise<void> {
 
 Inserts a row in `notifications` table with per-row RLS: `read = [user(target_user_id)]`. If push notification required, call FCM/APNs.
 
-### 4.4 `sendEmail(...)`
+### 4.4 `sendEmail(...)` — Gmail SMTP
 
-**Purpose**: Send transactional email.
+**Purpose**: Send transactional email (invite emails, payslip-ready notifications, password resets).
 
-Use Cloudflare Email Workers or external service (SendGrid, Postmark). Don't use SMTP directly (Cloudflare Workers can't do persistent SMTP connections).
+**Provider**: Gmail SMTP via `nodemailer`.
+
+**Important constraint**: Cloudflare Workers don't support persistent TCP connections, so `nodemailer` SMTP doesn't work directly in Workers. Two options:
+
+1. **Use `nodemailer` inside a Next.js API route running on Node.js runtime** (not the Workers runtime). Set `export const runtime = 'nodejs'` at the top of the email route. This route won't run on Cloudflare Workers — it requires Node.js-compatible hosting (Vercel, Railway, etc.).
+
+2. **Use Gmail API via REST** (Workers-compatible). Send a `POST https://gmail.googleapis.com/gmail/v1/users/me/messages/send` with an OAuth2 access token. The token is obtained via a refresh token (one-time setup). This works in Workers because it's HTTP-based.
+
+**Recommendation**: For Cloudflare Workers deployment, use option 2 (Gmail API via REST). Here's the implementation:
+
+```typescript
+// lib/email.ts
+import { google } from 'googleapis';
+
+const oauth2Client = new google.auth.OAuth2(
+  process.env.GMAIL_CLIENT_ID,
+  process.env.GMAIL_CLIENT_SECRET,
+  process.env.GMAIL_REDIRECT_URI,
+);
+oauth2Client.setCredentials({
+  refresh_token: process.env.GMAIL_REFRESH_TOKEN,
+});
+
+const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  text,
+}: {
+  to: string;
+  subject: string;
+  html?: string;
+  text: string;
+}): Promise<void> {
+  const message = [
+    `To: ${to}`,
+    `From: Keystone <${process.env.EMAIL_FROM}>`,
+    `Subject: ${subject}`,
+    'Content-Type: text/html; charset=utf-8',
+    '',
+    html || text,
+  ].join('\r\n');
+  
+  const encodedMessage = Buffer.from(message)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  
+  await gmail.users.messages.send({
+    userId: 'me',
+    requestBody: { raw: encodedMessage },
+  });
+}
+```
+
+**Setup steps** (one-time):
+1. Go to Google Cloud Console → APIs & Services → Credentials.
+2. Create OAuth 2.0 Client ID (type: Web application).
+3. Add `https://developers.google.com/oauthplayground` to authorized redirect URIs.
+4. Go to OAuth Playground → use it to grant `gmail.send` scope → get refresh token.
+5. Store in Cloudflare secrets:
+   ```bash
+   wrangler secret put GMAIL_CLIENT_ID
+   wrangler secret put GMAIL_CLIENT_SECRET
+   wrangler secret put GMAIL_REFRESH_TOKEN
+   wrangler secret put EMAIL_FROM  # e.g., "Keystone <noreply@yourdomain.com>"
+   ```
+
+**Limit**: 250 emails/day per Gmail account (free tier) or 2000/day (Google Workspace). Plan to migrate to Postmark or SendGrid before hitting 20 companies.
+
+### 4.5 `sendPushNotification(...)` — Expo Push
+
+**Purpose**: Send a push notification to a user's mobile device.
+
+**Provider**: Expo Push Notifications (`expo-server-sdk`).
+
+**Implementation**:
+```typescript
+// lib/push.ts
+import { Expo } from 'expo-server-sdk';
+import { tablesDB } from './appwrite';
+
+const expo = new Expo({ accessToken: process.env.EXPO_ACCESS_TOKEN });
+
+export async function sendPushNotification({
+  userId,
+  title,
+  body,
+  data,
+}: {
+  userId: string;
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+}): Promise<void> {
+  // Fetch all active device tokens for this user
+  const tokens = await tablesDB.listRows({
+    databaseId: process.env.APPWRITE_DATABASE_ID!,
+    tableId: 'device_tokens',
+    queries: [
+      `equal("user_id", "${userId}")`,
+      `equal("is_active", true)`,
+    ],
+  });
+  
+  if (tokens.total === 0) return;  // no registered devices — skip silently
+  
+  const pushTokens = tokens.rows.map(r => r.expo_token);
+  
+  // Validate tokens (Expo SDK does this)
+  const validTokens = pushTokens.filter(t => Expo.isExpoPushToken(t));
+  if (validTokens.length === 0) return;
+  
+  // Send
+  const messages = validTokens.map(token => ({
+    to: token,
+    title,
+    body,
+    data: data || {},
+    sound: 'default',
+  }));
+  
+  const chunks = expo.chunkPushNotifications(messages);
+  for (const chunk of chunks) {
+    try {
+      const receipts = await expo.sendPushNotificationsAsync(chunk);
+      // Handle receipts: if a token returned an error, mark it inactive
+      for (let i = 0; i < chunk.length; i++) {
+        const receipt = receipts[i];
+        if (receipt.status === 'error') {
+          // Token is invalid (user uninstalled app, etc.) — mark inactive
+          await tablesDB.updateRow({
+            databaseId: process.env.APPWRITE_DATABASE_ID!,
+            tableId: 'device_tokens',
+            rowId: tokens.rows[i].$id,
+            data: { is_active: false },
+          });
+        }
+      }
+    } catch (err) {
+      // Don't let push failure break the main operation
+      logger.error({ err, userId }, 'push_notification_failed');
+    }
+  }
+}
+```
+
+**Setup**: No additional setup needed for Expo Push (free tier, no API key required for send). Optionally register an Expo Access Token at expo.dev for higher rate limits.
+
+**When to send push**:
+- Leave request submitted → push to manager
+- Leave approved/rejected → push to requester
+- Payslip ready → push to employee
+- New announcement (if pinned) → push to all company members
+- Expense approved/rejected → push to claimant
+- Offboarding finalized → push to terminated user (immediately before their session is killed)
+
+**When NOT to send push**:
+- Document uploaded (in-app notification is enough)
+- Routine status updates
+- Anything that would create notification fatigue
+
+### 4.6 `sendNotification(...)` — combined in-app + push
+
+**Purpose**: Insert a row in `notifications` table AND send a push notification if the user has active device tokens. Most endpoints call this helper instead of writing to `notifications` directly.
+
+**Implementation**:
+```typescript
+// lib/notifications.ts
+import { tablesDB } from './appwrite';
+import { sendPushNotification } from './push';
+
+export async function sendNotification({
+  companyId,
+  targetUserId,
+  type,  // 'leave_request' | 'leave_approved' | 'payslip_ready' | etc.
+  title,
+  body,
+  payload,  // { leaveRequestId } etc.
+  actionLabel,
+  actionType,
+  sendPush = true,  // default to true; set false for low-priority notifications
+}: {
+  companyId: string;
+  targetUserId: string;
+  type: string;
+  title: string;
+  body: string;
+  payload?: Record<string, any>;
+  actionLabel?: string;
+  actionType?: string;
+  sendPush?: boolean;
+}): Promise<void> {
+  // 1. Insert in-app notification row
+  await tablesDB.createRow({
+    databaseId: process.env.APPWRITE_DATABASE_ID!,
+    tableId: 'notifications',
+    rowId: 'unique()',
+    data: {
+      company_id: companyId,
+      target_user_id: targetUserId,
+      type,
+      title,
+      body,
+      payload: JSON.stringify(payload || {}),
+      is_read: false,
+      action_label: actionLabel || '',
+      action_type: actionType || '',
+      created_at: new Date().toISOString(),
+    },
+    permissions: [
+      Permission.read(Role.user(targetUserId)),
+      Permission.update(Role.user(targetUserId)),
+      Permission.update(Role.team(companyId, 'administrator')),
+      Permission.delete(Role.team(companyId, 'owner')),
+    ],
+  });
+  
+  // 2. Send push notification (async, non-blocking)
+  if (sendPush) {
+    // Don't await — fire and forget. Push failure should not break the main operation.
+    sendPushNotification({
+      userId: targetUserId,
+      title,
+      body,
+      data: { type, ...payload },
+    }).catch(err => {
+      logger.error({ err, targetUserId }, 'push_failed_in_sendNotification');
+    });
+  }
+}
+```
 
 ---
 
@@ -1550,20 +1822,49 @@ APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
 APPWRITE_PROJECT_ID=698a0975000d2b5a47df
 APPWRITE_API_KEY=standard_xxx  # server-side, with users.write + tables.read/write + teams.read/write + storage.read/write scopes
 APPWRITE_DATABASE_ID=69930d6100289effdb90
-APPWRITE_JWT_SECRET=xxx  # from Appwrite Console → Settings → OAuth2/JWT
+APPWRITE_JWT_SECRET=xxx  # from Appwrite Console → Settings → OAuth2/JWT — used to VERIFY JWTs server-side (not to create them)
 
-# Upstash Redis (rate limiting)
+# Gmail (email service)
+GMAIL_CLIENT_ID=xxx.apps.googleusercontent.com
+GMAIL_CLIENT_SECRET=xxx
+GMAIL_REFRESH_TOKEN=xxx  # obtained via OAuth Playground with gmail.send scope
+GMAIL_REDIRECT_URI=https://developers.google.com/oauthplayground
+EMAIL_FROM=Keystone <noreply@yourdomain.com>
+
+# Expo Push (notifications)
+EXPO_ACCESS_TOKEN=xxx  # optional — for higher rate limits; without this, free tier is 600 sends/hour
+
+# Upstash Redis (rate limiting + idempotency)
 UPSTASH_REDIS_URL=https://xxx.upstash.io
 UPSTASH_REDIS_TOKEN=xxx
 
-# Email (Cloudflare Email Workers or external SMTP service)
-EMAIL_FROM=noreply@keystone.app
-EMAIL_API_KEY=xxx  # if using SendGrid/Postmark
-
-# App
+# App (client-visible — NEXT_PUBLIC_ prefix)
 NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=698a0975000d2b5a47df
 ```
+
+### Critical clarification on JWTs
+
+**The client NEVER creates or signs JWTs.** Only Appwrite creates JWTs (after the user authenticates with email/password or OAuth).
+
+**Flow**:
+1. User enters email + password on client.
+2. Client calls `account.createEmailPasswordSession(email, password)` (Appwrite client SDK).
+3. Appwrite verifies password, signs JWT with `APPWRITE_JWT_SECRET`, returns JWT to client.
+4. Client stores JWT in httpOnly cookie (via Next.js middleware).
+5. Every subsequent request: cookie sent to server.
+6. Server (Next.js API route / middleware) verifies JWT signature using `APPWRITE_JWT_SECRET` via `jose`.
+7. Server extracts `userId` from JWT payload (signed, can't be tampered).
+8. Server uses `userId` to perform operations on behalf of the user.
+
+**`APPWRITE_JWT_SECRET` is mandatory** — without it, the server cannot verify JWTs. Store it as a Cloudflare Workers secret:
+```bash
+wrangler secret put APPWRITE_JWT_SECRET
+```
+
+**Where to find the secret**: Appwrite Console → Settings → OAuth2 and JWT → "JWT Secret" → copy the value.
+
+**Role verification is NOT in the JWT**. The JWT only contains `userId` and `email` — no role info. Roles are queried fresh on every request via `checkRoleInCompany()`. This is because roles change (user promoted, demoted, terminated), and JWTs are immutable once issued.
 
 ---
 
@@ -1634,10 +1935,20 @@ After Phase A: you can create a company, log in, invite employees, accept invite
 
 ---
 
-## 10. Open questions (need your input before implementation)
+## 10. Resolved decisions (2026-08-23)
 
-1. **Email service**: Cloudflare Email Workers, SendGrid, Postmark, or AWS SES? Affects `sendEmail()` implementation.
-2. **Push notifications**: FCM (Android), APNs (iOS), or skip for MVP? If the React Native app uses Expo, Expo Push Notifications is simplest.
-3. **File storage for payslip PDFs**: should we use Appwrite Storage (`payslips` bucket — already created) or Cloudflare R2? Appwrite Storage is simpler (per-file RLS already set up); R2 is cheaper at scale.
-4. **Idempotency key storage**: Upstash Redis (24h TTL) or Appwrite table? Redis is faster; Appwrite is more durable.
-5. **Session JWT secret**: where to store it? Cloudflare Workers secret (`wrangler secret put`) — yes, but confirm you're on a plan that supports secrets.
+| # | Question | Decision | Implementation |
+|---|---|---|---|
+| 1 | Email service | **Gmail API via REST** (Workers-compatible) | See section 4.4 — `googleapis` package, OAuth2 with refresh token. Limits: 250/day (free Gmail) or 2000/day (Google Workspace). Migrate to Postmark/SendGrid before 20 companies. |
+| 2 | Push notifications | **Expo Push Notifications** | See section 4.5 — `expo-server-sdk` package, new `device_tokens` table (Table 60, see `05-tables-schema.md` section R). |
+| 3 | File storage for payslips | **Appwrite Storage** (`payslips` bucket, already created) | No R2. Appwrite Storage handles per-file RLS. |
+| 4 | Idempotency key storage | **Upstash Redis** (24h TTL) | Fast, Workers-compatible. For `runPayroll`, `transferOwnership`, `deleteCompany`. |
+| 5 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory for server-side JWT verification — see section 7. |
+
+### Remaining open questions
+
+1. **Cloudflare Workers plan**: are you on the free tier (10ms CPU limit per request) or paid ($5/mo, 30s CPU limit)? The free tier is too restrictive for `runPayroll` — must be paid.
+2. **Domain for OAuth redirects**: what domain will the Next.js app live at? Needed for OAuth redirect URIs (Google OAuth + Appwrite OAuth).
+3. **Database backups**: Appwrite Cloud Pro plan includes daily backups (7-day retention). Free plan has none. Are you on Pro?
+
+---
