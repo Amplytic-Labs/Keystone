@@ -108,25 +108,37 @@ sequenceDiagram
 
 ---
 
-### F2. Employee self-registration (via work email + OTP)
+### F2. Employee accepts an HR-initiated invite (invite-only — NO self-registration)
 
-**Trigger**: Employee taps "Join your team" on `/(auth)/login` → enters work email → receives OTP → verifies.
-**Actor**: Unauthenticated employee (must use a company-domain email or be pre-invited).
-**Goal**: Create a user account + request membership in the company team (pending HR/owner approval).
-**Screens touched**: `/(auth)/login` → `/(auth)/employee-register`.
-**Backend path**: Cloud Function `requestEmployeeRegistration` (sends OTP) + Cloud Function `confirmEmployeeRegistration` (verifies OTP + creates pending membership).
+**Trigger**: HR / owner / administrator taps "Invite Employee" on `/(admin)/employee-mgmt` → enters the employee's work email → employee receives an invite email → employee clicks the invite link → sets a password (or signs in via SSO) → joins the company team with `employee` role.
+**Actor**: Initiator = HR / administrator / owner (must already be a member of the company team). Completer = the invited employee.
+**Goal**: Onboard a new employee via an explicit invite — there is NO self-registration path on Keystone. An unaffiliated user cannot create an account, request access, or join a company team without an existing HR/admin/owner explicitly sending them an invite.
+**Screens touched**: `/(admin)/employee-mgmt` → (email) → `/(auth)/accept-invite` (new route — accepts `teamId`, `membershipId`, `secret` from the invite link).
+**Backend path**: Cloud Function `inviteEmployee` (Execute Access = `Role.team(companyId, ['hr', 'administrator', 'owner'])`) — uses server-side API key to call Appwrite's `teams.createMembership({ teamId, email, roles: ['employee'], name, inviteHash })`. Appwrite sends the invite email containing a secret-protected deep link. Employee accepts via `account.updateTeamMembership(teamId, membershipId, userId, secret)`.
 
 **Step-by-step**:
-1. Employee taps "Join your team" → enters work email.
-2. Taps "Send Verification Code" → `requestEmployeeRegistration` fires → verifies the email domain matches a registered company (otherwise rejects) → sends 6-digit OTP via Appwrite's email or a custom SMTP.
-3. Employee enters OTP → taps "Verify & Continue".
-4. `confirmEmployeeRegistration` verifies OTP → creates an Appwrite user account (status = pending verification) → creates a Team membership request with roles = `['employee']` and status = "pending".
-5. HR or owner sees the pending request in their dashboard (`LeaveRequestsCard`-style UI for pending memberships) → approves.
-6. Once approved, the employee gets the membership + can log in.
+1. HR opens `/(admin)/employee-mgmt` → taps "Invite Employee" → fills a small form: employee full name, work email, department, level, role (`employee` by default; HR can grant additional roles later).
+2. `inviteEmployee` CF fires — verifies caller's roles via the JWT — creates a Team membership in `pending` state with `roles: ['employee']` — sends invite email via Appwrite's built-in SMTP (or custom SMTP).
+3. Employee receives email → taps "Accept Invite" → lands on `/(auth)/accept-invite?teamId=…&membershipId=…&secret=…`.
+4. If the email isn't already linked to an Appwrite account, the accept-invite screen collects a password (creates the Appwrite account inline). If they already have an account (e.g. they used Keystone at a previous employer — see Attack 1 mitigation: this case must be REJECTED with "you must use a different email, or contact the previous employer to fully terminate your account first").
+5. `account.updateTeamMembership(teamId, membershipId, userId, secret)` — Appwrite verifies the secret, flips membership to `active`.
+6. CF `confirmEmployeeRegistration` (renamed → `confirmEmployeeInvite`) writes the `users` table row, sets default leave balances, sends a "Welcome to <Company>" notification.
+7. Employee is now in the team with `employee` role. Frontend loads RoleContext → routes to `/(tabs)`.
 
-**Permission enforcement**: Layer 1 (tenant) is requested, not granted. HR/owner must approve before the employee has any access.
+**Permission enforcement**: Layer 1 (tenant) is granted ONLY when HR/admin/owner explicitly invites. No "request access" or "join your team" path exists. Layer 2 (functional role) is `employee` by default; HR can grant additional roles via `updateUserRoles` later.
 
-**Audit**: `audit_logs` row: action = `employee_registration_requested` + action = `employee_registration_approved`.
+**Multi-team membership is ALLOWED**: Keystone supports contractors, consultants, and founders who legitimately belong to multiple companies. `inviteEmployee` does NOT reject a user already in another company's team. A user in N companies gets the union of their RLS grants across all N tenants — this is by design.
+
+**Tenant switcher requirement (multi-team UX safety)**: When `teams.list().length > 1` for a logged-in user, the frontend MUST:
+1. Show a top-bar tenant indicator: "Operating as: <Company Name> ▾" with a dropdown to switch.
+2. Store `activeTenantId` in `RoleContext`.
+3. Include `Query.equal('company_id', activeTenantId)` on EVERY `tablesDB.listRows` / `tablesDB.getRow` call — even though RLS would return rows from all tenants the user belongs to, the query explicitly filters to the active tenant. This prevents the "mixed data" UX confusion where Alice sees Mallory Corp's users alongside Target Corp's.
+4. Show a confirmation dialog before any cross-tenant action (upload to a bucket, write to a table) when the active tenant differs from the user's "primary" tenant (their oldest membership).
+5. Bucket uploads default to the active tenant's bucket — never silently cross to another tenant's bucket.
+
+This converts the multi-team "leak" from a UX confusion into a deliberate, user-initiated action with visible confirmation.
+
+**Audit**: `audit_logs`: `action = employee_invited`, `actor = inviter.userId`, `target = inviteeEmail`. And `action = employee_invite_accepted`, `actor = newUserId`, `target = companyId`.
 
 ---
 
@@ -142,17 +154,21 @@ sequenceDiagram
 1. User enters email + password.
 2. SDK call `account.createEmailPasswordSession(email, password)` → Appwrite issues JWT.
 3. Frontend calls `account.get()` → gets userId, email, name.
-4. Frontend calls `teams.list()` → gets the user's teams (expected: exactly one — their company).
-5. For the company team, frontend calls `teams.getMembership({ teamId, userId })` → gets the user's `roles[]`.
-6. Frontend queries TablesDB `users` table where `$id = userId` → gets `level`, `reports_to`, `custom_permissions`, `employment_status`.
-7. Frontend queries `company_roles` table for the user's custom roles (if any) → joins their `permissions[]` arrays.
-8. Frontend computes effective permission set (see `02a-role-architecture.md` section "How the frontend resolves effective permissions").
-9. Frontend stores all this in `RoleContext` + `SessionContext`.
-10. Routes to `/(tabs)` if effective permissions include any employee-level access, OR `/(admin-tabs)` if user is owner/administrator.
+4. Frontend calls `teams.list()` → gets the user's teams. **May be 1 or more** (multi-team is supported — see F2 "Multi-team membership is ALLOWED").
+5. If `teams.list().length === 0`: route to "no company" error screen (orphan account — contact support).
+6. If `teams.list().length === 1`: set `activeTenantId = teams[0].$id` automatically. Proceed to step 8.
+7. If `teams.list().length > 1`: show tenant picker modal. Default `activeTenantId` = the user's oldest membership (sorted by `joined` date). User can switch later via the top-bar tenant indicator.
+8. For the active team, frontend calls `teams.getMembership({ teamId: activeTenantId, userId })` → gets the user's `roles[]` IN THAT TENANT. (Roles are per-membership, not global. A user can be `hr` in Company A and `employee` in Company B.)
+9. Frontend queries TablesDB `users` table where `$id = userId` AND `company_id = activeTenantId` → gets `level`, `reports_to`, `custom_permissions`, `employment_status` for the active tenant. (A user has a separate `users` row per tenant they belong to — `users.$id` matches the Appwrite account ID but `users.company_id` distinguishes per-tenant profile.)
+10. Frontend queries `company_roles` table filtered by `activeTenantId` for the user's custom roles in that tenant.
+11. Frontend computes the effective permission set FOR THE ACTIVE TENANT ONLY and stores it in `RoleContext` + `SessionContext`.
+12. Routes to `/(tabs)` if effective permissions include any employee-level access, OR `/(admin-tabs)` if user is owner/administrator in the active tenant.
 
-**Data read**: `users` row (own), `teams` membership (own), `company_roles` rows (filtered by companyId + roles user has).
+**Switching tenants**: Tapping the top-bar tenant indicator re-runs steps 7-12 with the newly selected `activeTenantId`. No re-authentication needed (the JWT covers all teams). Every subsequent `tablesDB.listRows` call includes `Query.equal('company_id', activeTenantId)` to filter results to the active tenant.
 
-**Permission enforcement**: User is reading their own data → `Role.user(userId)` on the users table row. Reading company_roles requires `Role.team(companyId)` (any company member can read the role definitions — they're not secret, just the definitions).
+**Data read**: `users` row (own, filtered by activeTenantId), `teams` membership (own, all), `company_roles` rows (filtered by activeTenantId + roles user has in that tenant).
+
+**Permission enforcement**: User is reading their own data → `Role.user(userId)` on the users table row. Reading company_roles requires `Role.team(activeTenantId)` (any company member can read the role definitions — they're not secret, just the definitions).
 
 ---
 

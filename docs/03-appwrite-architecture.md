@@ -174,14 +174,6 @@ Appwrite Cloud limits the number of databases per project. Even if it didn't, ma
 | `benefit_enrollments` | Employee benefit enrollments. |
 | `beneficiaries` | Dependents/beneficiaries per employee. |
 
-### Skills marketplace (3 tables)
-
-| Table | Purpose |
-|-------|---------|
-| `skills` | Skills per user (with endorsement counts). |
-| `gigs` | Internal gig opportunities. |
-| `mentors` | Mentor profiles. |
-
 ### Shifts (1 table)
 
 | Table | Purpose |
@@ -196,9 +188,9 @@ Appwrite Cloud limits the number of databases per project. Even if it didn't, ma
 | `company_preferences` | Feature flags + per-company config (Phase 4). |
 | `feature_flags` | Catalog of all toggleable features (Phase 4). |
 
-### Tables: **43 total**
+### Tables: **56 total**
 
-(Initial estimate was 35; added 8 more while writing this for completeness: `employee_emergency_contacts`, `employment_history`, `leave_request_reasons`, `payroll_runs`, `pay_components`, `salary_changes`, `candidate_stage_history`, `performance_cycles`.)
+(Initial estimate was 35; grew while writing detailed schemas. Then trimmed Skills Marketplace — `skills`, `gigs`, `mentors` — as not core HRMS.)
 
 ---
 
@@ -268,14 +260,57 @@ Already documented in [`02-flows.md`](./02-flows.md) Cloud Function inventory ta
 - **Runtime**: Node.js 20 (latest LTS supported by Appwrite Cloud).
 - **Entry point**: `src/main.js` exporting an async function `(req, res) => { ... }`.
 - **Scopes** (per function, configured in Settings → Scopes): only the scopes needed for that function's work. e.g. `runPayroll` needs `payslips.write`, `payroll_runs.write`, `users.read`, `attendance_records.read`, `pay_components.read`, `notifications.write`. NOT `teams.write` or `company_roles.write` — least privilege.
-- **Events** (triggers):
-  - `databases.*.collections.users.documents.*.update` → triggers `recomputeLeaveBalances` when employment_status changes.
-  - `databases.*.collections.leave_requests.documents.*.create` → triggers `notifyManager`.
-  - `databases.*.collections.offboarding_cases.documents.*.update` → triggers `processOffboarding` when status flips to "ready_to_finalize".
-- **Schedules**:
-  - `0 0 1 * *` (1st of every month at midnight) → `autoAccrueLeave` (adds monthly leave accrual to all active employees).
-  - `0 9 * * 1-5` (9 AM weekdays) → `sendPendingReminderEmails` (reminds approvers of pending requests > 3 days old).
-  - `0 0 * * *` (midnight daily) → `revokeAccessForTerminated` (removes Team membership for users past their `last_working_date`).
+
+#### Minimal CF strategy (revised 2026-08-23)
+
+Originally the architecture planned 35 Cloud Functions including event-triggered ones (e.g. `notifyManager` triggered when a `leave_requests` row is created). **This has been revised downward** based on the user's decision that:
+
+> "I dont think we would need cf that much at all... I dont think we need event triggered thing. We can just call the function when needed instead of relying on an event to happen."
+
+The revised approach:
+
+1. **No event-triggered Cloud Functions.** Every action that previously would have been triggered by an Appwrite event (`databases.*.documents.*.create` etc.) is instead called explicitly by the client or by a Next.js API route at the moment the action is needed. Trade-off: a few extra milliseconds of latency per action (the client must wait for the side-effect CF to run after the row write), but the system is fully deterministic — no hidden triggers, easier to debug, no risk of an event firing twice or firing on a stale snapshot.
+
+2. **Scheduled Cloud Functions only** (cannot be replaced by on-demand calls):
+   - `0 0 1 * *` (1st of every month at midnight) → `autoAccrueLeave` (adds monthly leave accrual to all active employees).
+   - `0 9 * * 1-5` (9 AM weekdays) → `sendPendingReminderEmails` (reminds approvers of pending requests > 3 days old).
+   - `0 0 * * *` (midnight daily) → `revokeAccessForTerminatedSafetyNet` (safety-net check for any user whose `last_working_date` is in the past but whose access was not yet revoked — catches cases where the on-demand revocation path failed silently).
+
+3. **On-demand Cloud Functions** (called explicitly by client or Next.js API when needed, NOT triggered by events):
+   - `createCompany` — called when a visitor submits the company-registration form.
+   - `inviteEmployee` — called when HR/owner taps "Invite Employee".
+   - `changeEmploymentStatus` — called when HR/owner terminates/offboards a user (performs the inline revocation described below).
+   - `changeSalary` / `promoteEmployee` — called when HR submits a salary/promotion change.
+   - `runPayroll` — called when HR/owner taps "Run Payroll".
+   - `initiateOffboarding` / `processOffboarding` — called when HR/owner initiates or finalizes offboarding.
+   - `approveLeave` — called when a manager/HR taps "Approve" on a leave request (the manager check "is this my direct report" is enforced inside the function).
+   - `approveExpense` / `approveTravel` — called when a manager/HR taps "Approve" on an expense/travel claim.
+   - `bulkImportEmployees` — called when an admin uploads a CSV during onboarding.
+   - `deleteCompany` / `transferOwnership` — called when the owner initiates these irreversible actions.
+   - `getTeamAway` / `getHRReport` / `getAdvancedAnalytics` / `getCompanyFinancials` — called when HR/owner loads the relevant dashboard (these could also be replaced by client-side queries + RLS, but the function ensures the right tenant filter is applied).
+
+4. **Total CFs**: ~16 (down from 35). Of these, 3 are scheduled and 13 are on-demand. All on-demand CFs are called explicitly — none are triggered by Appwrite events.
+
+#### Why no event-triggered CFs
+
+- **Determinism**: Event triggers fire asynchronously and can be delayed, ordered unexpectedly, or fire on stale data. Calling CFs explicitly means the caller knows when the side effect ran and whether it succeeded.
+- **Debugging**: When something goes wrong ("the manager didn't get notified"), there's one obvious place to look — the caller. With event triggers, you'd have to correlate the row-create event timestamp with the CF execution log, which is much harder.
+- **Cost control**: Each event-triggered CF execution is a billable CF run. With 35 CFs and high write volume, this could be a meaningful Appwrite Cloud bill. With 16 CFs called only when needed, the bill is proportional to actual user actions, not write volume.
+- **Attack surface reduction**: Per the security review (Attack 3 in the prior red-team report), each CF is an attack surface. Fewer CFs = smaller supply-chain blast radius.
+
+### Termination / offboarding access revocation — INSTANT (on-demand, NOT scheduled)
+
+**Critical**: When `changeEmploymentStatus` (or `processOffboarding`) flips a user's `employment_status` to `terminated` (or sets `last_working_date` in the past), access revocation happens **immediately inside that same Cloud Function call** — it is NOT deferred to a scheduled job. The function performs ALL three of the following atomically (or fails the whole operation):
+
+1. **`teams.deleteMembership(companyId, membershipId)`** — removes the user from the company Team. This kills every `Role.team(companyId, …)` RLS check immediately.
+2. **`account.deleteSessions(userId)`** — invalidates ALL active JWT sessions for the user. Appwrite does NOT auto-invalidate sessions when team membership changes (verified via Appwrite docs — see `/home/z/my-project/research/appwrite-security-research.md` HIGH-1), so this explicit call is mandatory. Without it, the ex-employee's existing JWT remains valid for up to 1 year (default mobile session TTL) and `Role.user(userId)` RLS continues to grant them reads on their own rows.
+3. **Rewrite per-user RLS on sensitive rows** — for tables that use `Role.user(userId)` RLS (payslips, documents, attendance_records, leave_requests, leave_request_reasons, expense_claims, survey_responses, mood_checkins, wellness_challenges), the revocation CF must re-save each row with `Role.user(userId)` REMOVED from the read permission list, leaving only `Role.team(companyId, ['hr','administrator','owner'])`. This ensures the ex-employee can no longer read even their own historical data via a stale JWT or any future re-authentication.
+
+**Why all three**: step 1 alone is insufficient because `Role.user(userId)` RLS is independent of team membership. Step 1 + 2 is insufficient because any future session the ex-employee re-establishes (e.g. via password reset if their Appwrite account still exists) would re-grant `Role.user(userId)` access. Step 1 + 2 + 3 fully severs access.
+
+**The nightly `revokeAccessForTerminatedSafetyNet` scheduled CF** is NOT the primary mechanism — it's a safety net that catches any case where the on-demand revocation path failed silently (e.g. CF timeout, network error). The primary mechanism is the inline revocation inside `changeEmploymentStatus` / `processOffboarding`.
+
+**Audit**: every revocation writes `audit_logs`: `action = access_revoked_on_termination`, `actor = callingUserId`, `target = terminatedUserId`, with a JSON payload listing all rows whose RLS was rewritten.
 
 ---
 

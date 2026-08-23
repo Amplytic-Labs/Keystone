@@ -443,7 +443,6 @@ Updated feature flags table:
 | `offboarding` | advanced | `pro` | ✗ | ✗ | ✓ | ✓ |
 | `surveys` | advanced | `pro` | ✗ | ✗ | ✓ | ✓ |
 | `benefits` | advanced | `pro` | ✗ | ✗ | ✓ | ✓ |
-| `skills_marketplace` | premium | `enterprise` | ✗ | ✗ | ✗ | ✓ |
 | `advanced_analytics` | premium | `enterprise` | ✗ | ✗ | ✗ | ✓ |
 
 Wait — I need to reconcile Phase 4's defaults (which said "expenses" is enabled for 11-50 person teams) with the plan tiers (where `expenses` is `pro`). Resolution: **plan tier caps the max features available; team size sets the recommended defaults within that cap**. So:

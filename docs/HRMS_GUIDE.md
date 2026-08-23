@@ -66,7 +66,7 @@ Researched the latest Appwrite docs (cached in `/home/z/my-project/research/extr
 
 - **Teams**: 1 per company. Team ID = Company ID. Creator auto-granted `owner` role.
 - **Team Roles**: declared at Team creation time as `roles: ['owner','administrator','hr','manager','employee', ...custom]`. `Role.team(companyId, 'hr')` is the permission string for "any company member with the HR role".
-- **TablesDB**: 1 database, 59 tables. Each table has Table Security enabled (forces per-row RLS).
+- **TablesDB**: 1 database, 56 tables. Each table has Table Security enabled (forces per-row RLS).
 - **Row-Level Security**: every company-scoped row sets permissions on creation:
   ```js
   [
@@ -82,7 +82,7 @@ Researched the latest Appwrite docs (cached in `/home/z/my-project/research/extr
 
 ### Phase 3 sub — Detailed table schemas ✅
 
-**59 tables** documented in [`05-tables-schema.md`](./05-tables-schema.md). Each table spec includes:
+**56 tables** documented in [`05-tables-schema.md`](./05-tables-schema.md). Each table spec includes:
 
 - **Columns**: name, Appwrite type (string, integer, bigint, float, boolean, datetime, email, ip, url, enum, relationship, json), required flag, notes.
 - **Indexes**: which columns are indexed for query performance.
@@ -289,7 +289,7 @@ These are decisions I made that you may want to revisit:
 
 3. **Demo data persistence**: The demo screens all use hardcoded mock data. Should the demo mode (accessible via `/demo`) keep using mock data (so it works without a backend), OR should it be removed entirely in Phase 3?
 
-4. **Premium features gating**: I marked `skills_marketplace` and `advanced_analytics` as "premium" (default disabled even for 200+ teams). Should premium features require a paid plan (with Stripe integration), or should they just be opt-in for any company?
+4. **Premium features gating**: I marked `advanced_analytics` as "premium" (default disabled even for 200+ teams). Should premium features require a paid plan (with Stripe integration), or should they just be opt-in for any company?
 
 5. **Custom role permission enum additions**: I started with 15 permission keys. As we add more Cloud Functions or screens, we'll need more keys. Should this enum be configurable per company (owner can define new permission keys), or always platform-controlled (each new key requires a platform update)?
 

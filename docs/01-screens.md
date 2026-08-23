@@ -1343,9 +1343,11 @@ The demo screen is the in-app catalog of every screen, grouped into 9 sections. 
 - **Navigation exit points**: `router.back()`.
 - **Notable code patterns**: `useState(true)` for `autoRenew`; `useState(PLAN_YEAR_OPTIONS[0])` for `planYear`; `canAddDependent` prop gates the Add Dependent button (passed as `true`); mock data in `data.ts` + `types.ts`; `BenefitStatus` type is `"Enrolled" | "Auto-enrolled"`.
 
-### `/(advanced)/skills-marketplace`
+### `/(advanced)/skills-marketplace` ⚠️ SCHEDULED FOR REMOVAL
 
-- **Module**: Skills Marketplace
+> **Status**: This screen + its backing tables (`skills`, `gigs`, `mentors`) have been removed from the Phase 3 schema (see `05-tables-schema.md`). Skills Marketplace is not core HRMS functionality — partner with specialized tools (Pluma, Gloat) via integration if a customer asks. The screen still exists in the demo build (`app/(advanced)/skills-marketplace.tsx` + `components/screens/advanced/skills-marketplace/`) but will be deleted before production. The description below is retained for historical reference.
+
+- **Module**: Skills Marketplace (REMOVED from v1)
 - **Purpose**: 5-tab hub for skills tracking, internal gigs, career path, learning courses, and mentor matching.
 - **Accessed by**: employee (career growth) and hr (talent management).
 - **UI elements**:

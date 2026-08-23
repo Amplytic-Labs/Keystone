@@ -296,7 +296,6 @@ const FEATURE_TO_ROUTE: Record<string, string[]> = {
   offboarding: ['/(advanced)/offboarding'],
   surveys: ['/(advanced)/surveys'],
   benefits: ['/(advanced)/benefits'],
-  skills_marketplace: ['/(advanced)/skills-marketplace'],
   advanced_analytics: ['/(advanced)/advanced-analytics', '/(admin-tabs)/analytics'],
   company_setup: ['/(admin)/company-setup', '/(admin)/data-import'],
   company_settings: ['/(admin)/company-settings', '/(admin-tabs)/settings'],
@@ -442,7 +441,7 @@ These defaults are stored in the `feature_flags` table (Table 56) as 4 boolean c
 **Disabled (24 features)**:
 - All employee-self-service extras (wellness, recognition).
 - All HR tools (recruitment, onboarding, training, performance, assets, reports, team_detail, employee_management, payscale_config, data_import, onboarding_builder).
-- All advanced features (org_chart, expenses, shifts, goals_okr, helpdesk, travel, offboarding, surveys, benefits, skills_marketplace, advanced_analytics).
+- All advanced features (org_chart, expenses, shifts, goals_okr, helpdesk, travel, offboarding, surveys, benefits, advanced_analytics).
 
 **Rationale**: A 5-person team doesn't need formal performance reviews, recruitment pipelines, or asset tracking. The owner handles HR informally. They need leave, attendance, payroll, and basic docs.
 
@@ -453,7 +452,7 @@ These defaults are stored in the `feature_flags` table (Table 56) as 4 boolean c
 
 **Disabled (17 features)**:
 - training, assets, onboarding_builder (HR tools not yet needed).
-- org_chart, expenses, shifts, goals_okr, helpdesk, travel, offboarding, surveys, benefits, skills_marketplace, advanced_analytics.
+- org_chart, expenses, shifts, goals_okr, helpdesk, travel, offboarding, surveys, benefits, advanced_analytics.
 
 **Rationale**: At 11-50 people, you need formal HR processes — recruitment, onboarding, performance reviews. You probably also want wellness and recognition to keep culture. You don't yet need formal training LMS or asset tracking (still informal).
 
@@ -462,16 +461,15 @@ These defaults are stored in the `feature_flags` table (Table 56) as 4 boolean c
 **Enabled (29 features)**:
 - 12 core + 7 employee self-service (wellness, recognition) + 9 HR tools (recruitment, onboarding, training, performance, assets, reports, team_detail, employee_management, payscale_config, data_import, onboarding_builder) + 9 advanced (org_chart, expenses, shifts, goals_okr, helpdesk, travel, offboarding, surveys, benefits).
 
-**Disabled (3 features)**:
-- skills_marketplace (premium).
+**Disabled (2 features)**:
 - advanced_analytics (premium).
 
-**Rationale**: At 51-200 people, you need every HR tool plus most advanced features. Skills marketplace and advanced analytics are premium upsells.
+**Rationale**: At 51-200 people, you need every HR tool plus most advanced features. Advanced analytics is the premium upsell (skills marketplace was removed from v1 — not core HRMS).
 
 ### 200+ person team (enterprise)
 
-**Enabled (all 32 features)**:
-- Everything, including skills_marketplace and advanced_analytics.
+**Enabled (all 31 features)**:
+- Everything, including advanced_analytics.
 
 **Rationale**: Large enterprises need the full platform.
 
@@ -546,7 +544,7 @@ The current demo has mock data in `data.ts` files across all screens. After Phas
 
 ✅ **A 50-person team** sees 19 features. They get HR tools (recruitment, onboarding, performance) plus wellness + recognition. Still manageable.
 
-✅ **A 500-person team** sees all 32 features. They get the full platform including advanced analytics and skills marketplace.
+✅ **A 500-person team** sees all 31 features. They get the full platform including advanced analytics.
 
 ✅ **An owner can override defaults** — they can enable "wellness" for a 5-person team if they want, or disable "recruitment" for a 50-person team if they outsource hiring.
 
