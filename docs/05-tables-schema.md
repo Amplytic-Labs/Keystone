@@ -817,26 +817,39 @@ Same as table-level for HR+. Additionally, the case's owning user (`user_id`) ca
 | `end_date` | datetime | yes | |
 | `is_half_day` | boolean | yes | Default `false`. |
 | `total_days` | float | yes | Computed: end - start + 1, minus 0.5 if half-day. |
-| `status` | enum | yes | `pending` / `approved` / `rejected` / `cancelled`. |
-| `approved_by` | `varchar(36)` | no | Manager or HR userId. |
-| `approved_at` | datetime | no | |
-| `rejection_reason` | `varchar(500)` | no | Stored in `leave_request_reasons` table for stricter RLS — see Table 17. |
 | `created_at` | datetime | yes | |
+
+> **Note**: this table has NO `status` field. It only contains pending leave applications — once approved, a separate row is created in `approved_leaves` (Table 17) by the approver, and this row is deleted (or kept as a soft archive — see "Lifecycle" below).
+
+#### Lifecycle
+
+1. **Employee applies for leave**: creates a row in `leave_requests` via client SDK.
+2. **Manager or HR approves**: via API endpoint `/api/leave/:id/approve` (validates direct-report check), the approver:
+   - Creates a row in `approved_leaves` (Table 17) with the approved data + `approved_by`, `approved_at`.
+   - Updates `leave_balances.used_days` for the requester.
+   - Sends a notification to the requester.
+   - Writes an audit log: `action = 'leave_approved'`.
+   - Deletes this `leave_requests` row (no longer pending — the approval record is in `approved_leaves`).
+3. **Manager or HR rejects**: via API endpoint `/api/leave/:id/reject`:
+   - Sends a notification to the requester with the rejection reason.
+   - Writes an audit log: `action = 'leave_rejected'`.
+   - Deletes this `leave_requests` row.
+   - (Optional) inserts a row in a `rejected_leaves` archive table if you want rejection history — see Table 17b below.
+4. **Employee cancels pending request**: employee deletes their own `leave_requests` row via client SDK. Per-row RLS grants `delete` to `Role.user($user_id)` (self only). No API endpoint needed — Appwrite enforces.
+5. **Cannot cancel approved leave**: once approved, the record lives in `approved_leaves` (Table 17), which employees can only read (no `delete` permission). Cancellation of approved leave requires HR+ to delete the `approved_leaves` row + restore the `used_days` balance.
 
 #### Indexes
 
-- `user_id` + `status`.
-- `company_id` + `status` + `start_date` (for "pending approvals this week").
-- `start_date` + `end_date` (for calendar view).
+- `user_id` + `created_at` (for "my pending requests").
+- `company_id` + `created_at` (for "pending approvals" list — manager/HR view).
 
 #### Table-level permissions
 
 ```js
 [
-  Permission.create(Role.team($companyId)),                                              // any employee can create (self)
-  Permission.update(Role.team($companyId, ['manager', 'hr', 'administrator', 'owner'])),  // manager/HR+ can approve/reject
-  Permission.delete(Role.team($companyId, 'owner')),
-  // No read at table level.
+  Permission.create("label:keystoneEmployee"),   // any employee can apply
+  Permission.create("label:keystoneHr"),          // HR can also create (on behalf of employee)
+  // No read/update/delete at table level — per-row RLS only
 ]
 ```
 
@@ -847,76 +860,109 @@ Same as table-level for HR+. Additionally, the case's owning user (`user_id`) ca
 ```js
 [
   Permission.read(Role.user($user_id)),                                  // self
-  Permission.read(Role.team($companyId, 'manager')),                    // any manager can see (filtered further by CF for direct reports)
+  Permission.read(Role.team($companyId, 'manager')),                    // managers can see (direct-report check done client-side or via CF)
   Permission.read(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  // NO update for self — employee cannot change status (prevents self-approval)
-  // Self can cancel by calling /api/leave/:id/cancel (validates status=pending + user_id=self)
-  Permission.update(Role.team($companyId, ['manager', 'hr', 'administrator', 'owner'])),
-  Permission.delete(Role.team($companyId, 'owner')),
+  Permission.delete(Role.user($user_id)),                                // self can cancel own pending request (delete only — no status to mutate)
+  Permission.delete(Role.team($companyId, ['hr', 'administrator', 'owner'])),  // HR+ can also delete (e.g., after approving)
+  // NO update permission — this table is append/delete only (no status field to mutate)
 ]
 ```
 
-**Critical (fixed 2026-08-23)**: removed `Permission.update(Role.user($user_id))`. Originally this was granted so employees could cancel their own pending requests, but it also let them change `status` from `pending` to `approved` — i.e., self-approve their own leave. Now employees can only:
+**Critical**: this table has NO `status` field and NO `update` permissions. The self-approval bug is now structurally impossible — there's nothing to update. Employees can only:
 - **Read** their own leave requests (RLS grants `read` to `Role.user`).
 - **Create** new leave requests (table-level `create("label:keystoneEmployee")`).
-- **Cancel** their own pending requests — via API endpoint `/api/leave/:id/cancel` which validates `status === 'pending' && user_id === callerUserId`, then deletes the row (delete is owner-only — wait, that's a problem).
+- **Delete** their own pending requests (cancel — `delete` permission on their own row).
+- **NOT update anything** — once created, the row is immutable until deletion.
 
-Actually for cancel: instead of delete, the API endpoint can update `status = 'cancelled'` (requires `update` permission which the employee lacks). Or we add `delete` permission to self for pending-only — but Appwrite can't enforce "pending-only" in RLS.
-
-**Final design**: cancellation goes through `/api/leave/:id/cancel` API endpoint, which uses the server-side API key to update the row's status to `'cancelled'`. The API endpoint validates `user_id === callerUserId && status === 'pending'` before performing the update.
-
-**Note**: The `manager` read here has the same leak issue as `leave_balances` — any manager can read any leave request via SDK. We mitigate by:
-- The reason field is in `leave_request_reasons` (Table 17) with stricter RLS.
-- For listings, the frontend calls `getMyTeamLeaveRequests` Cloud Function which filters by `users.reports_to = callingUserId`.
+This is cleaner than the previous single-table design with status + update permissions. No API endpoint needed for cancellation — direct client SDK delete works (Appwrite enforces self-only via RLS).
 
 ---
 
-### Table 17: `leave_request_reasons`
+### Table 17: `approved_leaves` (new — replaces `leave_request_reasons` partially)
 
-**Purpose**: Sensitive reason text (e.g. "medical appointment", "family emergency") — separated from `leave_requests` so the calendar view doesn't leak it.
+**Purpose**: The permanent record of approved leave. Created by HR/manager/admin/owner when they approve a `leave_requests` row. Employees can read their own approved leaves but cannot create or modify them.
 
 #### Columns
 
 | Column | Type | Required | Notes |
 |--------|------|----------|-------|
-| `$id` | string | yes | Same as `leave_requests.$id`. |
-| `leave_request_id` | `varchar(36)` | yes | FK to `leave_requests`. |
+| `$id` | string | yes | |
 | `company_id` | `varchar(36)` | yes | |
-| `user_id` | `varchar(36)` | yes | Requester. |
-| `reason` | `text` | yes | |
-| `rejection_reason` | `varchar(500)` | no | If rejected, why. |
+| `user_id` | `varchar(36)` | yes | The employee who took the leave. |
+| `leave_type_id` | relationship → `leave_types` | yes | |
+| `start_date` | datetime | yes | |
+| `end_date` | datetime | yes | |
+| `is_half_day` | boolean | yes | |
+| `total_days` | float | yes | |
+| `reason` | text | no | The reason text (moved here from `leave_request_reasons` — see below). Visible to self + HR+. Not visible to managers (per privacy pattern). |
+| `approved_by` | `varchar(36)` | yes | userId of manager/HR/admin who approved. |
+| `approved_at` | datetime | yes | When approval happened. |
 | `created_at` | datetime | yes | |
 
 #### Indexes
 
-- `leave_request_id` (one-to-one).
-- `user_id`.
+- `user_id` + `start_date` (for "my approved leaves history").
+- `company_id` + `start_date` + `end_date` (for calendar view — who's on leave when).
+- `approved_by` + `approved_at` (for "approvals by Bob this month").
 
 #### Table-level permissions
 
 ```js
 [
-  Permission.create(Role.team($companyId)),
-  Permission.update(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  Permission.delete(Role.team($companyId, 'owner')),
-  // No read at table level.
+  Permission.create("label:keystoneManager"),     // managers can approve (direct-report check in API endpoint)
+  Permission.create("label:keystoneHr"),          // HR can approve
+  Permission.create("label:keystoneAdministrator"),  // admins can approve
+  Permission.create("label:keystoneOwner"),       // owners can approve
+  // No read/update/delete at table level — per-row RLS only
 ]
 ```
 
 **Row Security** (`rowSecurity: true`): enabled.
 
-#### Row-level permissions
+#### Row-level permissions (per-row, on creation)
 
 ```js
 [
-  Permission.read(Role.user($user_id)),                                  // self
-  Permission.read(Role.team($companyId, ['hr', 'administrator', 'owner'])),  // HR+ only — managers CANNOT see reasons
-  Permission.update(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  Permission.delete(Role.team($companyId, 'owner')),
+  Permission.read(Role.user($user_id)),                                  // self can see own approved leaves
+  Permission.read(Role.team($companyId, 'manager')),                    // managers can see (for team calendar)
+  Permission.read(Role.team($companyId, ['hr', 'administrator', 'owner'])),
+  Permission.update(Role.team($companyId, ['hr', 'administrator', 'owner'])),  // HR+ can correct mistakes
+  Permission.delete(Role.team($companyId, 'owner')),                    // only owner can delete (rare — for data integrity fixes)
 ]
 ```
 
-**Critical**: Managers can see THAT their report is on leave (via `leave_requests` table) but cannot see the reason. Only HR/admin/owner can see the reason.
+**Critical**: employees have NO `create` permission at the table level — they literally cannot write to this table. Only managers (with API-endpoint direct-report validation) and HR+ can create approved leave records. This prevents self-approval entirely.
+
+#### Reason field visibility
+
+The `reason` column contains the employee's leave reason (e.g., "vacation", "medical appointment"). Visibility:
+- Self: can read their own reason.
+- HR/Admin/Owner: can read for compliance.
+- Managers: can read (they approved the leave, they need to see the reason to decide).
+
+Appwrite RLS is per-row, not per-field — so all roles with `read` access see all fields including `reason`. For MVP, this is acceptable: leave reasons are usually benign. For sensitive cases (medical), the employee can leave the reason blank. The help text on the apply form should note: "Reason is optional. For sensitive reasons (medical, family), consider leaving blank — your manager will see whatever you type."
+
+If stricter reason privacy becomes a requirement (Phase 2), split into two tables: `approved_leaves` (calendar data, managers can read) + `approved_leave_reasons` (1:1 with `approved_leaves`, only self + HR/admin/owner can read). For MVP, skip this complexity.
+
+#### Comparison with old design
+
+| Aspect | Old design (single `leave_requests` table with `status` field) | New design (two tables) |
+|---|---|---|
+| Self-approval risk | Was possible (update permission on status) — required API endpoint to mitigate | Structurally impossible (no status field, no update permission) |
+| Approval flow | Manager updates `status` field | Manager creates new row in `approved_leaves`, deletes row in `leave_requests` |
+| Cancellation | Required API endpoint to validate `status === 'pending'` | Direct client SDK delete (Appwrite RLS enforces self-only) |
+| Read permissions | One table, one RLS pattern | Two tables, two RLS patterns (cleaner separation) |
+| Calendar view | Query `leave_requests WHERE status = 'approved'` | Query `approved_leaves` directly (no status filter needed) |
+| Pending approvals list | Query `leave_requests WHERE status = 'pending'` | Query `leave_requests` (entire table is pending) |
+| Audit trail | `status` field changes tracked manually via audit_logs | Approved leaves ARE the audit trail — every approved leave is a permanent record |
+
+---
+
+### Table 17b: `rejected_leaves` (optional — Phase 2)
+
+If you want to track rejected leave applications (for analytics: "this employee gets rejected 80% of the time"), add a `rejected_leaves` table with the same columns as `approved_leaves` but with `rejected_by`, `rejected_at`, and `rejection_reason` fields. The reject API endpoint would copy the `leave_requests` row to `rejected_leaves` then delete from `leave_requests`.
+
+For MVP, skip this — the audit log captures rejections. Add in Phase 2 if analytics demand it.
 
 ---
 
@@ -2601,7 +2647,7 @@ These support `/(admin)/onboarding-builder`:
 | A. Auth & Tenant | 4 (`companies`, `users`, `users_sensitive`, `company_roles`) |
 | B. Organization Structure | 3 (`departments`, `locations`, `holidays`) |
 | C. Employee Management | 6 (`employee_emergency_contacts`, `employment_history`, `onboarding_cases`, `onboarding_tasks`, `offboarding_cases`, `offboarding_assets`) |
-| D. Leave Management | 4 (`leave_types`, `leave_balances`, `leave_requests`, `leave_request_reasons`) |
+| D. Leave Management | 4 (`leave_types`, `leave_balances`, `leave_requests`, `approved_leaves`) |
 | E. Attendance & Payroll | 8 (`attendance_records`, `payscale_config`, `pay_grades`, `salary_structures`, `pay_components`, `payslips`, `payroll_runs`, `salary_changes`) |
 | F. Recruitment | 3 (`candidates`, `candidate_stage_history`, `positions`) |
 | G. Performance | 4 (`performance_cycles`, `goals`, `key_results`, `reviews`) |
