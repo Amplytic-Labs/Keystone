@@ -1,0 +1,1643 @@
+# Phase 7 — API Endpoint Specification (Next.js on Cloudflare Workers)
+
+> **Status**: Authoritative API contract. Every endpoint listed here MUST be implemented exactly as specified — no ad-hoc decisions in code.
+> **Target**: Next.js 16 App Router, deployed on Cloudflare Workers via `@opennextjs/cloudflare`.
+> **Bundle limit**: 3 MB deployed worker bundle. Library choices below reflect this constraint.
+> **Prerequisite**: Read [`03-appwrite-architecture.md`](./03-appwrite-architecture.md) (security model + labels) + [`02a-role-architecture.md`](./02a-role-architecture.md) (role definitions) + [`05-tables-schema.md`](./05-tables-schema.md) (table schemas) first.
+
+---
+
+## 1. Technology Stack
+
+### Core (all bundle-size-aware)
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `next` | 16+ | n/a (framework) | App Router, Server Components, Server Actions |
+| `react` | 19+ | 45 KB | UI runtime |
+| `typescript` | 5+ | n/a | Type safety, `strict: true` |
+| `tailwindcss` | 4+ | n/a | Styling |
+| `shadcn/ui` | latest | per-component | Accessible component library (tree-shakeable) |
+| `@opennextjs/cloudflare` | latest | n/a | Cloudflare Workers adapter for Next.js |
+
+### Appwrite (server-side only — never in client bundles)
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `node-appwrite` | 28+ | 500 KB | Server SDK — used ONLY in API routes / Server Actions / middleware. NEVER imported into Client Components. |
+| `appwrite` | 18+ | 200 KB | Client SDK — used in Client Components for direct reads (`listRows`, `getRow`). |
+
+**Cloudflare note**: `node-appwrite` v28 is Web-API-compatible (uses `fetch`, no Node-only modules). Safe for Workers.
+
+### Validation + forms
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `zod` | 3+ | 60 KB | Schema validation — EVERY API input MUST pass through a Zod schema |
+| `react-hook-form` | 7+ | 30 KB | Form state in Client Components |
+| `@hookform/resolvers` | 3+ | 5 KB | Zod resolver for RHF |
+| `next-safe-action` | 7+ | 20 KB | Type-safe Server Actions with input validation + error handling |
+
+### Data fetching (client-side)
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `@tanstack/react-query` | 5+ | 50 KB | Caching, mutations, optimistic updates |
+
+### Auth + JWT
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `jose` | 5+ | 50 KB | JWT verification in middleware (don't trust client claims) |
+
+**Auth flow**: Client calls `account.createEmailPasswordSession()` (Appwrite client SDK) → gets JWT → stores in httpOnly cookie via Next.js middleware → every subsequent API request sends the cookie → middleware verifies JWT via `jose` and attaches `userId` to the request context.
+
+### Rate limiting (Cloudflare Workers stateless)
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `@upstash/ratelimit` | latest | 10 KB | Rate limit logic (sliding window) |
+| `@upstash/redis` | latest | 20 KB | HTTP-based Redis (Workers-compatible — no persistent in-memory state) |
+
+**Why Upstash**: Cloudflare Workers are stateless — in-memory rate limiters don't work across invocations. Upstash Redis is HTTP-based, works in Workers.
+
+### Logging
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `pino` | 9+ | 100 KB (production build is smaller) | Structured logging. Use `pino/pretty` only in dev. |
+
+**Cloudflare note**: Logs go to `console.log` which Cloudflare captures. Configure `pino` to write to stdout only.
+
+### Utilities
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `date-fns` | 3+ | tree-shakeable | Date handling (timezone-aware) |
+| `lucide-react` | latest | per-icon | Icons (tree-shakeable) |
+| `sonner` | latest | 15 KB | Toast notifications |
+| `nuqs` | latest | 10 KB | URL state for filters/pagination |
+
+### Forbidden libraries (bundle bloat or CVE history)
+
+| Library | Why forbidden |
+|---|---|
+| `axios` | Use `fetch` (built into Next.js, 0 KB) |
+| `lodash` (full) | Prototype pollution history. Use `lodash-es` per-method imports if needed, or native JS. |
+| `moment` | Deprecated + 70 KB. Use `date-fns`. |
+| `express` | Not Worker-compatible. Use Next.js App Router. |
+| `helmet`, `cors` | Not needed — Next.js handles CORS via route handlers, headers via `next.config.js`. |
+
+---
+
+## 2. Universal Patterns (apply to EVERY endpoint)
+
+Every API route in `app/api/` MUST follow these patterns. No exceptions.
+
+### 2.1 File structure convention
+
+```
+app/api/<domain>/<action>/route.ts
+```
+
+Example: `app/api/leave/apply/route.ts`, `app/api/leave/[id]/approve/route.ts`.
+
+Each route file exports `POST`, `GET`, `PUT`, or `DELETE` (or combinations) as named async functions.
+
+### 2.2 The 10 mandatory checks (in order)
+
+Every state-changing endpoint (`POST`/`PUT`/`DELETE`) MUST perform these checks in this exact order. Skipping any is a security bug.
+
+```typescript
+// Universal endpoint skeleton — copy this for every new endpoint
+import { z } from 'zod';
+import { verifySession } from '@/lib/auth/session';
+import { checkRoleInCompany } from '@/lib/auth/checks';
+import { rateLimit } from '@/lib/ratelimit';
+import { auditLog } from '@/lib/audit';
+import { logger } from '@/lib/logger';
+import { withTransaction } from '@/lib/transaction';
+
+const InputSchema = z.object({
+  // ... define every input field explicitly
+});
+
+export async function POST(request: Request) {
+  // ─── CHECK 1: Authentication (verify JWT) ──────────────────────────────
+  const session = await verifySession(request);
+  if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  
+  // ─── CHECK 2: Rate limiting ─────────────────────────────────────────────
+  const allowed = await rateLimit(session.userId, request.ip || 'unknown');
+  if (!allowed) return Response.json({ error: 'Too many requests' }, { status: 429 });
+  
+  // ─── CHECK 3: Input validation (Zod) ───────────────────────────────────
+  const body = await request.json().catch(() => null);
+  if (!body) return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  const parsed = InputSchema.safeParse(body);
+  if (!parsed.success) {
+    return Response.json({ error: 'Validation failed', details: parsed.error.flatten() }, { status: 422 });
+  }
+  const input = parsed.data;
+  
+  // ─── CHECK 4: Authorization — role in SPECIFIC company ──────────────────
+  // (For endpoints operating on a specific company's data)
+  const hasRole = await checkRoleInCompany(session.userId, input.companyId, ['hr', 'administrator', 'owner']);
+  if (!hasRole) return Response.json({ error: 'Forbidden' }, { status: 403 });
+  
+  // ─── CHECK 5: Tenant isolation — verify target resource belongs to caller's company ─
+  // (For endpoints operating on an existing resource — e.g., update leave request by ID)
+  // const target = await tablesDB.getRow({ databaseId, tableId: 'leave_requests', rowId: input.leaveRequestId });
+  // if (target.company_id !== input.companyId) return Response.json({ error: 'Not found' }, { status: 404 });
+  // ^ Return 404 (not 403) to avoid leaking existence across tenants
+  
+  // ─── CHECK 6: Business rule validation ──────────────────────────────────
+  // (Domain-specific: e.g., "manager can only approve leave for direct reports")
+  // if (caller.role === 'manager') {
+  //   const requester = await getUser(input.leaveRequest.user_id);
+  //   if (requester.reports_to !== session.userId) return Response.json({ error: 'Not your direct report' }, { status: 403 });
+  // }
+  
+  // ─── CHECK 7: Idempotency (for operations that shouldn't be retried) ────
+  // (Only for: runPayroll, transferOwnership, deleteCompany, bulk operations)
+  // if (input.idempotencyKey) {
+  //   const existing = await checkIdempotency(input.idempotencyKey);
+  //   if (existing) return Response.json(existing.result);
+  // }
+  
+  // ─── CHECK 8: Transaction — wrap multi-write operations ─────────────────
+  const result = await withTransaction(async (txId) => {
+    // ... perform all writes here (createRow, updateRow, audit log) ...
+    // If any fails, the transaction rolls back automatically.
+    return { /* result data */ };
+  });
+  
+  // ─── CHECK 9: Audit logging ─────────────────────────────────────────────
+  await auditLog({
+    company_id: input.companyId,
+    actor_user_id: session.userId,
+    action: 'leave_approved',  // action verb in past tense
+    target_type: 'leave_request',
+    target_id: input.leaveRequestId,
+    payload: { old_status: 'pending', new_status: 'approved' },
+    ip_address: request.ip,
+    user_agent: request.headers.get('user-agent') || '',
+  });
+  
+  // ─── CHECK 10: Output sanitization — never leak internal fields ─────────
+  const sanitized = {
+    id: result.id,
+    status: result.status,
+    // ... explicitly listed fields only — never $permissions, never internal metadata
+  };
+  
+  logger.info({ userId: session.userId, action: 'leave_approved', targetId: input.leaveRequestId });
+  return Response.json(sanitized);
+}
+```
+
+### 2.3 Authentication — `verifySession()`
+
+Implementation in `lib/auth/session.ts`:
+
+```typescript
+import { jwtVerify } from 'jose';
+
+const SECRET = process.env.APPWRITE_JWT_SECRET!;  // Appwrite project's JWT secret
+
+export async function verifySession(request: Request): Promise<{ userId: string; email: string } | null> {
+  const cookie = request.headers.get('cookie') || '';
+  const sessionMatch = cookie.match(/appwrite-session=([^;]+)/);
+  if (!sessionMatch) return null;
+  
+  const jwt = sessionMatch[1];
+  try {
+    const { payload } = await jwtVerify(jwt, new TextEncoder().encode(SECRET));
+    return {
+      userId: payload.sub as string,        // Appwrite user ID
+      email: payload.email as string,
+    };
+  } catch {
+    return null;  // invalid or expired
+  }
+}
+```
+
+**Critical**: Never trust client-sent `userId` in request body. Always extract from JWT.
+
+### 2.4 Authorization — `checkRoleInCompany()`
+
+Implementation in `lib/auth/checks.ts`:
+
+```typescript
+import { Client, Teams } from 'node-appwrite';
+
+const client = new Client()
+  .setEndpoint(process.env.APPWRITE_ENDPOINT!)
+  .setProject(process.env.APPWRITE_PROJECT_ID!)
+  .setKey(process.env.APPWRITE_API_KEY!);  // server-side API key with teams.read scope
+
+const teams = new Teams(client);
+
+export async function checkRoleInCompany(
+  userId: string,
+  companyId: string,
+  requiredRoles: string[]
+): Promise<boolean> {
+  try {
+    const membershipList = await teams.listMemberships({
+      teamId: companyId,
+      queries: [`equal("userId", "${userId}")`],
+    });
+    if (membershipList.total === 0) return false;
+    const userRoles = membershipList.memberships[0].roles;
+    return requiredRoles.some(r => userRoles.includes(r));
+  } catch {
+    return false;
+  }
+}
+```
+
+**Why this exists**: Appwrite's label-based table-level permission only checks "is this user HR somewhere?" — not "in this specific company". This function closes that gap.
+
+### 2.5 Rate limiting — `rateLimit()`
+
+Implementation in `lib/ratelimit.ts`:
+
+```typescript
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_URL!,
+  token: process.env.UPSTASH_REDIS_TOKEN!,
+});
+
+const ratelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(60, '1 m'),  // 60 requests per minute default
+  analytics: true,
+});
+
+export async function rateLimit(userId: string, ip: string): Promise<boolean> {
+  // Rate limit per-user (for authenticated requests) OR per-IP (for unauthenticated)
+  const identifier = userId || ip;
+  const { success } = await ratelimit.limit(identifier);
+  return success;
+}
+```
+
+**Per-endpoint overrides**: auth endpoints use stricter limits (5/min for login attempts), expensive operations use looser (1/min for `runPayroll`).
+
+### 2.6 Audit logging — `auditLog()`
+
+Implementation in `lib/audit.ts`:
+
+```typescript
+import { Client, TablesDB } from 'node-appwrite';
+import { logger } from './logger';
+
+const client = new Client()
+  .setEndpoint(process.env.APPWRITE_ENDPOINT!)
+  .setProject(process.env.APPWRITE_PROJECT_ID!)
+  .setKey(process.env.APPWRITE_API_KEY!);
+
+const tablesDB = new TablesDB(client);
+
+export async function auditLog(entry: {
+  company_id: string;
+  actor_user_id: string;
+  action: string;
+  target_type?: string;
+  target_id?: string;
+  payload?: Record<string, any>;
+  ip_address?: string;
+  user_agent?: string;
+}): Promise<void> {
+  try {
+    await tablesDB.createRow({
+      databaseId: process.env.APPWRITE_DATABASE_ID!,
+      tableId: 'audit_logs',
+      rowId: 'unique()',
+      data: {
+        company_id: entry.company_id,
+        actor_user_id: entry.actor_user_id,
+        action: entry.action,
+        target_type: entry.target_type || '',
+        target_id: entry.target_id || '',
+        payload: JSON.stringify(entry.payload || {}),
+        ip_address: entry.ip_address || '',
+        user_agent: entry.user_agent || '',
+        created_at: new Date().toISOString(),
+      },
+      // audit_logs has rowSecurity: false — governed by table-level permissions
+      // API key (server-side) can write freely
+      permissions: [],
+    });
+  } catch (err) {
+    // NEVER let audit logging failure break the main operation
+    logger.error({ err, entry }, 'audit_log_write_failed');
+  }
+}
+```
+
+### 2.7 Transaction safety — `withTransaction()`
+
+Implementation in `lib/transaction.ts`:
+
+```typescript
+import { Client, TablesDB } from 'node-appwrite';
+
+const client = new Client()
+  .setEndpoint(process.env.APPWRITE_ENDPOINT!)
+  .setProject(process.env.APPWRITE_PROJECT_ID!)
+  .setKey(process.env.APPWRITE_API_KEY!);
+
+const tablesDB = new TablesDB(client);
+
+export async function withTransaction<T>(fn: (txId: string) => Promise<T>): Promise<T> {
+  const tx = await tablesDB.createTransaction({ databaseId: process.env.APPWRITE_DATABASE_ID! });
+  try {
+    const result = await fn(tx.$id);
+    return result;
+    // Note: Appwrite auto-commits when the transaction completes successfully
+  } catch (err) {
+    // Appwrite auto-rolls-back on failure
+    throw err;
+  }
+}
+```
+
+Use for any operation that writes to 2+ tables (e.g., `inviteEmployee` writes to `users`, `notifications`, `audit_logs`).
+
+---
+
+## 3. Endpoint Catalog
+
+Total: ~50 endpoints across 13 domains. Each specified with: path, method, auth, input schema, output schema, mandatory checks, side effects, error cases, rate limit.
+
+### 3.1 Authentication (5 endpoints)
+
+#### 3.1.1 `POST /api/auth/register-company`
+
+**Purpose**: Bootstrap flow — a visitor creates a new company + their owner account. No existing user needed.
+
+**Auth required**: None (public endpoint, but rate-limited aggressively to prevent abuse).
+
+**Input schema (Zod)**:
+```typescript
+const RegisterCompanySchema = z.object({
+  company: z.object({
+    name: z.string().min(2).max(100),
+    industry: z.enum(['technology', 'healthcare', 'finance', 'education', 'retail', 'manufacturing', 'consulting', 'other']),
+    size: z.enum(['1-10', '11-50', '51-200', '200+']),
+    country: z.string().max(100).optional(),
+    founded_date: z.string().datetime().optional(),
+    website_url: z.string().url().optional(),
+  }),
+  owner: z.object({
+    email: z.string().email(),
+    password: z.string().min(8).max(128),
+    full_name: z.string().min(2).max(100),
+  }),
+  departments: z.array(z.string().min(2).max(100)).default([]),
+  paySchedule: z.object({
+    pay_frequency: z.enum(['weekly', 'bi_weekly', 'semi_monthly', 'monthly']),
+    currency: z.string().length(3),
+    first_pay_date: z.string().datetime(),
+  }).optional(),
+  features: z.object({
+    enabled_features: z.array(z.string()).default([]),
+    enabled_levels: z.array(z.number().int().min(0).max(11)).default([0, 3, 5, 11]),
+  }).optional(),
+  idempotencyKey: z.string().uuid(),
+});
+```
+
+**Output schema**:
+```typescript
+{
+  companyId: string,
+  userId: string,
+  teamId: string,  // equals companyId
+  sessionJwt: string,  // httpOnly cookie set automatically
+}
+```
+
+**Mandatory checks (in order)**:
+1. Rate limit: 3 requests per hour per IP (aggressive — prevents company-spam attacks).
+2. Input validation (Zod).
+3. Email uniqueness: query `users` table for existing email — reject if found.
+4. Idempotency: check if `idempotencyKey` was used — return cached result if so.
+5. Transaction — all writes must succeed atomically:
+   a. Create Appwrite user account (`users.create()`).
+   b. Create Appwrite Team with `teamId = companyId` (`teams.create()`).
+   c. Create team membership with `roles: ['owner']` (`teams.createMembership()`).
+   d. Insert `companies` row (with `company_id = teamId`).
+   e. Insert `users` row (linking `user_id = userId`, `company_id = teamId`, `level = 11`, `employment_status = 'active'`).
+   f. Insert default `departments` rows (from input).
+   g. Insert `payscale_config` row (from input or defaults).
+   h. Insert `company_preferences` row (default feature set based on `company.size`).
+   i. **Sync labels**: call `recomputeUserLabels(userId)` to attach `keystoneOwner` + `keystoneEmployee` labels.
+   j. Insert `audit_logs` row: `action = 'company_created'`.
+6. Send welcome email via SMTP (async — don't block the response).
+
+**Side effects**:
+- Appwrite Auth account created
+- Appwrite Team created
+- Team membership with `owner` role
+- 4-5 TablesDB rows created (companies, users, departments, payscale_config, company_preferences)
+- 2 user labels attached (`keystoneOwner`, `keystoneEmployee`)
+- Audit log entry written
+- Welcome email queued
+
+**Error cases**:
+- `409 Conflict` — email already in use
+- `422 Unprocessable` — invalid input (Zod validation failed)
+- `429 Too Many Requests` — rate limited
+- `500 Internal Server Error` — any write failed (transaction rolls back, no partial state)
+
+**Cloudflare note**: This endpoint does ~9 sequential writes. On a slow day this could approach the 30s CPU limit. If it does, split into 2 phases: phase 1 (create user + team + membership) returns immediately, phase 2 (write tables rows) runs via Cloudflare Queue.
+
+---
+
+#### 3.1.2 `POST /api/auth/login`
+
+**Purpose**: Email + password login. Returns JWT in httpOnly cookie.
+
+**Auth required**: None.
+
+**Input schema**:
+```typescript
+const LoginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1).max(128),
+});
+```
+
+**Output schema**:
+```typescript
+{
+  user: {
+    id: string,
+    email: string,
+    full_name: string,
+  },
+  teams: Array<{  // all companies the user is a member of
+    id: string,
+    name: string,
+    roles: string[],
+  }>,
+}
+```
+
+**Mandatory checks**:
+1. Rate limit: 10 requests per minute per IP (allows for typos + retries).
+2. Input validation.
+3. Call Appwrite client SDK `account.createEmailPasswordSession(email, password)`.
+   - On failure: return `401 Unauthorized` (don't reveal whether email exists).
+4. Fetch user's teams (`teams.list()`).
+   - If 0 teams: return `403 Forbidden` with message "Account not associated with any company".
+5. Set httpOnly cookie: `appwrite-session=<jwt>; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=31536000`.
+6. Audit log: `action = 'user_logged_in'`.
+
+**Side effects**:
+- Appwrite session created (JWT issued)
+- HttpOnly cookie set
+- Audit log entry
+
+**Error cases**:
+- `401 Unauthorized` — invalid credentials
+- `403 Forbidden` — account has no company membership (orphan account)
+- `429 Too Many Requests`
+
+---
+
+#### 3.1.3 `POST /api/auth/login-oauth`
+
+**Purpose**: OAuth login (Google / Microsoft).
+
+**Input schema**:
+```typescript
+const OAuthSchema = z.object({
+  provider: z.enum(['google', 'microsoft']),
+  redirect_url: z.string().url(),
+});
+```
+
+**Output**: 302 redirect to Appwrite OAuth URL.
+
+**Mandatory checks**:
+1. Rate limit: 10/min per IP.
+2. Input validation.
+3. Call `account.createOAuth2Session(provider, redirectUrl)` — Appwrite handles the OAuth dance.
+4. Appwrite redirects back to `redirect_url` with the JWT in the URL fragment.
+5. Frontend extracts JWT, calls `/api/auth/session` to set the httpOnly cookie server-side.
+
+---
+
+#### 3.1.4 `POST /api/auth/logout`
+
+**Purpose**: Kill the current session.
+
+**Auth required**: Yes.
+
+**Mandatory checks**:
+1. Verify JWT.
+2. Call `account.deleteSession('current')`.
+3. Clear httpOnly cookie.
+4. Audit log: `action = 'user_logged_out'`.
+
+---
+
+#### 3.1.5 `POST /api/auth/forgot-password`
+
+**Purpose**: Send password reset email.
+
+**Input schema**:
+```typescript
+const ForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+```
+
+**Mandatory checks**:
+1. Rate limit: 3/hour per IP (prevent email-spam attacks).
+2. Input validation.
+3. Call `account.createRecovery(email, redirectUrl)`.
+4. **Always return 200 OK** — even if email doesn't exist (don't leak which emails are registered).
+5. No audit log (this is a pre-auth action, no actor to log).
+
+---
+
+### 3.2 Company Management (4 endpoints)
+
+#### 3.2.1 `GET /api/company/:id`
+
+**Purpose**: Get company info.
+
+**Auth**: User must be a member of the company (any role).
+
+**Mandatory checks**:
+1. Verify JWT.
+2. Rate limit: 60/min per user.
+3. Validate `:id` is a valid UUID.
+4. Authorization: `checkRoleInCompany(userId, companyId, ['employee', 'manager', 'hr', 'administrator', 'owner'])` — any role in this company.
+5. Fetch `companies` row.
+6. Output sanitize (don't return `owner_user_id` if not admin+).
+
+---
+
+#### 3.2.2 `PUT /api/company/:id`
+
+**Purpose**: Update company info (name, address, work hours, etc.).
+
+**Auth**: `administrator` or `owner` in this company.
+
+**Input schema**:
+```typescript
+const UpdateCompanySchema = z.object({
+  name: z.string().min(2).max(100).optional(),
+  country: z.string().max(100).optional(),
+  // ... only editable fields; never allow changing $id, owner_user_id, created_at
+});
+```
+
+**Mandatory checks**:
+1-5. Standard (auth, rate limit, validate, authorize).
+6. Business rule: if changing `owner_user_id`, only `owner` can do this (admin can't).
+7. Transaction: update `companies` row + audit log.
+
+---
+
+#### 3.2.3 `POST /api/company/:id/invite-employee`
+
+**Purpose**: Invite a new employee to the company.
+
+**Auth**: `hr`, `administrator`, or `owner` in this company.
+
+**Input schema**:
+```typescript
+const InviteEmployeeSchema = z.object({
+  email: z.string().email(),
+  full_name: z.string().min(2).max(100),
+  role: z.enum(['employee', 'manager', 'hr']).default('employee'),  // can't invite as owner/admin directly
+  department_id: z.string().optional(),
+  level: z.number().int().min(0).max(11).default(1),
+  reports_to: z.string().optional(),  // userId of manager
+  job_title: z.string().max(100).optional(),
+  employment_type: z.enum(['full_time', 'part_time', 'contract', 'intern']).default('full_time'),
+  send_invite_email: z.boolean().default(true),
+});
+```
+
+**Mandatory checks**:
+1-5. Standard (auth, rate limit, validate, authorize as hr+).
+6. Email uniqueness: query `users` table — if email already exists in this company, reject with `409`.
+7. **Multi-team check**: if email exists as a user but with no team membership, that's fine — we add to our team. If email exists AND is in another team, allow it (multi-team is supported per F2 spec).
+8. Authorization for role being granted: caller can grant `employee`/`manager`/`hr` if caller is `hr`/`administrator`/`owner`. Caller can grant `administrator` only if caller is `owner`.
+9. Transaction:
+   a. If new user: `users.create()` (Appwrite Auth account).
+   b. `teams.createMembership({ teamId: companyId, userId, roles: [input.role] })` — sends invite email.
+   c. Insert `users` table row (Keystone `users` table, not Appwrite Auth).
+   d. Set default leave balances (insert `leave_balances` rows for current year).
+   e. **Sync labels**: `recomputeUserLabels(userId)` — attaches `keystoneEmployee` (and `keystoneManager`/`keystoneHr` if applicable).
+   f. Audit log: `action = 'employee_invited'`.
+10. Send invite email (Appwrite handles this via `createMembership`).
+
+**Critical**: step (e) MUST run. Without it, the invited user has no labels and can't create any rows.
+
+---
+
+#### 3.2.4 `POST /api/company/:id/accept-invite`
+
+**Purpose**: Employee accepts their invite (sets password, activates membership).
+
+**Input schema**:
+```typescript
+const AcceptInviteSchema = z.object({
+  membershipId: z.string(),
+  userId: z.string(),
+  secret: z.string(),  // from invite email link
+  password: z.string().min(8).max(128),  // new password (if new user)
+});
+```
+
+**Mandatory checks**:
+1. Rate limit: 5/min per IP.
+2. Input validation.
+3. Call `account.updateTeamMembership(teamId, membershipId, userId, secret)` — Appwrite verifies the secret and flips membership to active.
+4. Sync labels: `recomputeUserLabels(userId)`.
+5. Audit log: `action = 'employee_invite_accepted'`.
+
+---
+
+### 3.3 Employees (6 endpoints)
+
+#### 3.3.1 `GET /api/employees`
+
+**Purpose**: List employees in the caller's company.
+
+**Auth**: Any company member.
+
+**Query params**: `page`, `limit`, `department_id`, `employment_status`, `level`, `search`.
+
+**Mandatory checks**:
+1-4. Standard.
+5. Authorization: `checkRoleInCompany(userId, companyId, ['employee', 'manager', 'hr', 'administrator', 'owner'])`.
+6. **Field sanitization by role**:
+   - `employee`: returns only public profile fields (full_name, job_title, department, avatar, employment_status).
+   - `manager`: same as employee, plus direct reports' sensitive fields.
+   - `hr`/`administrator`/`owner`: full profile including salary.
+7. Rate limit: 60/min.
+
+---
+
+#### 3.3.2 `GET /api/employees/:id`
+
+**Purpose**: Get one employee.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation: fetch the `users` row, verify `company_id === callerCompanyId`. If not, `404 Not Found` (not 403).
+7. Field sanitization by role (same as list):
+   - If caller is `employee` and target is not themselves and not in their direct chain: only public fields.
+   - If caller is `manager` and target is their direct report: full profile (excluding salary).
+   - If caller is `hr`/`administrator`/`owner`: full profile including `users_sensitive` data.
+
+---
+
+#### 3.3.3 `POST /api/employees`
+
+**Purpose**: Create a new employee record (separate from invite flow — used by HR for bulk import or pre-creating records).
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Email uniqueness within company.
+7. Transaction: insert `users` row + `users_sensitive` row + default leave balances + audit log.
+8. Sync labels if a new Appwrite user was created.
+
+---
+
+#### 3.3.4 `PUT /api/employees/:id`
+
+**Purpose**: Update employee profile.
+
+**Auth**: Self (limited fields) OR `hr`/`administrator`/`owner` (full fields).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation (verify `company_id` matches).
+7. **Field-level authorization**:
+   - Self can update: `phone`, `address`, `emergency_contact_*`, `avatar_file_id`.
+   - HR+ can update: all fields including `salary`, `level`, `reports_to`, `employment_status`.
+   - Self CANNOT update: `salary`, `level`, `reports_to`, `employment_status`, `custom_permissions`, `recognition_points_*`, `wellness_*`.
+8. If `salary` changed: insert `salary_changes` row (audit trail).
+9. If `employment_status` changed: insert `employment_history` row.
+10. Transaction: update `users` row + `users_sensitive` row (if applicable) + salary_changes + employment_history + audit log.
+
+---
+
+#### 3.3.5 `DELETE /api/employees/:id`
+
+**Purpose**: Terminate an employee (soft delete — sets `employment_status = 'terminated'`, doesn't actually delete the row).
+
+**Auth**: `owner` only (per role architecture).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller must be `owner` in this company.
+7. Tenant isolation.
+8. **Inline revocation** (per the termination spec in `03-appwrite-architecture.md`):
+   a. `teams.deleteMembership(companyId, membershipId)` — removes from team.
+   b. `account.deleteSessions(userId)` — kills JWT.
+   c. Rewrite per-user RLS on sensitive rows (payslips, documents, etc.) to remove `Role.user(userId)`.
+9. Insert `employment_history` row with `change_type = 'offboard'`.
+10. Transaction: all of the above atomically.
+11. Audit log: `action = 'employee_terminated'`.
+
+**Critical**: step 8 must be atomic with the rest. If any sub-step fails, the entire operation rolls back (the employee is NOT terminated).
+
+---
+
+#### 3.3.6 `POST /api/employees/:id/change-role`
+
+**Purpose**: Change an employee's role (e.g., promote to HR).
+
+**Auth**: Varies by target role:
+- Caller is `owner`: can grant any role.
+- Caller is `administrator`: can grant `employee`, `manager`, `hr`. CANNOT grant `administrator` or `owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. **Role-grant matrix validation** (server-side, not just label-based):
+   ```
+   if (targetRole === 'owner' && callerRole !== 'owner') return 403;
+   if (targetRole === 'administrator' && callerRole !== 'owner') return 403;
+   ```
+7. `teams.updateMembershipRoles(companyId, membershipId, [newRole])`.
+8. **Sync labels**: `recomputeUserLabels(targetUserId)`.
+9. Insert `employment_history` row.
+10. Audit log: `action = 'role_changed'`.
+
+**Critical**: step 6 is the manual role-grant matrix. Appwrite doesn't enforce this — your code must.
+
+---
+
+### 3.4 Leave (4 endpoints)
+
+#### 3.4.1 `POST /api/leave/apply`
+
+**Purpose**: Employee applies for leave.
+
+**Auth**: `employee` (self-service).
+
+**Input schema**:
+```typescript
+const ApplyLeaveSchema = z.object({
+  companyId: z.string().length(36),
+  leave_type_id: z.string(),
+  start_date: z.string().datetime(),
+  end_date: z.string().datetime(),
+  is_half_day: z.boolean().default(false),
+  reason: z.string().max(1000).optional(),  // goes to leave_request_reasons table
+});
+```
+
+**Mandatory checks**:
+1-5. Standard.
+6. Validate `start_date <= end_date`.
+7. Validate `leave_type_id` belongs to caller's company.
+8. Check leave balance: query `leave_balances` — reject if `used_days + requested_days > allocated_days`.
+9. Transaction:
+   a. Insert `leave_requests` row with per-row RLS: `read = [user(self), team(hr/admin/owner), team(manager)]`, `update = [team(manager/hr/admin/owner)]`.
+   b. Insert `leave_request_reasons` row with stricter RLS: `read = [user(self), team(hr/admin/owner)]` (managers CANNOT see reasons).
+   c. Send notification to manager (`notifications` row + push notification).
+   d. Audit log: `action = 'leave_request_submitted'`.
+
+---
+
+#### 3.4.2 `POST /api/leave/:id/approve`
+
+**Purpose**: Manager or HR approves a leave request.
+
+**Auth**: `manager` (only for direct reports) OR `hr`/`administrator`/`owner` (anyone).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation (leave request belongs to caller's company).
+7. **Direct-report check** (if caller is `manager`): verify `leave_request.user_id` reports to caller (`users.reports_to === callerUserId`). If not, `403`.
+8. Status check: leave request must be `pending`. If already approved/rejected, `409 Conflict`.
+9. Transaction:
+   a. Update `leave_requests`: `status = 'approved'`, `approved_by`, `approved_at`.
+   b. Update `leave_balances`: increment `used_days`.
+   c. Send notification to requester (`notifications` row).
+   d. Audit log: `action = 'leave_approved'`.
+
+---
+
+#### 3.4.3 `POST /api/leave/:id/reject`
+
+Same as approve, but `status = 'rejected'`, with `rejection_reason` (which goes into `leave_request_reasons` table with the same stricter RLS).
+
+---
+
+#### 3.4.4 `GET /api/leave/balances`
+
+**Purpose**: Get leave balances.
+
+**Auth**: Self (own balances) OR `manager` (direct reports' balances) OR `hr`/`administrator`/`owner` (anyone in company).
+
+**Query param**: `userId` (optional — if omitted, returns caller's own balances).
+
+**Mandatory checks**:
+1-5. Standard.
+6. If `userId` is provided and not caller:
+   - If caller is `manager`: verify target's `reports_to === callerUserId`.
+   - If caller is `hr`/`administrator`/`owner`: allow.
+   - Else: `403`.
+
+---
+
+### 3.5 Attendance (2 endpoints)
+
+#### 3.5.1 `POST /api/attendance/check-in`
+
+**Purpose**: Employee checks in for the day.
+
+**Auth**: `employee` (self).
+
+**Mandatory checks**:
+1-5. Standard.
+6. **Idempotency**: check if `attendance_records` row exists for `user_id + today's date`. If yes, `409 Conflict` (already checked in).
+7. **Geolocation** (optional): if request includes `latitude` + `longitude`, store them. (Future: verify within office radius — see field-visit feature.)
+8. Insert `attendance_records` row with per-row RLS: `read = [user(self), team(manager), team(hr/admin/owner)]`.
+9. Audit log: `action = 'attendance_check_in'`.
+
+---
+
+#### 3.5.2 `POST /api/attendance/check-out`
+
+**Purpose**: Employee checks out.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Verify today's `attendance_records` row exists. If not, `404 Not Found` (must check in first).
+7. Verify `check_out_time` is null (not already checked out). If set, `409 Conflict`.
+8. Update row: `check_out_time`, `work_hours` (computed), `overtime_hours` (computed).
+9. Audit log.
+
+---
+
+### 3.6 Payroll (4 endpoints)
+
+#### 3.6.1 `POST /api/payroll/run`
+
+**Purpose**: Run payroll for a pay period.
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+**Input schema**:
+```typescript
+const RunPayrollSchema = z.object({
+  companyId: z.string().length(36),
+  pay_period_start: z.string().datetime(),
+  pay_period_end: z.string().datetime(),
+  pay_date: z.string().datetime(),
+  idempotencyKey: z.string().uuid(),  // MANDATORY — prevents double-run
+});
+```
+
+**Mandatory checks**:
+1-5. Standard.
+6. **Idempotency**: check if `idempotencyKey` exists — return cached result if so.
+7. Validate `pay_period_start < pay_period_end < pay_date`.
+8. Validate no overlapping `payroll_runs` row for the same company + period.
+9. **CPU limit awareness**: for companies > 100 employees, this operation may exceed Cloudflare's 30s CPU limit. Implementation MUST batch:
+   - Fetch all active employees in batches of 50.
+   - For each batch: compute pay, insert `payslips` row, update `payroll_runs.total_gross/net`.
+   - Use Cloudflare Queues if total time exceeds 30s.
+10. Transaction:
+    a. Insert `payroll_runs` row with `status = 'in_progress'`.
+    b. For each employee (batched):
+       - Compute gross, deductions, net pay (using `pay_components` config).
+       - Generate payslip PDF (server-side via `pdfkit` or external service).
+       - Upload PDF to `payslips` bucket with per-file RLS: `read = [user(emp), team(hr/admin/owner)]`.
+       - Insert `payslips` row with per-row RLS.
+    c. Update `payroll_runs`: `status = 'completed'`, `total_employees`, `total_gross`, `total_net`, `completed_at`.
+    d. Send notification to each employee ("Your payslip is ready").
+    e. Audit log: `action = 'payroll_run_completed'`.
+
+**Error cases**:
+- `409 Conflict` — overlapping pay period
+- `429 Too Many Requests` — rate limited (1 run per 5 minutes per company)
+- `504 Gateway Timeout` — batched processing exceeded 30s; client should retry with smaller period
+
+---
+
+#### 3.6.2 `GET /api/payroll/runs`
+
+**Purpose**: List past payroll runs.
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+Returns paginated list with totals.
+
+---
+
+#### 3.6.3 `POST /api/payslips/:id/download`
+
+**Purpose**: Download a payslip PDF.
+
+**Auth**: Self (own payslip) OR `hr`/`administrator`/`owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation: payslip's `company_id === callerCompanyId`.
+7. Authorization:
+   - If caller is the payslip's `user_id`: allow.
+   - Else if caller is `hr`/`administrator`/`owner` in same company: allow.
+   - Else: `403`.
+8. Get file from `payslips` bucket via Storage API.
+9. Audit log: `action = 'payslip_downloaded'` (track who accessed whose payslip).
+10. Return PDF as `application/pdf` response.
+
+---
+
+#### 3.6.4 `POST /api/salary-changes`
+
+**Purpose**: HR requests a salary change for an employee (goes through approval workflow).
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation (target employee belongs to caller's company).
+7. Validate `new_salary` is within `pay_grades.min_salary` / `max_salary` for the employee's grade (if grade exists).
+8. Insert `salary_changes` row with `status = 'pending'`.
+9. If caller is `owner` (auto-approve): update `users_sensitive.salary`, set `salary_changes.status = 'approved'`, insert `employment_history` row.
+10. Audit log.
+
+---
+
+### 3.7 Recruitment (3 endpoints)
+
+#### 3.7.1 `POST /api/candidates`
+
+**Purpose**: Add a candidate to the recruitment pipeline.
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Email uniqueness within company (candidate email).
+7. If resume file uploaded: verify file is in `candidate-resumes` bucket with correct per-file RLS.
+8. Insert `candidates` row.
+9. Insert `candidate_stage_history` row: `from_stage = null, to_stage = 'applied'`.
+10. Audit log: `action = 'candidate_added'`.
+
+---
+
+#### 3.7.2 `POST /api/candidates/:id/advance`
+
+**Purpose**: Advance candidate to next stage.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation.
+7. Validate `to_stage` is a valid next stage from `current_stage` (state machine check):
+   - `applied → screening`
+   - `screening → interviewed`
+   - `interviewed → offered | rejected`
+   - `offered → hired | rejected`
+8. Transaction:
+   a. Update `candidates.current_stage`.
+   b. Insert `candidate_stage_history` row.
+   c. Audit log.
+
+---
+
+#### 3.7.3 `POST /api/candidates/:id/hire`
+
+**Purpose**: Convert candidate to employee.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Validate candidate's `current_stage === 'offered'`.
+7. Transaction:
+   a. Create Appwrite user (if not exists).
+   b. Create team membership with `employee` role.
+   c. Insert `users` table row (Keystone `users` table).
+   d. Insert default leave balances.
+   e. Update `candidates.hired_at`, `current_stage = 'hired'`.
+   f. Insert `candidate_stage_history` row.
+   g. **Sync labels**: `recomputeUserLabels(newUserId)` — attaches `keystoneEmployee`.
+   h. Audit log: `action = 'candidate_hired'`.
+
+---
+
+### 3.8 Documents (3 endpoints)
+
+#### 3.8.1 `POST /api/documents/upload`
+
+**Purpose**: Upload a document (server-side proxy — NOT direct client upload per Attack 4 mitigation).
+
+**Auth**: Self (own docs) OR `hr`/`administrator`/`owner` (any employee's docs).
+
+**Input schema**:
+```typescript
+const UploadDocumentSchema = z.object({
+  companyId: z.string().length(36),
+  user_id: z.string(),  // the employee the document belongs to
+  document_type: z.enum(['employee_handbook', 'nda', 'employment_contract', 'benefits_guide', 'id_verification', 'passport', 'certification', 'payslip_external', 'tax_form', 'other']),
+  file: z.instanceof(File),  // multipart form data
+});
+```
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization:
+   - If `user_id === callerUserId`: allow.
+   - Else if caller is `hr`/`administrator`/`owner` in same company: allow.
+   - Else: `403`.
+7. File validation: max 50 MB, allowed extensions only (`pdf`, `jpg`, `jpeg`, `png`, `doc`, `docx`).
+8. Upload to `employee-documents` bucket via Storage API **with server-set RLS** (NOT client-set):
+   ```js
+   permissions: [
+     Permission.read(Role.user(targetUserId)),
+     Permission.read(Role.team(companyId, 'hr')),
+     Permission.read(Role.team(companyId, 'administrator')),
+     Permission.read(Role.team(companyId, 'owner')),
+     Permission.update(Role.team(companyId, 'hr')),
+     Permission.delete(Role.team(companyId, 'owner')),
+   ]
+   ```
+9. Insert `documents` table row with same per-row RLS.
+10. Insert `document_activity` row: `action = 'uploaded'`.
+11. Audit log: `action = 'document_uploaded'`.
+
+**Critical**: step 8 — the server (not the client) sets the RLS. The client never sees the `permissions` array. This is the Attack 4 fix.
+
+---
+
+#### 3.8.2 `GET /api/documents/:id/download`
+
+**Purpose**: Download a document.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation.
+7. Authorization: caller is the document's `user_id`, OR caller is `hr`/`administrator`/`owner` in same company.
+8. Get file from bucket.
+9. Insert `document_activity` row: `action = 'downloaded'`.
+10. Audit log: `action = 'document_downloaded'`.
+
+---
+
+#### 3.8.3 `POST /api/documents/:id/verify`
+
+**Purpose**: HR marks a document as verified.
+
+**Auth**: `hr`, `administrator`, or `owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation.
+7. Update `documents.verified_by`, `verified_at`, `status = 'verified'`.
+8. Insert `document_activity` row: `action = 'verified'`.
+9. Audit log.
+
+---
+
+### 3.9 Expenses (3 endpoints)
+
+#### 3.9.1 `POST /api/expenses`
+
+**Purpose**: Submit an expense claim.
+
+**Auth**: `employee` (self).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Validate `amount > 0`.
+7. If receipt file uploaded: upload to `expense-receipts` bucket with server-set RLS:
+   ```js
+   permissions: [
+     Permission.read(Role.user(userId)),
+     Permission.read(Role.team(companyId, 'manager')),  // direct manager — CF must verify reports_to
+     Permission.read(Role.team(companyId, 'hr')),
+     Permission.read(Role.team(companyId, 'administrator')),
+     Permission.read(Role.team(companyId, 'owner')),
+   ]
+   ```
+8. Insert `expense_claims` row.
+9. Send notification to manager.
+10. Audit log.
+
+---
+
+#### 3.9.2 `POST /api/expenses/:id/approve`
+
+**Purpose**: Approve an expense claim.
+
+**Auth**: `manager` (direct reports only) OR `hr`/`administrator`/`owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation.
+7. **Direct-report check** (if caller is `manager`): verify `expense_claims.user_id` reports to caller.
+8. **Amount check** (if caller is `manager`): if `amount > company_preferences.auto_approve_expense_threshold`, manager CANNOT approve — must escalate to HR.
+9. Update `expense_claims.status = 'approved'`, `approved_by`, `approved_at`.
+10. Send notification to claimant.
+11. Audit log.
+
+---
+
+#### 3.9.3 `POST /api/expenses/:id/reject`
+
+Same as approve, with `status = 'rejected'` and `rejection_reason`.
+
+---
+
+### 3.10 Performance (4 endpoints)
+
+#### 3.10.1 `POST /api/goals`
+
+**Purpose**: Create a goal/OKR.
+
+**Auth**: `employee` (self, for personal goals) OR `manager`/`hr` (for team goals) OR `administrator`/`owner` (for company goals).
+
+**Mandatory checks**:
+1-5. Standard.
+6. If `category === 'company'`: caller must be `administrator` or `owner`.
+7. If `category === 'team'`: caller must be `manager` of the target department.
+8. Insert `goals` row with per-row RLS based on category:
+   - `personal`: `read = [user(owner), team(manager), team(hr/admin/owner)]`.
+   - `team`: `read = [user(owner), team(manager), team(hr/admin/owner)]` + department members.
+   - `company`: `read = [team(companyId)]` (all company members).
+9. Audit log.
+
+---
+
+#### 3.10.2 `POST /api/goals/:id/rate`
+
+**Purpose**: Manager rates a goal's key results.
+
+**Auth**: `manager` (direct reports' goals) OR `hr`/`administrator`/`owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation.
+7. Direct-report check (if caller is `manager`).
+8. Update `goals.final_rating` (weighted average of KR ratings).
+9. Audit log.
+
+---
+
+#### 3.10.3 `POST /api/reviews`
+
+**Purpose**: Create a performance review.
+
+**Auth**: `hr`/`administrator`/`owner` (schedules reviews) OR `manager` (conducts reviews for direct reports).
+
+---
+
+#### 3.10.4 `GET /api/reviews/:id`
+
+**Purpose**: Get a review.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is the review's `user_id` (reviewee) or `reviewer_id`, OR `hr`/`administrator`/`owner`.
+
+---
+
+### 3.11 Onboarding (2 endpoints)
+
+#### 3.11.1 `POST /api/onboarding/cases`
+
+**Purpose**: Create an onboarding case for a new hire.
+
+**Auth**: `hr`/`administrator`/`owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Validate `template_id` exists and belongs to company.
+7. Insert `onboarding_cases` row.
+8. Insert `onboarding_tasks` rows (one per template task).
+9. Audit log.
+
+---
+
+#### 3.11.2 `POST /api/onboarding/tasks/:id/complete`
+
+**Purpose**: Mark a task as completed.
+
+**Auth**: The task's `assigned_to` user.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is `onboarding_tasks.assigned_to`.
+7. Update task status.
+8. Update `onboarding_cases.completed_tasks_count`.
+9. If all tasks complete: update case `status = 'completed'`.
+10. Audit log.
+
+---
+
+### 3.12 Offboarding (3 endpoints)
+
+#### 3.12.1 `POST /api/offboarding/initiate`
+
+**Purpose**: Start the offboarding process for an employee.
+
+**Auth**: `hr`/`administrator`/`owner`.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Tenant isolation (target employee is in caller's company).
+7. Validate no existing `offboarding_cases` row is `pending` or `in_progress` for this user.
+8. Insert `offboarding_cases` row.
+9. Insert `offboarding_assets` rows (one per assigned asset).
+10. Audit log: `action = 'offboarding_initiated'`.
+
+---
+
+#### 3.12.2 `POST /api/offboarding/:id/finalize`
+
+**Purpose**: Finalize offboarding — performs the inline revocation per the termination spec.
+
+**Auth**: `administrator` or `owner` only.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is `administrator` or `owner` (not `hr`).
+7. Validate case `status === 'ready_to_finalize'`.
+8. **Inline revocation (3 steps, atomic)**:
+   a. `teams.deleteMembership(companyId, membershipId)`.
+   b. `account.deleteSessions(userId)`.
+   c. Rewrite per-user RLS on sensitive rows (payslips, documents, attendance_records, leave_requests, leave_request_reasons, expense_claims, survey_responses, mood_checkins, wellness_challenges) to remove `Role.user(userId)`.
+9. Update `offboarding_cases.status = 'completed'`, `completed_at`.
+10. Update `users.employment_status = 'terminated'`, `exit_date`.
+11. Insert `employment_history` row: `change_type = 'offboard'`.
+12. **Sync labels**: `recomputeUserLabels(userId)` — removes `keystoneEmployee` (and other role labels) if user has no other company memberships.
+13. Audit log: `action = 'offboarding_finalized'`.
+
+**Critical**: step 8 must be atomic. If any sub-step fails, the entire finalize rolls back — the user is NOT offboarded.
+
+---
+
+#### 3.12.3 `GET /api/offboarding/:id`
+
+**Purpose**: Get an offboarding case.
+
+**Auth**: `hr`/`administrator`/`owner`.
+
+---
+
+### 3.13 Admin (4 endpoints)
+
+#### 3.13.1 `POST /api/company-roles`
+
+**Purpose**: Create a custom role.
+
+**Auth**: `owner` only.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is `owner`.
+7. Validate `permissions` array only contains keys from the fixed enum (server-side whitelist check).
+8. Insert `company_roles` row.
+9. Audit log.
+
+---
+
+#### 3.13.2 `POST /api/company-roles/:id/assign`
+
+**Purpose**: Assign a custom role to a user.
+
+**Auth**: `owner` only (per role architecture — administrators CANNOT assign custom roles).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is `owner`.
+7. Validate the custom role exists and belongs to this company.
+8. `teams.updateMembershipRoles(companyId, membershipId, [...currentRoles, customRoleId])`.
+9. **Sync labels**: `recomputeUserLabels(targetUserId)`.
+10. Audit log.
+
+---
+
+#### 3.13.3 `POST /api/company-settings`
+
+**Purpose**: Update company settings (departments, locations, holidays, policies).
+
+**Auth**: `administrator` or `owner`.
+
+---
+
+#### 3.13.4 `POST /api/feature-flags`
+
+**Purpose**: Toggle features for the company (Phase 4 feature selection).
+
+**Auth**: `owner` only.
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: caller is `owner`.
+7. Validate `enabled_features` array only contains valid feature keys.
+8. Update `company_preferences.enabled_features`.
+9. Audit log.
+
+---
+
+### 3.14 Notifications (2 endpoints)
+
+#### 3.14.1 `GET /api/notifications`
+
+**Purpose**: List own notifications.
+
+**Auth**: Self.
+
+Returns paginated list (most recent first).
+
+---
+
+#### 3.14.2 `POST /api/notifications/:id/read`
+
+**Purpose**: Mark a notification as read.
+
+**Auth**: Self (only own notifications).
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: notification's `target_user_id === callerUserId`.
+
+---
+
+## 4. Helper Functions (server-side)
+
+These are not endpoints — they're internal utilities called by endpoints.
+
+### 4.1 `recomputeUserLabels(userId)`
+
+**Purpose**: Sync a user's labels with their current team memberships. Must be called after every membership change.
+
+**Implementation**:
+```typescript
+async function recomputeUserLabels(userId: string): Promise<void> {
+  // 1. Fetch all company teams the user is a member of
+  //    (Query our `users` table by user_id — it has company_id denormalized)
+  const userRows = await tablesDB.listRows({
+    databaseId, tableId: 'users',
+    queries: [`equal("user_id", "${userId}")`],  // wait, $id IS the user_id
+  });
+  // Actually query by $id:
+  const userRows = await tablesDB.listRows({
+    databaseId, tableId: 'users',
+    queries: [`equal("$id", "${userId}")`],
+  });
+  
+  // 2. For each row, fetch the team membership to get roles
+  const roleLabels = new Set<string>();
+  for (const userRow of userRows.rows) {
+    const companyId = userRow.company_id;
+    const membershipList = await teams.listMemberships({
+      teamId: companyId,
+      queries: [`equal("userId", "${userId}")`],
+    });
+    if (membershipList.total > 0) {
+      for (const role of membershipList.memberships[0].roles) {
+        roleLabels.add(`keystone${role.charAt(0).toUpperCase()}${role.slice(1)}`);
+      }
+    }
+  }
+  
+  // 3. Preserve platform-wide labels
+  const user = await users.get(userId);
+  const platformLabels = (user.labels || []).filter(l =>
+    l.startsWith('keystone') &&
+    !['keystoneOwner', 'keystoneAdministrator', 'keystoneHr', 'keystoneManager', 'keystoneEmployee'].includes(l)
+  );
+  
+  // 4. Write merged set (updateLabels is full-replace)
+  const finalLabels = [...roleLabels, ...platformLabels];
+  await users.updateLabels({ userId, labels: finalLabels });
+}
+```
+
+**Call from**: `inviteEmployee`, `acceptInvite`, `changeRole`, `acceptInvite`, `terminateEmployee`, `finalizeOffboarding`.
+
+### 4.2 `checkIdempotency(key)`
+
+**Purpose**: Prevent double-execution of operations.
+
+**Implementation**: Use Upstash Redis to store idempotency keys with TTL of 24 hours. On first call, store the result. On subsequent calls with same key, return cached result.
+
+### 4.3 `sendNotification(...)`
+
+**Purpose**: Send an in-app notification (+ optional push notification).
+
+Inserts a row in `notifications` table with per-row RLS: `read = [user(target_user_id)]`. If push notification required, call FCM/APNs.
+
+### 4.4 `sendEmail(...)`
+
+**Purpose**: Send transactional email.
+
+Use Cloudflare Email Workers or external service (SendGrid, Postmark). Don't use SMTP directly (Cloudflare Workers can't do persistent SMTP connections).
+
+---
+
+## 5. Project Structure
+
+```
+keystone-web/
+├── app/
+│   ├── (auth)/                 # Auth pages (login, register, forgot-password)
+│   ├── (dashboard)/            # Authenticated app
+│   │   ├── layout.tsx          # Verifies session, loads RoleContext
+│   │   ├── employees/
+│   │   ├── leave/
+│   │   ├── attendance/
+│   │   ├── payroll/
+│   │   └── ...
+│   ├── api/                    # API routes (this spec)
+│   │   ├── auth/
+│   │   │   ├── register-company/route.ts
+│   │   │   ├── login/route.ts
+│   │   │   └── ...
+│   │   ├── leave/
+│   │   │   ├── apply/route.ts
+│   │   │   └── [id]/approve/route.ts
+│   │   └── ...
+│   └── layout.tsx              # Root layout
+├── components/                  # React components (shadcn/ui + custom)
+│   ├── ui/                     # shadcn/ui components
+│   └── ...
+├── lib/                        # Server-side utilities
+│   ├── auth/
+│   │   ├── session.ts          # verifySession()
+│   │   └── checks.ts           # checkRoleInCompany()
+│   ├── audit.ts                # auditLog()
+│   ├── ratelimit.ts            # rateLimit()
+│   ├── transaction.ts          # withTransaction()
+│   ├── appwrite.ts             # Server SDK client (singleton)
+│   └── logger.ts               # pino logger
+├── middleware.ts               # JWT verification on every request
+├── wrangler.toml               # Cloudflare Workers config
+├── next.config.js              # Next.js + @opennextjs/cloudflare config
+└── package.json
+```
+
+---
+
+## 6. Middleware (runs on EVERY request)
+
+`middleware.ts` verifies the JWT and attaches user context. This is the FIRST check — if it fails, the request never reaches the API route.
+
+```typescript
+import { NextResponse } from 'next/server';
+import { jwtVerify } from 'jose';
+
+const SECRET = process.env.APPWRITE_JWT_SECRET!;
+
+export async function middleware(request: Request) {
+  const { pathname } = new URL(request.url);
+  
+  // Skip middleware for public routes
+  if (pathname.startsWith('/api/auth/login') ||
+      pathname.startsWith('/api/auth/register-company') ||
+      pathname.startsWith('/api/auth/forgot-password') ||
+      pathname.startsWith('/api/auth/login-oauth') ||
+      pathname.startsWith('/_next') ||
+      pathname.startsWith('/static')) {
+    return NextResponse.next();
+  }
+  
+  // Verify JWT for all other routes
+  const cookie = request.headers.get('cookie') || '';
+  const sessionMatch = cookie.match(/appwrite-session=([^;]+)/);
+  if (!sessionMatch) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  
+  try {
+    const { payload } = await jwtVerify(sessionMatch[1], new TextEncoder().encode(SECRET));
+    // Attach user info to request headers (downstream routes read this)
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-user-id', payload.sub as string);
+    requestHeaders.set('x-user-email', payload.email as string);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  } catch {
+    return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
+  }
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};
+```
+
+---
+
+## 7. Environment Variables
+
+```env
+# Appwrite
+APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+APPWRITE_PROJECT_ID=698a0975000d2b5a47df
+APPWRITE_API_KEY=standard_xxx  # server-side, with users.write + tables.read/write + teams.read/write + storage.read/write scopes
+APPWRITE_DATABASE_ID=69930d6100289effdb90
+APPWRITE_JWT_SECRET=xxx  # from Appwrite Console → Settings → OAuth2/JWT
+
+# Upstash Redis (rate limiting)
+UPSTASH_REDIS_URL=https://xxx.upstash.io
+UPSTASH_REDIS_TOKEN=xxx
+
+# Email (Cloudflare Email Workers or external SMTP service)
+EMAIL_FROM=noreply@keystone.app
+EMAIL_API_KEY=xxx  # if using SendGrid/Postmark
+
+# App
+NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+NEXT_PUBLIC_APPWRITE_PROJECT_ID=698a0975000d2b5a47df
+```
+
+---
+
+## 8. Cloudflare Workers-specific considerations
+
+### 8.1 Bundle size
+
+Run `npx @opennextjs/cloudflare build-size` periodically. If approaching 3 MB:
+- Audit imports — ensure no accidental full-library imports (`import _ from 'lodash'`).
+- Use dynamic imports for less-frequently-used code (`await import('heavy-lib')`).
+- Move rarely-used endpoints to separate Workers (split deployment).
+
+### 8.2 CPU time limit (30s)
+
+Operations that may exceed 30s CPU time:
+- `POST /api/payroll/run` for companies > 100 employees — batch + use Cloudflare Queues.
+- Bulk CSV import (`POST /api/employees/bulk-import`) — same.
+- Document verification with external KYC API — async via Queues.
+
+### 8.3 No persistent in-memory state
+
+Don't use module-level caches (`const cache = new Map()`). Workers are stateless. Use:
+- Upstash Redis for rate limiting, idempotency keys, session cache.
+- Appwrite TablesDB for any persistent state.
+
+### 8.4 WebSockets
+
+Cloudflare Workers don't support WebSockets directly. For real-time notifications:
+- Use Cloudflare Durable Objects (paid plan).
+- OR use polling (simpler, fine for MVP).
+- OR use Server-Sent Events (SSE) — supported.
+
+---
+
+## 9. Implementation order
+
+### Phase A (bootstrap — must work before any feature)
+1. Set up Next.js project with Cloudflare adapter.
+2. Implement middleware + `verifySession`.
+3. Implement `lib/appwrite.ts`, `lib/audit.ts`, `lib/ratelimit.ts`, `lib/transaction.ts`.
+4. Implement `recomputeUserLabels()`.
+5. Implement `POST /api/auth/register-company`.
+6. Implement `POST /api/auth/login`.
+7. Implement `POST /api/company/:id/invite-employee`.
+8. Implement `POST /api/company/:id/accept-invite`.
+
+After Phase A: you can create a company, log in, invite employees, accept invites.
+
+### Phase B (core HR features)
+9. `GET /api/employees` + `GET /api/employees/:id` + `PUT /api/employees/:id`.
+10. `POST /api/leave/apply` + `POST /api/leave/:id/approve` + `POST /api/leave/:id/reject`.
+11. `POST /api/attendance/check-in` + `POST /api/attendance/check-out`.
+12. `POST /api/documents/upload` + `GET /api/documents/:id/download`.
+
+### Phase C (payroll + recruitment)
+13. `POST /api/payroll/run` (with Cloudflare Queues for large companies).
+14. `POST /api/salary-changes`.
+15. `POST /api/candidates` + `POST /api/candidates/:id/advance` + `POST /api/candidates/:id/hire`.
+
+### Phase D (performance + onboarding + offboarding)
+16. Performance endpoints (goals, reviews).
+17. Onboarding endpoints.
+18. Offboarding endpoints (including the inline revocation).
+
+### Phase E (admin + advanced)
+19. Admin endpoints (custom roles, feature flags).
+20. Notifications endpoints.
+
+---
+
+## 10. Open questions (need your input before implementation)
+
+1. **Email service**: Cloudflare Email Workers, SendGrid, Postmark, or AWS SES? Affects `sendEmail()` implementation.
+2. **Push notifications**: FCM (Android), APNs (iOS), or skip for MVP? If the React Native app uses Expo, Expo Push Notifications is simplest.
+3. **File storage for payslip PDFs**: should we use Appwrite Storage (`payslips` bucket — already created) or Cloudflare R2? Appwrite Storage is simpler (per-file RLS already set up); R2 is cheaper at scale.
+4. **Idempotency key storage**: Upstash Redis (24h TTL) or Appwrite table? Redis is faster; Appwrite is more durable.
+5. **Session JWT secret**: where to store it? Cloudflare Workers secret (`wrangler secret put`) — yes, but confirm you're on a plan that supports secrets.
