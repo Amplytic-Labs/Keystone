@@ -849,11 +849,21 @@ Same as table-level for HR+. Additionally, the case's owning user (`user_id`) ca
   Permission.read(Role.user($user_id)),                                  // self
   Permission.read(Role.team($companyId, 'manager')),                    // any manager can see (filtered further by CF for direct reports)
   Permission.read(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  Permission.update(Role.user($user_id)),                                // self can cancel their own pending request
+  // NO update for self — employee cannot change status (prevents self-approval)
+  // Self can cancel by calling /api/leave/:id/cancel (validates status=pending + user_id=self)
   Permission.update(Role.team($companyId, ['manager', 'hr', 'administrator', 'owner'])),
   Permission.delete(Role.team($companyId, 'owner')),
 ]
 ```
+
+**Critical (fixed 2026-08-23)**: removed `Permission.update(Role.user($user_id))`. Originally this was granted so employees could cancel their own pending requests, but it also let them change `status` from `pending` to `approved` — i.e., self-approve their own leave. Now employees can only:
+- **Read** their own leave requests (RLS grants `read` to `Role.user`).
+- **Create** new leave requests (table-level `create("label:keystoneEmployee")`).
+- **Cancel** their own pending requests — via API endpoint `/api/leave/:id/cancel` which validates `status === 'pending' && user_id === callerUserId`, then deletes the row (delete is owner-only — wait, that's a problem).
+
+Actually for cancel: instead of delete, the API endpoint can update `status = 'cancelled'` (requires `update` permission which the employee lacks). Or we add `delete` permission to self for pending-only — but Appwrite can't enforce "pending-only" in RLS.
+
+**Final design**: cancellation goes through `/api/leave/:id/cancel` API endpoint, which uses the server-side API key to update the row's status to `'cancelled'`. The API endpoint validates `user_id === callerUserId && status === 'pending'` before performing the update.
 
 **Note**: The `manager` read here has the same leak issue as `leave_balances` — any manager can read any leave request via SDK. We mitigate by:
 - The reason field is in `leave_request_reasons` (Table 17) with stricter RLS.
@@ -1178,6 +1188,8 @@ Same as `pay_grades`.
 
 ### Table 25: `salary_changes`
 
+**Purpose**: Audit trail + approval workflow for every salary change. Handles raises (performance-based, market adjustment, retention), promotions, corrections, and annual reviews. The `users.salary` column always holds the CURRENT salary; this table records the history.
+
 #### Columns
 
 | Column | Type | Required | Notes |
@@ -1185,34 +1197,85 @@ Same as `pay_grades`.
 | `$id` | string | yes | |
 | `company_id` | `varchar(36)` | yes | |
 | `user_id` | `varchar(36)` | yes | Target employee. |
-| `current_salary` | integer | yes | Snapshot. |
-| `new_salary` | integer | yes | |
-| `effective_date` | datetime | yes | |
-| `reason` | enum | yes | `annual_review` / `promotion` / `market_adjustment` / `correction` / `retention_bonus` / `other`. |
+| `current_salary` | integer | yes | Snapshot of salary BEFORE this change (in cents). |
+| `new_salary` | integer | yes | Salary AFTER this change (in cents). |
+| `raise_amount` | integer | yes | Computed: `new_salary - current_salary`. Can be negative (demotion / pay cut). |
+| `raise_percent` | float | yes | Computed: `(raise_amount / current_salary) * 100`. Rounded to 2 decimals. For quick scanning of "this was a 12% raise". |
+| `effective_date` | datetime | yes | When the new salary takes effect. |
+| `reason` | enum | yes | `annual_review` / `promotion` / `market_adjustment` / `correction` / `retention_bonus` / `performance_bonus` / `demotion` / `other`. |
 | `status` | enum | yes | `pending` / `approved` / `rejected` / `applied`. |
 | `requested_by` | `varchar(36)` | yes | userId of HR/admin. |
-| `approved_by` | `varchar(36)` | no | |
+| `approved_by` | `varchar(36)` | no | userId of owner/admin who approved (if approval required). |
 | `approved_at` | datetime | no | |
-| `notes` | `varchar(500)` | no | |
+| `notes` | `varchar(500)` | no | Free-text justification (e.g., "Exceeded Q3 OKRs by 140%"). |
 | `created_at` | datetime | yes | |
+
+#### How raises work — 3 scenarios
+
+**Scenario 1: HR gives a performance raise to a mid-level engineer (L3 → still L3, salary $80K → $90K)**
+1. HR creates `salary_changes` row: `current_salary = 8000000, new_salary = 9000000, raise_amount = 1000000, raise_percent = 12.5, reason = 'performance_bonus' (or 'annual_review'), effective_date = '2026-09-01', status = 'pending', requested_by = hrUserId`.
+2. Owner approves (or auto-approves if HR has delegation): API endpoint `/api/salary-changes/:id/approve` updates `status = 'approved'`, `approved_by = ownerUserId`, `approved_at = now()`.
+3. Apply: API endpoint `/api/salary-changes/:id/apply` (or part of the approve endpoint) updates `users_sensitive.salary = 9000000` and inserts an `employment_history` row with `change_type = 'salary_change'`. Sets `salary_changes.status = 'applied'`.
+4. Audit log: `action = 'salary_raise_applied'`, `target_id = employeeUserId`, `payload = { old: 8000000, new: 9000000, reason: 'performance_bonus' }`.
+
+**Scenario 2: Promotion with raise (L3 → L4, salary $80K → $95K)**
+1. HR creates `salary_changes` row: `current_salary = 8000000, new_salary = 9500000, raise_amount = 1500000, raise_percent = 18.75, reason = 'promotion', effective_date = '2026-09-01', status = 'pending'`.
+2. Simultaneously, HR updates `users.level` from 3 to 4 (separate write to `users` table).
+3. Insert `employment_history` row: `change_type = 'promotion'`, `previous_value = { level: 3, salary: 8000000 }`, `new_value = { level: 4, salary: 9500000 }`.
+4. Approval flow same as Scenario 1.
+
+**Scenario 3: Market adjustment (multiple employees get raises to match market rates)**
+1. HR creates multiple `salary_changes` rows in a batch (bulk import via API endpoint `/api/salary-changes/bulk` or Appwrite CF for >50 rows).
+2. Each row has `reason = 'market_adjustment'`.
+3. Owner approves all in one action (API endpoint updates all `status = 'approved'` in a transaction).
+4. Apply step updates each `users_sensitive.salary`.
+
+#### Validation rules (enforced in API endpoint or CF)
+
+- `new_salary` must be within `pay_grades.min_salary` and `pay_grades.max_salary` for the employee's NEW level (after promotion, if applicable). If `reason === 'promotion'`, the new level must be specified.
+- `raise_amount > 0` for `reason` in `['annual_review', 'promotion', 'market_adjustment', 'retention_bonus', 'performance_bonus']`.
+- `raise_amount < 0` for `reason === 'demotion'`.
+- `raise_amount` can be any value for `reason === 'correction'` (could be + or -).
+- `effective_date` must be in the future or today (can't backdate except via platform admin override).
 
 #### Indexes
 
-- `user_id` + `status`.
-- `company_id` + `status` (for "pending approvals" list).
+- `user_id` + `status` (for "my pending/approved salary changes").
+- `company_id` + `status` (for "pending approvals" list — owner/admin sees all).
+- `company_id` + `effective_date` (for "raises taking effect this month" report).
 
 #### Table-level permissions
 
 ```js
 [
+  // Table-level: only HR+ can create (table-level label gate)
+  // Reads/updates/deletes go through per-row RLS
+  Permission.create("label:keystoneHr"),
+]
+```
+
+**Row Security** (`rowSecurity: true`): enabled.
+
+#### Row-level permissions (per-row, on creation)
+
+```js
+[
   Permission.read(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  Permission.create(Role.team($companyId, ['hr', 'administrator', 'owner'])),
-  Permission.update(Role.team($companyId, ['hr', 'administrator', 'owner'])),
+  Permission.update(Role.team($companyId, ['hr', 'administrator', 'owner'])),  // for status changes (approve, reject, apply)
   Permission.delete(Role.team($companyId, 'owner')),
 ]
 ```
 
-**Note**: The target employee does NOT have read access to their own salary change request until it's `approved` (at which point they get a notification). To enforce this without a Cloud Function: split this table into `salary_changes_pending` (HR+ only) and `salary_changes_applied` (self + HR+). For simplicity in Phase 1 we'll use a Cloud Function `getMySalaryChanges` that filters by status.
+**Critical**: the target employee does NOT have `read` access to their own `salary_changes` row until `status === 'applied'` (after which they get a notification). Appwrite RLS can't express "read only when status === applied" — this is enforced by:
+- Per-row RLS at creation: only `team(hr/admin/owner)` has read.
+- After `apply`, the API endpoint updates the row's permissions to add `Role.user(targetUserId)` for read.
+
+#### Note on `users.salary` vs `salary_changes`
+
+- `users_sensitive.salary` (integer, cents) is the **current** salary — always reflects the latest applied change.
+- `salary_changes` is the **history** — every change recorded with `current_salary` (before) and `new_salary` (after).
+- The `raise_amount` and `raise_percent` columns are computed at insert time (the API endpoint calculates them before inserting).
+- Same-level employees can have different salaries — the schema handles this naturally because `salary` is per-user, not per-level. Pay grades (`pay_grades.min_salary` / `max_salary`) define the range; the actual salary within that range is per-employee.
 
 ---
 
