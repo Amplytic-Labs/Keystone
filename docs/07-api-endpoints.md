@@ -527,7 +527,7 @@ These operations are safe to perform directly from the client SDK (Expo app or w
 
 #### API endpoints (server-side logic required — honest audit 2026-08-23, final)
 
-After auditing every operation, only **7 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
+After auditing every operation, only **5 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
 
 | Endpoint | Tier | Why API endpoint (not client SDK) |
 |---|---|---|
@@ -536,26 +536,35 @@ After auditing every operation, only **7 endpoints** genuinely require server-si
 | `POST /api/offboarding/:id/finalize` | **1** | Calls `account.deleteSessions(targetUserId)` for ANOTHER user (client SDK can only delete own session). Rewrites per-row RLS on sensitive rows. Idempotent + retry logic. Heavy — may exceed 30s for large users. |
 | `POST /api/payroll/run` | **1** | Heavy batch operation: fetches all employees, computes pay, writes `payslips` rows with `breakdown_json` (data, not PDF — PDFs are client-side). **Includes `verifyPayroll` step** that recomputes totals independently and compares to stored values before finalizing. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
 | `POST /api/employees/bulk-import` | 1 (heavy) | Heavy batch: parses CSV, creates many Appwrite accounts + team memberships + label syncs. Always Appwrite CF. |
-| `GET /api/plans` | 2 | Read-only public — list all available plans (free, pro, enterprise). |
-| `GET /api/subscriptions/:companyId` | 2 | Read-only public — get a company's current plan + limits. |
 
-**Total: 7 API endpoints.** Everything else is client SDK.
+**Total: 5 API endpoints.** Everything else is client SDK.
 
-### Tier classification (critical for security)
+### Plans / Subscriptions — DEFERRED (Education period)
 
-Operations are classified into 3 tiers based on impact if they break:
-
-| Tier | Definition | Enforcement | Operations |
-|---|---|---|---|
-| **Tier 1 (critical — never can break)** | Wrong result = lawsuits, fraud, data breach, regulatory violation | **Server-side validation + transaction + idempotency + double-check** | Payroll calculation, Salary changes, Offboarding revocation, Bulk import |
-| **Tier 2 (important — bad if breaks, recoverable)** | Glitches noticed fast, manually fixable | Client SDK + audit log | Sync labels, Leave approvals, Expense approvals, Document verification, Candidate stage transitions, Plan/subscription reads |
-| **Tier 3 (low impact — annoying if breaks)** | Cosmetic, nobody gets fired or sued | Client SDK, no extra defense | Notifications, announcements, mood, recognition |
-
-**Why salary changes are Tier 1 but leave approvals are Tier 2**:
-- Salary changes cascade into payroll. A wrong salary stored today means wrong payroll next cycle — over/underpayment, tax miscalculation, hard to reverse (clawback is a legal mess). Server-side validation against pay grades is mandatory.
-- Leave approvals: if `leave_balances` update fails (network glitch), the leave is approved but balance not updated. Employee takes leave without losing balance days. Audit log captures it, HR fixes the balance manually. Annoying but not catastrophic — no money lost, no lawsuit.
-
-This is the user's call: leave approval stays client SDK (audit log catches partial failures, HR fixes manually). Salary changes MUST be server-side (financial impact too high to trust to client SDK + manual fixes).
+> **Decision 2026-08-23**: Keystone is on Appwrite Education plan (Pro-tier limits, cannot commercialize for ~1 year). On launch, every company gets "Free with Pro-tier limits" — all features enabled, no gating needed.
+>
+> **What this means**:
+> - No `plans` table needed (only one plan exists — Free with Pro limits)
+> - No `subscriptions` table needed (every company is on Free)
+> - No upgrade API endpoint (nothing to upgrade to during the free year)
+> - Reading plan info is just a constant in the frontend (no DB query needed)
+>
+> **When education ends (~1 year)**, add:
+> 1. `plans` table (free, pro, enterprise tiers)
+> 2. `subscriptions` table (one row per company, links company → plan, billing status)
+> 3. `POST /api/subscriptions/:companyId/upgrade` API endpoint (Tier 1 — billing action, must be server-side)
+> 4. Feature gating in `company_preferences.enabled_features` (Pro-only features like advanced_analytics)
+>
+> **What we CAN limit per plan tier** (when we start commercializing):
+> - Storage (track in `companies.storage_used_bytes`, block uploads when over limit)
+> - Number of employees (block invites when over plan cap)
+> - Feature access (via `enabled_features`)
+> - Number of companies per owner
+> - Payroll runs per month
+>
+> **What we CAN'T easily limit**:
+> - Per-tenant reads/writes (Appwrite tracks globally, not per-tenant)
+> - Realtime connections per company
 
 ### The remaining endpoints share 3 root causes
 
@@ -592,8 +601,10 @@ These were in my original spec as API endpoints. After the audit, they're client
 | ~~`POST /api/device-tokens`~~ | "Minor — kept as API endpoint for Phase A" | Client SDK creates `device_tokens` row with per-row RLS. No reason for API endpoint. |
 | ~~`POST /api/candidates/:id/advance`~~ | "State-machine validation (valid stage transitions)" | State machine is a UX hint. Client checks `current_stage` before showing "Advance" button. Audit log captures invalid transitions. |
 | ~~`POST /api/candidates/:id/hire`~~ | "Converts candidate to employee (creates Appwrite account + team membership + label sync)" | `account.create()` is client SDK. `teams.createMembership()` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
+| ~~`GET /api/plans`~~ | "Read-only public — list all available plans" | During Education period, there's only one plan (Free with Pro-tier limits). Hardcode as a constant in the frontend. When education ends, add a `plans` table — reading it is client SDK (public catalog). |
+| ~~`GET /api/subscriptions/:companyId`~~ | "Read-only public — get a company's current plan" | During Education period, every company is on Free. Hardcode. When education ends, add a `subscriptions` table — reading it is client SDK (per-row RLS allows company members to read their own subscription). |
 
-**Total killed: 15 endpoints.** The remaining 7 are the irreducible minimum (4 Tier 1 + 3 Tier 2).
+**Total killed: 17 endpoints.** The remaining 5 are the irreducible minimum (4 Tier 1 + 1 Tier 2).
 
 ---
 
