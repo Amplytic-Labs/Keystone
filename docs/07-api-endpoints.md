@@ -90,7 +90,72 @@
 
 ---
 
-## 2. Universal Patterns (apply to EVERY endpoint)
+## 2. Universal Patterns (apply to EVERY API endpoint)
+
+> **Pivot 2026-08-23**: Originally this doc specified ~50 API endpoints. After fixing the label-based permission model (replacing `create("users")` with `create("label:keystoneX")` + per-row RLS using `Role.team(companyId, role)`), **most operations are now safe via the Appwrite client SDK directly** — no API endpoint needed. Appwrite enforces table-level labels (coarse gate) + per-row RLS (per-tenant isolation) server-side. Adding API endpoints on top would burn resources (Cloudflare Workers CPU, code maintenance) for no security benefit.
+>
+> **Current count: ~15 API endpoints + ~40 client SDK operations.** The 10 mandatory checks below apply ONLY to the ~15 API endpoints. Client SDK operations are protected by Appwrite's native permission system — no additional checks needed.
+
+### 2.0 Hybrid model — client SDK vs API endpoint decision
+
+**Use client SDK directly** (no API endpoint) when ALL of these are true:
+1. The operation is a read (RLS enforces tenant isolation).
+2. The operation is a self-service write where the row only contains the caller's own data (e.g., apply leave, check in, submit expense).
+3. The operation does NOT require server-side validation that Appwrite can't express (e.g., "manager can approve only direct reports" requires `reports_to` join — Appwrite can't do this in RLS).
+4. The operation does NOT require sending email/push notifications as a side effect.
+5. The operation does NOT require an API key (e.g., creating Appwrite accounts, deleting user sessions, updating user labels).
+6. The operation does NOT require idempotency or multi-table transactions.
+7. The operation is NOT a heavy operation (>30s CPU on Cloudflare Workers).
+
+**Use an API endpoint** when ANY of these are true:
+- Server-side validation is needed (direct-report checks, pay grade bounds, business rules).
+- Side effects are needed (email, push, audit log beyond what Appwrite captures).
+- API key access is required (account creation, label sync, session deletion).
+- Multi-table transaction (write to 2+ tables atomically).
+- Heavy operation (>30s — delegate to Appwrite Cloud Function).
+- Idempotency required.
+
+### 2.0.1 Auth model — client SDK manages session directly
+
+The client (Expo app or web browser) calls Appwrite Cloud directly. Appwrite manages the JWT in its own cookie — Next.js is NOT a proxy for client SDK calls.
+
+**Flow**:
+1. User enters email + password on client.
+2. Client calls `account.createEmailPasswordSession(email, password)` (Appwrite client SDK) directly against Appwrite Cloud.
+3. Appwrite verifies password, signs JWT with `APPWRITE_JWT_SECRET`, returns JWT.
+4. Appwrite sets the JWT in a cookie (managed by Appwrite SDK, not Next.js).
+5. Subsequent client SDK calls (`tablesDB.listRows()`, etc.) automatically include the JWT.
+6. Appwrite enforces table-level label permissions + per-row RLS on every call.
+7. For the ~15 API endpoints (e.g., `/api/leave/[id]/approve`), the client sends the JWT in a cookie header. Next.js middleware verifies it via `jose` and the API route performs server-side checks.
+
+**CORS configuration**: in Appwrite Console → Settings → Platforms, add:
+- Web platform: hostname `keystone.amplytic.dev`
+- Expo platform: bundle ID `com.amplytic.keystone` (or whatever the Expo app's slug is)
+
+This allows the client SDK to call Appwrite Cloud directly from these origins.
+
+### 2.0.2 Caching for client SDK operations
+
+Client SDK calls go directly to Appwrite Cloud — they bypass our Redis cache. To stay within read quotas, the **client should cache reads locally**:
+
+- Use `@tanstack/react-query` with appropriate `staleTime`:
+  - Employee directory: 5 min
+  - Own leave balances: 30 sec
+  - Company config: 1 hour
+  - Notifications: 0 (always fresh — Realtime handles this when implemented)
+- For server-side API endpoints, use Redis cache per §8.
+
+### 2.0.3 Appwrite Console platform setup (one-time)
+
+1. Appwrite Console → Settings → Platforms → Add Platform → Web App
+   - Name: Keystone Web
+   - Hostname: `keystone.amplytic.dev`
+2. Appwrite Console → Settings → Platforms → Add Platform → Apple iOS OR Android
+   - For Expo: bundle ID `com.amplytic.keystone` (matches `app.json` slug)
+3. Appwrite Console → Settings → OAuth2 and JWT → Enable JWT
+4. Appwrite Console → Settings → Auth → Configure auth providers (email/password, Google, Microsoft)
+
+---
 
 Every API route in `app/api/` MUST follow these patterns. No exceptions.
 
@@ -374,9 +439,126 @@ Use for any operation that writes to 2+ tables (e.g., `inviteEmployee` writes to
 
 ## 3. Endpoint Catalog
 
-Total: ~50 endpoints across 13 domains. Each specified with: path, method, auth, input schema, output schema, mandatory checks, side effects, error cases, rate limit.
+Total: **~15 API endpoints** + **~40 client SDK operations**. Each API endpoint is specified with: path, method, auth, input schema, output schema, mandatory checks, side effects, error cases, rate limit.
+
+### 3.0 Operation classification — full matrix
+
+Every operation in Keystone is classified as either **client SDK** (no API endpoint — Appwrite enforces permissions) or **API endpoint** (server-side logic required).
+
+#### Client SDK operations (no API endpoint needed)
+
+These operations are safe to perform directly from the client SDK (Expo app or web browser) because Appwrite's table-level label permissions + per-row RLS enforce everything. The client must:
+- Authenticate via `account.createEmailPasswordSession()` (sets Appwrite cookie automatically).
+- Use the `appwrite` client SDK package (NOT `node-appwrite`).
+- Set per-row permissions correctly when creating rows (per the patterns in `05-tables-schema.md`).
+
+**Reads** (RLS enforces tenant isolation + label gates enforce coarse access):
+- `tablesDB.listRows('users')` — list employees (RLS returns only caller's company)
+- `tablesDB.getRow('users', id)` — get one employee
+- `tablesDB.listRows('leave_requests')` — list leave requests (RLS returns own + reports' if manager + all if HR)
+- `tablesDB.listRows('attendance_records')` — list attendance (own, reports', or all per role)
+- `tablesDB.listRows('payslips')` — list payslips (own only — RLS enforces via `Role.user(userId)`)
+- `tablesDB.listRows('documents')` — list documents
+- `tablesDB.listRows('candidates')` — list candidates (HR+ only — table-level `keystoneHr` label)
+- `tablesDB.listRows('announcements')` — list announcements (all company members)
+- `tablesDB.listRows('notifications')` — list own notifications (`Role.user(targetUserId)` RLS)
+- `tablesDB.listRows('expense_claims')` — list expenses
+- `tablesDB.listRows('goals')` — list goals
+- `tablesDB.listRows('reviews')` — list reviews
+- `tablesDB.listRows('assets')` — list assets
+- `tablesDB.listRows('shifts')` — list shifts
+- `tablesDB.listRows('courses')` — list courses
+- `tablesDB.listRows('surveys')` — list surveys
+- `tablesDB.listRows('audit_logs')` — list audit logs (administrator only — table-level `keystoneAdministrator` read + `rowSecurity: false`)
+- All other list/get operations
+
+**Self-service writes** (employee creates own row; per-row RLS protects):
+- `tablesDB.createRow('leave_requests', {...})` — apply for leave (employee)
+- `tablesDB.createRow('attendance_records', {...})` — check in (employee)
+- `tablesDB.updateRow('attendance_records', id, {check_out_time})` — check out (employee, self only)
+- `tablesDB.createRow('expense_claims', {...})` — submit expense claim (employee)
+- `tablesDB.createRow('travel_trips', {...})` — submit travel request (employee)
+- `tablesDB.createRow('tickets', {...})` — raise helpdesk ticket (employee)
+- `tablesDB.createRow('mood_checkins', {...})` — mood check-in (employee)
+- `tablesDB.createRow('recognitions', {...})` — give recognition (employee)
+- `tablesDB.createRow('survey_responses', {...})` — submit survey response (employee)
+- `tablesDB.createRow('goals', {...})` — create personal goal (employee, for `category=personal`)
+- `tablesDB.updateRow('goals', id, {progress})` — update goal progress (self)
+- `tablesDB.createRow('notifications', {...})` — system writes (but clients don't call this)
+- `tablesDB.updateRow('notifications', id, {is_read: true})` — mark as read (self, per-row RLS allows)
+
+**HR/Admin/Owner writes** (client SDK works — table-level `keystoneHr`/`keystoneAdministrator`/`keystoneOwner` label gate + per-row RLS):
+- `tablesDB.createRow('users', {...})` — add employee record (HR) — but if creating Appwrite Auth account needed, use API endpoint
+- `tablesDB.updateRow('users', id, {...})` — update employee (HR+, per-row RLS)
+- `tablesDB.createRow('candidates', {...})` — add candidate (HR)
+- `tablesDB.updateRow('candidates', id, {current_stage})` — advance candidate (HR) — but state-machine validation requires API endpoint
+- `tablesDB.createRow('announcements', {...})` — create announcement (HR)
+- `tablesDB.createRow('courses', {...})` — create course (HR)
+- `tablesDB.createRow('assets', {...})` — register asset (HR)
+- `tablesDB.createRow('shifts', {...})` — create shift (HR)
+- `tablesDB.createRow('departments', {...})` — create department (HR/Admin)
+- `tablesDB.createRow('locations', {...})` — create location (HR/Admin)
+- `tablesDB.createRow('holidays', {...})` — create holiday (HR/Admin)
+- `tablesDB.createRow('leave_types', {...})` — create leave type (HR)
+- `tablesDB.createRow('pay_grades', {...})` — create pay grade (Administrator) — table-level `keystoneAdministrator` label gate
+- `tablesDB.createRow('payscale_config', {...})` — set pay scale config (Administrator)
+- `tablesDB.createRow('onboarding_templates', {...})` — create template (Administrator)
+- `tablesDB.createRow('onboarding_cases', {...})` — create onboarding case (HR)
+- `tablesDB.createRow('onboarding_tasks', {...})` — create tasks (HR, usually auto-from template)
+- `tablesDB.updateRow('onboarding_tasks', id, {status: 'completed'})` — mark task complete (assignee, per-row RLS)
+- `tablesDB.createRow('offboarding_cases', {...})` — initiate offboarding (HR) — but finalization is API endpoint
+- `tablesDB.createRow('company_roles', {...})` — create custom role (Owner)
+- `tablesDB.createRow('reviews', {...})` — create review (HR/Manager)
+- `tablesDB.updateRow('reviews', id, {rating, feedback})` — submit review (reviewer, per-row RLS)
+
+**Team operations** (Appwrite enforces "owner only" natively):
+- `teams.updateMembershipRoles(teamId, membershipId, [newRoles])` — change role (Owner only — Appwrite enforces)
+  - **BUT**: after role change, must call `/api/sync-labels` to recompute user labels
+- `teams.deleteMembership(teamId, membershipId)` — remove employee (Owner/Administrator)
+  - **BUT**: must call `/api/offboarding/:id/finalize` (server-side) to revoke access properly
+- `teams.list()` — list companies user belongs to
+- `teams.getMembership(teamId, userId)` — get user's roles in company
+
+**Storage operations** (per-file RLS enforces):
+- `storage.getFile('employee-documents', fileId)` — download own doc (per-file RLS)
+- `storage.getFileView('payslips', fileId)` — view own payslip PDF (per-file RLS)
+- `storage.getFile('candidate-resumes', fileId)` — HR downloads candidate resume
+- `storage.getFile('expense-receipts', fileId)` — view receipt (self or approver)
+
+#### API endpoints (server-side logic required)
+
+Only ~15 endpoints need server-side logic. These are detailed in §3.1 through §3.13 below.
+
+| Endpoint | Why API endpoint (not client SDK) |
+|---|---|
+| `POST /api/auth/register-company` | Creates Appwrite account + Team + syncs labels — needs API key |
+| `POST /api/auth/login` | Sets httpOnly cookie for Next.js portions (client SDK auth is separate) |
+| `POST /api/auth/logout` | Kills Appwrite session + clears cookie + deactivates device tokens |
+| `POST /api/auth/forgot-password` | Rate-limited (server-side) — also always returns 200 (don't leak email existence) |
+| `POST /api/company/:id/invite-employee` | Creates Appwrite account (if new) + sends invite email + syncs labels — needs API key + email |
+| `POST /api/company/:id/accept-invite` | Validates secret from email + syncs labels |
+| `POST /api/employees/:id/change-role` | Could be client SDK (Appwrite enforces owner-only), but needs label sync as side effect |
+| `POST /api/leave/:id/approve` | Manager direct-report check (server validates `reports_to`) + decrement leave balance + send notification |
+| `POST /api/leave/:id/reject` | Same — manager direct-report check + send notification |
+| `POST /api/expenses/:id/approve` | Manager direct-report check + amount threshold check + send notification |
+| `POST /api/expenses/:id/reject` | Same |
+| `POST /api/documents/upload` | Server-set RLS (prevents client from forging permissions — Attack 4 fix) |
+| `POST /api/device-tokens` | Minor — could be client SDK actually (per-row RLS protects); kept as API endpoint for now (Phase A) |
+| `POST /api/sync-labels` | Internal — called after `teams.updateMembershipRoles()` done via client SDK |
+| `POST /api/offboarding/:id/finalize` | Heavy — deletes team membership + kills sessions + rewrites RLS on many rows + syncs labels |
+| `POST /api/salary-changes` | Server validates new salary is within pay grade bounds + sends approval notification |
+| `POST /api/payroll/run` | Heavy — may delegate to Appwrite CF for large companies |
+| `POST /api/candidates/:id/advance` | State-machine validation (valid stage transitions) |
+| `POST /api/candidates/:id/hire` | Converts candidate to employee (creates Appwrite account + team membership + label sync) |
+| `POST /api/employees/bulk-import` | Heavy — Appwrite CF, parses CSV + creates many users + memberships |
+
+**Total: ~20 API endpoints** (15 light + 5 heavy/CF). All other operations are client SDK.
+
+---
 
 ### 3.1 Authentication (5 endpoints)
+
+> **Note**: Sections 3.1 through 3.15 below document only the **API endpoints** (~20 of them). The ~40 client SDK operations are listed in §3.0 above — they don't need detailed specs because Appwrite's permission system handles everything. For client SDK operations, the developer just needs to know which table + which row-level RLS pattern to use (documented in `05-tables-schema.md`).
 
 #### 3.1.1 `POST /api/auth/register-company`
 
@@ -1379,6 +1561,8 @@ Returns paginated list (most recent first).
 
 ### 3.15 Device Tokens (2 endpoints)
 
+> **Note**: These could actually be client SDK operations (per-row RLS protects). Kept as API endpoints for Phase A simplicity — but in Phase B, consider migrating to direct client SDK calls.
+
 #### 3.15.1 `POST /api/device-tokens`
 
 **Purpose**: Register an Expo push notification token for the calling user.
@@ -1414,6 +1598,45 @@ const RegisterDeviceTokenSchema = z.object({
 6. Authorization: token's `user_id === callerUserId`.
 7. Update `device_tokens.is_active = false` (soft delete — keep history).
 8. Don't actually delete the row (allows re-activation if user logs in again on same device).
+
+---
+
+### 3.16 Label Sync (1 endpoint)
+
+#### 3.16.1 `POST /api/sync-labels`
+
+**Purpose**: Recompute a user's labels based on their current team memberships. Called after any team membership change done via client SDK (e.g., `teams.updateMembershipRoles()`).
+
+**Auth**: The caller must be either:
+- The user themselves (syncing own labels after a role change they initiated as owner), OR
+- A platform admin (for debugging/repair).
+
+**Input schema**:
+```typescript
+const SyncLabelsSchema = z.object({
+  userId: z.string().length(36),
+});
+```
+
+**Mandatory checks**:
+1-5. Standard.
+6. Authorization: `callerUserId === userId` (self-sync OK), OR caller has `keystonePlatformAdmin` label (rare).
+7. Call `recomputeUserLabels(userId)` (see §4.1) — fetches all team memberships, computes the union of role labels, preserves platform labels, writes via `users.updateLabels()`.
+8. Invalidate cache: `cache:user:context:{userId}` (see §8).
+9. Audit log: `action = 'labels_synced'`, `target_id = userId`, payload shows the label diff (added/removed).
+
+**Critical**: This endpoint MUST be called after:
+- `teams.createMembership()` (when employee accepts invite — but the accept-invite endpoint already calls this internally)
+- `teams.updateMembershipRoles()` (when owner changes someone's role via client SDK)
+- `teams.deleteMembership()` (when employee is removed — but the offboarding finalize endpoint already calls this internally)
+
+If the client SDK performs any of these operations directly (which is allowed for owner-only team operations), the client MUST call `/api/sync-labels` immediately after, or the user's labels will be stale (they'll have access to tables they should no longer touch, or lack access to tables they should now touch).
+
+---
+
+### 3.16 (continued) Other API endpoints
+
+The remaining API endpoints (`change-role`, `salary-changes`, `payroll/run`, `candidates/advance`, `candidates/hire`, `bulk-import`, `offboarding/finalize`) are documented in their respective sections (3.3.6, 3.6.4, 3.6.1, 3.7.2, 3.7.3, etc.) above.
 
 ---
 
@@ -1963,11 +2186,19 @@ For `checkRoleInCompany()`, this is critical — without caching, every API call
 
 ---
 
-## 9. Appwrite Realtime (use sparingly)
+## 9. Appwrite Realtime — DEFERRED to Phase 2
+
+> **Decision 2026-08-23**: Realtime is deferred. Phase 1 (MVP) uses polling + client-side caching via `@tanstack/react-query` with appropriate `staleTime`. Realtime will be added in Phase 2 for high-value channels (notifications, attendance) once the core app is stable.
+>
+> **Why defer**: Realtime adds connection management complexity, edge cases (reconnection, missed events during disconnect), and consumes the 500-connection Pro quota fast. Polling every 30-60s with `react-query` is simpler and adequate for MVP.
+
+The section below documents the planned Phase 2 implementation — kept for reference.
+
+---
 
 Realtime is a **client-side feature** — the browser/mobile app subscribes directly to Appwrite Cloud's WebSocket endpoint. Your Cloudflare-hosted Next.js server is NOT involved. Cloudflare's "no WebSocket" limitation doesn't apply.
 
-### 9.1 Connection budget
+### 9.1 Connection budget (Phase 2)
 
 - Appwrite Cloud Pro: **500 concurrent realtime connections**
 - Appwrite Cloud Scale: higher (contact support)
@@ -2169,14 +2400,16 @@ After Phase A: you can create a company, log in, invite employees, accept invite
 | 3 | File storage for payslips | **Appwrite Storage** (`payslips` bucket, already created) | No R2. Appwrite Storage handles per-file RLS. |
 | 4 | Idempotency key storage | **Upstash Redis** (24h TTL) | Fast, Workers-compatible. For `runPayroll`, `transferOwnership`, `deleteCompany`. |
 | 5 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory — see section 7. |
-| 6 | Caching | **Upstash Redis** with TTLs per §8 | Mandatory due to read/write quotas. Every read goes through `cached()` helper. |
-| 7 | Realtime | **Client-side Appwrite Realtime**, max 2 channels per client | See §9. Notifications + own attendance only. |
+| 6 | Caching | **Upstash Redis** (server-side) + `@tanstack/react-query` (client-side) | Server: §8. Client: §2.0.2 — `staleTime` per data type. |
+| 7 | Realtime | **DEFERRED to Phase 2** | Phase 1 uses polling. See §9 — implementation documented but not built yet. |
 | 8 | Heavy operations | **Appwrite Cloud Functions** (15 min limit) | See §10 decision matrix. `runPayroll` (large), `bulkImportEmployees`, scheduled crons. |
+| 9 | Architecture model | **Hybrid: client SDK + ~20 API endpoints** | Client SDK handles ~80% of operations (RLS-protected). API endpoints only for server-side logic. See §2.0. |
+| 10 | Domain | **`keystone.amplytic.dev`** | Add to Appwrite Console → Platforms → Web App. Use for OAuth redirect URIs. |
+| 11 | Appwrite Cloud plan | **Pro** | 1.75M reads/mo, 750K writes/mo, daily backups (7-day retention), 500 realtime connections (Phase 2). |
 
 ### Remaining open questions
 
-1. **Cloudflare Workers plan**: free (10ms CPU) or paid $5/mo (30s CPU)? Required: paid, for offboarding finalize and any large payroll.
-2. **Domain**: what domain will the Next.js app live at? Needed for OAuth redirect URIs (Google OAuth + Appwrite OAuth).
-3. **Appwrite Cloud plan**: are you on Pro (1.75M reads/mo, daily backups) or Free (no backups)? Given the strict read/write limits you mentioned, must be Pro.
+1. **Cloudflare Workers plan**: free (10ms CPU) or paid $5/mo (30s CPU)? Required: paid — for `runPayroll` (small companies), offboarding finalize, any non-trivial server-side operation. (User has not yet confirmed.)
+2. **Expo app bundle ID**: what's the slug in `app.json`? Needed for Appwrite platform setup (Expo platform) and Expo Push token registration.
 
 ---
