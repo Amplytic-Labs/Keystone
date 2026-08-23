@@ -525,45 +525,43 @@ These operations are safe to perform directly from the client SDK (Expo app or w
 - `storage.getFile('candidate-resumes', fileId)` — HR downloads candidate resume
 - `storage.getFile('expense-receipts', fileId)` — view receipt (self or approver)
 
-#### API endpoints (server-side logic required — honest audit 2026-08-23)
+#### API endpoints (server-side logic required — honest audit 2026-08-23, revised)
 
-After auditing every operation, only **7 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
+After auditing every operation, only **5 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
 
 | Endpoint | Why API endpoint (not client SDK) |
 |---|---|
-| `POST /api/auth/register-company` | Creates Appwrite user account (`users.create()` requires Server SDK + API key). Also creates Team + syncs labels. |
-| `POST /api/company/:id/invite-employee` | Creates Appwrite user account (if new) + sends invite email via Gmail API (server-side OAuth) + syncs labels (`users.updateLabels()` requires API key). |
-| `POST /api/candidates/:id/hire` | Converts candidate to employee — creates Appwrite account + team membership + label sync. Same root cause as invite-employee. |
-| `POST /api/sync-labels` | Calls `users.updateLabels()` which requires API key. Called after any client-side team membership change (role changes, etc.). |
+| `POST /api/sync-labels` | Calls `users.updateLabels()` which requires API key. Called after any client-side team membership change (role changes, accepting invites, register-company, candidates/hire). |
+| `POST /api/candidates/:id/hire` | Hmm — actually this might also be client SDK. `account.create()` is client SDK. `teams.createMembership()` is client SDK. The only server-side bit is label sync — same as invite-employee. **REVISE: kill this endpoint too — call `/api/sync-labels` after.** |
 | `POST /api/offboarding/:id/finalize` | Calls `account.deleteSessions(targetUserId)` for ANOTHER user (client SDK can only delete own session). Also rewrites per-row RLS on many sensitive rows (batch operation). Heavy — may exceed 30s for users with many payslips/documents. |
-| `POST /api/payroll/run` | Heavy batch operation: fetches all employees, computes pay, generates PDFs (server-side via `pdfkit`), uploads to `payslips` bucket. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
+| `POST /api/payroll/run` | Heavy batch operation: fetches all employees, computes pay (gross/deductions/net), writes `payslips` rows with `breakdown_json` (the data, NOT the PDF — PDFs are generated client-side). Updates `payroll_runs`. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
 | `POST /api/employees/bulk-import` | Heavy batch: parses CSV, creates many Appwrite accounts + team memberships + label syncs. Always Appwrite CF. |
+| `GET /api/plans` + `GET /api/subscriptions/:companyId` | Read-only endpoints for plan/subscription info (free, pro, etc.). Read-only for everyone — used to gate features. Stored in a `plans` table or `subscriptions` table (Phase 2). |
 
-**Total: 7 API endpoints.** All other operations are client SDK.
+**Total: 5-6 API endpoints.** Everything else is client SDK.
 
-### The 7 endpoints share 4 root causes
+### The remaining endpoints share 3 root causes
 
-1. **Creating Appwrite user accounts** (`users.create()`) — requires Server SDK + API key with `users.write` scope. Client SDK can't create accounts.
-   - Affects: `register-company`, `invite-employee`, `candidates/:id/hire`
+1. **Updating user labels** (`users.updateLabels()`) — requires Server SDK + API key. Client SDK can't modify labels.
+   - Affects: `sync-labels` (called after register-company, accept-invite, change-role, candidates/hire)
 
-2. **Updating user labels** (`users.updateLabels()`) — requires Server SDK + API key. Client SDK can't modify labels.
-   - Affects: `sync-labels` (called after role changes done client-side)
-
-3. **Deleting another user's session** (`account.deleteSessions(targetUserId)`) — client SDK can only delete the CALLER's own session, not another user's. Required for offboarding.
+2. **Deleting another user's session** (`account.deleteSessions(targetUserId)`) — client SDK can only delete the CALLER's own session, not another user's. Required for offboarding.
    - Affects: `offboarding/:id/finalize`
 
-4. **Heavy batch operations** (>30s CPU) — Cloudflare Workers' 30s limit. PDF generation, CSV parsing, multi-row writes.
+3. **Heavy batch operations** (>30s CPU) — Cloudflare Workers' 30s limit. Multi-row writes, CSV parsing.
    - Affects: `payroll/run`, `employees/bulk-import`, `offboarding/:id/finalize` (for large users)
 
-### Operations that I originally specified as API endpoints but are actually client SDK (honest audit)
+### Operations I originally specified as API endpoints but are actually client SDK (honest audit, revised)
 
-These were in my original spec as API endpoints. After the audit, they're client SDK operations. The "justifications" I gave were over-engineering:
+These were in my original spec as API endpoints. After the audit, they're client SDK operations:
 
 | Operation | Original "justification" (wrong) | Why client SDK works |
 |---|---|---|
+| ~~`POST /api/auth/register-company`~~ | "Creates Appwrite account + Team + syncs labels — needs API key" | `account.create()` is client SDK. `teams.create()` is client SDK (any authenticated user can create a team — they become the owner). Insert `companies`/`users`/`departments`/`payscale_config`/`company_preferences` rows is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
 | ~~`POST /api/auth/login`~~ | "Sets httpOnly cookie for Next.js portions" | Client SDK calls `account.createEmailPasswordSession()` directly. Appwrite sets its own cookie. Next.js reads it. No API endpoint. |
 | ~~`POST /api/auth/logout`~~ | "Kills Appwrite session + clears cookie + deactivates device tokens" | `account.deleteSession('current')` is client SDK. Device token deactivation: client SDK deletes own `device_tokens` row. |
 | ~~`POST /api/auth/forgot-password`~~ | "Rate-limited (server-side) — also always returns 200" | `account.createRecovery(email, redirectUrl)` is client SDK. Appwrite already returns 200 regardless of email existence (security by design). |
+| ~~`POST /api/company/:id/invite-employee`~~ | "Creates Appwrite account (if new) + sends invite email + syncs labels" | `teams.createMembership({ teamId, email, roles, name, redirectUrl })` is client SDK — Appwrite sends the invite email automatically via built-in SMTP. The invitee accepts via `account.updateTeamMembership()` (client SDK). Only label sync needs server-side — invitee calls `/api/sync-labels` after accepting. |
 | ~~`POST /api/company/:id/accept-invite`~~ | "Validates secret from email + syncs labels" | `account.updateTeamMembership(teamId, membershipId, userId, secret)` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
 | ~~`POST /api/employees/:id/change-role`~~ | "Could be client SDK, but needs label sync as side effect" | `teams.updateMembershipRoles()` is client SDK (Appwrite enforces owner-only natively). Then call `/api/sync-labels`. |
 | ~~`POST /api/leave/:id/approve`~~ | "Manager direct-report check + decrement balance + send notification" | Manager creates `approved_leaves` row (client SDK, has `create` permission). Deletes `leave_requests` row (client SDK, has `delete` permission via per-row RLS). Updates `leave_balances.used_days` (client SDK, has `update` permission via per-row RLS). Creates `notifications` row (client SDK). Creates `audit_logs` row (client SDK, has `create("label:keystoneManager")`). Direct-report check is a UX hint (client checks `requester.reports_to === callerUserId` before showing button) — not enforced server-side, but audit log catches misuse. |
@@ -574,8 +572,9 @@ These were in my original spec as API endpoints. After the audit, they're client
 | ~~`POST /api/device-tokens`~~ | "Minor — kept as API endpoint for Phase A" | Client SDK creates `device_tokens` row with per-row RLS. No reason for API endpoint. |
 | ~~`POST /api/salary-changes`~~ | "Server validates new salary is within pay grade bounds" | Pay grade bounds check is a UX hint. Client SDK creates `salary_changes` row + sends notification. Audit log captures out-of-bounds submissions for HR review. |
 | ~~`POST /api/candidates/:id/advance`~~ | "State-machine validation (valid stage transitions)" | State machine is a UX hint. Client checks `current_stage` before showing "Advance" button. Audit log captures invalid transitions. |
+| ~~`POST /api/candidates/:id/hire`~~ | "Converts candidate to employee (creates Appwrite account + team membership + label sync)" | `account.create()` is client SDK. `teams.createMembership()` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
 
-**Total killed: 13 endpoints.** The remaining 7 are the irreducible minimum.
+**Total killed: 16 endpoints.** The remaining 5-6 are the irreducible minimum.
 
 ---
 
@@ -1159,20 +1158,22 @@ const RunPayrollSchema = z.object({
 6. **Idempotency**: check if `idempotencyKey` exists — return cached result if so.
 7. Validate `pay_period_start < pay_period_end < pay_date`.
 8. Validate no overlapping `payroll_runs` row for the same company + period.
-9. **CPU limit awareness**: for companies > 100 employees, this operation may exceed Cloudflare's 30s CPU limit. Implementation MUST batch:
+9. **CPU limit awareness**: for companies > 50 employees, this operation may exceed Cloudflare's 30s CPU limit. Delegate to Appwrite Cloud Function (15 min limit). Implementation MUST batch:
    - Fetch all active employees in batches of 50.
-   - For each batch: compute pay, insert `payslips` row, update `payroll_runs.total_gross/net`.
+   - For each batch: compute pay, insert `payslips` row (with `breakdown_json` containing the full earnings/deductions breakdown as JSON), update `payroll_runs.total_gross/net`.
    - Use Cloudflare Queues if total time exceeds 30s.
 10. Transaction:
     a. Insert `payroll_runs` row with `status = 'in_progress'`.
     b. For each employee (batched):
        - Compute gross, deductions, net pay (using `pay_components` config).
-       - Generate payslip PDF (server-side via `pdfkit` or external service).
-       - Upload PDF to `payslips` bucket with per-file RLS: `read = [user(emp), team(hr/admin/owner)]`.
-       - Insert `payslips` row with per-row RLS.
+       - Insert `payslips` row with `breakdown_json` (the data — NOT a PDF).
+       - **NO PDF generation server-side** — PDFs are generated client-side on-demand when employees view their payslips (see §3.6.3).
+       - Per-row RLS on `payslips`: `read = [user(emp), team(hr/admin/owner)]`, `update = [team(hr/admin/owner)]`, `delete = [team(owner)]`.
     c. Update `payroll_runs`: `status = 'completed'`, `total_employees`, `total_gross`, `total_net`, `completed_at`.
     d. Send notification to each employee ("Your payslip is ready").
     e. Audit log: `action = 'payroll_run_completed'`.
+
+**Critical (revised 2026-08-23)**: no server-side PDF generation. The payslip data (including the breakdown) lives in the `payslips` TABLE. PDFs are generated client-side using `jspdf` when employees view their payslips. This saves ~500KB of Worker bundle size (no `pdfkit`) and removes the need for the `payslips` storage bucket.
 
 **Error cases**:
 - `409 Conflict` — overlapping pay period
@@ -1191,22 +1192,46 @@ Returns paginated list with totals.
 
 ---
 
-#### 3.6.3 `POST /api/payslips/:id/download`
+#### 3.6.3 Payslip Download — CLIENT SDK OPERATION (revised 2026-08-23)
 
-**Purpose**: Download a payslip PDF.
+**Purpose**: View/download a payslip. **Direct client SDK read — no API endpoint.**
 
-**Auth**: Self (own payslip) OR `hr`/`administrator`/`owner`.
+> **Revised decision per user**: PDF generation happens client-side, not server-side. The payslip data is stored in the `payslips` table (including `breakdown_json` with the full earnings/deductions breakdown). When an employee opens their payslip, the client fetches the row + JSON breakdown, then renders a PDF on-demand using a client-side PDF library (`jspdf` + `jspdf-autotable`, or `react-pdf`).
+>
+> **Why**: takes load off the server (no `pdfkit` in the Worker bundle — saves ~500KB of bundle size), PDFs are always up-to-date (no stale PDFs in storage), no `payslips` storage bucket needed (saves storage + RLS complexity).
 
-**Mandatory checks**:
-1-5. Standard.
-6. Tenant isolation: payslip's `company_id === callerCompanyId`.
-7. Authorization:
-   - If caller is the payslip's `user_id`: allow.
-   - Else if caller is `hr`/`administrator`/`owner` in same company: allow.
-   - Else: `403`.
-8. Get file from `payslips` bucket via Storage API.
-9. Audit log: `action = 'payslip_downloaded'` (track who accessed whose payslip).
-10. Return PDF as `application/pdf` response.
+**Client SDK call**:
+```typescript
+// Fetch the payslip data (client SDK — per-row RLS enforces access)
+const payslip = await databases.getDocument(
+  databaseId,
+  'payslips',
+  payslipId
+);
+// Appwrite RLS enforces: only the payslip's user_id OR hr/admin/owner in same company can read
+
+// Render PDF client-side using jspdf
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+
+const doc = new jsPDF();
+doc.text(`Payslip - ${payslip.pay_period_start} to ${payslip.pay_period_end}`, 14, 20);
+doc.text(`Employee: ${payslip.user_id}`, 14, 30);
+doc.text(`Net Pay: $${(payslip.net_pay / 100).toFixed(2)}`, 14, 40);
+
+const breakdown = JSON.parse(payslip.breakdown_json);
+(doc as any).autoTable({
+  startY: 50,
+  head: [['Component', 'Type', 'Amount']],
+  body: breakdown.map((b: any) => [b.name, b.type, `$${(b.amount / 100).toFixed(2)}`]),
+});
+
+doc.save(`payslip-${payslip.pay_date}.pdf`);
+```
+
+**No `payslips` storage bucket needed** — the data lives in the `payslips` TABLE (with `breakdown_json` longtext column). The PDF is generated on-demand, never stored as a file.
+
+**Audit log** (optional, client-side): after rendering, the client can write an `audit_logs` row: `action = 'payslip_viewed'`, `target_id = payslipId`. This is a UX feature (track who viewed which payslip), not a security requirement.
 
 ---
 
