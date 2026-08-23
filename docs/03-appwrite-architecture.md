@@ -425,15 +425,77 @@ The full per-table mapping is in [`05-tables-schema.md`](./05-tables-schema.md).
 | **Announcements / notifications** | `announcements`, `notifications` | `keystone_hr` (announcements), `keystone_employee` (notifications, but CF writes them) | none | `true` |
 | **Training / assets / shifts / surveys / benefits** | `courses`, `training_sessions`, `assets`, `shifts`, `surveys`, `survey_responses`, `benefit_enrollments`, `beneficiaries` | `keystone_hr` (config), `keystone_employee` (self-service) | none | `true` |
 | **System catalog** | `feature_flags` | none (API key only) | `read("any")` — public catalog | `true` |
-| **Company preferences** | `company_preferences` | `keystone_owner` | `keystone_employee` (all company members read) | `true` |
+| **Company preferences** | `company_preferences` | `keystone_owner` | none (per-row RLS — owner writes, company members read via `Role.team(companyId)`) | `true` |
 
 **General rules**:
 
 1. **Every multi-tenant table sets `rowSecurity: true`** so per-row team-role permissions can scope per-tenant. The table-level `permissions` array only gates CREATE.
-2. **No table uses `Role.users()` for create.** That was the original (broken) design — it let any authenticated user create rows in any table. Use `Role.label("keystone_X")` instead.
-3. **No table sets table-level `read`** (except `audit_logs` and `feature_flags`). All reads go through per-row RLS. This is the "private rows" pattern from Appwrite docs.
+2. **No table uses `Role.users()` for create.** That was the original (broken) design — it let any authenticated user create rows in any table. Use `Role.label("keystoneX")` instead.
+3. **No multi-tenant table sets table-level `read`, `update`, or `delete`.** All reads/updates/deletes go through per-row RLS. This is critical: because of Appwrite's OR logic, a table-level `read("label:keystoneHr")` would let ANY HR-labeled user read ALL rows across ALL companies — defeating per-tenant isolation. The only exceptions are `feature_flags` (public catalog) and `audit_logs` (global, `rowSecurity: false`).
 4. **CF-only tables** (payslips, payroll_runs, salary_changes, audit_logs, etc.) have empty `permissions` arrays — only the API key (inside the CF) can write.
 5. **`audit_logs` is special**: `rowSecurity: false` because audit entries are global (governed by table-level permissions only), not per-tenant. Only `keystone_administrator` can read them at the table level.
+
+### Why table-level read/update/delete with labels would be a security hole
+
+Appwrite's permission check uses **OR logic**: a user can access a row if they have EITHER table-level OR row-level permission for that action. This means:
+
+- If `users` table had `read("label:keystoneHr")` at the table level AND `rowSecurity: true`:
+  - A company A HR user (has `keystoneHr` label) attempts to read company B's `users` row
+  - Appwrite checks: does the user have table-level `read`? YES (they have `keystoneHr`)
+  - Access granted — even though per-row RLS only allows `Role.team(companyB, 'hr')` which they don't have
+  - **Result**: cross-tenant data leak
+
+This is why table-level `read`/`update`/`delete` with labels is **forbidden** on multi-tenant tables. The only table-level permissions on multi-tenant tables are `create` (the coarse gate). Everything else goes through per-row RLS.
+
+### Per-row permission pattern (set by CFs when creating rows)
+
+When a CF (or client SDK) creates a row in a multi-tenant table, the row's `permissions` array must be set explicitly. The standard pattern:
+
+```js
+// CF creates a row in `users` table (e.g., inviteEmployee CF)
+const row = await tablesDB.createRow({
+  databaseId: 'keystone_hrms',
+  tableId: 'users',
+  rowId: sdk.ID.unique(),
+  data: { ...employeeData, company_id: companyId },
+  permissions: [
+    // READ — who can read this row (per-tenant, using team roles)
+    sdk.Permission.read(sdk.Role.team(companyId, 'owner')),
+    sdk.Permission.read(sdk.Role.team(companyId, 'administrator')),
+    sdk.Permission.read(sdk.Role.team(companyId, 'hr')),
+    sdk.Permission.read(sdk.Role.team(companyId, 'manager')),  // direct manager only — CF must verify reports_to
+    sdk.Permission.read(sdk.Role.user(newUserId)),               // self
+    
+    // UPDATE — who can update this row
+    sdk.Permission.update(sdk.Role.team(companyId, 'hr')),
+    sdk.Permission.update(sdk.Role.team(companyId, 'administrator')),
+    sdk.Permission.update(sdk.Role.team(companyId, 'owner')),
+    sdk.Permission.update(sdk.Role.user(newUserId)),             // self can update own profile (limited fields)
+    
+    // DELETE — who can delete this row
+    sdk.Permission.delete(sdk.Role.team(companyId, 'owner')),
+  ],
+});
+```
+
+**Critical**: these per-row permissions use `Role.team(companyId, role)` — NOT labels — because:
+- `Role.team(companyA, 'hr')` is per-tenant (only company A's HR can access)
+- `Role.label('keystoneHr')` is project-wide (any HR-labeled user, regardless of company)
+
+If a CF accidentally uses `Role.label('keystoneHr')` in per-row permissions, it would grant cross-tenant access — same problem as table-level read with labels.
+
+### Permission summary by action
+
+| Action | Where it's enforced | How |
+|---|---|---|
+| **Create** | Table-level (coarse) + CF validation (cross-tenant) | Table: `create("label:keystoneX")`. CF: validates caller has role in target company. |
+| **Read** | Per-row RLS (fine) | Row: `read("team:companyId:role")` + `read("user:userId")` for self |
+| **Update** | Per-row RLS (fine) | Row: `update("team:companyId:role")` + `update("user:userId")` for self |
+| **Delete** | Per-row RLS (fine) | Row: `delete("team:companyId:owner")` — usually owner-only |
+
+**Exceptions** (table-level governs, not per-row):
+- `feature_flags`: `read("any")` — public catalog, no per-tenant concept
+- `audit_logs`: `read("label:keystoneAdministrator")`, `rowSecurity: false` — global, platform admins only
 
 ### Why `Role.team(companyId, role)` at the row level
 

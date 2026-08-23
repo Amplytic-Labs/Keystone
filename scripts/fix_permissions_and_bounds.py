@@ -102,9 +102,9 @@ def get_table_perms(table_id):
         return ['read("label:keystoneAdministrator")'], False
     
     if table_id in OWNER_ONLY:
-        if table_id == "company_preferences":
-            # Owner writes, all employees can read (but read goes through per-row RLS in practice)
-            return ['create("label:keystoneOwner")', 'read("label:keystoneEmployee")'], True
+        # All owner-only tables: only create at table level.
+        # Reads go through per-row RLS (Role.team(companyId, 'owner') etc.)
+        # No table-level read — that would defeat per-tenant isolation.
         return ['create("label:keystoneOwner")'], True
     
     if table_id in ADMIN_CONFIG:
