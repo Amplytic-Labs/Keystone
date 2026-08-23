@@ -1868,87 +1868,315 @@ wrangler secret put APPWRITE_JWT_SECRET
 
 ---
 
-## 8. Cloudflare Workers-specific considerations
+## 8. Caching Strategy (mandatory — read/write quotas are tight)
 
-### 8.1 Bundle size
+Appwrite Cloud Pro = 1.75M reads + 750K writes per month. With 100 active users doing typical HRMS operations, this burns fast. **Caching is not optional.**
+
+### 8.1 What to cache (TTL table)
+
+| Cache key pattern | TTL | Invalidated by |
+|---|---|---|
+| `cache:user:context:{userId}` | 5 min | Role change, login, logout, label sync |
+| `cache:company:config:{companyId}` | 1 hour | Owner updates company settings |
+| `cache:company:preferences:{companyId}` | 1 hour | Owner updates feature flags |
+| `cache:feature:flags` | 1 day | Platform-wide (rarely changes) |
+| `cache:leave:types:{companyId}` | 1 hour | HR updates leave catalog |
+| `cache:pay:grades:{companyId}` | 1 hour | Admin updates pay grades |
+| `cache:salary:structures:{companyId}` | 1 hour | Admin updates structures |
+| `cache:onboarding:templates:{companyId}` | 1 hour | Admin updates templates |
+| `cache:employees:list:{companyId}:{filtersHash}` | 5 min | Employee created/terminated, role change |
+| `cache:holidays:{companyId}:{year}` | 1 day | HR updates holidays (rare) |
+| `cache:departments:{companyId}` | 1 hour | Admin updates departments |
+| `cache:locations:{companyId}` | 1 hour | Admin updates locations |
+
+### 8.2 What NOT to cache (must be fresh)
+
+- **Notifications** — user expects instant updates; Realtime channel handles this
+- **Audit logs** — must be accurate for compliance
+- **Single-row detail views** (one leave request, one payslip, one employee) — fetch fresh
+- **Anything the user just modified** — invalidate immediately after write, then fetch fresh
+- **Pending approvals lists** — must reflect latest state
+
+### 8.3 Cache helper implementation
+
+```typescript
+// lib/cache.ts
+import { Redis } from '@upstash/redis';
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_URL!,
+  token: process.env.UPSTASH_REDIS_TOKEN!,
+});
+
+export async function cached<T>(
+  key: string,
+  ttlSeconds: number,
+  fetcher: () => Promise<T>
+): Promise<T> {
+  const cached = await redis.get<T>(key);
+  if (cached) return cached;
+  const fresh = await fetcher();
+  await redis.set(key, fresh, { ex: ttlSeconds });
+  return fresh;
+}
+
+export async function invalidateCache(...keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  await redis.del(...keys);
+}
+
+export async function invalidatePattern(pattern: string): Promise<void> {
+  // e.g., invalidatePattern(`cache:employees:list:${companyId}:*`)
+  const keys = await redis.keys(pattern);
+  if (keys.length > 0) await redis.del(...keys);
+}
+```
+
+### 8.4 Cache invalidation rules (call after every write)
+
+| After this write... | Invalidate these keys |
+|---|---|
+| `users` row created/updated/terminated | `cache:user:context:{userId}` + `cache:employees:list:{companyId}:*` |
+| Role change (team membership updated) | `cache:user:context:{userId}` (for both old and new role's companies) |
+| Company config update | `cache:company:config:{companyId}` + `cache:company:preferences:{companyId}` |
+| Feature flag toggle | `cache:company:preferences:{companyId}` |
+| Leave type created/updated | `cache:leave:types:{companyId}` |
+| Pay grade / salary structure update | `cache:pay:grades:{companyId}` / `cache:salary:structures:{companyId}` |
+| Department / location update | `cache:departments:{companyId}` / `cache:locations:{companyId}` |
+| Holiday update | `cache:holidays:{companyId}:*` |
+| Onboarding template update | `cache:onboarding:templates:{companyId}` |
+
+### 8.5 Where caching fits in the universal endpoint skeleton
+
+Add caching to step 4 of the universal checks (after auth, before fetching data):
+
+```typescript
+// Inside an API route
+const userContext = await cached(
+  `cache:user:context:${session.userId}`,
+  300,  // 5 min
+  () => fetchUserContext(session.userId)  // calls Appwrite
+);
+```
+
+For `checkRoleInCompany()`, this is critical — without caching, every API call does 1 extra Appwrite read for team membership. With caching, that read happens once per 5 minutes per user.
+
+---
+
+## 9. Appwrite Realtime (use sparingly)
+
+Realtime is a **client-side feature** — the browser/mobile app subscribes directly to Appwrite Cloud's WebSocket endpoint. Your Cloudflare-hosted Next.js server is NOT involved. Cloudflare's "no WebSocket" limitation doesn't apply.
+
+### 9.1 Connection budget
+
+- Appwrite Cloud Pro: **500 concurrent realtime connections**
+- Appwrite Cloud Scale: higher (contact support)
+- **Rule**: each client subscribes to AT MOST 2 channels at once
+
+### 9.2 Where to use Realtime (high-value only)
+
+| Channel | Why | Cost |
+|---|---|---|
+| `databases.{dbId}.collections.notifications.documents` (filtered to current user) | Notification badge updates instantly | 1 connection per session |
+| `databases.{dbId}.collections.attendance_records.documents` (filtered to current user) | Self attendance status updates | 1 connection per session (optional) |
+
+### 9.3 Where NOT to use Realtime (polling instead)
+
+- **Leave request status updates** — poll every 30s while viewing the request. Most users view briefly; permanent subscription is wasteful.
+- **Employee directory** — cached for 5 min, no realtime needed.
+- **Payslip list** — fetch on demand, no realtime.
+- **Reports / analytics** — one-time fetch.
+- **Anything cached in Redis** — cache TTL handles freshness.
+
+### 9.4 Realtime subscription pattern (client-side)
+
+```typescript
+// In a Client Component
+import { Client } from 'appwrite';
+
+const client = new Client()
+  .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
+  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!);
+
+client.subscribe(
+  `databases.${databaseId}.collections.notifications.documents`,
+  (response) => {
+    if (response.events.includes('databases.*.documents.*.create')) {
+      // Only trigger if this notification is for the current user
+      if (response.payload.target_user_id === currentUserId) {
+        queryClient.invalidateQueries(['notifications']);
+      }
+    }
+  }
+);
+```
+
+### 9.5 Cleanup
+
+Unsubscribe on component unmount or user logout to free the connection:
+
+```typescript
+useEffect(() => {
+  const unsubscribe = client.subscribe(channel, handler);
+  return () => unsubscribe();
+}, []);
+```
+
+---
+
+## 10. Cloudflare Workers vs Appwrite Cloud Functions (decision matrix)
+
+| Operation | Where it runs | Why |
+|---|---|---|
+| Auth (login, register, logout, forgot-password) | Next.js API | Fast (<2s) |
+| Company management (get, update, invite, accept-invite) | Next.js API | Fast (<3s) |
+| Employees (list, get, create, update, terminate) | Next.js API | Fast (<3s) |
+| Leave (apply, approve, reject, balances) | Next.js API | Fast (<2s) |
+| Attendance (check-in, check-out) | Next.js API | Fast (<1s) |
+| Documents (upload, download, verify) | Next.js API | Fast (<5s for upload) |
+| Expenses (submit, approve, reject) | Next.js API | Fast (<2s) |
+| Performance (goals, reviews, ratings) | Next.js API | Fast (<2s) |
+| Onboarding (cases, tasks) | Next.js API | Fast (<2s) |
+| Offboarding (initiate, finalize) | Next.js API (if <50 sensitive rows to rewrite) | Most users have <50 rows to rewrite RLS on; fits in 30s |
+| Offboarding (finalize, large user) | **Appwrite CF** | If user has 100+ payslips/documents/attendance rows to rewrite RLS on |
+| Single payslip generation | Next.js API | Fast (<1s) |
+| **`runPayroll` (small company ≤50 employees)** | Next.js API | Fits in 30s |
+| **`runPayroll` (large company 50+ employees)** | **Appwrite CF** | Exceeds 30s; CF has 15 min limit |
+| **`bulkImportEmployees` (CSV upload)** | **Appwrite CF** | Always — parsing + multi-user creation + multi-membership |
+| **Batch PDF generation (e.g., payroll run generates 50 payslip PDFs)** | **Appwrite CF** | Long-running |
+| **Scheduled: `autoAccrueLeave` (monthly)** | **Appwrite CF** | Cron-only — Next.js has no server-side cron |
+| **Scheduled: `sendPendingReminderEmails` (daily)** | **Appwrite CF** | Cron-only |
+| **Scheduled: `revokeAccessForTerminatedSafetyNet` (daily)** | **Appwrite CF** | Cron-only |
+| Salary changes | Next.js API | Fast (<2s) |
+| Recruitment (add candidate, advance, hire) | Next.js API | Fast (<2s) |
+| Admin (custom roles, feature flags) | Next.js API | Fast (<2s) |
+| Notifications (list, mark read) | Next.js API | Fast (<1s) |
+
+### Hybrid pattern for `runPayroll`
+
+```typescript
+// app/api/payroll/run/route.ts
+export async function POST(request: Request) {
+  // ... standard 10 checks ...
+  
+  const employeeCount = await getCompanyEmployeeCount(input.companyId);
+  
+  if (employeeCount <= 50) {
+    // Small company — run synchronously in Next.js API route
+    const result = await runPayrollInternal(input.companyId, input.period);
+    return Response.json(result);
+  } else {
+    // Large company — delegate to Appwrite Cloud Function
+    const functionResult = await functions.createExecution({
+      functionId: 'runPayroll',
+      body: JSON.stringify({
+        companyId: input.companyId,
+        period: input.period,
+        idempotencyKey: input.idempotencyKey,
+      }),
+      async: false,  // wait for completion (CF has 15 min limit)
+    });
+    
+    if (functionResult.status === 'completed') {
+      return Response.json(JSON.parse(functionResult.response));
+    } else {
+      return Response.json({ error: 'Payroll run failed' }, { status: 500 });
+    }
+  }
+}
+```
+
+---
+
+## 11. Cloudflare Workers-specific considerations
+
+### 11.1 Bundle size
 
 Run `npx @opennextjs/cloudflare build-size` periodically. If approaching 3 MB:
 - Audit imports — ensure no accidental full-library imports (`import _ from 'lodash'`).
 - Use dynamic imports for less-frequently-used code (`await import('heavy-lib')`).
 - Move rarely-used endpoints to separate Workers (split deployment).
 
-### 8.2 CPU time limit (30s)
+### 11.2 CPU time limit (30s on Workers paid plan; 10s on free plan)
 
-Operations that may exceed 30s CPU time:
-- `POST /api/payroll/run` for companies > 100 employees — batch + use Cloudflare Queues.
-- Bulk CSV import (`POST /api/employees/bulk-import`) — same.
-- Document verification with external KYC API — async via Queues.
+Operations that may exceed 30s CPU time — delegate to Appwrite Cloud Functions (see §10 decision matrix):
+- `POST /api/payroll/run` for companies > 50 employees → CF.
+- Bulk CSV import → CF.
+- Document verification with external KYC API → CF (async).
 
-### 8.3 No persistent in-memory state
+### 11.3 No persistent in-memory state
 
 Don't use module-level caches (`const cache = new Map()`). Workers are stateless. Use:
-- Upstash Redis for rate limiting, idempotency keys, session cache.
-- Appwrite TablesDB for any persistent state.
+- **Upstash Redis** for caching, rate limiting, idempotency keys (see §8).
+- **Appwrite TablesDB** for any persistent state.
 
-### 8.4 WebSockets
+### 11.4 WebSockets
 
-Cloudflare Workers don't support WebSockets directly. For real-time notifications:
-- Use Cloudflare Durable Objects (paid plan).
-- OR use polling (simpler, fine for MVP).
-- OR use Server-Sent Events (SSE) — supported.
+Cloudflare Workers don't support WebSockets directly. **This is not a problem** — Appwrite Realtime is a client-side feature (the browser/mobile app subscribes directly to Appwrite Cloud's WebSocket endpoint, not to your Worker). See §9 for details.
+
+If you ever need server-side WebSockets (e.g., a chat feature), use Cloudflare Durable Objects (paid plan).
 
 ---
 
-## 9. Implementation order
+## 12. Implementation order
 
 ### Phase A (bootstrap — must work before any feature)
-1. Set up Next.js project with Cloudflare adapter.
-2. Implement middleware + `verifySession`.
-3. Implement `lib/appwrite.ts`, `lib/audit.ts`, `lib/ratelimit.ts`, `lib/transaction.ts`.
-4. Implement `recomputeUserLabels()`.
-5. Implement `POST /api/auth/register-company`.
-6. Implement `POST /api/auth/login`.
-7. Implement `POST /api/company/:id/invite-employee`.
-8. Implement `POST /api/company/:id/accept-invite`.
+1. Set up Next.js project with Cloudflare adapter (`@opennextjs/cloudflare`).
+2. Set up environment variables (Appwrite, Gmail, Upstash, Expo) via `wrangler secret put`.
+3. Implement `lib/cache.ts` (Upstash Redis caching helper — see §8).
+4. Implement `middleware.ts` (JWT verification via `jose`).
+5. Implement `lib/appwrite.ts` (server SDK singleton), `lib/audit.ts`, `lib/ratelimit.ts`, `lib/transaction.ts`, `lib/email.ts` (Gmail), `lib/push.ts` (Expo).
+6. Implement `recomputeUserLabels(userId)` (label sync).
+7. Implement `POST /api/auth/register-company`.
+8. Implement `POST /api/auth/login` + `POST /api/auth/logout`.
+9. Implement `POST /api/company/:id/invite-employee`.
+10. Implement `POST /api/company/:id/accept-invite`.
+11. Implement `POST /api/device-tokens` (Expo token registration).
 
-After Phase A: you can create a company, log in, invite employees, accept invites.
+After Phase A: you can create a company, log in, invite employees, accept invites, register device tokens. Foundation is solid.
 
 ### Phase B (core HR features)
-9. `GET /api/employees` + `GET /api/employees/:id` + `PUT /api/employees/:id`.
-10. `POST /api/leave/apply` + `POST /api/leave/:id/approve` + `POST /api/leave/:id/reject`.
-11. `POST /api/attendance/check-in` + `POST /api/attendance/check-out`.
-12. `POST /api/documents/upload` + `GET /api/documents/:id/download`.
+12. `GET /api/employees` + `GET /api/employees/:id` + `PUT /api/employees/:id` (with caching per §8).
+13. `POST /api/leave/apply` + `POST /api/leave/:id/approve` + `POST /api/leave/:id/reject`.
+14. `POST /api/attendance/check-in` + `POST /api/attendance/check-out`.
+15. `POST /api/documents/upload` (server-side RLS proxy) + `GET /api/documents/:id/download`.
 
 ### Phase C (payroll + recruitment)
-13. `POST /api/payroll/run` (with Cloudflare Queues for large companies).
-14. `POST /api/salary-changes`.
-15. `POST /api/candidates` + `POST /api/candidates/:id/advance` + `POST /api/candidates/:id/hire`.
+16. `POST /api/payroll/run` (small companies via Next.js; large via Appwrite CF — see §10).
+17. Implement Appwrite CF `runPayroll` (Node.js runtime, 15 min limit).
+18. `POST /api/salary-changes`.
+19. `POST /api/candidates` + `POST /api/candidates/:id/advance` + `POST /api/candidates/:id/hire`.
 
 ### Phase D (performance + onboarding + offboarding)
-16. Performance endpoints (goals, reviews).
-17. Onboarding endpoints.
-18. Offboarding endpoints (including the inline revocation).
+20. Performance endpoints (goals, reviews).
+21. Onboarding endpoints.
+22. Offboarding endpoints (including inline revocation — verify it works within 30s, otherwise delegate to CF).
 
-### Phase E (admin + advanced)
-19. Admin endpoints (custom roles, feature flags).
-20. Notifications endpoints.
+### Phase E (admin + advanced + scheduled CFs)
+23. Admin endpoints (custom roles, feature flags).
+24. Implement Appwrite CFs: `autoAccrueLeave` (monthly cron), `sendPendingReminderEmails` (daily cron), `revokeAccessForTerminatedSafetyNet` (daily cron).
+25. Implement Appwrite CF `bulkImportEmployees`.
+26. Notifications endpoints + Realtime subscription for notification badge (see §9).
 
 ---
 
-## 10. Resolved decisions (2026-08-23)
+## 13. Resolved decisions (2026-08-23)
 
 | # | Question | Decision | Implementation |
 |---|---|---|---|
-| 1 | Email service | **Gmail API via REST** (Workers-compatible) | See section 4.4 — `googleapis` package, OAuth2 with refresh token. Limits: 250/day (free Gmail) or 2000/day (Google Workspace). Migrate to Postmark/SendGrid before 20 companies. |
-| 2 | Push notifications | **Expo Push Notifications** | See section 4.5 — `expo-server-sdk` package, new `device_tokens` table (Table 60, see `05-tables-schema.md` section R). |
+| 1 | Email service | **Gmail API via REST** (Google Workspace — 2000 emails/day) | See section 4.4 — `googleapis` package, OAuth2 with refresh token. Migrate to Postmark before 50+ companies. |
+| 2 | Push notifications | **Expo Push Notifications** | See section 4.5 — `expo-server-sdk` package, `device_tokens` table (Table 60). |
 | 3 | File storage for payslips | **Appwrite Storage** (`payslips` bucket, already created) | No R2. Appwrite Storage handles per-file RLS. |
 | 4 | Idempotency key storage | **Upstash Redis** (24h TTL) | Fast, Workers-compatible. For `runPayroll`, `transferOwnership`, `deleteCompany`. |
-| 5 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory for server-side JWT verification — see section 7. |
+| 5 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory — see section 7. |
+| 6 | Caching | **Upstash Redis** with TTLs per §8 | Mandatory due to read/write quotas. Every read goes through `cached()` helper. |
+| 7 | Realtime | **Client-side Appwrite Realtime**, max 2 channels per client | See §9. Notifications + own attendance only. |
+| 8 | Heavy operations | **Appwrite Cloud Functions** (15 min limit) | See §10 decision matrix. `runPayroll` (large), `bulkImportEmployees`, scheduled crons. |
 
 ### Remaining open questions
 
-1. **Cloudflare Workers plan**: are you on the free tier (10ms CPU limit per request) or paid ($5/mo, 30s CPU limit)? The free tier is too restrictive for `runPayroll` — must be paid.
-2. **Domain for OAuth redirects**: what domain will the Next.js app live at? Needed for OAuth redirect URIs (Google OAuth + Appwrite OAuth).
-3. **Database backups**: Appwrite Cloud Pro plan includes daily backups (7-day retention). Free plan has none. Are you on Pro?
+1. **Cloudflare Workers plan**: free (10ms CPU) or paid $5/mo (30s CPU)? Required: paid, for offboarding finalize and any large payroll.
+2. **Domain**: what domain will the Next.js app live at? Needed for OAuth redirect URIs (Google OAuth + Appwrite OAuth).
+3. **Appwrite Cloud plan**: are you on Pro (1.75M reads/mo, daily backups) or Free (no backups)? Given the strict read/write limits you mentioned, must be Pro.
 
 ---
