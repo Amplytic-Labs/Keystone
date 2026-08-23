@@ -2376,26 +2376,30 @@ The `file_id` points to a Storage file with the SAME RLS pattern (self + HR + ad
 
 ```js
 [
-  Permission.create(Role.team($companyId, ['hr', 'administrator', 'owner'])),  // CF writes (e.g. approveLeave appends a row)
-  Permission.update(Role.team($companyId, 'owner')),                            // audit logs are immutable; only owner can fix typos
-  Permission.delete(Role.team($companyId, 'owner')),
-  // No read at table level.
+  // Anyone with a keystone role label can CREATE audit log entries (client SDK writes)
+  Permission.create("label:keystoneEmployee"),
+  Permission.create("label:keystoneManager"),
+  Permission.create("label:keystoneHr"),
+  Permission.create("label:keystoneAdministrator"),
+  Permission.create("label:keystoneOwner"),
+  // No read/update/delete at table level — per-row RLS only
 ]
 ```
 
 **Row Security** (`rowSecurity: true`): enabled.
 
-#### Row-level permissions
+> **Why `rowSecurity: true` (corrected 2026-08-23)**: originally this table had `rowSecurity: false` with `read("label:keystoneAdministrator")` at the table level — which meant ANY administrator from ANY company could read ALL audit logs across ALL companies (cross-tenant leak). Fixed: `rowSecurity: true` + per-row RLS scoping reads to `Role.team(companyId, ['administrator', 'owner'])` — only admins+owners of the SAME company can read.
+
+#### Row-level permissions (per-row, on creation)
 
 ```js
 [
-  Permission.read(Role.team($companyId, ['administrator', 'owner'])),  // ONLY administrators and owners can read audit logs
-  Permission.update(Role.team($companyId, 'owner')),
-  Permission.delete(Role.team($companyId, 'owner')),
+  Permission.read(Role.team($companyId, ['administrator', 'owner'])),  // ONLY admins + owners of THIS company can read
+  // No update/delete — audit logs are append-only (immutable)
 ]
 ```
 
-**Critical**: HR cannot read the audit log. This is intentional — audit logs may contain references to HR's own actions that should only be reviewable by administrators/owners.
+**Critical**: any employee/manager/HR/admin/owner can CREATE audit log rows (client SDK, with their keystone label), but only admins+owners of the same company can READ them. Audit logs are append-only — no update or delete permissions for anyone.
 
 ---
 

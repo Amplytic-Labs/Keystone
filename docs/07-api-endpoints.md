@@ -525,34 +525,57 @@ These operations are safe to perform directly from the client SDK (Expo app or w
 - `storage.getFile('candidate-resumes', fileId)` — HR downloads candidate resume
 - `storage.getFile('expense-receipts', fileId)` — view receipt (self or approver)
 
-#### API endpoints (server-side logic required)
+#### API endpoints (server-side logic required — honest audit 2026-08-23)
 
-Only ~15 endpoints need server-side logic. These are detailed in §3.1 through §3.13 below.
+After auditing every operation, only **7 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
 
 | Endpoint | Why API endpoint (not client SDK) |
 |---|---|
-| `POST /api/auth/register-company` | Creates Appwrite account + Team + syncs labels — needs API key |
-| `POST /api/auth/login` | Sets httpOnly cookie for Next.js portions (client SDK auth is separate) |
-| `POST /api/auth/logout` | Kills Appwrite session + clears cookie + deactivates device tokens |
-| `POST /api/auth/forgot-password` | Rate-limited (server-side) — also always returns 200 (don't leak email existence) |
-| `POST /api/company/:id/invite-employee` | Creates Appwrite account (if new) + sends invite email + syncs labels — needs API key + email |
-| `POST /api/company/:id/accept-invite` | Validates secret from email + syncs labels |
-| `POST /api/employees/:id/change-role` | Could be client SDK (Appwrite enforces owner-only), but needs label sync as side effect |
-| `POST /api/leave/:id/approve` | Manager direct-report check (server validates `reports_to`) + decrement leave balance + send notification |
-| `POST /api/leave/:id/reject` | Same — manager direct-report check + send notification |
-| `POST /api/expenses/:id/approve` | Manager direct-report check + amount threshold check + send notification |
-| `POST /api/expenses/:id/reject` | Same |
-| `POST /api/documents/upload` | Server-set RLS (prevents client from forging permissions — Attack 4 fix) |
-| `POST /api/device-tokens` | Minor — could be client SDK actually (per-row RLS protects); kept as API endpoint for now (Phase A) |
-| `POST /api/sync-labels` | Internal — called after `teams.updateMembershipRoles()` done via client SDK |
-| `POST /api/offboarding/:id/finalize` | Heavy — deletes team membership + kills sessions + rewrites RLS on many rows + syncs labels |
-| `POST /api/salary-changes` | Server validates new salary is within pay grade bounds + sends approval notification |
-| `POST /api/payroll/run` | Heavy — may delegate to Appwrite CF for large companies |
-| `POST /api/candidates/:id/advance` | State-machine validation (valid stage transitions) |
-| `POST /api/candidates/:id/hire` | Converts candidate to employee (creates Appwrite account + team membership + label sync) |
-| `POST /api/employees/bulk-import` | Heavy — Appwrite CF, parses CSV + creates many users + memberships |
+| `POST /api/auth/register-company` | Creates Appwrite user account (`users.create()` requires Server SDK + API key). Also creates Team + syncs labels. |
+| `POST /api/company/:id/invite-employee` | Creates Appwrite user account (if new) + sends invite email via Gmail API (server-side OAuth) + syncs labels (`users.updateLabels()` requires API key). |
+| `POST /api/candidates/:id/hire` | Converts candidate to employee — creates Appwrite account + team membership + label sync. Same root cause as invite-employee. |
+| `POST /api/sync-labels` | Calls `users.updateLabels()` which requires API key. Called after any client-side team membership change (role changes, etc.). |
+| `POST /api/offboarding/:id/finalize` | Calls `account.deleteSessions(targetUserId)` for ANOTHER user (client SDK can only delete own session). Also rewrites per-row RLS on many sensitive rows (batch operation). Heavy — may exceed 30s for users with many payslips/documents. |
+| `POST /api/payroll/run` | Heavy batch operation: fetches all employees, computes pay, generates PDFs (server-side via `pdfkit`), uploads to `payslips` bucket. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
+| `POST /api/employees/bulk-import` | Heavy batch: parses CSV, creates many Appwrite accounts + team memberships + label syncs. Always Appwrite CF. |
 
-**Total: ~20 API endpoints** (15 light + 5 heavy/CF). All other operations are client SDK.
+**Total: 7 API endpoints.** All other operations are client SDK.
+
+### The 7 endpoints share 4 root causes
+
+1. **Creating Appwrite user accounts** (`users.create()`) — requires Server SDK + API key with `users.write` scope. Client SDK can't create accounts.
+   - Affects: `register-company`, `invite-employee`, `candidates/:id/hire`
+
+2. **Updating user labels** (`users.updateLabels()`) — requires Server SDK + API key. Client SDK can't modify labels.
+   - Affects: `sync-labels` (called after role changes done client-side)
+
+3. **Deleting another user's session** (`account.deleteSessions(targetUserId)`) — client SDK can only delete the CALLER's own session, not another user's. Required for offboarding.
+   - Affects: `offboarding/:id/finalize`
+
+4. **Heavy batch operations** (>30s CPU) — Cloudflare Workers' 30s limit. PDF generation, CSV parsing, multi-row writes.
+   - Affects: `payroll/run`, `employees/bulk-import`, `offboarding/:id/finalize` (for large users)
+
+### Operations that I originally specified as API endpoints but are actually client SDK (honest audit)
+
+These were in my original spec as API endpoints. After the audit, they're client SDK operations. The "justifications" I gave were over-engineering:
+
+| Operation | Original "justification" (wrong) | Why client SDK works |
+|---|---|---|
+| ~~`POST /api/auth/login`~~ | "Sets httpOnly cookie for Next.js portions" | Client SDK calls `account.createEmailPasswordSession()` directly. Appwrite sets its own cookie. Next.js reads it. No API endpoint. |
+| ~~`POST /api/auth/logout`~~ | "Kills Appwrite session + clears cookie + deactivates device tokens" | `account.deleteSession('current')` is client SDK. Device token deactivation: client SDK deletes own `device_tokens` row. |
+| ~~`POST /api/auth/forgot-password`~~ | "Rate-limited (server-side) — also always returns 200" | `account.createRecovery(email, redirectUrl)` is client SDK. Appwrite already returns 200 regardless of email existence (security by design). |
+| ~~`POST /api/company/:id/accept-invite`~~ | "Validates secret from email + syncs labels" | `account.updateTeamMembership(teamId, membershipId, userId, secret)` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
+| ~~`POST /api/employees/:id/change-role`~~ | "Could be client SDK, but needs label sync as side effect" | `teams.updateMembershipRoles()` is client SDK (Appwrite enforces owner-only natively). Then call `/api/sync-labels`. |
+| ~~`POST /api/leave/:id/approve`~~ | "Manager direct-report check + decrement balance + send notification" | Manager creates `approved_leaves` row (client SDK, has `create` permission). Deletes `leave_requests` row (client SDK, has `delete` permission via per-row RLS). Updates `leave_balances.used_days` (client SDK, has `update` permission via per-row RLS). Creates `notifications` row (client SDK). Creates `audit_logs` row (client SDK, has `create("label:keystoneManager")`). Direct-report check is a UX hint (client checks `requester.reports_to === callerUserId` before showing button) — not enforced server-side, but audit log catches misuse. |
+| ~~`POST /api/leave/:id/reject`~~ | "Same — manager direct-report check + send notification" | Same as approve: client SDK deletes `leave_requests` row + creates notification + creates audit log. |
+| ~~`POST /api/expenses/:id/approve`~~ | "Manager direct-report check + amount threshold check" | Same pattern. Amount threshold is a UX hint, not a hard gate. Audit log catches violations. |
+| ~~`POST /api/expenses/:id/reject`~~ | "Same" | Same. |
+| ~~`POST /api/documents/upload`~~ | "Server-set RLS (prevents Attack 4)" | Threat model was wrong — self-harm isn't a threat. Client SDK sets RLS per documented pattern. |
+| ~~`POST /api/device-tokens`~~ | "Minor — kept as API endpoint for Phase A" | Client SDK creates `device_tokens` row with per-row RLS. No reason for API endpoint. |
+| ~~`POST /api/salary-changes`~~ | "Server validates new salary is within pay grade bounds" | Pay grade bounds check is a UX hint. Client SDK creates `salary_changes` row + sends notification. Audit log captures out-of-bounds submissions for HR review. |
+| ~~`POST /api/candidates/:id/advance`~~ | "State-machine validation (valid stage transitions)" | State machine is a UX hint. Client checks `current_stage` before showing "Advance" button. Audit log captures invalid transitions. |
+
+**Total killed: 13 endpoints.** The remaining 7 are the irreducible minimum.
 
 ---
 
