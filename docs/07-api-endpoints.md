@@ -525,33 +525,53 @@ These operations are safe to perform directly from the client SDK (Expo app or w
 - `storage.getFile('candidate-resumes', fileId)` — HR downloads candidate resume
 - `storage.getFile('expense-receipts', fileId)` — view receipt (self or approver)
 
-#### API endpoints (server-side logic required — honest audit 2026-08-23, revised)
+#### API endpoints (server-side logic required — honest audit 2026-08-23, final)
 
-After auditing every operation, only **5 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
+After auditing every operation, only **7 endpoints** genuinely require server-side logic. Every other operation can be done via client SDK because Appwrite's label permissions + per-row RLS enforce everything.
 
-| Endpoint | Why API endpoint (not client SDK) |
-|---|---|
-| `POST /api/sync-labels` | Calls `users.updateLabels()` which requires API key. Called after any client-side team membership change (role changes, accepting invites, register-company, candidates/hire). |
-| `POST /api/candidates/:id/hire` | Hmm — actually this might also be client SDK. `account.create()` is client SDK. `teams.createMembership()` is client SDK. The only server-side bit is label sync — same as invite-employee. **REVISE: kill this endpoint too — call `/api/sync-labels` after.** |
-| `POST /api/offboarding/:id/finalize` | Calls `account.deleteSessions(targetUserId)` for ANOTHER user (client SDK can only delete own session). Also rewrites per-row RLS on many sensitive rows (batch operation). Heavy — may exceed 30s for users with many payslips/documents. |
-| `POST /api/payroll/run` | Heavy batch operation: fetches all employees, computes pay (gross/deductions/net), writes `payslips` rows with `breakdown_json` (the data, NOT the PDF — PDFs are generated client-side). Updates `payroll_runs`. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
-| `POST /api/employees/bulk-import` | Heavy batch: parses CSV, creates many Appwrite accounts + team memberships + label syncs. Always Appwrite CF. |
-| `GET /api/plans` + `GET /api/subscriptions/:companyId` | Read-only endpoints for plan/subscription info (free, pro, etc.). Read-only for everyone — used to gate features. Stored in a `plans` table or `subscriptions` table (Phase 2). |
+| Endpoint | Tier | Why API endpoint (not client SDK) |
+|---|---|---|
+| `POST /api/sync-labels` | 2 | Calls `users.updateLabels()` which requires API key. Called after any client-side team membership change. |
+| `POST /api/salary-changes` | **1** | Validates new salary is within pay grade bounds (server-side, not UX hint — wrong salaries cascade into payroll and are hard to reverse). Requires owner approval if outside bounds. Creates `salary_changes` row + sends notification. |
+| `POST /api/offboarding/:id/finalize` | **1** | Calls `account.deleteSessions(targetUserId)` for ANOTHER user (client SDK can only delete own session). Rewrites per-row RLS on sensitive rows. Idempotent + retry logic. Heavy — may exceed 30s for large users. |
+| `POST /api/payroll/run` | **1** | Heavy batch operation: fetches all employees, computes pay, writes `payslips` rows with `breakdown_json` (data, not PDF — PDFs are client-side). **Includes `verifyPayroll` step** that recomputes totals independently and compares to stored values before finalizing. Exceeds 30s for 50+ employees — delegates to Appwrite CF. |
+| `POST /api/employees/bulk-import` | 1 (heavy) | Heavy batch: parses CSV, creates many Appwrite accounts + team memberships + label syncs. Always Appwrite CF. |
+| `GET /api/plans` | 2 | Read-only public — list all available plans (free, pro, enterprise). |
+| `GET /api/subscriptions/:companyId` | 2 | Read-only public — get a company's current plan + limits. |
 
-**Total: 5-6 API endpoints.** Everything else is client SDK.
+**Total: 7 API endpoints.** Everything else is client SDK.
+
+### Tier classification (critical for security)
+
+Operations are classified into 3 tiers based on impact if they break:
+
+| Tier | Definition | Enforcement | Operations |
+|---|---|---|---|
+| **Tier 1 (critical — never can break)** | Wrong result = lawsuits, fraud, data breach, regulatory violation | **Server-side validation + transaction + idempotency + double-check** | Payroll calculation, Salary changes, Offboarding revocation, Bulk import |
+| **Tier 2 (important — bad if breaks, recoverable)** | Glitches noticed fast, manually fixable | Client SDK + audit log | Sync labels, Leave approvals, Expense approvals, Document verification, Candidate stage transitions, Plan/subscription reads |
+| **Tier 3 (low impact — annoying if breaks)** | Cosmetic, nobody gets fired or sued | Client SDK, no extra defense | Notifications, announcements, mood, recognition |
+
+**Why salary changes are Tier 1 but leave approvals are Tier 2**:
+- Salary changes cascade into payroll. A wrong salary stored today means wrong payroll next cycle — over/underpayment, tax miscalculation, hard to reverse (clawback is a legal mess). Server-side validation against pay grades is mandatory.
+- Leave approvals: if `leave_balances` update fails (network glitch), the leave is approved but balance not updated. Employee takes leave without losing balance days. Audit log captures it, HR fixes the balance manually. Annoying but not catastrophic — no money lost, no lawsuit.
+
+This is the user's call: leave approval stays client SDK (audit log catches partial failures, HR fixes manually). Salary changes MUST be server-side (financial impact too high to trust to client SDK + manual fixes).
 
 ### The remaining endpoints share 3 root causes
 
 1. **Updating user labels** (`users.updateLabels()`) — requires Server SDK + API key. Client SDK can't modify labels.
-   - Affects: `sync-labels` (called after register-company, accept-invite, change-role, candidates/hire)
+   - Affects: `sync-labels`
 
 2. **Deleting another user's session** (`account.deleteSessions(targetUserId)`) — client SDK can only delete the CALLER's own session, not another user's. Required for offboarding.
    - Affects: `offboarding/:id/finalize`
 
-3. **Heavy batch operations** (>30s CPU) — Cloudflare Workers' 30s limit. Multi-row writes, CSV parsing.
+3. **Heavy batch operations** (>30s CPU) — Cloudflare Workers' 30s limit. Multi-row writes, CSV parsing, payroll computation.
    - Affects: `payroll/run`, `employees/bulk-import`, `offboarding/:id/finalize` (for large users)
 
-### Operations I originally specified as API endpoints but are actually client SDK (honest audit, revised)
+4. **Tier 1 financial validation** — server-side validation against pay grades for salary changes (UX hint is insufficient for money).
+   - Affects: `salary-changes`
+
+### Operations I originally specified as API endpoints but are actually client SDK (honest audit, final)
 
 These were in my original spec as API endpoints. After the audit, they're client SDK operations:
 
@@ -564,17 +584,16 @@ These were in my original spec as API endpoints. After the audit, they're client
 | ~~`POST /api/company/:id/invite-employee`~~ | "Creates Appwrite account (if new) + sends invite email + syncs labels" | `teams.createMembership({ teamId, email, roles, name, redirectUrl })` is client SDK — Appwrite sends the invite email automatically via built-in SMTP. The invitee accepts via `account.updateTeamMembership()` (client SDK). Only label sync needs server-side — invitee calls `/api/sync-labels` after accepting. |
 | ~~`POST /api/company/:id/accept-invite`~~ | "Validates secret from email + syncs labels" | `account.updateTeamMembership(teamId, membershipId, userId, secret)` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
 | ~~`POST /api/employees/:id/change-role`~~ | "Could be client SDK, but needs label sync as side effect" | `teams.updateMembershipRoles()` is client SDK (Appwrite enforces owner-only natively). Then call `/api/sync-labels`. |
-| ~~`POST /api/leave/:id/approve`~~ | "Manager direct-report check + decrement balance + send notification" | Manager creates `approved_leaves` row (client SDK, has `create` permission). Deletes `leave_requests` row (client SDK, has `delete` permission via per-row RLS). Updates `leave_balances.used_days` (client SDK, has `update` permission via per-row RLS). Creates `notifications` row (client SDK). Creates `audit_logs` row (client SDK, has `create("label:keystoneManager")`). Direct-report check is a UX hint (client checks `requester.reports_to === callerUserId` before showing button) — not enforced server-side, but audit log catches misuse. |
+| ~~`POST /api/leave/:id/approve`~~ | "Manager direct-report check + decrement balance + send notification" | Manager creates `approved_leaves` row (client SDK, has `create` permission). Deletes `leave_requests` row (client SDK, has `delete` permission via per-row RLS). Updates `leave_balances.used_days` (client SDK, has `update` permission via per-row RLS). Creates `notifications` row (client SDK). Creates `audit_logs` row (client SDK, has `create("label:keystoneManager")`). Direct-report check is a UX hint (client checks `requester.reports_to === callerUserId` before showing button). **Risk accepted**: if `leave_balances` update fails (network glitch), leave approved but balance not updated — audit log captures it, HR fixes manually. |
 | ~~`POST /api/leave/:id/reject`~~ | "Same — manager direct-report check + send notification" | Same as approve: client SDK deletes `leave_requests` row + creates notification + creates audit log. |
 | ~~`POST /api/expenses/:id/approve`~~ | "Manager direct-report check + amount threshold check" | Same pattern. Amount threshold is a UX hint, not a hard gate. Audit log catches violations. |
 | ~~`POST /api/expenses/:id/reject`~~ | "Same" | Same. |
 | ~~`POST /api/documents/upload`~~ | "Server-set RLS (prevents Attack 4)" | Threat model was wrong — self-harm isn't a threat. Client SDK sets RLS per documented pattern. |
 | ~~`POST /api/device-tokens`~~ | "Minor — kept as API endpoint for Phase A" | Client SDK creates `device_tokens` row with per-row RLS. No reason for API endpoint. |
-| ~~`POST /api/salary-changes`~~ | "Server validates new salary is within pay grade bounds" | Pay grade bounds check is a UX hint. Client SDK creates `salary_changes` row + sends notification. Audit log captures out-of-bounds submissions for HR review. |
 | ~~`POST /api/candidates/:id/advance`~~ | "State-machine validation (valid stage transitions)" | State machine is a UX hint. Client checks `current_stage` before showing "Advance" button. Audit log captures invalid transitions. |
 | ~~`POST /api/candidates/:id/hire`~~ | "Converts candidate to employee (creates Appwrite account + team membership + label sync)" | `account.create()` is client SDK. `teams.createMembership()` is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
 
-**Total killed: 16 endpoints.** The remaining 5-6 are the irreducible minimum.
+**Total killed: 15 endpoints.** The remaining 7 are the irreducible minimum (4 Tier 1 + 3 Tier 2).
 
 ---
 
@@ -1169,11 +1188,21 @@ const RunPayrollSchema = z.object({
        - Insert `payslips` row with `breakdown_json` (the data — NOT a PDF).
        - **NO PDF generation server-side** — PDFs are generated client-side on-demand when employees view their payslips (see §3.6.3).
        - Per-row RLS on `payslips`: `read = [user(emp), team(hr/admin/owner)]`, `update = [team(hr/admin/owner)]`, `delete = [team(owner)]`.
-    c. Update `payroll_runs`: `status = 'completed'`, `total_employees`, `total_gross`, `total_net`, `completed_at`.
-    d. Send notification to each employee ("Your payslip is ready").
-    e. Audit log: `action = 'payroll_run_completed'`.
+    c. **verifyPayroll step (Tier 1 double-check)**:
+       - Recompute `total_gross` and `total_net` independently by summing all `payslips` rows for this `payroll_run_id`.
+       - Compare to the values computed in step (b). If mismatch > $0.01, abort the transaction and mark `payroll_runs.status = 'failed'` with `error_message = 'verifyPayroll mismatch'`.
+       - This is double-entry accounting: the per-employee payslip totals MUST sum to the `payroll_runs` totals exactly.
+    d. Update `payroll_runs`: `status = 'completed'`, `total_employees`, `total_gross`, `total_net`, `completed_at`.
+    e. Send notification to each employee ("Your payslip is ready").
+    f. Audit log: `action = 'payroll_run_completed'`.
 
 **Critical (revised 2026-08-23)**: no server-side PDF generation. The payslip data (including the breakdown) lives in the `payslips` TABLE. PDFs are generated client-side using `jspdf` when employees view their payslips. This saves ~500KB of Worker bundle size (no `pdfkit`) and removes the need for the `payslips` storage bucket.
+
+**Tier 1 enforcement (verifyPayroll)**:
+- Payroll is Tier 1 ("never can break") — wrong totals mean employees underpaid (lawsuits) or overpaid (loss).
+- `verifyPayroll` step recomputes totals independently and compares to stored values before finalizing.
+- This is double-entry accounting: per-employee payslip totals MUST sum to `payroll_runs` totals.
+- If mismatch (even $0.01), the transaction aborts and the run is marked failed. HR must investigate before retrying.
 
 **Error cases**:
 - `409 Conflict` — overlapping pay period
