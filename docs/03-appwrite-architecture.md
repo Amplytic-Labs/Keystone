@@ -331,6 +331,157 @@ Levels (L0 Intern → L11 CEO) are stored on `users.level` (integer), NOT as App
 
 ---
 
+## Two-layer security model: Labels (table-level) + Team Roles (row-level)
+
+> **Critical**: This section was added 2026-08-23 after a security review caught a design flaw in the original architecture. The original used `Permission.create(Role.users())` on most tables — meaning ANY authenticated user (any employee of any company) could create rows in ANY table, including `companies`, `users`, `pay_grades`, etc. That was a critical security hole. This section documents the fix.
+
+### Why two layers?
+
+Appwrite's permission model has two independent layers:
+
+| Layer | Set on | Controls | Limitation |
+|---|---|---|---|
+| **Table-level permissions** | The table itself (via `permissions` array on `createTable` / `updateTable`) | Who can ATTEMPT to create/read/update/delete ANY row in the table | Cannot reference a specific `companyId` because the table is created once (before any company exists). Must use project-wide primitives. |
+| **Row-level permissions** | Each individual row (via `permissions` array on `createRow`) | Who can access THIS specific row | Only enforced when `rowSecurity: true` is set on the table. This is where per-tenant isolation happens. |
+
+The two layers combine with **OR logic** (not AND): a user can access a row if they have EITHER table-level OR row-level permission for that action. This means:
+
+- Table-level permissions are the **coarse gate** — they filter out users who shouldn't even be attempting operations on this table (e.g., an employee trying to create a row in `pay_grades`).
+- Row-level permissions are the **fine gate** — they enforce per-tenant isolation (e.g., company A's employees can't read company B's rows).
+
+### Why labels (not `Role.users()`) at the table level
+
+`Role.users()` means "any authenticated user in the project". In our project, every user is a Keystone user (someone who works at a company using Keystone), but they have different roles. An employee should not be able to create rows in `companies` or `pay_grades` — those are owner/admin operations.
+
+**Appwrite User Labels** solve this. Labels are project-wide tags attached to user accounts. We use the prefix `keystone_` to namespace them. The labels mirror the role architecture:
+
+| Label | Granted to (when) | Removed when |
+|---|---|---|
+| `keystone_owner` | User becomes `owner` of any company team | User is no longer `owner` of any company |
+| `keystone_administrator` | User becomes `administrator` of any company team | User is no longer `administrator` of any company |
+| `keystone_hr` | User becomes `hr` of any company team | User is no longer `hr` of any company |
+| `keystone_manager` | User becomes `manager` of any company team | User is no longer `manager` of any company |
+| `keystone_employee` | User becomes `employee` of any company team (default for every member) | User is no longer `employee` of any company |
+| `keystone_platform_admin` | Your staff (manually assigned) | Never auto-removed |
+| `keystone_auditor` | Your staff (manually assigned) | Never auto-removed |
+| `keystone_billing` | Your staff (manually assigned) | Never auto-removed |
+
+**Critical limitation**: Labels are PROJECT-WIDE, NOT per-tenant. A user with `keystone_hr` is "HR somewhere in Keystone" — NOT "HR of company X". This means a `keystone_hr` user from company A could attempt to create a row scoped to company B's team (e.g., set row-level permissions to `Role.team(companyB, 'hr')`). Appwrite would not stop them at the table level. The actual cross-tenant protection comes from:
+
+1. **CFs that create rows** must validate that the calling user has the required role IN THE SPECIFIC COMPANY they're creating the row for. E.g., `inviteEmployee` CF must check `callingUser has 'hr' role in team(companyId)` before creating a `users` row scoped to that companyId.
+2. **Row-level RLS** prevents cross-tenant reads — a `keystone_hr` user from company A cannot read company B's `users` rows because those rows' permissions only include `Role.team(companyB, 'hr')`.
+
+So labels are a coarse filter (block employees from touching `pay_grades`), but the real cross-tenant isolation is CF validation + row-level RLS.
+
+### Label sync algorithm
+
+Because labels are project-wide and team memberships are per-tenant, we must **sync** labels whenever team memberships change:
+
+```js
+async function recomputeUserLabels(userId) {
+  // 1. Fetch all company teams the user is a member of (query our `users` table by user_id)
+  // 2. Collect the union of role labels they should have
+  const roleLabels = new Set();
+  for (const membership of userMemberships) {
+    for (const role of membership.roles) {
+      roleLabels.add(`keystone_${role}`); // owner, administrator, hr, manager, employee
+    }
+  }
+  
+  // 3. Preserve any platform-wide labels (keystone_platform_admin, keystone_auditor, etc.)
+  const user = await users.get(userId);
+  const platformLabels = (user.labels || []).filter(l => 
+    l.startsWith('keystone_') && !['keystone_owner','keystone_administrator','keystone_hr','keystone_manager','keystone_employee'].includes(l)
+  );
+  
+  // 4. Write the merged set (updateLabels is full-replace)
+  const finalLabels = [...roleLabels, ...platformLabels];
+  return await users.updateLabels({ userId, labels: finalLabels });
+}
+```
+
+**Call `recomputeUserLabels(userId)` after every**:
+- `teams.createMembership()` (user joins a company)
+- `teams.updateMembershipRoles()` (user's role changes)
+- `teams.deleteMembership()` (user leaves a company — including offboarding)
+
+If you forget to call this, labels become stale and the user retains access to tables they should no longer touch. **This is the #1 operational risk with label-based security.**
+
+### Table-level permission matrix (per table category)
+
+The full per-table mapping is in [`05-tables-schema.md`](./05-tables-schema.md). Summary by category:
+
+| Category | Example tables | Table-level CREATE labels | Table-level READ | `rowSecurity` |
+|---|---|---|---|---|
+| **Company admin** | `companies`, `company_roles` | `keystone_owner` | none (per-row RLS only) | `true` |
+| **Payroll config** | `payscale_config`, `pay_grades`, `salary_structures`, `pay_components`, `onboarding_templates` | `keystone_administrator` | none | `true` |
+| **Employee master data** | `users`, `users_sensitive`, `employee_emergency_contacts` | `keystone_hr` | none | `true` |
+| **Payroll execution** | `payslips`, `payroll_runs`, `salary_changes` | none (CF-only — API key writes) | none | `true` |
+| **Audit logs** | `audit_logs` | none (CF-only) | `keystone_administrator` (table-level read for cross-tenant admin visibility) | `false` (no per-row — fully governed at table level) |
+| **Recruitment / onboarding cases** | `candidates`, `onboarding_cases`, `onboarding_tasks`, `offboarding_cases`, `offboarding_assets` | `keystone_hr` | none | `true` |
+| **Performance** | `goals`, `key_results`, `reviews`, `performance_cycles` | `keystone_employee` (self), `keystone_manager`, `keystone_hr` | none | `true` |
+| **Leave / attendance / expenses / travel** | `leave_requests`, `attendance_records`, `expense_claims`, `travel_trips`, `tickets` | `keystone_employee` (self) | none | `true` |
+| **Self-service modules** | `mood_checkins`, `recognitions`, `wellness_challenges`, `documents`, `document_activity` | `keystone_employee` | none | `true` |
+| **Announcements / notifications** | `announcements`, `notifications` | `keystone_hr` (announcements), `keystone_employee` (notifications, but CF writes them) | none | `true` |
+| **Training / assets / shifts / surveys / benefits** | `courses`, `training_sessions`, `assets`, `shifts`, `surveys`, `survey_responses`, `benefit_enrollments`, `beneficiaries` | `keystone_hr` (config), `keystone_employee` (self-service) | none | `true` |
+| **System catalog** | `feature_flags` | none (API key only) | `read("any")` — public catalog | `true` |
+| **Company preferences** | `company_preferences` | `keystone_owner` | `keystone_employee` (all company members read) | `true` |
+
+**General rules**:
+
+1. **Every multi-tenant table sets `rowSecurity: true`** so per-row team-role permissions can scope per-tenant. The table-level `permissions` array only gates CREATE.
+2. **No table uses `Role.users()` for create.** That was the original (broken) design — it let any authenticated user create rows in any table. Use `Role.label("keystone_X")` instead.
+3. **No table sets table-level `read`** (except `audit_logs` and `feature_flags`). All reads go through per-row RLS. This is the "private rows" pattern from Appwrite docs.
+4. **CF-only tables** (payslips, payroll_runs, salary_changes, audit_logs, etc.) have empty `permissions` arrays — only the API key (inside the CF) can write.
+5. **`audit_logs` is special**: `rowSecurity: false` because audit entries are global (governed by table-level permissions only), not per-tenant. Only `keystone_administrator` can read them at the table level.
+
+### Why `Role.team(companyId, role)` at the row level
+
+When a row is created (via CF or client SDK), the row's `permissions` array is set per-row. For multi-tenant rows, this array always includes:
+
+```js
+[
+  Permission.read(Role.team(companyId, 'hr')),         // HR can read
+  Permission.read(Role.team(companyId, 'administrator')),  // admin can read
+  Permission.read(Role.team(companyId, 'owner')),      // owner can read
+  Permission.read(Role.user(userId)),                   // the row's owning user (if applicable)
+  Permission.update(Role.team(companyId, 'hr')),         // HR can update
+  Permission.delete(Role.team(companyId, 'owner')),      // only owner can delete
+]
+```
+
+This is where per-tenant isolation happens. A user in company A has `Role.team(companyA, 'hr')` but NOT `Role.team(companyB, 'hr')`, so they cannot read company B's rows.
+
+### Permission enforcement summary
+
+When a user attempts to **create** a row:
+1. Appwrite checks the table-level `permissions` array — does the user have `create` permission (via label, team, or user role)?
+2. If yes, the row is created with whatever `permissions` array the caller specifies.
+
+When a user attempts to **read** a row:
+1. If `rowSecurity: true` on the table: Appwrite checks the row's `permissions` array — does the user have `read` permission on THIS row?
+2. If `rowSecurity: false`: Appwrite checks the table-level `permissions` array — does the user have `read` permission at the table level?
+
+When a user attempts to **update** or **delete**:
+1. Appwrite checks BOTH the table-level `permissions` AND (if `rowSecurity: true`) the row's `permissions` — OR logic. Either one passing is sufficient.
+
+### Critical implications for Cloud Functions
+
+CFs that create rows must:
+
+1. **Trust the table-level label gate** for "is this user allowed to attempt creates in this table at all". If they don't have the right label, Appwrite returns 401 before the CF even runs.
+2. **Re-validate the per-tenant team role** before setting row-level permissions that reference a `companyId`. E.g., if a `keystone_hr` user from company A calls `inviteEmployee({ companyId: companyB, ... })`, the CF must check `callingUser has 'hr' role in team(companyB)` — and reject if not. Appwrite won't catch this; the CF must.
+
+This is the "defense in depth" the original architecture doc talked about, but now properly layered:
+
+1. **UI gates** (frontend RoleContext) — UX only, easily bypassed
+2. **Table-level label gates** (Appwrite) — blocks users without the right label
+3. **CF internal validation** (server-side) — blocks cross-tenant attempts
+4. **Row-level RLS** (Appwrite) — blocks cross-tenant reads
+5. **Audit logs** — records everything for forensic review
+
+---
+
 ## Detailed table schemas — where to find them
 
 Each table's full schema (columns, types, table-level + row-level permissions) is documented in [`05-tables-schema.md`](./05-tables-schema.md). That file is the authoritative reference for:
