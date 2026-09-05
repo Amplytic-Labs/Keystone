@@ -235,6 +235,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         ]);
         setDirectReports(reportsResult.rows.map((d: any) => d.$id));
       }
+
+      // Step 8: Register for push notifications (OS-level)
+      try {
+        const { registerForPushNotifications } = await import("@/lib/notifications/push");
+        await registerForPushNotifications();
+      } catch {
+        // Push registration failed — non-critical
+      }
     } catch (err: any) {
       // If 401 (not authenticated), clear session
       if (err.code === 401) {
@@ -255,6 +263,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [loadSession]);
 
   const signOut = useCallback(async () => {
+    // Deactivate device token (stop push notifications for this device)
+    try {
+      const { deactivateDeviceToken } = await import("@/lib/notifications/push");
+      await deactivateDeviceToken();
+    } catch {
+      // Non-critical
+    }
     try {
       await account.deleteSession("current");
     } catch {

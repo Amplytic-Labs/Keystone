@@ -1,0 +1,40 @@
+# EAS Build Ignore — these files/directories are NOT included in the EAS build
+# (they're for server-side / Cloud Functions, not the mobile app)
+
+# Cloud Functions directory
+functions/
+
+# API routes (Expo Router server-side, not part of native bundle)
+app/api/
+
+# Server-side scripts
+scripts/
+
+# Node.js dependencies for server-side
+server/
+
+# Documentation
+docs/
+*.md
+
+# Migration scripts
+scripts/migrate_*.js
+scripts/dump_*.js
+scripts/check_*.js
+
+# Research files
+research/
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+
+# Node modules (EAS installs its own)
+node_modules/
+
+# Misc
+*.log
+.DS_Store
