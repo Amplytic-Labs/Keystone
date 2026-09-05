@@ -1,310 +1,352 @@
 import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Modal, Alert } from "react-native";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
+import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
-import {
-  TemplateListView,
-  EditorHeader,
-  EditorStepIndicator,
-  BasicInfoStep,
-  TasksBuilderStep,
-  DocumentsStep,
-  AutomationStep,
-  PreviewBody,
-  BottomNav,
-  PreviewBottomNav,
-  PreviewHeader,
-  INITIAL_TEMPLATES,
-  INITIAL_TASKS,
-  INITIAL_DOCUMENTS,
-  AUTOMATION_RULES,
-  type ViewMode,
-  type EditorStep as EditorStepType,
-  type TaskPhase,
-  type Task,
-  type DocumentRequirement,
-  type AutomationRule,
-  type Template,
-} from "@/components/screens/admin/onboarding-builder";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query, ID, Permission, Role } from "react-native-appwrite";
 
-const EDITOR_STEPS_ORDER: EditorStepType[] = ["basic", "tasks", "documents", "automation"];
+const StyledFeather = withUniwind(Feather);
 
-const OnboardingWorkflowBuilder = () => {
-  const background = useThemeColor("background");
+const ROLE_CATEGORIES = [
+  { id: "all", label: "All" },
+  { id: "technical", label: "Technical" },
+  { id: "customer_facing", label: "Customer-facing" },
+  { id: "leadership", label: "Leadership" },
+  { id: "administrative", label: "Administrative" },
+  { id: "intern", label: "Intern" },
+];
 
+const DEFAULT_TEMPLATE = {
+  name: "Standard Onboarding",
+  description: "Default onboarding template — customize as needed",
+  target_role_category: "all",
+  tasks: [
+    { phase: "preboarding", title: "Send welcome email", description: "HR sends a welcome email with first-day instructions", assigned_to_role: "hr", is_required: true },
+    { phase: "preboarding", title: "Set up email account", description: "IT provisions the employee's email", assigned_to_role: "it", is_required: true },
+    { phase: "day1", title: "Office tour", description: "Show the new hire around the office", assigned_to_role: "hr", is_required: true },
+    { phase: "day1", title: "Team introduction", description: "Introduce the new hire to their team", assigned_to_role: "manager", is_required: true },
+    { phase: "week1", title: "Complete HR paperwork", description: "Sign contracts, NDA, tax forms", assigned_to_role: "employee", is_required: true },
+    { phase: "week1", title: "Tool access setup", description: "Provision access to required tools and systems", assigned_to_role: "it", is_required: true },
+    { phase: "month1", title: "30-day check-in", description: "Manager checks in on progress and feedback", assigned_to_role: "manager", is_required: false },
+  ],
+};
+
+export default function OnboardingBuilderScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { user, profile, enabledFeatures } = useSession();
+  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+  const [showEditor, setShowEditor] = useState(false);
+  const [showNewTemplate, setShowNewTemplate] = useState(false);
+  const [editingName, setEditingName] = useState("");
+  const [editingDesc, setEditingDesc] = useState("");
+  const [editingCategory, setEditingCategory] = useState("all");
+  const [saving, setSaving] = useState(false);
+  const [filterCategory, setFilterCategory] = useState("all");
 
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
-  const [editorStep, setEditorStep] = useState<EditorStepType>("basic");
-  const [templates] = useState<Template[]>(INITIAL_TEMPLATES);
-  const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
-  const [documents, setDocuments] = useState<DocumentRequirement[]>(INITIAL_DOCUMENTS);
-  const [rules, setRules] = useState<AutomationRule[]>(AUTOMATION_RULES);
-  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
-  const [showAddTaskMenu, setShowAddTaskMenu] = useState(false);
-  const [expandedPhases, setExpandedPhases] = useState<TaskPhase[]>([
-    "preboarding",
-    "day1",
-    "firstweek",
-    "thirtyday",
-  ]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const companyId = profile?.company_id || "";
 
-  const [templateName, setTemplateName] = useState("");
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
-  const [duration, setDuration] = useState(5);
-  const [preBoardingEnabled, setPreBoardingEnabled] = useState(true);
-  const [reminderInterval, setReminderInterval] = useState("Every 3 Days");
-  const [maxReminders, setMaxReminders] = useState(5);
+  const { data: templates, isLoading } = useCachedQuery(
+    "onboarding_templates",
+    [Query.equal("company_id", companyId), Query.orderDesc("updated_at"), Query.limit(100)],
+    { ttlMs: 60 * 60_000, limit: 100 }
+  );
 
-  const togglePhase = (phase: TaskPhase) => {
-    setExpandedPhases((prev) =>
-      prev.includes(phase) ? prev.filter((p) => p !== phase) : [...prev, phase]
-    );
-  };
+  const { data: templateTasks } = useCachedQuery(
+    "onboarding_template_tasks",
+    [Query.equal("template_id", selectedTemplate?.$id || ""), Query.orderAsc("sort_order"), Query.limit(200)],
+    { ttlMs: 60 * 60_000, limit: 200, enabled: !!selectedTemplate?.$id }
+  );
 
-  const toggleTaskRequired = (taskId: string) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, required: !t.required } : t))
-    );
-  };
+  const filteredTemplates = filterCategory === "all" ? templates : (templates || []).filter((t: any) => t.target_role_category === filterCategory);
 
-  const deleteTask = (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
-  };
+  const handleCreateTemplate = async () => {
+    if (!editingName.trim()) return;
+    setSaving(true);
+    try {
+      const templateRow = await tablesDB.createRow(DATABASE_ID, "onboarding_templates", ID.unique(), {
+        company_id: companyId,
+        name: editingName.trim(),
+        description: editingDesc.trim(),
+        target_role_category: editingCategory,
+        is_active: false,
+        used_count: 0,
+        duration_days: 30,
+        created_at: new Date().toISOString(),
+      }, [
+        Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
+        Permission.update(Role.team(companyId, ["administrator", "owner"])),
+        Permission.delete(Role.team(companyId, "owner")),
+      ]);
 
-  const addTask = (type: Task["type"]) => {
-    const newTask: Task = {
-      id: Date.now().toString(),
-      name: "New Task",
-      type,
-      phase: "day1",
-      timing: "TBD",
-      required: false,
-    };
-    setTasks((prev) => [...prev, newTask]);
-    setShowAddTaskMenu(false);
-  };
+      // If the category matches a default template, pre-fill tasks
+      const defaultTasks = DEFAULT_TEMPLATE.tasks;
+      for (let i = 0; i < defaultTasks.length; i++) {
+        const task = defaultTasks[i];
+        await tablesDB.createRow(DATABASE_ID, "onboarding_template_tasks", ID.unique(), {
+          template_id: templateRow.$id,
+          company_id: companyId,
+          phase: task.phase,
+          title: task.title,
+          description: task.description,
+          is_required: task.is_required,
+          assigned_to_role: task.assigned_to_role,
+          sort_order: i + 1,
+        }, [
+          Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
+          Permission.update(Role.team(companyId, ["administrator", "owner"])),
+          Permission.delete(Role.team(companyId, ["administrator", "owner"])),
+        ]);
+      }
 
-  const toggleDocumentRequired = (docId: string) => {
-    setDocuments((prev) =>
-      prev.map((d) => (d.id === docId ? { ...d, required: !d.required } : d))
-    );
-  };
-
-  const toggleDocumentExpiry = (docId: string) => {
-    setDocuments((prev) =>
-      prev.map((d) => (d.id === docId ? { ...d, expiryTracking: !d.expiryTracking } : d))
-    );
-  };
-
-  const toggleAutomationRule = (ruleId: string) => {
-    setRules((prev) =>
-      prev.map((r) => (r.id === ruleId ? { ...r, enabled: !r.enabled } : r))
-    );
-  };
-
-  const toggleDepartment = (dept: string) => {
-    if (dept === "All Departments") {
-      setSelectedDepartments(["All"]);
-    } else {
-      setSelectedDepartments((prev) => {
-        const filtered = prev.filter((d) => d !== "All");
-        return filtered.includes(dept)
-          ? filtered.filter((d) => d !== dept)
-          : [...filtered, dept];
-      });
+      await invalidateCacheForTable("onboarding_templates");
+      await invalidateCacheForTable("onboarding_template_tasks");
+      setShowNewTemplate(false);
+      setEditingName(""); setEditingDesc(""); setEditingCategory("all");
+      setSelectedTemplate(templateRow);
+      setShowEditor(true);
+    } catch (err: any) {
+      Alert.alert("Error", err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleEditTemplate = (template: Template) => {
-    setSelectedTemplate(template);
-    setTemplateName(template.name);
-    setDuration(template.duration);
-    setSelectedDepartments(
-      template.departments.map((d) => (d === "All" ? "All Departments" : d))
-    );
-    setViewMode("editor");
-    setEditorStep("basic");
+  const handlePublish = async (templateId: string) => {
+    try {
+      await tablesDB.updateRow(DATABASE_ID, "onboarding_templates", templateId, { is_active: true });
+      await invalidateCacheForTable("onboarding_templates");
+    } catch {}
   };
 
-  const handleNewTemplate = () => {
-    setSelectedTemplate(null);
-    setTemplateName("");
-    setDuration(5);
-    setSelectedDepartments([]);
-    setPreBoardingEnabled(true);
-    setViewMode("editor");
-    setEditorStep("basic");
+  const handleDeleteTemplate = async (templateId: string) => {
+    Alert.alert("Delete Template", "Are you sure? This will delete all tasks in this template.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: async () => {
+        try {
+          // Delete tasks first
+          if (templateTasks) {
+            for (const task of templateTasks) {
+              if ((task as any).template_id === templateId) {
+                await tablesDB.deleteRow(DATABASE_ID, "onboarding_template_tasks", (task as any).$id);
+              }
+            }
+          }
+          await tablesDB.deleteRow(DATABASE_ID, "onboarding_templates", templateId);
+          await invalidateCacheForTable("onboarding_templates");
+          await invalidateCacheForTable("onboarding_template_tasks");
+          setSelectedTemplate(null);
+        } catch {}
+      }},
+    ]);
   };
 
-  const goNextStep = () => {
-    const currentIndex = EDITOR_STEPS_ORDER.indexOf(editorStep);
-    if (currentIndex < EDITOR_STEPS_ORDER.length - 1) {
-      setEditorStep(EDITOR_STEPS_ORDER[currentIndex + 1]);
-    } else {
-      setViewMode("list");
-    }
-  };
-
-  const goPrevStep = () => {
-    const currentIndex = EDITOR_STEPS_ORDER.indexOf(editorStep);
-    if (currentIndex > 0) {
-      setEditorStep(EDITOR_STEPS_ORDER[currentIndex - 1]);
-    } else {
-      setViewMode("list");
-    }
-  };
-
-  const containerPaddingTop = insets.top;
-
-  if (viewMode === "list") {
-    return (
-      <View className="flex-1 bg-background">
-        <StatusBar />
-        <View style={{ flex: 1, paddingTop: containerPaddingTop, paddingBottom: insets.bottom }}>
-          <TemplateListView
-            templates={templates}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onBack={() => router.back()}
-            onNewTemplate={handleNewTemplate}
-            onEdit={handleEditTemplate}
-            onDuplicate={() => {}}
-            onDelete={() => {}}
-            onMore={() => {}}
-          />
+  const renderTemplate = ({ item }: { item: any }) => (
+    <Pressable
+      onPress={() => { setSelectedTemplate(item); setShowEditor(true); }}
+      style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 16, padding: 16, marginBottom: 10, opacity: pressed ? 0.92 : 1 })}
+    >
+      <View className="flex-row items-center justify-between mb-2">
+        <View className="flex-row items-center gap-2">
+          <Text className="text-[16px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>{item.name}</Text>
+          {item.is_active ? (
+            <View style={{ backgroundColor: "rgba(34, 197, 94, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#22C55E" }}>PUBLISHED</Text>
+            </View>
+          ) : (
+            <View style={{ backgroundColor: "rgba(245, 158, 11, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#F59E0B" }}>DRAFT</Text>
+            </View>
+          )}
         </View>
-      </View>
-    );
-  }
-
-  if (viewMode === "preview") {
-    return (
-      <View className="flex-1 bg-background">
-        <StatusBar />
-        <View style={{ flex: 1, paddingTop: containerPaddingTop, paddingBottom: insets.bottom }}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 120 }}
-          >
-            <PreviewHeader
-              templateName={templateName}
-              onBack={() => setViewMode("editor")}
-            />
-            <PreviewBody
-              templateName={templateName}
-              duration={duration}
-              tasks={tasks}
-              preBoardingEnabled={preBoardingEnabled}
-            />
-          </ScrollView>
-          <View
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          >
-            <PreviewBottomNav
-              onBack={() => setViewMode("editor")}
-              onTestRun={() => {}}
-            />
+        {item.target_role_category !== "all" && (
+          <View style={{ backgroundColor: "rgba(59, 130, 246, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#3B82F6", textTransform: "capitalize" }}>{item.target_role_category}</Text>
           </View>
+        )}
+      </View>
+      {item.description && <Text className="text-[13px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }} numberOfLines={2}>{item.description}</Text>}
+      <Text className="text-[12px] text-muted-foreground mt-1" style={{ fontFamily: "Inter-Regular" }}>
+        Used {item.used_count || 0} times · {item.duration_days || 30} day duration
+      </Text>
+    </Pressable>
+  );
+
+  const renderTask = ({ item }: { item: any }) => (
+    <View style={{ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8 }}>
+      <View className="flex-row items-center justify-between mb-1">
+        <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.title}</Text>
+        <View style={{ backgroundColor: "rgba(107, 114, 128, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: muted, textTransform: "uppercase" }}>{item.phase}</Text>
         </View>
       </View>
-    );
-  }
-
-  const currentIndex = EDITOR_STEPS_ORDER.indexOf(editorStep);
-  const isFirstStep = currentIndex === 0;
-  const isLastStep = currentIndex === EDITOR_STEPS_ORDER.length - 1;
-  const editorTitle = selectedTemplate ? "Edit Template" : "New Template";
-  const editorSubtitle = selectedTemplate ? selectedTemplate.name : "Configure your onboarding workflow";
+      {item.description && <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.description}</Text>}
+      <View className="flex-row items-center gap-2 mt-2">
+        <View style={{ backgroundColor: "rgba(255, 90, 31, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#FF5A1F", textTransform: "capitalize" }}>{item.assigned_to_role || "employee"}</Text>
+        </View>
+        {item.is_required && <Text className="text-[11px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Required</Text>}
+      </View>
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <View style={{ flex: 1, paddingTop: containerPaddingTop, paddingBottom: insets.bottom }}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 140 }}
-        >
-          <EditorHeader
-            title={editorTitle}
-            subtitle={editorSubtitle}
-            onBack={() => setViewMode("list")}
-            onPreview={() => setViewMode("preview")}
-          />
-          <EditorStepIndicator
-            current={editorStep}
-            onSelect={setEditorStep}
-            onPreview={() => setViewMode("preview")}
-          />
-
-          {editorStep === "basic" && (
-            <BasicInfoStep
-              templateName={templateName}
-              onTemplateNameChange={setTemplateName}
-              selectedDepartments={selectedDepartments}
-              onToggleDepartment={toggleDepartment}
-              duration={duration}
-              onDurationChange={setDuration}
-              preBoardingEnabled={preBoardingEnabled}
-              onTogglePreBoarding={setPreBoardingEnabled}
-            />
-          )}
-
-          {editorStep === "tasks" && (
-            <TasksBuilderStep
-              tasks={tasks}
-              expandedPhases={expandedPhases}
-              showAddTaskMenu={showAddTaskMenu}
-              onTogglePhase={togglePhase}
-              onToggleRequired={toggleTaskRequired}
-              onDeleteTask={deleteTask}
-              onToggleAddMenu={() => setShowAddTaskMenu((prev) => !prev)}
-              onAddTask={addTask}
-              onCloseAddMenu={() => setShowAddTaskMenu(false)}
-            />
-          )}
-
-          {editorStep === "documents" && (
-            <DocumentsStep
-              documents={documents}
-              onToggleRequired={toggleDocumentRequired}
-              onToggleExpiry={toggleDocumentExpiry}
-              onAddDocument={() => {}}
-            />
-          )}
-
-          {editorStep === "automation" && (
-            <AutomationStep
-              rules={rules}
-              onToggleRule={toggleAutomationRule}
-              reminderInterval={reminderInterval}
-              onSelectReminderInterval={setReminderInterval}
-              maxReminders={maxReminders}
-              onMaxRemindersChange={setMaxReminders}
-            />
-          )}
-        </ScrollView>
-
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-          <BottomNav
-            isFirstStep={isFirstStep}
-            isLastStep={isLastStep}
-            onBack={goPrevStep}
-            onContinue={goNextStep}
-          />
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        {/* Header */}
+        <View className="px-6 pt-4 pb-2 flex-row items-center justify-between">
+          <BackButton onPress={() => router.back()} />
+          <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>Onboarding</Text>
+          <View style={{ width: 40 }} />
         </View>
+
+        {!showEditor ? (
+          <>
+            {/* Category filter */}
+            <View className="px-6 mb-3">
+              <FlatList
+                horizontal
+                data={ROLE_CATEGORIES}
+                keyExtractor={(item) => item.id}
+                showsHorizontalScrollIndicator={false}
+                renderItem={({ item: cat }) => (
+                  <Pressable
+                    onPress={() => setFilterCategory(cat.id)}
+                    style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: filterCategory === cat.id ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: filterCategory === cat.id ? "#FF5A1F" : border, marginRight: 8 }}
+                  >
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: filterCategory === cat.id ? "#FFFFFF" : foreground }}>{cat.label}</Text>
+                  </Pressable>
+                )}
+              />
+            </View>
+
+            {/* Template list */}
+            <View style={{ flex: 1, paddingHorizontal: 24 }}>
+              <FlatList
+                data={filteredTemplates || []}
+                keyExtractor={(item: any) => item.$id}
+                renderItem={renderTemplate}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 100 }}
+                ListEmptyComponent={
+                  isLoading ? (
+                    <View className="items-center py-12"><ActivityIndicator color="#FF5A1F" size="large" /></View>
+                  ) : (
+                    <View className="items-center py-12">
+                      <StyledFeather name="clipboard" size={40} className="text-muted-foreground" />
+                      <Text className="text-[14px] text-muted-foreground mt-3" style={{ fontFamily: "Inter-Regular" }}>No templates yet. Tap + to create one.</Text>
+                    </View>
+                  )
+                }
+              />
+            </View>
+
+            {/* FAB */}
+            <Pressable
+              onPress={() => setShowNewTemplate(true)}
+              style={({ pressed }) => ({ position: "absolute", bottom: insets.bottom + 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: "#FF5A1F", alignItems: "center", justifyContent: "center", opacity: pressed ? 0.92 : 1, shadowColor: "#FF5A1F", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 })}
+            >
+              <StyledFeather name="plus" size={24} color="#FFFFFF" />
+            </Pressable>
+          </>
+        ) : (
+          /* ─── Editor view ─── */
+          <View style={{ flex: 1, paddingHorizontal: 24 }}>
+            {/* Editor header */}
+            <View className="flex-row items-center justify-between mb-3">
+              <Pressable onPress={() => { setShowEditor(false); setSelectedTemplate(null); }} hitSlop={8}>
+                <View className="flex-row items-center gap-2">
+                  <StyledFeather name="arrow-left" size={20} className="text-muted-foreground" />
+                  <Text className="text-[14px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Back</Text>
+                </View>
+              </Pressable>
+              <View className="flex-row items-center gap-3">
+                {!selectedTemplate?.is_active && (
+                  <Pressable onPress={() => handlePublish(selectedTemplate.$id)} hitSlop={8}>
+                    <View className="flex-row items-center gap-1">
+                      <StyledFeather name="upload" size={16} className="text-accent" />
+                      <Text className="text-[13px] font-semibold text-accent" style={{ fontFamily: "Inter-SemiBold" }}>Publish</Text>
+                    </View>
+                  </Pressable>
+                )}
+                <Pressable onPress={() => handleDeleteTemplate(selectedTemplate.$id)} hitSlop={8}>
+                  <StyledFeather name="trash-2" size={18} color="#EF4444" />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Template info */}
+            <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, marginBottom: 12 }}>
+              <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>{selectedTemplate?.name}</Text>
+              {selectedTemplate?.description && <Text className="text-[13px] text-muted-foreground mt-1" style={{ fontFamily: "Inter-Regular" }}>{selectedTemplate.description}</Text>}
+              <View className="flex-row items-center gap-2 mt-2">
+                {selectedTemplate?.target_role_category && (
+                  <View style={{ backgroundColor: "rgba(59, 130, 246, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#3B82F6", textTransform: "capitalize" }}>{selectedTemplate.target_role_category}</Text>
+                  </View>
+                )}
+                <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{templateTasks?.length || 0} tasks</Text>
+              </View>
+            </View>
+
+            {/* Tasks list */}
+            <FlatList
+              data={templateTasks || []}
+              keyExtractor={(item: any) => item.$id}
+              renderItem={renderTask}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 100 }}
+            />
+          </View>
+        )}
+
+        {/* New template modal */}
+        <Modal visible={showNewTemplate} animationType="slide" transparent={true} onRequestClose={() => setShowNewTemplate(false)}>
+          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" }}>
+            <View style={{ backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20 }}>
+              <View className="flex-row justify-between items-center mb-4">
+                <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>New Template</Text>
+                <Pressable onPress={() => setShowNewTemplate(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
+              </View>
+              <View className="gap-3">
+                <View>
+                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Template Name</Text>
+                  <TextInput value={editingName} onChangeText={setEditingName} placeholder="Engineering Onboarding" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+                </View>
+                <View>
+                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Description</Text>
+                  <TextInput value={editingDesc} onChangeText={setEditingDesc} placeholder="Onboarding flow for engineering hires" multiline style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }} placeholderTextColor="#C4C4BE" />
+                </View>
+                <View>
+                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Role Category</Text>
+                  <FlatList
+                    horizontal
+                    data={ROLE_CATEGORIES.slice(1)}
+                    keyExtractor={(item) => item.id}
+                    showsHorizontalScrollIndicator={false}
+                    renderItem={({ item: cat }) => (
+                      <Pressable key={cat.id} onPress={() => setEditingCategory(cat.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: editingCategory === cat.id ? "#FF5A1F" : background, borderWidth: 1.5, borderColor: editingCategory === cat.id ? "#FF5A1F" : border, marginRight: 8 }}>
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: editingCategory === cat.id ? "#FFFFFF" : foreground }}>{cat.label}</Text>
+                      </Pressable>
+                    )}
+                  />
+                </View>
+                <Pressable onPress={handleCreateTemplate} disabled={saving} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
+                  {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Create Template</Text>}
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     </View>
   );
-};
-
-export default OnboardingWorkflowBuilder;
+}
