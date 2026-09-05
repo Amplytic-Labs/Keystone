@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -7,62 +7,87 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import { useThemeColor } from "heroui-native";
-import {
-  EmailField,
-  PasswordField,
-  RememberForgotRow,
-  GoogleButton,
-  MicrosoftButton,
-  RegisterCompanyCta,
-} from "@/components/screens/auth/login";
+import { useSession, account, teams } from "@/components/common/SessionProvider";
+import { useSession as useAuthSession } from "@/components/common/SessionProvider";
+import { EmailField, PasswordField, GoogleButton, MicrosoftButton, RegisterCompanyCta } from "@/components/screens/auth/login";
 
 const StyledFeather = withUniwind(Feather);
 
 export default function LoginScreen() {
   const [accent, background, border, foreground, muted] = useThemeColor(["accent", "background", "border", "foreground", "muted"]);
-
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { refresh } = useAuthSession();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
-  const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      // Step 1: Create session via Appwrite client SDK
+      await account.createEmailPasswordSession(email, password);
+
+      // Step 2: Refresh the session context (loads user, roles, company, etc.)
+      await refresh();
+
+      // Step 3: Route based on role
+      // The SessionProvider's loadSession will handle the redirect
+      // But we also check here for immediate feedback
+      try {
+        const teamList = await teams.list();
+        if (teamList.total === 0) {
+          router.replace("/(auth)/terminated");
+          return;
+        }
+        const teamId = teamList.teams[0].$id;
+        const membershipList = await teams.listMemberships(teamId);
+        const userMembership = membershipList.memberships.find((m: any) => m.userId === (await account.get()).$id);
+        const userRoles = userMembership?.roles || ["employee"];
+
+        if (userRoles.includes("owner") || userRoles.includes("administrator")) {
+          router.replace("/(admin-tabs)");
+        } else {
+          router.replace("/(tabs)");
+        }
+      } catch {
+        // If we can't determine role, default to employee tabs
+        router.replace("/(tabs)");
+      }
+    } catch (err: any) {
+      if (err.code === 401) {
+        setError("Invalid email or password.");
+      } else if (err.code === 429) {
+        setError("Too many attempts. Please try again later.");
+      } else {
+        setError(err.message || "Login failed. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOAuth = async (provider: "google" | "microsoft") => {
+    setError(null);
+    try {
+      await account.createOAuth2Session(provider, "keystone://(tabs)", "keystone://(auth)/login");
+      // After OAuth redirect, the session will be created
+      // The app will reload and SessionProvider will pick it up
+    } catch (err: any) {
+      setError(err.message || `${provider} login failed.`);
+    }
+  };
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View
-          className="absolute inset-0"
-          pointerEvents="none"
-          style={{ overflow: "hidden" }}
-        >
-          <View
-            style={{
-              position: "absolute",
-              top: -120,
-              right: -120,
-              width: 300,
-              height: 300,
-              borderRadius: 150,
-              backgroundColor: "rgba(255, 90, 31, 0.06)",
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              bottom: -120,
-              left: -120,
-              width: 300,
-              height: 300,
-              borderRadius: 150,
-              backgroundColor: "rgba(255, 90, 31, 0.05)",
-            }}
-          />
-        </View>
-
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ flexGrow: 1 }}
@@ -74,15 +99,12 @@ export default function LoginScreen() {
 
             <Text
               className="text-[34px] font-bold text-foreground mt-3 mb-2.5"
-              style={{fontFamily: "SpaceGrotesk-Bold", letterSpacing: -1, lineHeight: 40 }}
+              style={{ fontFamily: "SpaceGrotesk-Bold", letterSpacing: -1, lineHeight: 40 }}
             >
               Welcome <Text className="text-accent">back</Text>
             </Text>
 
-            <Text
-              className="text-[15px] text-muted-foreground"
-              style={{ lineHeight: 22 }}
-            >
+            <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 22 }}>
               Sign in to continue to Keystone
             </Text>
           </View>
@@ -106,21 +128,28 @@ export default function LoginScreen() {
               onTogglePassword={() => setShowPassword((s) => !s)}
             />
 
-            <RememberForgotRow
-              rememberMe={rememberMe}
-              onToggleRemember={() => setRememberMe((r) => !r)}
-              onForgotPassword={() => router.push("/(auth)/forgot-password")}
-            />
+            {error && (
+              <Text className="text-[13px] text-red-500" style={{ fontFamily: "Inter-Regular" }}>
+                {error}
+              </Text>
+            )}
 
             <Pressable
-              onPress={() => router.replace("/(tabs)")}
+              onPress={handleLogin}
+              disabled={loading || !email || !password}
               className="w-full h-14 rounded-[18px] bg-foreground flex-row items-center justify-center gap-2.5 mt-1.5"
-              style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
+              style={({ pressed }) => ({ opacity: pressed ? 0.92 : loading || !email || !password ? 0.5 : 1 })}
             >
-              <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{fontFamily: "Inter-SemiBold"}}>
-                Sign In
-              </Text>
-              <StyledFeather name="arrow-right" size={18} className="text-background" />
+              {loading ? (
+                <ActivityIndicator color={background} size="small" />
+              ) : (
+                <>
+                  <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{ fontFamily: "Inter-SemiBold" }}>
+                    Sign In
+                  </Text>
+                  <StyledFeather name="arrow-right" size={18} className="text-background" />
+                </>
+              )}
             </Pressable>
 
             <View className="flex-row items-center gap-4 mt-2">
@@ -130,8 +159,8 @@ export default function LoginScreen() {
             </View>
 
             <View className="flex-row gap-3">
-              <GoogleButton onPress={() => router.replace("/(tabs)")} />
-              <MicrosoftButton onPress={() => router.replace("/(tabs)")} />
+              <GoogleButton onPress={() => handleOAuth("google")} />
+              <MicrosoftButton onPress={() => handleOAuth("microsoft")} />
             </View>
           </View>
 
@@ -139,13 +168,15 @@ export default function LoginScreen() {
             <RegisterCompanyCta onRegisterCompany={() => router.push("/(auth)/company-register")} />
 
             <Pressable
-              onPress={() => router.push("/(auth)/employee-register")}
+              onPress={() => router.push("/(auth)/accept-invite")}
               hitSlop={8}
-              className="items-center"
+              className="items-center mt-4"
             >
               <Text className="text-sm text-muted-foreground text-center" style={{ lineHeight: 20 }}>
-                Are you an employee?{" "}
-                <Text className="font-semibold text-accent" style={{fontFamily: "Inter-SemiBold"}}>Join your team</Text>
+                Have an invite?{" "}
+                <Text className="font-semibold text-accent" style={{ fontFamily: "Inter-SemiBold" }}>
+                  Join your team
+                </Text>
               </Text>
             </Pressable>
           </View>

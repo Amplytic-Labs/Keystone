@@ -30,7 +30,7 @@ configureReanimatedLogger({
 import "../global.css";
 import { ThemeProvider, useTheme } from "../lib/theme-context";
 import { StatusBar } from "@/components/common/StatusBar";
-import { RoleProvider } from "@/components/common/RoleContext";
+import { SessionProvider } from "@/components/common/SessionProvider";
 
 function RootStack() {
   const { theme } = useTheme();
@@ -103,7 +103,7 @@ export default function RootLayout() {
     <ThemeProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
-          <RoleProvider>
+          <SessionProvider>
             <HeroUINativeProvider
               config={{
                 devInfo: {
@@ -113,7 +113,7 @@ export default function RootLayout() {
             >
               <ThemeAwareRoot fontsReady={fontsLoaded} />
             </HeroUINativeProvider>
-          </RoleProvider>
+          </SessionProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>
     </ThemeProvider>

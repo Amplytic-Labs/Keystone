@@ -1,0 +1,313 @@
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useRouter } from "expo-router";
+import { Client, Account, Teams, TablesDB, Query, ID } from "react-native-appwrite";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export interface SessionUser {
+  $id: string;
+  email: string;
+  name: string;
+}
+
+export interface SessionProfile {
+  $id: string;
+  email: string;
+  full_name: string;
+  avatar_file_id: string | null;
+  company_id: string;
+  job_title: string | null;
+  level: number | null;
+  reports_to: string | null;
+  department_id: string | null;
+  location_id: string | null;
+  employment_type: string | null;
+  employment_status: string;
+  join_date: string | null;
+  exit_date: string | null;
+}
+
+export interface SessionCompany {
+  $id: string;
+  name: string;
+  plan_tier: "free" | "starter" | "pro" | "enterprise";
+  plan_status: string;
+  employee_cap: number;
+  storage_cap_bytes: number;
+  storage_used_bytes: number;
+  owner_pending_email: string | null;
+  setup_status: "pending" | "complete";
+  setup_completed_at: string | null;
+}
+
+export interface SessionContextType {
+  // Identity
+  user: SessionUser | null;
+  loading: boolean;
+
+  // Tenant
+  activeTenantId: string | null;
+  company: SessionCompany | null;
+
+  // Role (per active tenant)
+  roles: string[];
+  isOwner: boolean;
+  isAdministrator: boolean;
+  isHR: boolean;
+  isManager: boolean;
+  isEmployee: boolean;
+
+  // User profile
+  profile: SessionProfile | null;
+
+  // Tier / features
+  planTier: "free" | "starter" | "pro" | "enterprise";
+  enabledFeatures: string[];
+  enabledLevels: number[];
+
+  // Direct reports (for managers)
+  directReports: string[];
+
+  // Actions
+  refresh: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+// ─── Appwrite client (shared) ────────────────────────────────────────────────
+
+export const appwriteClient = new Client()
+  .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1")
+  .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID || "698a0975000d2b5a47df");
+
+export const account = new Account(appwriteClient);
+export const teams = new Teams(appwriteClient);
+export const tablesDB = new TablesDB(appwriteClient);
+
+export const DATABASE_ID = "69930d6100289effdb90";
+
+// ─── Context ─────────────────────────────────────────────────────────────────
+
+const SessionContext = createContext<SessionContextType>({
+  user: null,
+  loading: true,
+  activeTenantId: null,
+  company: null,
+  roles: [],
+  isOwner: false,
+  isAdministrator: false,
+  isHR: false,
+  isManager: false,
+  isEmployee: false,
+  profile: null,
+  planTier: "free",
+  enabledFeatures: [],
+  enabledLevels: [],
+  directReports: [],
+  refresh: async () => {},
+  signOut: async () => {},
+});
+
+export function useSession() {
+  const ctx = useContext(SessionContext);
+  if (!ctx) throw new Error("useSession must be used within a SessionProvider");
+  return ctx;
+}
+
+// ─── Provider ────────────────────────────────────────────────────────────────
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTenantId, setActiveTenantId] = useState<string | null>(null);
+  const [company, setCompany] = useState<SessionCompany | null>(null);
+  const [roles, setRoles] = useState<string[]>([]);
+  const [profile, setProfile] = useState<SessionProfile | null>(null);
+  const [enabledFeatures, setEnabledFeatures] = useState<string[]>([]);
+  const [enabledLevels, setEnabledLevels] = useState<number[]>([]);
+  const [directReports, setDirectReports] = useState<string[]>([]);
+
+  const loadSession = useCallback(async () => {
+    try {
+      // Step 1: Check if user is authenticated
+      const currentUser = await account.get();
+      const sessionUser: SessionUser = {
+        $id: currentUser.$id,
+        email: currentUser.email,
+        name: currentUser.name,
+      };
+      setUser(sessionUser);
+
+      // Step 2: List teams (must be exactly 1 — no multi-team)
+      const teamList = await teams.list();
+      if (teamList.total === 0) {
+        // No team membership — user is terminated or orphaned
+        router.replace("/(auth)/terminated");
+        return;
+      }
+
+      // Multi-team is not allowed — if >1, pick the first and log a warning
+      // (This shouldn't happen due to accept-invite check, but handle gracefully)
+      const teamId = teamList.teams[0].$id;
+      setActiveTenantId(teamId);
+
+      // Step 3: Get the user's membership + roles in this team
+      const membershipList = await teams.listMemberships(teamId);
+      const userMembership = membershipList.memberships.find(
+        (m: any) => m.userId === currentUser.$id
+      );
+      const userRoles = userMembership?.roles || ["employee"];
+      setRoles(userRoles);
+
+      // Step 4: Fetch the user's profile from the users table
+      const profileResult = await tablesDB.listRows(DATABASE_ID, "users", [
+        Query.equal("$id", currentUser.$id),
+        Query.equal("company_id", teamId),
+        Query.limit(1),
+      ]);
+      if (profileResult.rows.length > 0) {
+        const p = profileResult.rows[0];
+        setProfile({
+          $id: p.$id,
+          email: p.email,
+          full_name: p.full_name,
+          avatar_file_id: p.avatar_file_id,
+          company_id: p.company_id,
+          job_title: p.job_title,
+          level: p.level,
+          reports_to: p.reports_to,
+          department_id: p.department_id,
+          location_id: p.location_id,
+          employment_type: p.employment_type,
+          employment_status: p.employment_status,
+          join_date: p.join_date,
+          exit_date: p.exit_date,
+        });
+      }
+
+      // Step 5: Fetch company info
+      const companyResult = await tablesDB.listRows(DATABASE_ID, "companies", [
+        Query.equal("$id", teamId),
+        Query.limit(1),
+      ]);
+      if (companyResult.rows.length > 0) {
+        const c = companyResult.rows[0];
+        setCompany({
+          $id: c.$id,
+          name: c.name,
+          plan_tier: c.plan_tier || "free",
+          plan_status: c.plan_status || "active",
+          employee_cap: c.employee_cap || 5,
+          storage_cap_bytes: c.storage_cap_bytes || 104857600,
+          storage_used_bytes: c.storage_used_bytes || 0,
+          owner_pending_email: c.owner_pending_email || null,
+          setup_status: c.setup_status || "pending",
+          setup_completed_at: c.setup_completed_at || null,
+        });
+      }
+
+      // Step 6: Fetch company preferences (features + levels)
+      const prefsResult = await tablesDB.listRows(DATABASE_ID, "company_preferences", [
+        Query.equal("company_id", teamId),
+        Query.limit(1),
+      ]);
+      if (prefsResult.rows.length > 0) {
+        const prefs = prefsResult.rows[0];
+        setEnabledFeatures(
+          typeof prefs.enabled_features === "string"
+            ? JSON.parse(prefs.enabled_features)
+            : prefs.enabled_features || []
+        );
+        setEnabledLevels(
+          typeof prefs.enabled_levels === "string"
+            ? JSON.parse(prefs.enabled_levels)
+            : prefs.enabled_levels || [0, 3, 5, 11]
+        );
+      }
+
+      // Step 7: Fetch direct reports (for managers)
+      if (userRoles.includes("manager") || userRoles.includes("hr") || userRoles.includes("administrator") || userRoles.includes("owner")) {
+        const reportsResult = await tablesDB.listRows(DATABASE_ID, "users", [
+          Query.equal("company_id", teamId),
+          Query.equal("reports_to", currentUser.$id),
+          Query.equal("employment_status", "active"),
+          Query.limit(100),
+        ]);
+        setDirectReports(reportsResult.rows.map((d: any) => d.$id));
+      }
+    } catch (err: any) {
+      // If 401 (not authenticated), clear session
+      if (err.code === 401) {
+        setUser(null);
+        setActiveTenantId(null);
+        setProfile(null);
+        setRoles([]);
+        setCompany(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    await loadSession();
+  }, [loadSession]);
+
+  const signOut = useCallback(async () => {
+    try {
+      await account.deleteSession("current");
+    } catch {
+      // Ignore errors — session might already be invalid
+    }
+    // Clear local SQLite cache
+    try {
+      const { getDb } = await import("@/lib/local-cache/db");
+      const db = await getDb();
+      await db.deleteAsync();
+    } catch {
+      // Cache might not be initialized yet
+    }
+    setUser(null);
+    setActiveTenantId(null);
+    setProfile(null);
+    setRoles([]);
+    setCompany(null);
+    router.replace("/(auth)/login");
+  }, [router]);
+
+  useEffect(() => {
+    loadSession();
+  }, [loadSession]);
+
+  // Derived values
+  const isOwner = roles.includes("owner");
+  const isAdministrator = roles.includes("administrator");
+  const isHR = roles.includes("hr");
+  const isManager = roles.includes("manager");
+  const isEmployee = roles.includes("employee") || roles.length === 0;
+
+  const planTier = company?.plan_tier || "free";
+
+  const value: SessionContextType = {
+    user,
+    loading,
+    activeTenantId,
+    company,
+    roles,
+    isOwner,
+    isAdministrator,
+    isHR,
+    isManager,
+    isEmployee,
+    profile,
+    planTier,
+    enabledFeatures,
+    enabledLevels,
+    directReports,
+    refresh,
+    signOut,
+  };
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}

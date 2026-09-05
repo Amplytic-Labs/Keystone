@@ -1,31 +1,45 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
+import { account } from "@/components/common/SessionProvider";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-const ForgotPasswordScreen = () => {
-  const [background, muted] = useThemeColor(["background", "muted"]);
-
+export default function ForgotPasswordScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [emailFocused, setEmailFocused] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
   const border = useThemeColor("border");
+  const accent = useThemeColor("accent");
 
-  const handleSend = () => {
-    if (email.trim()) {
+  const handleSend = async () => {
+    if (!email.trim()) return;
+    setError(null);
+    setLoading(true);
+    try {
+      // Appwrite sends a reset link (not a code) via the configured SMTP provider
+      await account.createRecovery(email, "https://keystone.amplytic.dev/(auth)/reset-password");
       setSent(true);
+    } catch (err: any) {
+      // Appwrite always returns 200 for security (doesn't leak which emails exist)
+      // But if there's a network error, show it
+      setError(err.message || "Failed to send reset link. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -59,41 +73,21 @@ const ForgotPasswordScreen = () => {
               </View>
 
               <Text
-                style={{
-                  fontFamily: "SpaceGrotesk-Bold",
-                  fontSize: 28,
-                  color: foreground,
-                  letterSpacing: -0.5,
-                  marginBottom: 8,
-                }}
+                style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: foreground, letterSpacing: -0.5, marginBottom: 8 }}
               >
                 Forgot Password?
               </Text>
               <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 14,
-                  color: mutedForeground,
-                  textAlign: "center",
-                  lineHeight: 20,
-                }}
+                style={{ fontFamily: "Inter-Regular", fontSize: 14, color: mutedForeground, textAlign: "center", lineHeight: 20 }}
               >
-                Enter your work email and we'll send you a verification code to reset your password.
+                Enter your work email and we'll send you a link to reset your password.
               </Text>
             </View>
 
             {!sent ? (
               <>
                 <View style={{ marginBottom: 24 }}>
-                  <Text
-                    style={{
-                      fontFamily: "Inter-SemiBold",
-                      fontSize: 13,
-                      color: foreground,
-                      marginBottom: 8,
-                      paddingLeft: 4,
-                    }}
-                  >
+                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: foreground, marginBottom: 8, paddingLeft: 4 }}>
                     Work Email
                   </Text>
                   <View
@@ -109,11 +103,7 @@ const ForgotPasswordScreen = () => {
                       borderColor: emailFocused ? "#FF5A1F" : border,
                     }}
                   >
-                    <StyledFeather
-                      name="mail"
-                      size={18}
-                      color={emailFocused ? "#FF5A1F" : "#8A8A82"}
-                    />
+                    <StyledFeather name="mail" size={18} color={emailFocused ? "#FF5A1F" : "#8A8A82"} />
                     <TextInput
                       value={email}
                       onChangeText={setEmail}
@@ -126,19 +116,20 @@ const ForgotPasswordScreen = () => {
                       inputMode="email"
                       placeholderTextColor="#C4C4BE"
                       selectionColor="#FF5A1F"
-                      style={{
-                        flex: 1,
-                        marginLeft: 12,
-                        fontFamily: "Inter-Regular",
-                        fontSize: 15,
-                        color: foreground,
-                      }}
+                      style={{ flex: 1, marginLeft: 12, fontFamily: "Inter-Regular", fontSize: 15, color: foreground }}
                     />
                   </View>
                 </View>
 
+                {error && (
+                  <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#EF4444", marginBottom: 16 }}>
+                    {error}
+                  </Text>
+                )}
+
                 <Pressable
                   onPress={handleSend}
+                  disabled={loading || !email.trim()}
                   style={({ pressed }) => ({
                     width: "100%",
                     height: 56,
@@ -148,20 +139,19 @@ const ForgotPasswordScreen = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 10,
-                    opacity: pressed ? 0.92 : 1,
+                    opacity: pressed ? 0.92 : loading || !email.trim() ? 0.5 : 1,
                   })}
                 >
-                  <Text
-                    style={{
-                      fontFamily: "Inter-SemiBold",
-                      fontSize: 15,
-                      color: "#FFFFFF",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Send Reset Code
-                  </Text>
-                  <StyledFeather name="arrow-right" size={18} color="#FFFFFF" />
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <>
+                      <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF", letterSpacing: 0.3 }}>
+                        Send Reset Link
+                      </Text>
+                      <StyledFeather name="arrow-right" size={18} color="#FFFFFF" />
+                    </>
+                  )}
                 </Pressable>
               </>
             ) : (
@@ -179,27 +169,13 @@ const ForgotPasswordScreen = () => {
                 >
                   <StyledFeather name="check" size={32} color="#FFFFFF" />
                 </View>
-                <Text
-                  style={{
-                    fontFamily: "SpaceGrotesk-Bold",
-                    fontSize: 22,
-                    color: foreground,
-                    marginBottom: 8,
-                  }}
-                >
+                <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 22, color: foreground, marginBottom: 8 }}>
                   Check Your Email
                 </Text>
                 <Text
-                  style={{
-                    fontFamily: "Inter-Regular",
-                    fontSize: 14,
-                    color: mutedForeground,
-                    textAlign: "center",
-                    lineHeight: 20,
-                    marginBottom: 24,
-                  }}
+                  style={{ fontFamily: "Inter-Regular", fontSize: 14, color: mutedForeground, textAlign: "center", lineHeight: 20, marginBottom: 24 }}
                 >
-                  We've sent a password reset code to{"\n"}{email}
+                  We've sent a password reset link to{"\n"}{email}
                 </Text>
                 <Pressable
                   onPress={() => router.back()}
@@ -213,15 +189,7 @@ const ForgotPasswordScreen = () => {
                     opacity: pressed ? 0.92 : 1,
                   })}
                 >
-                  <Text
-                    style={{
-                      fontFamily: "Inter-SemiBold",
-                      fontSize: 14,
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    Back to Login
-                  </Text>
+                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FFFFFF" }}>Back to Login</Text>
                 </Pressable>
               </View>
             )}
@@ -230,6 +198,4 @@ const ForgotPasswordScreen = () => {
       </View>
     </View>
   );
-};
-
-export default ForgotPasswordScreen;
+}

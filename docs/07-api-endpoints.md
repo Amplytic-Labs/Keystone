@@ -1,9 +1,52 @@
-# Phase 7 — API Endpoint Specification (Next.js on Cloudflare Workers)
+# Phase 7 — API Endpoint Specification (Expo Router API Routes on Cloudflare Workers)
 
 > **Status**: Authoritative API contract. Every endpoint listed here MUST be implemented exactly as specified — no ad-hoc decisions in code.
-> **Target**: Next.js 16 App Router, deployed on Cloudflare Workers via `@opennextjs/cloudflare`.
-> **Bundle limit**: 3 MB deployed worker bundle. Library choices below reflect this constraint.
+> **Target**: **Expo Router API Routes** (`<name>+api.ts` files in the existing Expo app `app/` directory), deployed to **Cloudflare Workers** via the official `expo-server/adapter/workerd` adapter (or, equivalently, hosted on **EAS Hosting**, which is itself a managed Cloudflare Workers runtime).
+> **Runtime**: Cloudflare Workers V8 isolate (Web APIs + `node:*` compatibility shims). Same CPU/IO envelope as before (3 MB deployed bundle, 30 s CPU on the paid plan), but the **app and the API now ship from the same Expo Router codebase** — no separate `keystone-web/` Next.js project.
 > **Prerequisite**: Read [`03-appwrite-architecture.md`](./03-appwrite-architecture.md) (security model + labels) + [`02a-role-architecture.md`](./02a-role-architecture.md) (role definitions) + [`05-tables-schema.md`](./05-tables-schema.md) (table schemas) first.
+
+---
+
+## ⚠️ Pivot Notice — 2026-09-05
+
+**Previous target**: Next.js 16 App Router on Cloudflare Workers via `@opennextjs/cloudflare`.
+**New target**: **Expo Router API Routes** (the `+api.ts` file convention) running inside the *same* Expo project that already lives in this repo.
+
+**Why the pivot**: the Keystone client is already an Expo Router app (`expo-router/entry`, React Native 0.86, Expo SDK 57 — see `package.json`). It made no sense to maintain a *second* JavaScript codebase (Next.js) just to host ~5–15 server-side endpoints when Expo Router now has first-class server-side support:
+
+- **API Routes** — file convention `app/<name>+api.ts`, exported `GET` / `POST` / `PUT` / `PATCH` / `DELETE` / `HEAD` / `OPTIONS`. Uses the standard Web `Request` / `Response` objects (WinterCG-compliant). Docs: <https://docs.expo.dev/router/reference/api-routes>
+- **`expo-server`** runtime helper library (`StatusError`, `origin()`, `environment()`, `runTask()` / `deferTask()` for non-blocking work equivalent to Cloudflare's `waitUntil()`, `setResponseHeaders()` for middleware).
+- **Cloudflare Workers deployment** — Expo ships a first-party adapter `expo-server/adapter/workerd` (listed as supported in <https://docs.expo.dev/router/web/server-rendering>). EAS Hosting is the turn-key option built on top of Cloudflare Workers (<https://docs.expo.dev/eas/hosting/reference/worker-runtime>).
+
+**What stays identical to the prior Next.js spec**:
+
+- The 5-endpoint honest audit (§3.0) — Appwrite label permissions + per-row RLS still cover ~80% of operations; only ~5 endpoints genuinely need server-side logic.
+- The 10 mandatory checks per state-changing endpoint (§2.2).
+- The Cloudflare Workers deployment envelope: 3 MB bundle, 30 s CPU, no in-memory state, no TCP/SMTP (so Gmail API via REST stays the recommended email path — see §4.4).
+- `node-appwrite` v28+ is Web-API compatible (uses `fetch`) and works inside the Workers V8 isolate unchanged.
+- All Appwrite-side schema, label, RLS, Storage, Realtime decisions (these are provider-side, not framework-side).
+- Upstash Redis for caching / rate limiting / idempotency (HTTP-based, Workers-compatible).
+- `expo-server-sdk` for push notifications (already in the spec — even better fit now since the server and the Expo app share the same `node_modules`).
+- `jose` for JWT verification in middleware.
+- `zod` for input validation.
+
+**What changes in code terms**:
+
+| Concept | Before (Next.js) | After (Expo Router) |
+|---|---|---|
+| File location | `app/api/<domain>/<action>/route.ts` | `app/api/<domain>/<action>+api.ts` (or `app/<domain>/<action>+api.ts` — pick one and stay consistent) |
+| Exported handler | `export async function POST(request: Request)` | `export async function POST(request: Request)` (identical signature, standard Web `Request` / `Response`) |
+| Project root | separate `keystone-web/` repo | this repo (`Keystone/`) — same `package.json`, same Metro bundler, same `tsconfig.json` |
+| Server config | `next.config.js` + `wrangler.toml` | `app.json` with `web.output: "server"` + `wrangler.toml` (or `eas.json` for EAS Hosting) |
+| JWT verification | `middleware.ts` at repo root | `app/+middleware.ts` (Expo Router middleware convention) — uses `setResponseHeaders()` from `expo-server` to inject `x-user-id` / `x-user-email` |
+| Server bundle entry | `@opennextjs/cloudflare` | `expo-server/adapter/workerd` (Cloudflare adapter) — or zero-config on EAS Hosting |
+| Env var prefix | `NEXT_PUBLIC_*` for client-visible | `EXPO_PUBLIC_*` for client-visible (server API routes have access to **all** env vars, not just the prefixed ones — same as Next.js) |
+| Relative `fetch('/api/...')` from native | needed a custom origin | built-in: set `origin` in `app.json` → `expo-router` plugin config (or `EXPO_UNSTABLE_DEPLOY_SERVER=1` during EAS Build to auto-link) |
+| Bundling | Next.js + webpack | Metro (same bundler as the RN client) — API routes are CommonJS for now (ESM is on the Expo roadmap) |
+
+**Migration cost**: low. Each `route.ts` file becomes a `+api.ts` file with the same body. The biggest delta is in `lib/` (the server-side utilities — `verifySession`, `checkRoleInCompany`, `auditLog`, `rateLimit`, `withTransaction`, `sendEmail`, `sendPushNotification`) which move into a `lib/server/` folder inside this repo and gain an `expo-server` import where useful (e.g. `runTask` instead of `ctx.waitUntil`). See §12 (Implementation order) for the rewrite plan.
+
+**Full pivot rationale and historical Next.js context**: see [`09-pivot-to-expo-api-routes.md`](./09-pivot-to-expo-api-routes.md).
 
 ---
 
@@ -13,36 +56,45 @@
 
 | Library | Version | Bundle ~ | Purpose |
 |---|---|---|---|
-| `next` | 16+ | n/a (framework) | App Router, Server Components, Server Actions |
-| `react` | 19+ | 45 KB | UI runtime |
-| `typescript` | 5+ | n/a | Type safety, `strict: true` |
-| `tailwindcss` | 4+ | n/a | Styling |
-| `shadcn/ui` | latest | per-component | Accessible component library (tree-shakeable) |
-| `@opennextjs/cloudflare` | latest | n/a | Cloudflare Workers adapter for Next.js |
+| `expo` | ~57.0 | n/a (framework) | Already in `package.json`. Powers the Expo Router app + API Routes. |
+| `expo-router` | ~57.0 | n/a | Already in `package.json`. File-based router for both client screens and `+api.ts` server endpoints. |
+| `expo-server` | latest (SDK 54+) | ~30 KB | Server runtime helpers — `StatusError`, `origin()`, `environment()`, `runTask()` / `deferTask()`, `setResponseHeaders()`. Docs: <https://docs.expo.dev/router/reference/api-routes>. |
+| `react` | 19+ | 45 KB | UI runtime (already installed for the RN client). |
+| `typescript` | ~6.0 | n/a | Type safety, `strict: true`. Same `tsconfig.json` covers both client and server code. |
+| `tailwindcss` | 4+ | n/a | Styling (already installed via `uniwind` for the RN client). |
+
+### Cloudflare Workers / hosting adapter
+
+| Library | Version | Bundle ~ | Purpose |
+|---|---|---|---|
+| `expo-server/adapter/workerd` | bundled with `expo-server` | n/a | First-party adapter that exposes `createRequestHandler` for the Cloudflare Workers (`workerd`) runtime. Docs: <https://docs.expo.dev/router/web/server-rendering>. |
+| `wrangler` | latest | dev-only | Cloudflare Workers CLI — used for `wrangler deploy`, `wrangler secret put`, `wrangler tail`. |
+| — or `eas-cli` | latest | dev-only | If using EAS Hosting (`eas hosting:deploy dist`) — zero-config Cloudflare Workers under the hood. Docs: <https://docs.expo.dev/eas/hosting>. |
 
 ### Appwrite (server-side only — never in client bundles)
 
 | Library | Version | Bundle ~ | Purpose |
 |---|---|---|---|
-| `node-appwrite` | 28+ | 500 KB | Server SDK — used ONLY in API routes / Server Actions / middleware. NEVER imported into Client Components. |
-| `appwrite` | 18+ | 200 KB | Client SDK — used in Client Components for direct reads (`listRows`, `getRow`). |
+| `node-appwrite` | 28+ | 500 KB | Server SDK — used ONLY inside `+api.ts` files, `lib/server/*`, and `app/+middleware.ts`. NEVER imported from client screens (anything under `app/(tabs)`, `app/(admin)`, etc. that ships in the RN bundle). Metro's "secret stripping" pass (via `expo/metro-config`) enforces this — secrets in `+api.ts` files are excluded from the client bundle. |
+| `appwrite` | 18+ | 200 KB | Client SDK — used by RN screens for direct RLS-protected reads (`listRows`, `getRow`). Already in the project for client-side Appwrite calls. |
 
-**Cloudflare note**: `node-appwrite` v28 is Web-API-compatible (uses `fetch`, no Node-only modules). Safe for Workers.
+**Cloudflare note**: `node-appwrite` v28 is Web-API-compatible (uses `fetch`, no Node-only modules). Safe for Workers — same constraint as the prior Next.js spec, no change.
 
 ### Validation + forms
 
 | Library | Version | Bundle ~ | Purpose |
 |---|---|---|---|
-| `zod` | 3+ | 60 KB | Schema validation — EVERY API input MUST pass through a Zod schema |
-| `react-hook-form` | 7+ | 30 KB | Form state in Client Components |
-| `@hookform/resolvers` | 3+ | 5 KB | Zod resolver for RHF |
-| `next-safe-action` | 7+ | 20 KB | Type-safe Server Actions with input validation + error handling |
+| `zod` | 3+ | 60 KB | Schema validation — EVERY API input MUST pass through a Zod schema. |
+| `react-hook-form` | 7+ | 30 KB | Form state in Client Components (already used by RN screens). |
+| `@hookform/resolvers` | 3+ | 5 KB | Zod resolver for RHF. |
+
+> **Removed**: `next-safe-action` (Next.js Server Actions helper). Expo Router API Routes don't have an equivalent "Server Action" abstraction yet — we call them via plain `fetch('/api/...')` from the client and validate input with Zod inside the `+api.ts` handler. Type-safety across the wire is achieved by sharing the Zod schema module between client and server (both live in the same repo).
 
 ### Data fetching (client-side)
 
 | Library | Version | Bundle ~ | Purpose |
 |---|---|---|---|
-| `@tanstack/react-query` | 5+ | 50 KB | Caching, mutations, optimistic updates |
+| `@tanstack/react-query` | 5+ | 50 KB | Caching, mutations, optimistic updates. Already used by the RN client for Appwrite reads. |
 
 ### Auth + JWT
 
@@ -50,7 +102,7 @@
 |---|---|---|---|
 | `jose` | 5+ | 50 KB | JWT verification in middleware (don't trust client claims) |
 
-**Auth flow**: Client calls `account.createEmailPasswordSession()` (Appwrite client SDK) → gets JWT → stores in httpOnly cookie via Next.js middleware → every subsequent API request sends the cookie → middleware verifies JWT via `jose` and attaches `userId` to the request context.
+**Auth flow**: Client (RN app on iOS/Android, or the web build) calls `account.createEmailPasswordSession()` (Appwrite client SDK) → gets JWT → Appwrite sets its own session cookie on its own domain → every subsequent relative `fetch('/api/...')` from the RN app automatically targets the deployed server origin (configured via `app.json` → `expo-router` plugin → `origin`, or auto-wired during EAS Build via `EXPO_UNSTABLE_DEPLOY_SERVER=1`). The Expo Router `app/+middleware.ts` then verifies the JWT via `jose` and stashes `userId` / `email` on the request context using `setResponseHeaders()` from `expo-server`. Downstream `+api.ts` handlers read those headers. (Cookie semantics differ from Next.js — see §6 for the updated middleware implementation.)
 
 ### Rate limiting (Cloudflare Workers stateless)
 
@@ -59,7 +111,7 @@
 | `@upstash/ratelimit` | latest | 10 KB | Rate limit logic (sliding window) |
 | `@upstash/redis` | latest | 20 KB | HTTP-based Redis (Workers-compatible — no persistent in-memory state) |
 
-**Why Upstash**: Cloudflare Workers are stateless — in-memory rate limiters don't work across invocations. Upstash Redis is HTTP-based, works in Workers.
+**Why Upstash**: Cloudflare Workers are stateless — in-memory rate limiters don't work across invocations. Upstash Redis is HTTP-based, works in Workers. Unchanged from the prior Next.js spec.
 
 ### Logging
 
@@ -67,26 +119,26 @@
 |---|---|---|---|
 | `pino` | 9+ | 100 KB (production build is smaller) | Structured logging. Use `pino/pretty` only in dev. |
 
-**Cloudflare note**: Logs go to `console.log` which Cloudflare captures. Configure `pino` to write to stdout only.
+**Cloudflare note**: Logs go to `console.log` which Cloudflare captures. Configure `pino` to write to stdout only. Same constraint as before — V8 isolates don't have filesystems.
 
 ### Utilities
 
 | Library | Version | Bundle ~ | Purpose |
 |---|---|---|---|
 | `date-fns` | 3+ | tree-shakeable | Date handling (timezone-aware) |
-| `lucide-react` | latest | per-icon | Icons (tree-shakeable) |
-| `sonner` | latest | 15 KB | Toast notifications |
-| `nuqs` | latest | 10 KB | URL state for filters/pagination |
+| `lucide-react` | latest | per-icon | Icons (tree-shakeable) — for web build only; native already uses `react-native-vector-icons`. |
+| `expo-server-sdk` | latest | 30 KB | Push notifications — same library the RN app already uses to *receive* notifications; the server side uses it to *send*. Already in the prior spec; even better fit now since client and server share the same `package.json`. |
 
 ### Forbidden libraries (bundle bloat or CVE history)
 
 | Library | Why forbidden |
 |---|---|
-| `axios` | Use `fetch` (built into Next.js, 0 KB) |
+| `axios` | Already forbidden — `package.json` lists `axios` as a dep but new server code MUST use `fetch` (built into Workers, 0 KB). TODO: remove `axios` from `package.json` in a follow-up cleanup PR. |
 | `lodash` (full) | Prototype pollution history. Use `lodash-es` per-method imports if needed, or native JS. |
 | `moment` | Deprecated + 70 KB. Use `date-fns`. |
-| `express` | Not Worker-compatible. Use Next.js App Router. |
-| `helmet`, `cors` | Not needed — Next.js handles CORS via route handlers, headers via `next.config.js`. |
+| `express` | Not Worker-compatible. Use Expo Router API Routes directly. |
+| `helmet`, `cors` | Not needed — Expo Router API Routes use Web-standard `Response` objects with explicit `headers`. CORS is set on a per-route basis via the standard `Headers` API. |
+| `next`, `@opennextjs/cloudflare` | Removed in the 2026-09-05 pivot. We no longer ship a Next.js app alongside the Expo client. |
 
 ---
 
@@ -117,22 +169,24 @@
 
 ### 2.0.1 Auth model — client SDK manages session directly
 
-The client (Expo app or web browser) calls Appwrite Cloud directly. Appwrite manages the JWT in its own cookie — Next.js is NOT a proxy for client SDK calls.
+The client (Expo RN app on iOS/Android, or the web build) calls Appwrite Cloud directly. Appwrite manages the JWT in its own cookie on the Appwrite domain — Expo Router is NOT a proxy for client SDK calls. The Expo Router server only verifies the JWT for the ~5–15 endpoints that genuinely need server-side logic.
 
 **Flow**:
-1. User enters email + password on client.
+1. User enters email + password on the RN client.
 2. Client calls `account.createEmailPasswordSession(email, password)` (Appwrite client SDK) directly against Appwrite Cloud.
 3. Appwrite verifies password, signs JWT with `APPWRITE_JWT_SECRET`, returns JWT.
-4. Appwrite sets the JWT in a cookie (managed by Appwrite SDK, not Next.js).
+4. Appwrite sets the JWT in a cookie on the Appwrite domain (managed by the Appwrite SDK, not by Expo Router).
 5. Subsequent client SDK calls (`tablesDB.listRows()`, etc.) automatically include the JWT.
 6. Appwrite enforces table-level label permissions + per-row RLS on every call.
-7. For the ~15 API endpoints (e.g., `/api/leave/[id]/approve`), the client sends the JWT in a cookie header. Next.js middleware verifies it via `jose` and the API route performs server-side checks.
+7. For the ~5–15 API endpoints (e.g., `app/api/leave/[id]/approve+api.ts`), the client uses a relative `fetch('/api/leave/.../approve', { ... })`. Expo Router polyfills `URL` and `window.location` on native so relative URLs resolve to the configured `origin` (see §1). The `app/+middleware.ts` then extracts the JWT from the Appwrite session cookie header, verifies it via `jose`, and uses `setResponseHeaders()` from `expo-server` to inject `x-user-id` / `x-user-email` for the downstream `+api.ts` handler.
 
 **CORS configuration**: in Appwrite Console → Settings → Platforms, add:
-- Web platform: hostname `keystone.amplytic.dev`
-- Expo platform: bundle ID `com.amplytic.keystone` (or whatever the Expo app's slug is)
+- Web platform: hostname `keystone.amplytic.dev` (or whichever domain the Cloudflare Worker / EAS Hosting alias is bound to)
+- Expo platform: bundle ID `com.amplytic.keystone` (matches `app.json` → `expo.slug` + `ios.bundleIdentifier` + `android.package`)
 
 This allows the client SDK to call Appwrite Cloud directly from these origins.
+
+> **Note on cookie semantics**: Appwrite's session cookie is `SameSite=Lax` by default and lives on `cloud.appwrite.io`. When the Expo Router server (on a different origin, e.g. `keystone.amplytic.dev`) needs to read it, the client must send it cross-origin via `fetch(url, { credentials: 'include' })`. The Appwrite project's platform list MUST include the Expo Router server's origin, and the Appwrite server must respond with `Access-Control-Allow-Credentials: true` plus an `Access-Control-Allow-Origin` echo that matches the calling origin (NOT `*`). This is the same constraint Next.js had — nothing about the pivot changes Appwrite-side CORS configuration.
 
 ### 2.0.2 Caching for client SDK operations
 
@@ -149,25 +203,48 @@ Client SDK calls go directly to Appwrite Cloud — they bypass our Redis cache. 
 
 1. Appwrite Console → Settings → Platforms → Add Platform → Web App
    - Name: Keystone Web
-   - Hostname: `keystone.amplytic.dev`
+   - Hostname: `keystone.amplytic.dev` (or your Cloudflare Workers / EAS Hosting alias)
 2. Appwrite Console → Settings → Platforms → Add Platform → Apple iOS OR Android
-   - For Expo: bundle ID `com.amplytic.keystone` (matches `app.json` slug)
+   - For Expo: bundle ID `com.amplytic.keystone` (matches `app.json` → `expo.slug` and the native bundle IDs)
 3. Appwrite Console → Settings → OAuth2 and JWT → Enable JWT
 4. Appwrite Console → Settings → Auth → Configure auth providers (email/password, Google, Microsoft)
 
 ---
 
-Every API route in `app/api/` MUST follow these patterns. No exceptions.
+Every API route in `app/api/**/*+api.ts` MUST follow these patterns. No exceptions.
 
 ### 2.1 File structure convention
 
 ```
-app/api/<domain>/<action>/route.ts
+app/api/<domain>/<action>+api.ts
+# or, equivalently (pick one and stay consistent):
+app/<domain>/<action>+api.ts
 ```
 
-Example: `app/api/leave/apply/route.ts`, `app/api/leave/[id]/approve/route.ts`.
+Example: `app/api/leave/apply+api.ts`, `app/api/leave/[id]/approve+api.ts`.
 
-Each route file exports `POST`, `GET`, `PUT`, or `DELETE` (or combinations) as named async functions.
+> **Why the `+api.ts` suffix**: this is the Expo Router file convention for "this file is a server route handler, not a screen." Files suffixed with `+api.ts` are bundled into the **server** bundle (Cloudflare Workers / EAS Hosting) and are **stripped from the client bundle** by Metro's secret-stripping pass. Anything imported by a `+api.ts` file is also kept out of the client — so secrets and `node-appwrite` imports stay server-side.
+
+Each route file exports `POST`, `GET`, `PUT`, `PATCH`, `DELETE`, `HEAD`, and/or `OPTIONS` as named async functions with the standard Web `Request` / `Response` signature:
+
+```typescript
+// app/api/leave/[id]/approve+api.ts
+import { StatusError } from 'expo-server';
+import { z } from 'zod';
+import { verifySession } from '@/lib/server/auth/session';
+// ... etc.
+
+const ApproveSchema = z.object({ /* ... */ });
+
+export async function POST(request: Request, { id }: Record<string, string>) {
+  const session = await verifySession(request);
+  if (!session) throw new StatusError(401, 'Unauthorized');
+  // ... rest of the 10 mandatory checks (see §2.2) ...
+  return Response.json({ id, status: 'approved' });
+}
+```
+
+Unsupported methods automatically return `405 Method not allowed`. Uncaught throws automatically return `500 Internal server error` (or, if the thrown value is a `StatusError`, the status code you supplied). You can also `throw Response.redirect(url, 302)` to short-circuit with a redirect.
 
 ### 2.2 The 10 mandatory checks (in order)
 
@@ -175,68 +252,71 @@ Every state-changing endpoint (`POST`/`PUT`/`DELETE`) MUST perform these checks 
 
 ```typescript
 // Universal endpoint skeleton — copy this for every new endpoint
+// File: app/api/leave/[id]/approve+api.ts  (or app/api/<domain>/<action>+api.ts)
+import { StatusError } from 'expo-server';
 import { z } from 'zod';
-import { verifySession } from '@/lib/auth/session';
-import { checkRoleInCompany } from '@/lib/auth/checks';
-import { rateLimit } from '@/lib/ratelimit';
-import { auditLog } from '@/lib/audit';
-import { logger } from '@/lib/logger';
-import { withTransaction } from '@/lib/transaction';
+import { verifySession } from '@/lib/server/auth/session';
+import { checkRoleInCompany } from '@/lib/server/auth/checks';
+import { rateLimit } from '@/lib/server/ratelimit';
+import { auditLog } from '@/lib/server/audit';
+import { logger } from '@/lib/server/logger';
+import { withTransaction } from '@/lib/server/transaction';
 
 const InputSchema = z.object({
   // ... define every input field explicitly
 });
 
-export async function POST(request: Request) {
+export async function POST(request: Request, params: Record<string, string>) {
   // ─── CHECK 1: Authentication (verify JWT) ──────────────────────────────
   const session = await verifySession(request);
-  if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-  
+  if (!session) throw new StatusError(401, 'Unauthorized');
+
   // ─── CHECK 2: Rate limiting ─────────────────────────────────────────────
-  const allowed = await rateLimit(session.userId, request.ip || 'unknown');
-  if (!allowed) return Response.json({ error: 'Too many requests' }, { status: 429 });
-  
+  // `request.ip` is undefined in Workers — use the `CF-Connecting-IP` header instead.
+  const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for') ?? 'unknown';
+  const allowed = await rateLimit(session.userId, ip);
+  if (!allowed) throw new StatusError(429, 'Too many requests');
+
   // ─── CHECK 3: Input validation (Zod) ───────────────────────────────────
   const body = await request.json().catch(() => null);
-  if (!body) return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  if (!body) throw new StatusError(400, 'Invalid JSON');
   const parsed = InputSchema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: 'Validation failed', details: parsed.error.flatten() }, { status: 422 });
+    throw new StatusError(422, JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten() }));
   }
   const input = parsed.data;
-  
+
   // ─── CHECK 4: Authorization — role in SPECIFIC company ──────────────────
-  // (For endpoints operating on a specific company's data)
   const hasRole = await checkRoleInCompany(session.userId, input.companyId, ['hr', 'administrator', 'owner']);
-  if (!hasRole) return Response.json({ error: 'Forbidden' }, { status: 403 });
-  
+  if (!hasRole) throw new StatusError(403, 'Forbidden');
+
   // ─── CHECK 5: Tenant isolation — verify target resource belongs to caller's company ─
   // (For endpoints operating on an existing resource — e.g., update leave request by ID)
   // const target = await tablesDB.getRow({ databaseId, tableId: 'leave_requests', rowId: input.leaveRequestId });
-  // if (target.company_id !== input.companyId) return Response.json({ error: 'Not found' }, { status: 404 });
+  // if (target.company_id !== input.companyId) throw new StatusError(404, 'Not found');
   // ^ Return 404 (not 403) to avoid leaking existence across tenants
-  
+
   // ─── CHECK 6: Business rule validation ──────────────────────────────────
   // (Domain-specific: e.g., "manager can only approve leave for direct reports")
   // if (caller.role === 'manager') {
   //   const requester = await getUser(input.leaveRequest.user_id);
-  //   if (requester.reports_to !== session.userId) return Response.json({ error: 'Not your direct report' }, { status: 403 });
+  //   if (requester.reports_to !== session.userId) throw new StatusError(403, 'Not your direct report');
   // }
-  
+
   // ─── CHECK 7: Idempotency (for operations that shouldn't be retried) ────
   // (Only for: runPayroll, transferOwnership, deleteCompany, bulk operations)
   // if (input.idempotencyKey) {
   //   const existing = await checkIdempotency(input.idempotencyKey);
   //   if (existing) return Response.json(existing.result);
   // }
-  
+
   // ─── CHECK 8: Transaction — wrap multi-write operations ─────────────────
   const result = await withTransaction(async (txId) => {
     // ... perform all writes here (createRow, updateRow, audit log) ...
     // If any fails, the transaction rolls back automatically.
     return { /* result data */ };
   });
-  
+
   // ─── CHECK 9: Audit logging ─────────────────────────────────────────────
   await auditLog({
     company_id: input.companyId,
@@ -245,25 +325,32 @@ export async function POST(request: Request) {
     target_type: 'leave_request',
     target_id: input.leaveRequestId,
     payload: { old_status: 'pending', new_status: 'approved' },
-    ip_address: request.ip,
+    ip_address: ip,
     user_agent: request.headers.get('user-agent') || '',
   });
-  
+
   // ─── CHECK 10: Output sanitization — never leak internal fields ─────────
   const sanitized = {
     id: result.id,
     status: result.status,
     // ... explicitly listed fields only — never $permissions, never internal metadata
   };
-  
+
   logger.info({ userId: session.userId, action: 'leave_approved', targetId: input.leaveRequestId });
   return Response.json(sanitized);
 }
 ```
 
+> **Pattern notes** (Expo Router API Routes vs prior Next.js version):
+> - Throw `StatusError` from `expo-server` instead of returning a `Response` with an error status. Expo Router converts these into proper HTTP error responses automatically. (You may still `return Response.json(..., { status: 422 })` directly if you prefer — both are valid.)
+> - `request.ip` does NOT exist on the Web standard `Request` object. Use the `cf-connecting-ip` header that Cloudflare Workers sets automatically, falling back to `x-forwarded-for` for local dev.
+> - The second parameter to the handler is the route params object (e.g. `{ id }` for `[id]+api.ts`). With Next.js it was wrapped in a `{ params: Promise<{ id: string }> }` shape; with Expo Router API Routes it's a plain synchronous `Record<string, string>`.
+> - Imports use the `@/lib/server/*` prefix to keep them visually separate from the RN client's `@/lib/*` utilities (which ship in the client bundle).
+> - Async side-effects (e.g., sending a push notification) should use `runTask(async () => { ... })` from `expo-server` instead of `await`-ing in-band — this is the Cloudflare Workers `waitUntil()` equivalent and prevents the Worker from being killed mid-task.
+
 ### 2.3 Authentication — `verifySession()`
 
-Implementation in `lib/auth/session.ts`:
+Implementation in `lib/server/auth/session.ts`:
 
 ```typescript
 import { jwtVerify } from 'jose';
@@ -292,7 +379,7 @@ export async function verifySession(request: Request): Promise<{ userId: string;
 
 ### 2.4 Authorization — `checkRoleInCompany()`
 
-Implementation in `lib/auth/checks.ts`:
+Implementation in `lib/server/auth/checks.ts`:
 
 ```typescript
 import { Client, Teams } from 'node-appwrite';
@@ -327,7 +414,7 @@ export async function checkRoleInCompany(
 
 ### 2.5 Rate limiting — `rateLimit()`
 
-Implementation in `lib/ratelimit.ts`:
+Implementation in `lib/server/ratelimit.ts`:
 
 ```typescript
 import { Ratelimit } from '@upstash/ratelimit';
@@ -356,7 +443,7 @@ export async function rateLimit(userId: string, ip: string): Promise<boolean> {
 
 ### 2.6 Audit logging — `auditLog()`
 
-Implementation in `lib/audit.ts`:
+Implementation in `lib/server/audit.ts`:
 
 ```typescript
 import { Client, TablesDB } from 'node-appwrite';
@@ -408,7 +495,7 @@ export async function auditLog(entry: {
 
 ### 2.7 Transaction safety — `withTransaction()`
 
-Implementation in `lib/transaction.ts`:
+Implementation in `lib/server/transaction.ts`:
 
 ```typescript
 import { Client, TablesDB } from 'node-appwrite';
@@ -447,7 +534,7 @@ Every operation in Keystone is classified as either **client SDK** (no API endpo
 
 #### Client SDK operations (no API endpoint needed)
 
-These operations are safe to perform directly from the client SDK (Expo app or web browser) because Appwrite's table-level label permissions + per-row RLS enforce everything. The client must:
+These operations are safe to perform directly from the client SDK (Expo RN app, or the web build of the same Expo project) because Appwrite's table-level label permissions + per-row RLS enforce everything. The client must:
 - Authenticate via `account.createEmailPasswordSession()` (sets Appwrite cookie automatically).
 - Use the `appwrite` client SDK package (NOT `node-appwrite`).
 - Set per-row permissions correctly when creating rows (per the patterns in `05-tables-schema.md`).
@@ -587,7 +674,7 @@ These were in my original spec as API endpoints. After the audit, they're client
 | Operation | Original "justification" (wrong) | Why client SDK works |
 |---|---|---|
 | ~~`POST /api/auth/register-company`~~ | "Creates Appwrite account + Team + syncs labels — needs API key" | `account.create()` is client SDK. `teams.create()` is client SDK (any authenticated user can create a team — they become the owner). Insert `companies`/`users`/`departments`/`payscale_config`/`company_preferences` rows is client SDK. Only label sync needs server-side — call `/api/sync-labels` after. |
-| ~~`POST /api/auth/login`~~ | "Sets httpOnly cookie for Next.js portions" | Client SDK calls `account.createEmailPasswordSession()` directly. Appwrite sets its own cookie. Next.js reads it. No API endpoint. |
+| ~~`POST /api/auth/login`~~ | "Sets httpOnly cookie for Expo Router server portions" | Client SDK calls `account.createEmailPasswordSession()` directly. Appwrite sets its own cookie on the Appwrite domain. Expo Router middleware reads it. No API endpoint. |
 | ~~`POST /api/auth/logout`~~ | "Kills Appwrite session + clears cookie + deactivates device tokens" | `account.deleteSession('current')` is client SDK. Device token deactivation: client SDK deletes own `device_tokens` row. |
 | ~~`POST /api/auth/forgot-password`~~ | "Rate-limited (server-side) — also always returns 200" | `account.createRecovery(email, redirectUrl)` is client SDK. Appwrite already returns 200 regardless of email existence (security by design). |
 | ~~`POST /api/company/:id/invite-employee`~~ | "Creates Appwrite account (if new) + sends invite email + syncs labels" | `teams.createMembership({ teamId, email, roles, name, redirectUrl })` is client SDK — Appwrite sends the invite email automatically via built-in SMTP. The invitee accepts via `account.updateTeamMembership()` (client SDK). Only label sync needs server-side — invitee calls `/api/sync-labels` after accepting. |
@@ -1354,7 +1441,7 @@ doc.save(`payslip-${payslip.pay_date}.pdf`);
 **Purpose**: Upload a document. **Direct client SDK upload — no API endpoint needed.**
 
 > **Revised decision**: Originally this was specified as a server-side proxy endpoint (the "Attack 4 fix" from the security review). That was over-engineering. The user correctly pointed out:
-> - The client must use the official Expo app or Next.js web app — there is no way to bypass the app and call Appwrite directly with arbitrary parameters.
+> - The client must use the official Expo app (iOS/Android) or the web build — there is no way to bypass the app and call Appwrite directly with arbitrary parameters.
 > - Appwrite's project ID is public (it's in the client bundle by design).
 > - The client sets the per-file RLS when uploading — this is by design.
 > - A malicious employee who sets weird RLS (e.g., excludes HR from their NID) only damages themselves — HR notices the missing document and fires them within 2 days. There is no extractable harm to the company.
@@ -1367,8 +1454,8 @@ doc.save(`payslip-${payslip.pay_date}.pdf`);
 import { Client, Storage, ID, Permission, Role } from 'appwrite';
 
 const client = new Client()
-  .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!)
+  .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT!)
+  .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!)
   .setSession(sessionJwt);  // from Appwrite session
 
 const storage = new Storage(client);
@@ -1867,7 +1954,7 @@ Inserts a row in `notifications` table with per-row RLS: `read = [user(target_us
 
 **Important constraint**: Cloudflare Workers don't support persistent TCP connections, so `nodemailer` SMTP doesn't work directly in Workers. Two options:
 
-1. **Use `nodemailer` inside a Next.js API route running on Node.js runtime** (not the Workers runtime). Set `export const runtime = 'nodejs'` at the top of the email route. This route won't run on Cloudflare Workers — it requires Node.js-compatible hosting (Vercel, Railway, etc.).
+1. **Use `nodemailer` inside a server route running on Node.js runtime** (not the Workers runtime). This route won't run on Cloudflare Workers — it requires Node.js-compatible hosting (a separate `node` process, Railway, Fly.io, etc.). This is the same caveat as the prior Next.js spec — the Workers V8 isolate still doesn't allow persistent TCP.
 
 2. **Use Gmail API via REST** (Workers-compatible). Send a `POST https://gmail.googleapis.com/gmail/v1/users/me/messages/send` with an OAuth2 access token. The token is obtained via a refresh token (one-time setup). This works in Workers because it's HTTP-based.
 
@@ -2103,124 +2190,234 @@ export async function sendNotification({
 
 ## 5. Project Structure
 
+The pivot merges the API into the existing Expo Router app — there is no separate `keystone-web/` repo. The current repo (`Keystone/`) already has the `app/` directory for screens; we simply add a sibling `app/api/` directory for `+api.ts` handlers and an `app/+middleware.ts` for JWT verification:
+
 ```
-keystone-web/
-├── app/
-│   ├── (auth)/                 # Auth pages (login, register, forgot-password)
-│   ├── (dashboard)/            # Authenticated app
-│   │   ├── layout.tsx          # Verifies session, loads RoleContext
-│   │   ├── employees/
-│   │   ├── leave/
-│   │   ├── attendance/
-│   │   ├── payroll/
-│   │   └── ...
-│   ├── api/                    # API routes (this spec)
-│   │   ├── auth/
-│   │   │   ├── register-company/route.ts
-│   │   │   ├── login/route.ts
-│   │   │   └── ...
-│   │   ├── leave/
-│   │   │   ├── apply/route.ts
-│   │   │   └── [id]/approve/route.ts
-│   │   └── ...
-│   └── layout.tsx              # Root layout
-├── components/                  # React components (shadcn/ui + custom)
-│   ├── ui/                     # shadcn/ui components
-│   └── ...
-├── lib/                        # Server-side utilities
-│   ├── auth/
-│   │   ├── session.ts          # verifySession()
-│   │   └── checks.ts           # checkRoleInCompany()
-│   ├── audit.ts                # auditLog()
-│   ├── ratelimit.ts            # rateLimit()
-│   ├── transaction.ts          # withTransaction()
-│   ├── appwrite.ts             # Server SDK client (singleton)
-│   └── logger.ts               # pino logger
-├── middleware.ts               # JWT verification on every request
-├── wrangler.toml               # Cloudflare Workers config
-├── next.config.js              # Next.js + @opennextjs/cloudflare config
-└── package.json
+Keystone/                          # ← this repo (was already here)
+├── app/                           # Expo Router file-based routes
+│   ├── (auth)/                    # Auth screens (login, register, forgot-password)
+│   ├── (tabs)/                    # Employee tab screens — already exists
+│   ├── (admin)/                  # Admin screens — already exists
+│   ├── (admin-tabs)/             # Admin tab screens — already exists
+│   ├── (advanced)/               # Advanced feature screens — already exists
+│   ├── (hr)/                     # HR screens — already exists
+│   ├── (helper)/                 # Helper screens — already exists
+│   ├── (employee)/               # Employee feature screens — already exists
+│   ├── (settings)/               # Settings screens — already exists
+│   ├── _layout.tsx               # Root layout — already exists
+│   ├── index.tsx                 # Entry — already exists
+│   ├── +middleware.ts            # NEW — JWT verification, runs on every server request (see §6)
+│   └── api/                      # NEW — API route handlers (this spec)
+│       ├── auth/
+│       │   ├── register-company+api.ts
+│       │   ├── login+api.ts
+│       │   └── ...
+│       ├── leave/
+│       │   ├── apply+api.ts
+│       │   └── [id]/
+│       │       ├── approve+api.ts
+│       │       └── reject+api.ts
+│       ├── payroll/
+│       │   └── run+api.ts
+│       ├── sync-labels+api.ts
+│       └── ...
+├── components/                   # Shared RN components (already exists)
+│   ├── common/                   # Shared primitives (RolePicker, BackButton, etc.)
+│   ├── screens/                  # Per-screen component trees
+│   └── ui/                       # UI primitives (calendar, icon, DetachedBottomSheet)
+├── lib/                          # Code shared by client + server (must be Workers-safe)
+│   ├── theme.js                  # Theme tokens — already exists
+│   ├── theme-context.js          # Already exists
+│   ├── utils.js                  # Already exists
+│   ├── color-utils.js            # Already exists
+│   ├── schemas/                  # NEW — Zod schemas shared between client and server (e.g. `leave.ts`, `payroll.ts`)
+│   └── server/                   # NEW — server-only utilities (NEVER imported by client screens — Metro's secret-stripping pass enforces this)
+│       ├── auth/
+│       │   ├── session.ts        # verifySession() — see §2.3
+│       │   └── checks.ts         # checkRoleInCompany() — see §2.4
+│       ├── appwrite.ts           # node-appwrite Client singleton (server API key)
+│       ├── audit.ts              # auditLog() — see §2.6
+│       ├── ratelimit.ts          # rateLimit() — see §2.5
+│       ├── transaction.ts        # withTransaction() — see §2.7
+│       ├── cache.ts              # cached() / invalidateCache() / invalidatePattern() — see §8
+│       ├── email.ts              # sendEmail() via Gmail API REST — see §4.4
+│       ├── push.ts               # sendPushNotification() via expo-server-sdk — see §4.5
+│       ├── notifications.ts      # sendNotification() — see §4.6
+│       ├── logger.ts             # pino logger
+│       └── idempotency.ts        # checkIdempotency()
+├── assets/                       # Fonts, icons, splash — already exists
+├── constants/                    # icon-map, emerald, precision — already exists
+├── scripts/                      # Appwrite provisioning scripts — already exists
+├── docs/                         # This file + the rest of the Phase docs
+├── app.json                      # MUST set web.output: "server" + expo-router plugin origin (see §7)
+├── metro.config.js               # Already exists; ensure `expo/metro-config` is used (enables secret stripping)
+├── tsconfig.json                 # Already exists; covers both client and server code via path alias `@/*`
+├── wrangler.toml                 # NEW — Cloudflare Workers config (or `eas.json` for EAS Hosting)
+├── package.json                  # Already exists; add `expo-server`, `node-appwrite`, `jose`, `zod`, `@upstash/redis`, `@upstash/ratelimit`, `pino`, `expo-server-sdk`, `googleapis`, `date-fns`
+└── bun.lock                      # Already exists (project uses Bun)
 ```
+
+> **Important** — Metro secret stripping: `metro.config.js` MUST use `expo/metro-config`'s `getDefaultConfig` (it does — confirmed in this repo). This is what keeps `node-appwrite` imports and `process.env.APPWRITE_API_KEY` references inside `+api.ts` files out of the RN client bundle. If you ever replace `getDefaultConfig` with vanilla `metro-config`, the client bundle will silently include secrets.
 
 ---
 
-## 6. Middleware (runs on EVERY request)
+## 6. Middleware (runs on EVERY server request)
 
-`middleware.ts` verifies the JWT and attaches user context. This is the FIRST check — if it fails, the request never reaches the API route.
+`app/+middleware.ts` verifies the JWT and attaches user context. This is the FIRST check — if it fails, the request never reaches the `+api.ts` handler. Expo Router middleware uses the standard Web `Request` / `Response` shape and the `setResponseHeaders()` helper from `expo-server` to inject headers that downstream handlers read.
 
 ```typescript
-import { NextResponse } from 'next/server';
+// app/+middleware.ts
+import { setResponseHeaders } from 'expo-server';
 import { jwtVerify } from 'jose';
 
-const SECRET = process.env.APPWRITE_JWT_SECRET!;
+const SECRET = process.env.APPWRITE_JWT_SECRET!; // Appwrite project's JWT secret — set via `wrangler secret put` or EAS env vars
 
-export async function middleware(request: Request) {
+// Public routes — middleware lets these through without JWT verification
+const PUBLIC_PATH_PREFIXES = [
+  '/api/auth/login',
+  '/api/auth/register-company',
+  '/api/auth/forgot-password',
+  '/api/auth/login-oauth',
+  // Static assets / Expo's own internal paths
+  '/_expo',
+  '/assets',
+  '/favicon.ico',
+];
+
+export default function middleware(request: Request) {
   const { pathname } = new URL(request.url);
-  
-  // Skip middleware for public routes
-  if (pathname.startsWith('/api/auth/login') ||
-      pathname.startsWith('/api/auth/register-company') ||
-      pathname.startsWith('/api/auth/forgot-password') ||
-      pathname.startsWith('/api/auth/login-oauth') ||
-      pathname.startsWith('/_next') ||
-      pathname.startsWith('/static')) {
-    return NextResponse.next();
+
+  // 1. Skip public routes
+  if (PUBLIC_PATH_PREFIXES.some((p) => pathname.startsWith(p))) {
+    return; // let the request fall through to the handler unchanged
   }
-  
-  // Verify JWT for all other routes
+
+  // 2. Extract the Appwrite session JWT from the cookie header
   const cookie = request.headers.get('cookie') || '';
   const sessionMatch = cookie.match(/appwrite-session=([^;]+)/);
   if (!sessionMatch) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'content-type': 'application/json' },
+    });
   }
-  
-  try {
-    const { payload } = await jwtVerify(sessionMatch[1], new TextEncoder().encode(SECRET));
-    // Attach user info to request headers (downstream routes read this)
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-user-id', payload.sub as string);
-    requestHeaders.set('x-user-email', payload.email as string);
-    return NextResponse.next({ request: { headers: requestHeaders } });
-  } catch {
-    return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
-  }
+
+  // 3. Verify the JWT signature (async, but middleware runs once per request)
+  //    Note: `jwtVerify` is async — Expo Router middleware supports async functions
+  //    (declare this middleware as `async function` if you prefer the await form).
+  return jwtVerify(sessionMatch[1], new TextEncoder().encode(SECRET))
+    .then(({ payload }) => {
+      // 4. Inject user info as response-headers — downstream `+api.ts` handlers
+      //    read these via `request.headers.get('x-user-id')`.
+      setResponseHeaders((headers) => {
+        headers.set('x-user-id', String(payload.sub));
+        headers.set('x-user-email', String(payload.email ?? ''));
+      });
+      // Don't return a Response — let the request fall through to the handler.
+    })
+    .catch(
+      () =>
+        new Response(JSON.stringify({ error: 'Invalid session' }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' },
+        }),
+    );
 }
 
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
-};
+// Optional matcher — restrict middleware to /api/* so it doesn't run on screen renders.
+// Expo Router supports a `matcher` export analogous to Next.js's:
+export const matcher = ['/api/*'];
 ```
+
+**What changed from the prior Next.js version**:
+
+- The file lives at `app/+middleware.ts` (Expo Router convention) instead of repo-root `middleware.ts`.
+- No more `NextResponse` — we use plain Web `Response` for errors and the `setResponseHeaders()` helper from `expo-server` to inject headers that downstream handlers see. (Under the hood this is the same idea as Next.js's `NextResponse.next({ request: { headers: … } })`, just expressed in Web-standard primitives.)
+- The matcher pattern uses `/api/*` only — we don't want middleware running on every RN screen render. (Next.js needed the more complex `'/((?!_next/static|_next/image|favicon.ico).*)'` regex because every page request hit middleware; Expo Router screen renders are client-side and never touch the server middleware.)
+- `request.ip` is gone (Web standard `Request` doesn't have it) — the rate-limit helper inside each `+api.ts` reads `cf-connecting-ip` instead.
 
 ---
 
 ## 7. Environment Variables
 
+Expo Router splits env vars into two buckets, same convention as Next.js:
+
+- **Server-only** — no prefix. Available to `+api.ts` files, `lib/server/*`, and `app/+middleware.ts`. NEVER available to RN client code (Metro's secret-stripping pass enforces this).
+- **Client-visible** — prefixed `EXPO_PUBLIC_`. Inlined into the RN bundle at build time. Safe to expose (Appwrite project ID, public endpoints).
+
 ```env
-# Appwrite
+# ─── Appwrite (server-only) ──────────────────────────────────────────────────
 APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
 APPWRITE_PROJECT_ID=698a0975000d2b5a47df
-APPWRITE_API_KEY=standard_xxx  # server-side, with users.write + tables.read/write + teams.read/write + storage.read/write scopes
+APPWRITE_API_KEY=standard_xxx   # server-side API key with users.write + tables.read/write + teams.read/write + storage.read/write scopes
 APPWRITE_DATABASE_ID=69930d6100289effdb90
-APPWRITE_JWT_SECRET=xxx  # from Appwrite Console → Settings → OAuth2/JWT — used to VERIFY JWTs server-side (not to create them)
+APPWRITE_JWT_SECRET=xxx          # from Appwrite Console → Settings → OAuth2/JWT — used to VERIFY JWTs server-side (not to create them)
 
-# Gmail (email service)
+# ─── Gmail (email service — server-only) ─────────────────────────────────────
 GMAIL_CLIENT_ID=xxx.apps.googleusercontent.com
 GMAIL_CLIENT_SECRET=xxx
-GMAIL_REFRESH_TOKEN=xxx  # obtained via OAuth Playground with gmail.send scope
+GMAIL_REFRESH_TOKEN=xxx          # obtained via OAuth Playground with gmail.send scope
 GMAIL_REDIRECT_URI=https://developers.google.com/oauthplayground
 EMAIL_FROM=Keystone <noreply@yourdomain.com>
 
-# Expo Push (notifications)
-EXPO_ACCESS_TOKEN=xxx  # optional — for higher rate limits; without this, free tier is 600 sends/hour
+# ─── Expo Push (notifications — server-only) ─────────────────────────────────
+EXPO_ACCESS_TOKEN=xxx            # optional — for higher rate limits; without this, free tier is 600 sends/hour
 
-# Upstash Redis (rate limiting + idempotency)
+# ─── Upstash Redis (rate limiting + idempotency + cache — server-only) ───────
 UPSTASH_REDIS_URL=https://xxx.upstash.io
 UPSTASH_REDIS_TOKEN=xxx
 
-# App (client-visible — NEXT_PUBLIC_ prefix)
-NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
-NEXT_PUBLIC_APPWRITE_PROJECT_ID=698a0975000d2b5a47df
+# ─── Client-visible (EXPO_PUBLIC_ prefix — safe to expose) ───────────────────
+EXPO_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+EXPO_PUBLIC_APPWRITE_PROJECT_ID=698a0975000d2b5a47df
+EXPO_PUBLIC_SERVER_ORIGIN=https://keystone.amplytic.dev   # the deployed Expo Router server origin — used by client `fetch('/api/...')` calls on native
 ```
+
+### Where to set them
+
+- **Local dev**: `.env` (loaded by Expo CLI automatically). `.env` is in `.gitignore` — never commit secrets.
+- **EAS Build (for native)**: `eas env:create --environment production` per variable, or upload via the EAS dashboard.
+- **Cloudflare Workers (for the server bundle)**:
+  ```bash
+  wrangler secret put APPWRITE_API_KEY
+  wrangler secret put APPWRITE_JWT_SECRET
+  wrangler secret put GMAIL_CLIENT_ID
+  wrangler secret put GMAIL_CLIENT_SECRET
+  wrangler secret put GMAIL_REFRESH_TOKEN
+  wrangler secret put EMAIL_FROM
+  wrangler secret put EXPO_ACCESS_TOKEN
+  wrangler secret put UPSTASH_REDIS_URL
+  wrangler secret put UPSTASH_REDIS_TOKEN
+  ```
+- **EAS Hosting (alternative to direct Cloudflare Workers)**: `eas secrets:create --environment production`.
+
+### `app.json` config for the server
+
+```jsonc
+{
+  "expo": {
+    "slug": "keystone",
+    // ... existing config ...
+    "web": {
+      "output": "server",            // MANDATORY — enables API routes + SSR
+      "bundling": {
+        "mode": "metro"               // MANDATORY — Metro bundles both client and server
+      }
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://keystone.amplytic.dev"  // MANDATORY for production native builds — relative `fetch('/api/...')` calls hit this origin
+        }
+      ]
+      // ... other plugins ...
+    ]
+  }
+}
+```
+
+> **EAS Build auto-deploy alternative**: if you set `EXPO_UNSTABLE_DEPLOY_SERVER=1` in your EAS Build environment, EAS Build will deploy the server to EAS Hosting automatically during the native build and inject the resulting preview URL as the `origin`. Use this if you want zero-config server deploys tied to each native build. (See <https://docs.expo.dev/router/reference/api-routes#native-deployment>.)
 
 ### Critical clarification on JWTs
 
@@ -2230,9 +2427,9 @@ NEXT_PUBLIC_APPWRITE_PROJECT_ID=698a0975000d2b5a47df
 1. User enters email + password on client.
 2. Client calls `account.createEmailPasswordSession(email, password)` (Appwrite client SDK).
 3. Appwrite verifies password, signs JWT with `APPWRITE_JWT_SECRET`, returns JWT to client.
-4. Client stores JWT in httpOnly cookie (via Next.js middleware).
+4. Client stores JWT in httpOnly cookie (managed by Appwrite SDK; the Expo Router server reads it via the Appwrite session cookie header).
 5. Every subsequent request: cookie sent to server.
-6. Server (Next.js API route / middleware) verifies JWT signature using `APPWRITE_JWT_SECRET` via `jose`.
+6. Server (Expo Router API route / `app/+middleware.ts`) verifies JWT signature using `APPWRITE_JWT_SECRET` via `jose`.
 7. Server extracts `userId` from JWT payload (signed, can't be tampered).
 8. Server uses `userId` to perform operations on behalf of the user.
 
@@ -2352,7 +2549,7 @@ The section below documents the planned Phase 2 implementation — kept for refe
 
 ---
 
-Realtime is a **client-side feature** — the browser/mobile app subscribes directly to Appwrite Cloud's WebSocket endpoint. Your Cloudflare-hosted Next.js server is NOT involved. Cloudflare's "no WebSocket" limitation doesn't apply.
+Realtime is a **client-side feature** — the RN app or browser subscribes directly to Appwrite Cloud's WebSocket endpoint. Your Cloudflare-hosted Expo Router server is NOT involved. Cloudflare's "no WebSocket" limitation doesn't apply.
 
 ### 9.1 Connection budget (Phase 2)
 
@@ -2378,12 +2575,12 @@ Realtime is a **client-side feature** — the browser/mobile app subscribes dire
 ### 9.4 Realtime subscription pattern (client-side)
 
 ```typescript
-// In a Client Component
+// In a Client Component (RN screen)
 import { Client } from 'appwrite';
 
 const client = new Client()
-  .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!);
+  .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT!)
+  .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!);
 
 client.subscribe(
   `databases.${databaseId}.collections.notifications.documents`,
@@ -2413,43 +2610,45 @@ useEffect(() => {
 
 ## 10. Cloudflare Workers vs Appwrite Cloud Functions (decision matrix)
 
+> **Naming note (2026-09-05)**: the column previously labelled "Next.js API" now reads "Expo API route" — these are the same role (a fast request/response handler running on the Cloudflare Workers V8 isolate), just shipped from a different framework.
+
 | Operation | Where it runs | Why |
 |---|---|---|
-| Auth (login, register, logout, forgot-password) | Next.js API | Fast (<2s) |
-| Company management (get, update, invite, accept-invite) | Next.js API | Fast (<3s) |
-| Employees (list, get, create, update, terminate) | Next.js API | Fast (<3s) |
-| Leave (apply, approve, reject, balances) | Next.js API | Fast (<2s) |
-| Attendance (check-in, check-out) | Next.js API | Fast (<1s) |
-| Documents (upload, download, verify) | Next.js API | Fast (<5s for upload) |
-| Expenses (submit, approve, reject) | Next.js API | Fast (<2s) |
-| Performance (goals, reviews, ratings) | Next.js API | Fast (<2s) |
-| Onboarding (cases, tasks) | Next.js API | Fast (<2s) |
-| Offboarding (initiate, finalize) | Next.js API (if <50 sensitive rows to rewrite) | Most users have <50 rows to rewrite RLS on; fits in 30s |
+| Auth (login, register, logout, forgot-password) | Expo API route | Fast (<2s) |
+| Company management (get, update, invite, accept-invite) | Expo API route | Fast (<3s) |
+| Employees (list, get, create, update, terminate) | Expo API route | Fast (<3s) |
+| Leave (apply, approve, reject, balances) | Expo API route | Fast (<2s) |
+| Attendance (check-in, check-out) | Expo API route | Fast (<1s) |
+| Documents (upload, download, verify) | Expo API route | Fast (<5s for upload) |
+| Expenses (submit, approve, reject) | Expo API route | Fast (<2s) |
+| Performance (goals, reviews, ratings) | Expo API route | Fast (<2s) |
+| Onboarding (cases, tasks) | Expo API route | Fast (<2s) |
+| Offboarding (initiate, finalize) | Expo API route (if <50 sensitive rows to rewrite) | Most users have <50 rows to rewrite RLS on; fits in 30s |
 | Offboarding (finalize, large user) | **Appwrite CF** | If user has 100+ payslips/documents/attendance rows to rewrite RLS on |
-| Single payslip generation | Next.js API | Fast (<1s) |
-| **`runPayroll` (small company ≤50 employees)** | Next.js API | Fits in 30s |
+| Single payslip generation | Expo API route | Fast (<1s) |
+| **`runPayroll` (small company ≤50 employees)** | Expo API route | Fits in 30s |
 | **`runPayroll` (large company 50+ employees)** | **Appwrite CF** | Exceeds 30s; CF has 15 min limit |
 | **`bulkImportEmployees` (CSV upload)** | **Appwrite CF** | Always — parsing + multi-user creation + multi-membership |
 | **Batch PDF generation (e.g., payroll run generates 50 payslip PDFs)** | **Appwrite CF** | Long-running |
-| **Scheduled: `autoAccrueLeave` (monthly)** | **Appwrite CF** | Cron-only — Next.js has no server-side cron |
+| **Scheduled: `autoAccrueLeave` (monthly)** | **Appwrite CF** | Cron-only — Expo API routes have no server-side cron |
 | **Scheduled: `sendPendingReminderEmails` (daily)** | **Appwrite CF** | Cron-only |
 | **Scheduled: `revokeAccessForTerminatedSafetyNet` (daily)** | **Appwrite CF** | Cron-only |
-| Salary changes | Next.js API | Fast (<2s) |
-| Recruitment (add candidate, advance, hire) | Next.js API | Fast (<2s) |
-| Admin (custom roles, feature flags) | Next.js API | Fast (<2s) |
-| Notifications (list, mark read) | Next.js API | Fast (<1s) |
+| Salary changes | Expo API route | Fast (<2s) |
+| Recruitment (add candidate, advance, hire) | Expo API route | Fast (<2s) |
+| Admin (custom roles, feature flags) | Expo API route | Fast (<2s) |
+| Notifications (list, mark read) | Expo API route | Fast (<1s) |
 
 ### Hybrid pattern for `runPayroll`
 
 ```typescript
-// app/api/payroll/run/route.ts
+// app/api/payroll/run+api.ts
 export async function POST(request: Request) {
   // ... standard 10 checks ...
-  
+
   const employeeCount = await getCompanyEmployeeCount(input.companyId);
-  
+
   if (employeeCount <= 50) {
-    // Small company — run synchronously in Next.js API route
+    // Small company — run synchronously inside the Expo API route (Cloudflare Workers V8 isolate)
     const result = await runPayrollInternal(input.companyId, input.period);
     return Response.json(result);
   } else {
@@ -2463,7 +2662,7 @@ export async function POST(request: Request) {
       }),
       async: false,  // wait for completion (CF has 15 min limit)
     });
-    
+
     if (functionResult.status === 'completed') {
       return Response.json(JSON.parse(functionResult.response));
     } else {
@@ -2479,10 +2678,13 @@ export async function POST(request: Request) {
 
 ### 11.1 Bundle size
 
-Run `npx @opennextjs/cloudflare build-size` periodically. If approaching 3 MB:
+After `npx expo export -p web`, inspect `dist/server/_expo/functions/*+api.js`. If approaching 3 MB total deployed Worker bundle:
 - Audit imports — ensure no accidental full-library imports (`import _ from 'lodash'`).
-- Use dynamic imports for less-frequently-used code (`await import('heavy-lib')`).
-- Move rarely-used endpoints to separate Workers (split deployment).
+- Use dynamic imports for less-frequently-used code (`await import('heavy-lib')`) — Metro will code-split.
+- Move rarely-used endpoints to separate Worker deployments (split via multiple `wrangler.toml` configs).
+- The `@opennextjs/cloudflare build-size` command from the prior Next.js spec no longer applies; the equivalent is `npx expo export -p web` + `du -h dist/server`. (EAS Hosting surfaces this in the deploy log automatically.)
+
+> **Note**: Metro bundles each `+api.ts` file into its own standalone file under `dist/server/_expo/functions/` (akin to `ncc`). This means heavy imports in one endpoint do NOT bloat others — the 3 MB cap applies to the total deployed Worker, not per-endpoint. So a single `runPayroll+api.ts` that pulls in `csv-parse` won't slow down `login+api.ts`.
 
 ### 11.2 CPU time limit (30s on Workers paid plan; 10s on free plan)
 
@@ -2491,81 +2693,100 @@ Operations that may exceed 30s CPU time — delegate to Appwrite Cloud Functions
 - Bulk CSV import → CF.
 - Document verification with external KYC API → CF (async).
 
+> **`runTask()` for fire-and-forget work**: the `expo-server` helper `runTask(async () => { … })` is the Workers `waitUntil()` equivalent — it lets the Worker keep doing CPU work after returning the `Response`, up to the same 30 s budget. Use it for non-critical side-effects (push notifications, analytics pings). For work that genuinely exceeds 30 s, still delegate to an Appwrite Cloud Function.
+
 ### 11.3 No persistent in-memory state
 
 Don't use module-level caches (`const cache = new Map()`). Workers are stateless. Use:
 - **Upstash Redis** for caching, rate limiting, idempotency keys (see §8).
 - **Appwrite TablesDB** for any persistent state.
+- **Cloudflare KV / R2 / D1** for any Cloudflare-native state if you want to avoid Upstash (not currently used by Keystone).
 
 ### 11.4 WebSockets
 
-Cloudflare Workers don't support WebSockets directly. **This is not a problem** — Appwrite Realtime is a client-side feature (the browser/mobile app subscribes directly to Appwrite Cloud's WebSocket endpoint, not to your Worker). See §9 for details.
+Cloudflare Workers don't support WebSockets directly. **This is not a problem** — Appwrite Realtime is a client-side feature (the RN app or browser subscribes directly to Appwrite Cloud's WebSocket endpoint, not to your Worker). See §9 for details.
 
 If you ever need server-side WebSockets (e.g., a chat feature), use Cloudflare Durable Objects (paid plan).
+
+### 11.5 Node.js compatibility shims (Cloudflare Workers / EAS Hosting)
+
+The Workers V8 isolate is WinterCG-compliant — it provides Web-standard APIs (`fetch`, `Request`, `Response`, `Headers`, `URL`, `crypto.subtle`, `TextEncoder`/`TextDecoder`) plus a curated set of `node:*` shims. Full list at <https://docs.expo.dev/eas/hosting/reference/worker-runtime>. Most relevant for Keystone:
+
+- **Supported** (with caveats): `node:buffer`, `node:crypto` (some deprecated algorithms unavailable), `node:stream`, `node:util`, `node:url`, `node:querystring`, `node:path`, `node:zlib`.
+- **Supported but shimmed**: `node:fs` (in-memory only — no real filesystem), `node:http`/`node:https`/`node:net`/`node:tls` (client-only — server functionality unsupported, which is why `nodemailer` SMTP doesn't work).
+- **Not supported**: anything that needs persistent TCP, long-lived sockets, or filesystem persistence.
+
+`node-appwrite` v28+ uses only `fetch` and `node:crypto` primitives — safe for Workers. `expo-server-sdk` is HTTP-only — safe. `googleapis` (Gmail REST) — safe. `jose` — safe (uses `crypto.subtle`). `@upstash/redis` — safe (HTTP-based). `pino` — safe (writes to `console.log`). `zod` — pure JS, safe.
 
 ---
 
 ## 12. Implementation order
 
+> **2026-09-05 update**: the prior phases assumed a separate `keystone-web/` Next.js project. The pivot merges everything into this repo. Phase A below is rewritten to reflect that — the rest of the phases are essentially the same work, just with `route.ts` files renamed to `+api.ts` and `lib/*` paths changed to `lib/server/*`.
+
 ### Phase A (bootstrap — must work before any feature)
-1. Set up Next.js project with Cloudflare adapter (`@opennextjs/cloudflare`).
-2. Set up environment variables (Appwrite, Gmail, Upstash, Expo) via `wrangler secret put`.
-3. Implement `lib/cache.ts` (Upstash Redis caching helper — see §8).
-4. Implement `middleware.ts` (JWT verification via `jose`).
-5. Implement `lib/appwrite.ts` (server SDK singleton), `lib/audit.ts`, `lib/ratelimit.ts`, `lib/transaction.ts`, `lib/email.ts` (Gmail), `lib/push.ts` (Expo).
-6. Implement `recomputeUserLabels(userId)` (label sync).
-7. Implement `POST /api/auth/register-company`.
-8. Implement `POST /api/auth/login` + `POST /api/auth/logout`.
-9. Implement `POST /api/company/:id/invite-employee`.
-10. Implement `POST /api/company/:id/accept-invite`.
-11. Implement `POST /api/device-tokens` (Expo token registration).
+1. **Configure `app.json`** — add `web.output: "server"` + `web.bundling.mode: "metro"` + the `expo-router` plugin `origin`. (See §7 for the exact JSON.)
+2. **Install server-side deps**: `bun add expo-server node-appwrite jose zod @upstash/redis @upstash/ratelimit pino expo-server-sdk googleapis date-fns`. (Some are dev-only — adjust as appropriate.)
+3. **Create `app/+middleware.ts`** — JWT verification via `jose` + `setResponseHeaders()` from `expo-server` (see §6).
+4. **Create `lib/server/`**: implement `appwrite.ts` (server SDK singleton), `auth/session.ts` (`verifySession`), `auth/checks.ts` (`checkRoleInCompany`), `audit.ts` (`auditLog`), `ratelimit.ts` (`rateLimit`), `transaction.ts` (`withTransaction`), `cache.ts` (Upstash Redis helpers per §8), `idempotency.ts`, `email.ts` (Gmail API REST), `push.ts` (Expo Push), `notifications.ts`, `logger.ts` (pino).
+5. **Implement `recomputeUserLabels(userId)`** in `lib/server/labels.ts` (label sync — see §4.1).
+6. **Set up secrets** via `wrangler secret put …` (Cloudflare Workers) or `eas secrets:create` (EAS Hosting) — see §7 for the full list.
+7. **Implement `app/api/auth/register-company+api.ts`**.
+8. **Implement `app/api/auth/login+api.ts`** + **`app/api/auth/logout+api.ts`** (note: per §3.1, these are mostly defunct because the client SDK handles sessions directly — but `login+api.ts` may still be needed to bridge web OAuth flows and return the user's team list).
+9. **Implement `app/api/company/[id]/invite-employee+api.ts`**.
+10. **Implement `app/api/company/[id]/accept-invite+api.ts`**.
+11. **Implement `app/api/device-tokens+api.ts`** (Expo token registration).
+12. **First deploy**: `npx expo export -p web` then `wrangler deploy` (or `eas hosting:deploy dist`).
+13. **Smoke test**: from a dev build of the RN app, hit `fetch('/api/auth/login', { ... })` and verify the request reaches the deployed Worker.
 
 After Phase A: you can create a company, log in, invite employees, accept invites, register device tokens. Foundation is solid.
 
 ### Phase B (core HR features)
-12. `GET /api/employees` + `GET /api/employees/:id` + `PUT /api/employees/:id` (with caching per §8).
-13. `POST /api/leave/apply` + `POST /api/leave/:id/approve` + `POST /api/leave/:id/reject`.
-14. `POST /api/attendance/check-in` + `POST /api/attendance/check-out`.
-15. `POST /api/documents/upload` (server-side RLS proxy) + `GET /api/documents/:id/download`.
+14. `GET /api/employees` + `GET /api/employees/[id]` + `PUT /api/employees/[id]` (with caching per §8).
+15. `POST /api/leave/apply` + `POST /api/leave/[id]/approve` + `POST /api/leave/[id]/reject`.
+16. `POST /api/attendance/check-in` + `POST /api/attendance/check-out`.
+17. Document upload + download stays client SDK only (per §3.8.1 and §3.8.2). Add `POST /api/documents/[id]/verify`.
 
 ### Phase C (payroll + recruitment)
-16. `POST /api/payroll/run` (small companies via Next.js; large via Appwrite CF — see §10).
-17. Implement Appwrite CF `runPayroll` (Node.js runtime, 15 min limit).
-18. `POST /api/salary-changes`.
-19. `POST /api/candidates` + `POST /api/candidates/:id/advance` + `POST /api/candidates/:id/hire`.
+18. `POST /api/payroll/run` (small companies via Expo API route; large via Appwrite CF — see §10).
+19. Implement Appwrite CF `runPayroll` (Node.js runtime, 15 min limit).
+20. `POST /api/salary-changes`.
+21. `POST /api/candidates` + `POST /api/candidates/[id]/advance` + `POST /api/candidates/[id]/hire`.
 
 ### Phase D (performance + onboarding + offboarding)
-20. Performance endpoints (goals, reviews).
-21. Onboarding endpoints.
-22. Offboarding endpoints (including inline revocation — verify it works within 30s, otherwise delegate to CF).
+22. Performance endpoints (goals, reviews).
+23. Onboarding endpoints.
+24. Offboarding endpoints (including inline revocation — verify it works within 30s, otherwise delegate to CF).
 
 ### Phase E (admin + advanced + scheduled CFs)
-23. Admin endpoints (custom roles, feature flags).
-24. Implement Appwrite CFs: `autoAccrueLeave` (monthly cron), `sendPendingReminderEmails` (daily cron), `revokeAccessForTerminatedSafetyNet` (daily cron).
-25. Implement Appwrite CF `bulkImportEmployees`.
-26. Notifications endpoints + Realtime subscription for notification badge (see §9).
+25. Admin endpoints (custom roles, feature flags).
+26. Implement Appwrite CFs: `autoAccrueLeave` (monthly cron), `sendPendingReminderEmails` (daily cron), `revokeAccessForTerminatedSafetyNet` (daily cron).
+27. Implement Appwrite CF `bulkImportEmployees`.
+28. Notifications endpoints + Realtime subscription for notification badge (see §9).
 
 ---
 
-## 13. Resolved decisions (2026-08-23)
+## 13. Resolved decisions
 
-| # | Question | Decision | Implementation |
-|---|---|---|---|
-| 1 | Email service | **Gmail API via REST** (Google Workspace — 2000 emails/day) | See section 4.4 — `googleapis` package, OAuth2 with refresh token. Migrate to Postmark before 50+ companies. |
-| 2 | Push notifications | **Expo Push Notifications** | See section 4.5 — `expo-server-sdk` package, `device_tokens` table (Table 60). |
-| 3 | File storage for payslips | **Appwrite Storage** (`payslips` bucket, already created) | No R2. Appwrite Storage handles per-file RLS. |
-| 4 | Idempotency key storage | **Upstash Redis** (24h TTL) | Fast, Workers-compatible. For `runPayroll`, `transferOwnership`, `deleteCompany`. |
-| 5 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory — see section 7. |
-| 6 | Caching | **Upstash Redis** (server-side) + `@tanstack/react-query` (client-side) | Server: §8. Client: §2.0.2 — `staleTime` per data type. |
-| 7 | Realtime | **DEFERRED to Phase 2** | Phase 1 uses polling. See §9 — implementation documented but not built yet. |
-| 8 | Heavy operations | **Appwrite Cloud Functions** (15 min limit) | See §10 decision matrix. `runPayroll` (large), `bulkImportEmployees`, scheduled crons. |
-| 9 | Architecture model | **Hybrid: client SDK + ~20 API endpoints** | Client SDK handles ~80% of operations (RLS-protected). API endpoints only for server-side logic. See §2.0. |
-| 10 | Domain | **`keystone.amplytic.dev`** | Add to Appwrite Console → Platforms → Web App. Use for OAuth redirect URIs. |
-| 11 | Appwrite Cloud plan | **Pro** | 1.75M reads/mo, 750K writes/mo, daily backups (7-day retention), 500 realtime connections (Phase 2). |
+| # | Date | Question | Decision | Implementation |
+|---|---|---|---|---|
+| 1 | 2026-08-23 | Email service | **Gmail API via REST** (Google Workspace — 2000 emails/day) | See section 4.4 — `googleapis` package, OAuth2 with refresh token. Migrate to Postmark before 50+ companies. |
+| 2 | 2026-08-23 | Push notifications | **Expo Push Notifications** | See section 4.5 — `expo-server-sdk` package, `device_tokens` table (Table 60). |
+| 3 | 2026-08-23 | File storage for payslips | **Appwrite Storage** (`payslips` bucket, already created) | No R2. Appwrite Storage handles per-file RLS. |
+| 4 | 2026-08-23 | Idempotency key storage | **Upstash Redis** (24h TTL) | Fast, Workers-compatible. For `runPayroll`, `transferOwnership`, `deleteCompany`. |
+| 5 | 2026-08-23 | JWT verification secret | **Cloudflare Workers secret** via `wrangler secret put APPWRITE_JWT_SECRET` | The JWT secret comes from Appwrite Console → Settings → OAuth2 and JWT. Mandatory — see section 7. |
+| 6 | 2026-08-23 | Caching | **Upstash Redis** (server-side) + `@tanstack/react-query` (client-side) | Server: §8. Client: §2.0.2 — `staleTime` per data type. |
+| 7 | 2026-08-23 | Realtime | **DEFERRED to Phase 2** | Phase 1 uses polling. See §9 — implementation documented but not built yet. |
+| 8 | 2026-08-23 | Heavy operations | **Appwrite Cloud Functions** (15 min limit) | See §10 decision matrix. `runPayroll` (large), `bulkImportEmployees`, scheduled crons. |
+| 9 | 2026-08-23 | Architecture model | **Hybrid: client SDK + ~5–15 API endpoints** | Client SDK handles ~80% of operations (RLS-protected). API endpoints only for server-side logic. See §2.0. |
+| 10 | 2026-08-23 | Domain | **`keystone.amplytic.dev`** | Add to Appwrite Console → Platforms → Web App. Use for OAuth redirect URIs. |
+| 11 | 2026-08-23 | Appwrite Cloud plan | **Pro** | 1.75M reads/mo, 750K writes/mo, daily backups (7-day retention), 500 realtime connections (Phase 2). |
+| **12** | **2026-09-05** | **Server framework** | **Expo Router API Routes (`+api.ts`) inside this repo, deployed to Cloudflare Workers via `expo-server/adapter/workerd` (or zero-config EAS Hosting).** Prior plan to spin up a separate `keystone-web/` Next.js project is dropped. | See the Pivot Notice at the top of this file + [`09-pivot-to-expo-api-routes.md`](./09-pivot-to-expo-api-routes.md). Same Cloudflare Workers envelope, same `node-appwrite` v28 server SDK, same Upstash Redis + Gmail REST + Expo Push + `jose` + `zod` stack. Migration cost: ~1 day (mostly file renames `route.ts → +api.ts` + moving `lib/*` to `lib/server/*`). |
 
 ### Remaining open questions
 
 1. **Cloudflare Workers plan**: free (10ms CPU) or paid $5/mo (30s CPU)? Required: paid — for `runPayroll` (small companies), offboarding finalize, any non-trivial server-side operation. (User has not yet confirmed.)
-2. **Expo app bundle ID**: what's the slug in `app.json`? Needed for Appwrite platform setup (Expo platform) and Expo Push token registration.
+2. **Expo app bundle ID**: what's the slug in `app.json`? Needed for Appwrite platform setup (Expo platform) and Expo Push token registration. (Will be confirmed when we update `app.json` for `web.output: "server"` per §7.)
+3. **Cloudflare vs EAS Hosting**: deploy via `wrangler deploy` directly to our own Cloudflare account, or via `eas hosting:deploy` to EAS Hosting (which is itself Cloudflare Workers under the hood, managed by Expo)? EAS Hosting is simpler but adds a vendor layer; direct Cloudflare is more flexible. **Tentative**: start with EAS Hosting for speed of bootstrap, move to direct Cloudflare Workers once we need custom Workers features (KV, Durable Objects, custom domains beyond what EAS supports).
 
 ---
