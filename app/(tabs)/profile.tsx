@@ -1,123 +1,217 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import React, { useState } from "react";
+import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeColor } from "heroui-native";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
-import {
-  AvatarWithEdit,
-  StatsRow,
-  PersonalInfoCard,
-  WorkInfoCard,
-  QuickActions,
-} from "@/components/screens/tabs/profile";
+import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID, account } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query } from "react-native-appwrite";
 
-const EmployeeProfileScreen = () => {
-  const [background, muted] = useThemeColor(["background", "muted"]);
+const StyledFeather = withUniwind(Feather);
 
+export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const foreground = useThemeColor("foreground");
-  const mutedForeground = useThemeColor("muted");
+  const router = useRouter();
+  const { userId: queryUserId } = useLocalSearchParams<{ userId?: string }>();
+  const { user, profile, company, isOwner, isAdministrator, isHR, isManager, signOut } = useSession();
+  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+
+  const isOwnProfile = !queryUserId || queryUserId === user?.$id;
+  const targetUserId = isOwnProfile ? user?.$id || "" : queryUserId!;
+  const canSeeSensitive = isOwnProfile || isHR || isAdministrator || isOwner;
+
+  // ─── Target user's profile ───────────────────────────────
+  const { data: targetProfile, isLoading } = useCachedQuery(
+    "users",
+    [Query.equal("$id", targetUserId), Query.limit(1)],
+    { ttlMs: 5 * 60_000, limit: 1 }
+  );
+
+  // ─── Sensitive data (only if permitted) ───────────────────
+  const { data: sensitiveData } = useCachedQuery(
+    "users_sensitive",
+    [Query.equal("user_id", targetUserId), Query.limit(1)],
+    { ttlMs: 5 * 60_000, limit: 1, enabled: canSeeSensitive }
+  );
+
+  // ─── Department ───────────────────────────────────────────
+  const targetUser = (targetProfile?.[0] as any) || profile;
+  const deptId = targetUser?.department_id;
+  const { data: department } = useCachedQuery(
+    "departments",
+    [Query.equal("$id", deptId || ""), Query.limit(1)],
+    { ttlMs: 60 * 60_000, limit: 1, enabled: !!deptId }
+  );
+
+  // ─── Manager ──────────────────────────────────────────────
+  const managerId = targetUser?.reports_to;
+  const { data: manager } = useCachedQuery(
+    "users",
+    [Query.equal("$id", managerId || ""), Query.limit(1)],
+    { ttlMs: 5 * 60_000, limit: 1, enabled: !!managerId }
+  );
+
+  const targetSensitive = sensitiveData?.[0] as any;
+  const dept = department?.[0] as any;
+  const mgr = manager?.[0] as any;
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <StatusBar />
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color="#FF5A1F" size="large" />
+        </View>
+      </View>
+    );
+  }
+
+  const roleLabel = (() => {
+    if (!targetUser) return "Employee";
+    const roles = isOwnProfile ? (user ? ["employee"] : []) : [];
+    return roles.length > 0 ? roles.map((r: string) => r.charAt(0).toUpperCase() + r.slice(1)).join(", ") : "Employee";
+  })();
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 120 }}
-        >
-          <View style={{ paddingTop: 12, paddingBottom: 24, alignItems: "center", paddingHorizontal: 24 }}>
-            <AvatarWithEdit onEdit={() => {}} />
-
-            <Text
-              style={{
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 24,
-                color: foreground,
-                letterSpacing: -0.5,
-                marginTop: 16,
-              }}
-            >
-              Sarah Kim
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+          {/* ─── Avatar + Name + Status ─────────────────────── */}
+          <View className="items-center pt-6 pb-4 px-6">
+            <View style={{
+              width: 80, height: 80, borderRadius: 40,
+              backgroundColor: "rgba(255, 90, 31, 0.1)",
+              alignItems: "center", justifyContent: "center", marginBottom: 12,
+            }}>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: "#FF5A1F" }}>
+                {(targetUser?.full_name || "?").charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <Text className="text-[20px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.3 }}>
+              {targetUser?.full_name || "Unknown"}
             </Text>
-
-            <Text
-              style={{
-                fontFamily: "Inter-Regular",
-                fontSize: 14,
-                color: mutedForeground,
-                marginTop: 4,
-              }}
-            >
-              sarah.kim@keystone.app
+            <Text className="text-[13px] text-muted-foreground mt-1" style={{ fontFamily: "Inter-Regular" }}>
+              {targetUser?.email || user?.email}
             </Text>
-
-            <View
-              style={{
-                marginTop: 12,
-                paddingHorizontal: 14,
-                paddingVertical: 6,
-                borderRadius: 9999,
-                backgroundColor: "rgba(255, 90, 31, 0.2)",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: "Inter-SemiBold",
-                  fontSize: 10,
-                  color: foreground,
-                  textTransform: "uppercase",
-                  letterSpacing: 1,
-                }}
-              >
-                Active
+            <View style={{
+              marginTop: 8, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999,
+              backgroundColor: targetUser?.employment_status === "active" ? "rgba(34, 197, 94, 0.15)" : "rgba(245, 158, 11, 0.15)",
+            }}>
+              <Text style={{
+                fontFamily: "Inter-SemiBold", fontSize: 10,
+                color: targetUser?.employment_status === "active" ? "#22C55E" : "#F59E0B",
+                textTransform: "uppercase", letterSpacing: 0.5,
+              }}>
+                {targetUser?.employment_status || "Active"}
               </Text>
             </View>
           </View>
 
-          <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
-            <StatsRow />
-          </View>
-
-          <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
-            <Text
-              style={{
-                fontFamily: "Inter-Medium",
-                fontSize: 10,
-                color: mutedForeground,
-                textTransform: "uppercase",
-                letterSpacing: 2,
-                marginBottom: 12,
-              }}
-            >
+          {/* ─── Personal Info ─────────────────────────────── */}
+          <View className="px-6 mb-5">
+            <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[2px] mb-3" style={{ fontFamily: "Inter-SemiBold" }}>
               Personal Info
             </Text>
-            <PersonalInfoCard />
+            <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, gap: 12 }}>
+              {[
+                { label: "Phone", value: targetSensitive?.phone || "—" },
+                { label: "Address", value: targetSensitive?.address || "—" },
+                { label: "Emergency Contact", value: targetSensitive?.emergency_contact_name ? `${targetSensitive.emergency_contact_name} (${targetSensitive.emergency_contact_phone || ""})` : "—" },
+              ].map((item, i) => (
+                <View key={i} className="flex-row justify-between">
+                  <Text className="text-[13px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.label}</Text>
+                  <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.value}</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
-          <View style={{ paddingHorizontal: 24, marginBottom: 28 }}>
-            <Text
-              style={{
-                fontFamily: "Inter-Medium",
-                fontSize: 10,
-                color: mutedForeground,
-                textTransform: "uppercase",
-                letterSpacing: 2,
-                marginBottom: 12,
-              }}
-            >
+          {/* ─── Work Info ─────────────────────────────────── */}
+          <View className="px-6 mb-5">
+            <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[2px] mb-3" style={{ fontFamily: "Inter-SemiBold" }}>
               Work Info
             </Text>
-            <WorkInfoCard />
+            <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16, gap: 12 }}>
+              {[
+                { label: "Job Title", value: targetUser?.job_title || "—" },
+                { label: "Department", value: dept?.name || "—" },
+                { label: "Reports To", value: mgr?.full_name || "—" },
+                { label: "Join Date", value: targetUser?.join_date ? new Date(targetUser.join_date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—" },
+                { label: "Employment Type", value: targetUser?.employment_type ? targetUser.employment_type.replace("_", " ") : "—" },
+              ].map((item, i) => (
+                <View key={i} className="flex-row justify-between">
+                  <Text className="text-[13px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.label}</Text>
+                  <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.value}</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
-          <View style={{ paddingHorizontal: 24, marginBottom: 32 }}>
-            <QuickActions />
+          {/* ─── Compensation (own profile or HR+) ────────── */}
+          {canSeeSensitive && targetSensitive?.salary && (
+            <View className="px-6 mb-5">
+              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[2px] mb-3" style={{ fontFamily: "Inter-SemiBold" }}>
+                Compensation
+              </Text>
+              <View style={{ backgroundColor: surface, borderRadius: 16, padding: 16 }}>
+                <View className="flex-row justify-between mb-2">
+                  <Text className="text-[13px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Salary</Text>
+                  <Text className="text-[16px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>
+                    {targetSensitive.salary_currency || "USD"} {(targetSensitive.salary / 100).toFixed(0)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* ─── Quick Actions ─────────────────────────────── */}
+          <View className="px-6 mb-5">
+            <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[2px] mb-3" style={{ fontFamily: "Inter-SemiBold" }}>
+              Quick Actions
+            </Text>
+            <View className="gap-2">
+              {isOwnProfile && (
+                <>
+                  <Pressable onPress={() => router.push("/(settings)/settings")} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                    <StyledFeather name="settings" size={18} className="text-muted-foreground" />
+                    <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>Settings</Text>
+                  </Pressable>
+                  <Pressable onPress={() => router.push("/(settings)/notifications")} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                    <StyledFeather name="bell" size={18} className="text-muted-foreground" />
+                    <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>Notifications</Text>
+                  </Pressable>
+                  {isOwner && (
+                    <Pressable onPress={() => router.push("/(settings)/billing")} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                      <StyledFeather name="credit-card" size={18} className="text-muted-foreground" />
+                      <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>Billing & Plan</Text>
+                    </Pressable>
+                  )}
+                  <Pressable onPress={signOut} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                    <StyledFeather name="log-out" size={18} color="#EF4444" />
+                    <Text className="text-[14px]" style={{ fontFamily: "Inter-Regular", color: "#EF4444" }}>Sign Out</Text>
+                  </Pressable>
+                </>
+              )}
+              {!isOwnProfile && (isHR || isAdministrator || isOwner) && (
+                <Pressable onPress={() => router.push(`/(admin)/company-settings?tab=general`)} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                  <StyledFeather name="edit" size={18} className="text-muted-foreground" />
+                  <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>Edit Work Info</Text>
+                </Pressable>
+              )}
+              {!isOwnProfile && (isHR || isAdministrator || isOwner) && (
+                <Pressable onPress={() => router.push(`/(employee)/documents?userId=${targetUserId}`)} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, flexDirection: "row", alignItems: "center", gap: 10, opacity: pressed ? 0.92 : 1 })}>
+                  <StyledFeather name="file-text" size={18} className="text-muted-foreground" />
+                  <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>View Documents</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         </ScrollView>
       </View>
     </View>
   );
-};
-
-export default EmployeeProfileScreen;
+}
