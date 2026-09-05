@@ -1,79 +1,39 @@
-import React, { useState } from "react";
-import { View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import React from "react";
+import { View, Text } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
+import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
-import {
-  PayscaleHeader,
-  TabNav,
-  PayGradesTab,
-  SalaryStructuresTab,
-  DeductionsTab,
-  BottomActionBar,
-  INITIAL_BENEFITS,
-  type PayscaleTabKey,
-  type DeductionBenefit,
-} from "@/components/screens/admin/payscale-config";
+import { useSession } from "@/components/common/SessionProvider";
 
-const PayscaleConfigScreen = () => {
-  const background = useThemeColor("background");
+const StyledFeather = withUniwind(Feather);
+
+// Re-uses the payscale-config screen from (admin) group
+// Both (admin)/payscale-config and (admin-tabs)/analytics share the same component
+// Per Q25.1: payscale IS analytics, accessible from multiple places
+export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<PayscaleTabKey>("grades");
-  const [selectedDepartment, setSelectedDepartment] = useState("engineering");
-  const [benefits, setBenefits] = useState<DeductionBenefit[]>(INITIAL_BENEFITS);
+  const router = useRouter();
+  const { profile } = useSession();
+  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
 
-  const toggleBenefit = (id: number) => {
-    setBenefits((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, active: !b.active } : b))
-    );
-  };
+  // Redirect to the payscale-config screen which already has the full implementation
+  // (admin)/payscale-config.tsx has 3 tabs: grades, structures, deductions
+  // Per Q28.1: this screen adds a 4th "Analytics" tab on top
+  // For now, just redirect to payscale-config
+  React.useEffect(() => {
+    router.replace("/(admin)/payscale-config");
+  }, [router]);
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <View style={{ flex: 1, paddingTop: insets.top }}>
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 140 }}
-          >
-            <PayscaleHeader
-              onBack={() => {}}
-              onSettings={() => {}}
-            />
-            <TabNav active={activeTab} onSelect={setActiveTab} />
-
-            <View style={{ paddingHorizontal: 24 }}>
-              {activeTab === "grades" && <PayGradesTab />}
-              {activeTab === "structures" && (
-                <SalaryStructuresTab
-                  selectedDepartment={selectedDepartment}
-                  onDepartmentChange={setSelectedDepartment}
-                />
-              )}
-              {activeTab === "deductions" && (
-                <DeductionsTab benefits={benefits} onToggle={toggleBenefit} />
-              )}
-            </View>
-          </ScrollView>
-
-          <View
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          >
-            <BottomActionBar onPreview={() => {}} onSave={() => {}} />
-          </View>
-        </KeyboardAvoidingView>
+      <View style={{ flex: 1, paddingTop: insets.top, alignItems: "center", justifyContent: "center" }}>
+        <Text className="text-[14px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Redirecting to Pay Scale...</Text>
       </View>
     </View>
   );
-};
-
-export default PayscaleConfigScreen;
+}

@@ -1,11 +1,31 @@
 import React from "react";
-import { View } from "react-native";
+import { View, Pressable, Text } from "react-native";
 import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
+import Feather from "@react-native-vector-icons/feather";
+import { useRouter } from "expo-router";
 import AdminTabButton from "@/components/common/AdminTabButton";
+import { useSession } from "@/components/common/SessionProvider";
+
+const StyledFeather = withUniwind(Feather);
 
 const AdminTabsLayout = () => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { isOwner, isAdministrator, loading } = useSession();
+
+  // Protected route: only owner/administrator can access
+  // If loading, show nothing (the SessionProvider handles the redirect)
+  // If not owner/admin, redirect to /(tabs)
+  React.useEffect(() => {
+    if (loading) return;
+    if (!isOwner && !isAdministrator) {
+      router.replace("/(tabs)");
+    }
+  }, [isOwner, isAdministrator, loading, router]);
+
+  if (loading) return null;
 
   return (
     <Tabs>
