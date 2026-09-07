@@ -1,46 +1,43 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { useThemeColor } from "heroui-native";
 
 type TicketsListProps = {
-  onViewAll?: () => void;
-};
+  title?: string;
+  count?: number;
+}
 
-const TicketsList = ({ onViewAll }: TicketsListProps) => {
+const TicketsList = ({ title = "Recent Tickets", count }: TicketsListProps) => {
   const foreground = useThemeColor("foreground");
-  const accent = useThemeColor("accent");
+  const mutedForeground = useThemeColor("muted");
   return (
-    <View style={{ paddingHorizontal: 24 }}>
+    <View style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 16,
+          marginBottom: 8,
           marginTop: 4,
         }}
       >
-        <Text
-          style={{
-            fontFamily: "SpaceGrotesk-Bold",
-            fontSize: 18,
-            color: foreground,
-            letterSpacing: -0.3,
-          }}
-        >
-          Recent Tickets
-        </Text>
-        <Pressable onPress={onViewAll} hitSlop={8}>
+        <View>
           <Text
             style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 13,
-              color: accent,
+              fontFamily: "SpaceGrotesk-Bold",
+              fontSize: 18,
+              color: foreground,
+              letterSpacing: -0.3,
             }}
           >
-            View All
+            {title}
           </Text>
-        </Pressable>
+          {count !== undefined ? (
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground, marginTop: 2 }}>
+              {count} ticket{count === 1 ? "" : "s"}
+            </Text>
+          ) : null}
+        </View>
       </View>
     </View>
   );

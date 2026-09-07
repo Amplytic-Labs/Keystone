@@ -2,25 +2,29 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { statsData } from "./data";
+import type { HelpStat } from "./data";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-const StatsRow = () => {
+type StatsRowProps = {
+  stats: HelpStat[];
+};
+
+const StatsRow = ({ stats }: StatsRowProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
   return (
     <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 20 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        {statsData.map((stat) => (
-          <View key={stat.label} style={{ width: "48%" }}>
+        {stats.map((stat) => (
+          <View key={stat.label} style={{ width: "31.5%" }}>
             <View
               style={{
                 backgroundColor: surface,
                 borderRadius: 16,
-                paddingHorizontal: 12,
+                paddingHorizontal: 8,
                 paddingVertical: 14,
                 alignItems: "center",
                 gap: 8,
@@ -28,21 +32,21 @@ const StatsRow = () => {
             >
               <View
                 style={{
-                  width: 36,
-                  height: 36,
+                  width: 32,
+                  height: 32,
                   borderRadius: 10,
                   backgroundColor: stat.bgColor,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <StyledFeather name={stat.icon as any} size={18} color={stat.color} />
+                <StyledFeather name={stat.icon as any} size={16} color={stat.color} />
               </View>
               <Text
                 style={{
                   fontFamily: "SpaceGrotesk-Bold",
                   fontSize: 18,
-                  lineHeight: 24,
+                  lineHeight: 22,
                   color: foreground,
                 }}
               >
