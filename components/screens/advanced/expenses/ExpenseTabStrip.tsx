@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { expenseTabs, type ExpenseTabId } from "./data";
+import { EXPENSE_TABS, type ExpenseTabId } from "./data";
 import { useThemeColor } from "heroui-native";
 
 type ExpenseTabStripProps = {
@@ -19,7 +19,7 @@ const ExpenseTabStrip = ({ value, onChange }: ExpenseTabStripProps) => {
         gap: 4,
       }}
     >
-      {expenseTabs.map((tab) => {
+      {EXPENSE_TABS.map((tab) => {
         const isActive = value === tab.id;
         return (
           <Pressable

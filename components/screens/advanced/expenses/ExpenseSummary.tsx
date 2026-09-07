@@ -1,10 +1,14 @@
 import React from "react";
 import { View, Text } from "react-native";
 import SummaryCard from "./SummaryCard";
-import { summaryData } from "./data";
+import type { SummaryData } from "./data";
 import { useThemeColor } from "heroui-native";
 
-const ExpenseSummary = () => {
+type ExpenseSummaryProps = {
+  summary: SummaryData;
+};
+
+const ExpenseSummary = ({ summary }: ExpenseSummaryProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   return (
@@ -21,13 +25,7 @@ const ExpenseSummary = () => {
         >
           Expense Overview
         </Text>
-        <Text
-          style={{
-            fontFamily: "Inter-Regular",
-            fontSize: 12,
-            color: mutedForeground,
-          }}
-        >
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground }}>
           Your claims summary at a glance
         </Text>
       </View>
@@ -36,31 +34,31 @@ const ExpenseSummary = () => {
         <View style={{ width: "48%" }}>
           <SummaryCard
             title="Pending"
-            value={summaryData.pending.amount}
-            subtitle={`${summaryData.pending.count} claims`}
+            value={summary.pending.amount}
+            subtitle={`${summary.pending.count} claims`}
             accentColor="#FF5A1F"
           />
         </View>
         <View style={{ width: "48%" }}>
           <SummaryCard
             title="Approved"
-            value={summaryData.approved.amount}
-            subtitle={`${summaryData.approved.count} claims`}
+            value={summary.approved.amount}
+            subtitle={`${summary.approved.count} claims`}
             accentColor="#22C55E"
           />
         </View>
         <View style={{ width: "48%" }}>
           <SummaryCard
             title="Rejected"
-            value={summaryData.rejected.amount}
-            subtitle={`${summaryData.rejected.count} claim`}
+            value={summary.rejected.amount}
+            subtitle={`${summary.rejected.count} claims`}
             accentColor="#8A8A82"
           />
         </View>
         <View style={{ width: "48%" }}>
           <SummaryCard
             title="This Month"
-            value={summaryData.thisMonth.spent}
+            value={summary.thisMonth.spent}
             subtitle="spent"
             accentColor="#0E0F0C"
           />

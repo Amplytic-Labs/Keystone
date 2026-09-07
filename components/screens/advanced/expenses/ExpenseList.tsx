@@ -1,46 +1,43 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { useThemeColor } from "heroui-native";
 
 type ExpenseListProps = {
-  onViewAll?: () => void;
+  title?: string;
+  count?: number;
 };
 
-const ExpenseList = ({ onViewAll }: ExpenseListProps) => {
+const ExpenseList = ({ title = "Recent claims", count }: ExpenseListProps) => {
   const foreground = useThemeColor("foreground");
-  const accent = useThemeColor("accent");
+  const mutedForeground = useThemeColor("muted");
   return (
-    <View style={{ paddingHorizontal: 20 }}>
+    <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 16,
+          marginBottom: 12,
           marginTop: 4,
         }}
       >
-        <Text
-          style={{
-            fontFamily: "SpaceGrotesk-SemiBold",
-            fontSize: 18,
-            color: foreground,
-            lineHeight: 24,
-          }}
-        >
-          Recent claims
-        </Text>
-        <Pressable onPress={onViewAll} hitSlop={8}>
+        <View>
           <Text
             style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 12,
-              color: accent,
+              fontFamily: "SpaceGrotesk-SemiBold",
+              fontSize: 18,
+              color: foreground,
+              lineHeight: 24,
             }}
           >
-            View all
+            {title}
           </Text>
-        </Pressable>
+          {count !== undefined ? (
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground, marginTop: 2 }}>
+              {count} claim{count === 1 ? "" : "s"}
+            </Text>
+          ) : null}
+        </View>
       </View>
     </View>
   );

@@ -1,111 +1,169 @@
 export type ExpenseStatus = "pending" | "approved" | "rejected";
 
-export type ExpenseCategory = "Travel" | "Meals" | "Office" | "Equipment";
-
-export type ExpenseClaim = {
-  id: number;
-  category: ExpenseCategory;
+export type ExpenseClaimRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  user_id: string;
+  amount: number;
+  currency: string;
+  category: string;
   merchant: string;
-  amount: string;
   date: string;
-  status: ExpenseStatus;
-  icon: string;
+  description: string | null;
+  receipt_file_id: string | null;
+  status: string;
+  approved_at: string | null;
+  approved_by: string | null;
+  rejection_reason: string | null;
+  created_at: string;
 };
 
-export const summaryData = {
-  pending: { amount: "$2,450", count: 3 },
-  approved: { amount: "$8,320", count: 12 },
-  rejected: { amount: "$340", count: 1 },
-  thisMonth: { spent: "$4,280" },
+export type OrgUserRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  full_name: string | null;
+  email: string | null;
+  job_title: string | null;
+  department_id: string | null;
+  employment_status: string | null;
+  reports_to: string | null;
 };
 
-export const expenseClaims: ExpenseClaim[] = [
-  {
-    id: 1,
-    category: "Travel",
-    merchant: "United Airlines",
-    amount: "$685.00",
-    date: "Mar 15, 2025",
-    status: "pending",
-    icon: "send",
-  },
-  {
-    id: 2,
-    category: "Meals",
-    merchant: "The Italian Place",
-    amount: "$124.50",
-    date: "Mar 14, 2025",
-    status: "approved",
-    icon: "coffee",
-  },
-  {
-    id: 3,
-    category: "Office",
-    merchant: "Staples Business",
-    amount: "$89.99",
-    date: "Mar 13, 2025",
-    status: "approved",
-    icon: "monitor",
-  },
-  {
-    id: 4,
-    category: "Equipment",
-    merchant: "Apple Store",
-    amount: "$1,299.00",
-    date: "Mar 12, 2025",
-    status: "pending",
-    icon: "package",
-  },
-  {
-    id: 5,
-    category: "Travel",
-    merchant: "Hilton Hotels",
-    amount: "$340.00",
-    date: "Mar 10, 2025",
-    status: "rejected",
-    icon: "send",
-  },
-  {
-    id: 6,
-    category: "Meals",
-    merchant: "Starbucks Corp",
-    amount: "$47.25",
-    date: "Mar 9, 2025",
-    status: "approved",
-    icon: "coffee",
-  },
+export type CompanyPreferencesRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  auto_approve_expense_threshold: number | null;
+};
+
+export type ExpenseTabId = "my-claims" | "pending" | "all";
+
+export const EXPENSE_TABS: { id: ExpenseTabId; label: string }[] = [
+  { id: "my-claims", label: "My Claims" },
+  { id: "pending", label: "Pending Approval" },
+  { id: "all", label: "All" },
 ];
 
-export const expenseTabs = [
-  { id: "my-claims", label: "My Claims" },
-  { id: "team-claims", label: "Team Claims" },
-  { id: "all", label: "All" },
-] as const;
+export const CATEGORY_OPTIONS: { value: string; label: string; icon: string; bg: string; color: string }[] = [
+  { value: "travel", label: "Travel", icon: "send", bg: "#EBE8E0", color: "#0E0F0C" },
+  { value: "meals", label: "Meals", icon: "coffee", bg: "#FEF3C7", color: "#D97706" },
+  { value: "office", label: "Office", icon: "monitor", bg: "#DBEAFE", color: "#2563EB" },
+  { value: "equipment", label: "Equipment", icon: "package", bg: "#E0E7FF", color: "#4F46E5" },
+  { value: "software", label: "Software", icon: "code", bg: "#FCE7F3", color: "#DB2777" },
+  { value: "training", label: "Training", icon: "book-open", bg: "#D1FAE5", color: "#059669" },
+  { value: "other", label: "Other", icon: "more-horizontal", bg: "#EBE8E0", color: "#0E0F0C" },
+];
 
-export type ExpenseTabId = (typeof expenseTabs)[number]["id"];
+export const CURRENCY_OPTIONS: { value: string; label: string; symbol: string }[] = [
+  { value: "USD", label: "USD", symbol: "$" },
+  { value: "EUR", label: "EUR", symbol: "€" },
+  { value: "GBP", label: "GBP", symbol: "£" },
+  { value: "INR", label: "INR", symbol: "₹" },
+];
 
-export const getCategoryIconStyle = (category: ExpenseCategory): { bg: string; color: string } => {
-  switch (category) {
-    case "Travel":
-      return { bg: "#EBE8E0", color: "#0E0F0C" };
-    case "Meals":
-      return { bg: "#FEF3C7", color: "#D97706" };
-    case "Office":
-      return { bg: "#DBEAFE", color: "#2563EB" };
-    case "Equipment":
-      return { bg: "#E0E7FF", color: "#4F46E5" };
-    default:
-      return { bg: "#EBE8E0", color: "#0E0F0C" };
-  }
+export const STATUS_LABELS: Record<string, string> = {
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
 };
 
-export const getStatusStyle = (status: ExpenseStatus): { bg: string; color: string; label: string } => {
-  switch (status) {
-    case "pending":
-      return { bg: "#FFF4EC", color: "#FF5A1F", label: "Pending" };
-    case "approved":
-      return { bg: "#ECFFEB", color: "#22C55E", label: "Approved" };
-    case "rejected":
-      return { bg: "#FEECEC", color: "#EF4444", label: "Rejected" };
-  }
+export const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
+  pending: { bg: "#FFF4EC", color: "#FF5A1F" },
+  approved: { bg: "#ECFFEB", color: "#22C55E" },
+  rejected: { bg: "#FEECEC", color: "#EF4444" },
 };
+
+export function statusLabel(status: string): string {
+  return STATUS_LABELS[status?.toLowerCase()] || status || "Pending";
+}
+
+export function statusStyle(status: string): { bg: string; color: string } {
+  return STATUS_COLORS[status?.toLowerCase()] || STATUS_COLORS.pending;
+}
+
+export function getCategoryStyle(category: string): { bg: string; color: string; icon: string; label: string } {
+  const found = CATEGORY_OPTIONS.find((c) => c.value === category?.toLowerCase());
+  if (found) return found;
+  return { bg: "#EBE8E0", color: "#0E0F0C", icon: "more-horizontal", label: category || "Other" };
+}
+
+export function formatAmount(amount: number, currency: string): string {
+  const sym = CURRENCY_OPTIONS.find((c) => c.value === currency)?.symbol || "";
+  const num = Number(amount || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${sym}${num}`;
+}
+
+export function formatDate(date: string): string {
+  if (!date) return "—";
+  try {
+    const d = new Date(date);
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  } catch {
+    return date;
+  }
+}
+
+export function initialsFromName(name: string | null | undefined): string {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function isPending(claim: ExpenseClaimRow): boolean {
+  return claim.status?.toLowerCase() === "pending";
+}
+
+export type SummaryData = {
+  pending: { amount: string; count: number };
+  approved: { amount: string; count: number };
+  rejected: { amount: string; count: number };
+  thisMonth: { spent: string };
+};
+
+export function computeSummary(
+  claims: ExpenseClaimRow[],
+  currency: string
+): SummaryData {
+  let pending = 0;
+  let approved = 0;
+  let rejected = 0;
+  let thisMonth = 0;
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  let pendingCount = 0;
+  let approvedCount = 0;
+  let rejectedCount = 0;
+  for (const c of claims) {
+    const amt = Number(c.amount || 0);
+    if (c.status?.toLowerCase() === "approved") {
+      approved += amt;
+      approvedCount += 1;
+    } else if (c.status?.toLowerCase() === "rejected") {
+      rejected += amt;
+      rejectedCount += 1;
+    } else {
+      pending += amt;
+      pendingCount += 1;
+    }
+    try {
+      const d = new Date(c.date || c.created_at);
+      if (d.getMonth() === month && d.getFullYear() === year) {
+        thisMonth += amt;
+      }
+    } catch {}
+  }
+  return {
+    pending: { amount: formatAmount(pending, currency), count: pendingCount },
+    approved: { amount: formatAmount(approved, currency), count: approvedCount },
+    rejected: { amount: formatAmount(rejected, currency), count: rejectedCount },
+    thisMonth: { spent: formatAmount(thisMonth, currency) },
+  };
+}
