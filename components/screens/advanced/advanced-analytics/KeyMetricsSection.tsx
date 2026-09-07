@@ -2,7 +2,6 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { KEY_METRICS } from "./data";
 import type { MetricCardData } from "./types";
 import { useThemeColor } from "heroui-native";
 
@@ -50,11 +49,11 @@ const KeyMetricCard = ({ metric }: KeyMetricCardProps) => {
       </Text>
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-        {metric.isPositive ? (
-          <StyledFeather name="arrow-down-right" size={14} color="#22C55E" />
-        ) : (
-          <StyledFeather name="arrow-up-right" size={14} color="#FF5A1F" />
-        )}
+        <StyledFeather
+          name={metric.isPositive ? "arrow-down-right" : "arrow-up-right"}
+          size={14}
+          color={metric.isPositive ? "#22C55E" : "#FF5A1F"}
+        />
         <Text
           style={{
             fontFamily: "Inter-SemiBold",
@@ -70,12 +69,15 @@ const KeyMetricCard = ({ metric }: KeyMetricCardProps) => {
   );
 };
 
-const KeyMetricsSection = () => {
-  const rows: MetricCardData[][] = [];
-  for (let i = 0; i < KEY_METRICS.length; i += 2) {
-    rows.push(KEY_METRICS.slice(i, i + 2));
-  }
+type KeyMetricsSectionProps = {
+  metrics: MetricCardData[];
+};
 
+const KeyMetricsSection = ({ metrics }: KeyMetricsSectionProps) => {
+  const rows: MetricCardData[][] = [];
+  for (let i = 0; i < metrics.length; i += 2) {
+    rows.push(metrics.slice(i, i + 2));
+  }
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 16, gap: 12 }}>
       {rows.map((row, rowIndex) => (
@@ -83,6 +85,7 @@ const KeyMetricsSection = () => {
           {row.map((metric) => (
             <KeyMetricCard key={metric.id} metric={metric} />
           ))}
+          {row.length === 1 && <View style={{ flex: 1 }} />}
         </View>
       ))}
     </View>

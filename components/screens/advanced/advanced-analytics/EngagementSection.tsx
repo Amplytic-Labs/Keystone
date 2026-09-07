@@ -2,7 +2,6 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { DEPARTMENT_ENGAGEMENT } from "./data";
 import type { DepartmentEngagement } from "./types";
 import { useThemeColor } from "heroui-native";
 
@@ -20,7 +19,6 @@ const getEnpsColor = (eNPS: number): { bg: string; text: string } => {
 
 const EngagementRow = ({ dept }: EngagementRowProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
   const enps = getEnpsColor(dept.eNPS);
   return (
@@ -95,16 +93,17 @@ const EngagementRow = ({ dept }: EngagementRowProps) => {
   );
 };
 
-const EngagementSection = () => {
+type EngagementSectionProps = {
+  departments: DepartmentEngagement[];
+};
+
+const EngagementSection = ({ departments }: EngagementSectionProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
-  const total = DEPARTMENT_ENGAGEMENT.length;
+  const total = departments.length;
   const avg =
     total > 0
-      ? Math.round(
-          DEPARTMENT_ENGAGEMENT.reduce((sum, d) => sum + d.engagement, 0) /
-            total,
-        )
+      ? Math.round(departments.reduce((sum, d) => sum + d.engagement, 0) / total)
       : 0;
 
   return (
@@ -134,7 +133,7 @@ const EngagementSection = () => {
             Department Engagement
           </Text>
           <Text className="text-[12px] text-muted-foreground">
-            Employee satisfaction comparison
+            Avg review rating by department
           </Text>
         </View>
 
@@ -159,11 +158,19 @@ const EngagementSection = () => {
         </View>
       </View>
 
-      <View style={{ gap: 12 }}>
-        {DEPARTMENT_ENGAGEMENT.map((dept) => (
-          <EngagementRow key={dept.name} dept={dept} />
-        ))}
-      </View>
+      {departments.length === 0 ? (
+        <View style={{ alignItems: "center", paddingVertical: 16 }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: mutedForeground }}>
+            No review data per department yet.
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: 12 }}>
+          {departments.map((dept) => (
+            <EngagementRow key={dept.name} dept={dept} />
+          ))}
+        </View>
+      )}
 
       <View
         style={{
@@ -198,7 +205,7 @@ const EngagementSection = () => {
               marginBottom: 4,
             }}
           >
-            AI Insight
+            Insight
           </Text>
           <Text
             style={{
@@ -208,8 +215,7 @@ const EngagementSection = () => {
               lineHeight: 16,
             }}
           >
-            Sales team shows 19% lower engagement than company average. Consider
-            reviewing quota targets and compensation structure.
+            Engagement scores are derived from average review ratings per department. Run more performance reviews to refine the data.
           </Text>
         </View>
       </View>

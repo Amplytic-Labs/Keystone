@@ -2,7 +2,6 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { TOP_RISK_EMPLOYEES } from "./data";
 import type { AtRiskEmployee, RiskLevel } from "./types";
 import { useThemeColor } from "heroui-native";
 
@@ -15,9 +14,7 @@ const getRiskColor = (score: number): string => {
   return "#22C55E";
 };
 
-const getRiskLabel = (
-  level: RiskLevel,
-): { text: string; bgColor: string; textColor: string } => {
+const getRiskLabel = (level: RiskLevel): { text: string; bgColor: string; textColor: string } => {
   switch (level) {
     case "critical":
       return { text: "Critical", bgColor: "#FEE2E2", textColor: "#DC2626" };
@@ -31,8 +28,12 @@ const getRiskLabel = (
 };
 
 const formatReviewDate = (iso: string): string => {
-  const date = new Date(iso);
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  try {
+    const date = new Date(iso);
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  } catch {
+    return iso;
+  }
 };
 
 type AtRiskCardProps = {
@@ -41,7 +42,6 @@ type AtRiskCardProps = {
 
 const AtRiskCard = ({ employee }: AtRiskCardProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
@@ -53,8 +53,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
     .map((n) => n[0])
     .join("");
 
-  const avatarBg =
-    employee.riskScore >= 80 ? "#FEE2E2" : "#F4F2EC";
+  const avatarBg = employee.riskScore >= 80 ? "#FEE2E2" : "#F4F2EC";
   const avatarTextColor = employee.riskScore >= 80 ? "#DC2626" : "#0E0F0C";
 
   return (
@@ -75,9 +74,7 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
           alignItems: "flex-start",
         }}
       >
-        <View
-          style={{ flexDirection: "row", gap: 12, alignItems: "center", flex: 1 }}
-        >
+        <View style={{ flexDirection: "row", gap: 12, alignItems: "center", flex: 1 }}>
           <View
             style={{
               width: 44,
@@ -156,30 +153,32 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
         </View>
       </View>
 
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {employee.keyFactors.map((factor) => (
-          <View
-            key={factor}
-            style={{
-              backgroundColor: background,
-              borderRadius: 9999,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
-            }}
-          >
-            <Text
+      {employee.keyFactors.length > 0 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {employee.keyFactors.map((factor) => (
+            <View
+              key={factor}
               style={{
-                fontFamily: "Inter-Medium",
-                fontSize: 11,
-                fontWeight: 500,
-                color: foreground,
+                backgroundColor: background,
+                borderRadius: 9999,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
               }}
             >
-              {factor}
-            </Text>
-          </View>
-        ))}
-      </View>
+              <Text
+                style={{
+                  fontFamily: "Inter-Medium",
+                  fontSize: 11,
+                  fontWeight: 500,
+                  color: foreground,
+                }}
+              >
+                {factor}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       <View
         style={{
@@ -190,22 +189,10 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
           borderTopColor: separator,
         }}
       >
-        <Text
-          style={{
-            fontFamily: "Inter-Regular",
-            fontSize: 11,
-            color: mutedForeground,
-          }}
-        >
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground }}>
           {`Tenure: ${employee.tenureMonths}mo`}
         </Text>
-        <Text
-          style={{
-            fontFamily: "Inter-Regular",
-            fontSize: 11,
-            color: mutedForeground,
-          }}
-        >
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: mutedForeground }}>
           {`Last review: ${formatReviewDate(employee.lastReview)}`}
         </Text>
       </View>
@@ -214,20 +201,20 @@ const AtRiskCard = ({ employee }: AtRiskCardProps) => {
 };
 
 type AtRiskEmployeesSectionProps = {
+  employees: AtRiskEmployee[];
   onViewReport?: () => void;
 };
 
-const AtRiskEmployeesSection = ({
-  onViewReport,
-}: AtRiskEmployeesSectionProps) => {
+const AtRiskEmployeesSection = ({ employees, onViewReport }: AtRiskEmployeesSectionProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
+
   let criticalCount = 0;
   let highRiskCount = 0;
-  for (let i = 0; i < TOP_RISK_EMPLOYEES.length; i++) {
-    const level = TOP_RISK_EMPLOYEES[i].riskLevel;
+  for (let i = 0; i < employees.length; i++) {
+    const level = employees[i].riskLevel;
     if (level === "critical") criticalCount++;
     else if (level === "high") highRiskCount++;
   }
@@ -259,7 +246,7 @@ const AtRiskEmployeesSection = ({
             Flight Risk Alerts
           </Text>
           <Text className="text-[12px] text-muted-foreground">
-            Employees needing immediate attention
+            Employees with declining reviews or no recent review
           </Text>
         </View>
 
@@ -276,14 +263,7 @@ const AtRiskEmployeesSection = ({
             }}
           >
             <StyledFeather name="alert-triangle" size={12} color="#DC2626" />
-            <Text
-              style={{
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 12,
-                fontWeight: 700,
-                color: "#DC2626",
-              }}
-            >
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 12, fontWeight: 700, color: "#DC2626" }}>
               {criticalCount}
             </Text>
           </View>
@@ -299,52 +279,48 @@ const AtRiskEmployeesSection = ({
             }}
           >
             <StyledFeather name="shield" size={12} color="#EA580C" />
-            <Text
-              style={{
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 12,
-                fontWeight: 700,
-                color: "#EA580C",
-              }}
-            >
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 12, fontWeight: 700, color: "#EA580C" }}>
               {highRiskCount}
             </Text>
           </View>
         </View>
       </View>
 
-      <View style={{ gap: 12 }}>
-        {TOP_RISK_EMPLOYEES.map((emp) => (
-          <AtRiskCard key={emp.id} employee={emp} />
-        ))}
-      </View>
+      {employees.length === 0 ? (
+        <View style={{ alignItems: "center", paddingVertical: 16 }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: mutedForeground }}>
+            No employees flagged for flight risk right now.
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: 12 }}>
+          {employees.slice(0, 5).map((emp) => (
+            <AtRiskCard key={emp.id} employee={emp} />
+          ))}
+        </View>
+      )}
 
-      <Pressable
-        onPress={onViewReport}
-        style={({ pressed }) => ({
-          marginTop: 16,
-          padding: 14,
-          backgroundColor: background,
-          borderRadius: 14,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          opacity: pressed ? 0.85 : 1,
-        })}
-      >
-        <StyledFeather name="eye" size={16} color="#0E0F0C" />
-        <Text
-          style={{
-            fontFamily: "Inter-SemiBold",
-            fontSize: 14,
-            fontWeight: 600,
-            color: foreground,
-          }}
+      {onViewReport && employees.length > 5 ? (
+        <Pressable
+          onPress={onViewReport}
+          style={({ pressed }) => ({
+            marginTop: 16,
+            padding: 14,
+            backgroundColor: background,
+            borderRadius: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+            opacity: pressed ? 0.85 : 1,
+          })}
         >
-          View Full Risk Report
-        </Text>
-      </Pressable>
+          <StyledFeather name="eye" size={16} color="#0E0F0C" />
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, fontWeight: 600, color: foreground }}>
+            View Full Risk Report
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 };

@@ -9,8 +9,8 @@ import { useThemeColor } from "heroui-native";
 const StyledFeather = withUniwind(Feather);
 
 type HeaderProps = {
-  onDownload: () => void;
-};
+  onDownload?: () => void;
+}
 
 const Header = ({ onDownload }: HeaderProps) => {
   const foreground = useThemeColor("foreground");
@@ -41,32 +41,26 @@ const Header = ({ onDownload }: HeaderProps) => {
             People Analytics
           </Text>
         </View>
-        <Pressable
-          onPress={onDownload}
-          hitSlop={8}
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.9 : 1,
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            backgroundColor: surface,
-            alignItems: "center",
-            justifyContent: "center",
-            shadowColor: "rgba(14, 15, 12, 0.08)",
-            shadowOpacity: 1,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 2 },
-            elevation: 4,
-          })}
-        >
-          <StyledFeather name="download" size={18} color="#0E0F0C" />
-        </Pressable>
+        {onDownload ? (
+          <Pressable
+            onPress={onDownload}
+            hitSlop={8}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.9 : 1,
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: surface,
+              alignItems: "center",
+              justifyContent: "center",
+            })}
+          >
+            <StyledFeather name="download" size={18} color="#0E0F0C" />
+          </Pressable>
+        ) : null}
       </View>
 
-      <Text
-        className="text-[14px] text-muted-foreground"
-        style={{ marginLeft: 56 }}
-      >
+      <Text className="text-[14px] text-muted-foreground" style={{ marginLeft: 56 }}>
         Advanced workforce insights & predictions
       </Text>
     </View>

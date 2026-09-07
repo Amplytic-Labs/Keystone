@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
-import { travelTabs, type TravelTabId } from "./data";
+import { TRAVEL_TABS, type TravelTabId } from "./data";
 import { useThemeColor } from "heroui-native";
 
 type TravelTabsProps = {
@@ -21,7 +21,7 @@ const TravelTabs = ({ value, onChange }: TravelTabsProps) => {
           gap: 4,
         }}
       >
-        {travelTabs.map((tab) => {
+        {TRAVEL_TABS.map((tab) => {
           const isActive = value === tab.id;
           return (
             <Pressable
@@ -35,7 +35,7 @@ const TravelTabs = ({ value, onChange }: TravelTabsProps) => {
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: tab.count ? 6 : 0,
+                  gap: 0 ? 6 : 0,
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   borderRadius: 10,
@@ -51,7 +51,7 @@ const TravelTabs = ({ value, onChange }: TravelTabsProps) => {
                 >
                   {tab.label}
                 </Text>
-                {tab.count ? (
+                {0 ? (
                   <View
                     style={{
                       minWidth: 18,
@@ -70,7 +70,7 @@ const TravelTabs = ({ value, onChange }: TravelTabsProps) => {
                         color: "#FFFFFF",
                       }}
                     >
-                      {tab.count}
+                      {0}
                     </Text>
                   </View>
                 ) : null}

@@ -1,19 +1,22 @@
-import React, { useState } from "react";
-import { View, Text } from "react-native";
+import React from "react";
+import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { Select, useThemeColor } from "heroui-native";
+import type { TimePeriod } from "./types";
 import { TIME_PERIODS } from "./data";
-import type { IconName } from "./types";
+import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-type TimePeriodSelectProps = {};
+type TimePeriodSelectProps = {
+  value: TimePeriod;
+  onChange: (value: TimePeriod) => void;
+};
 
-const TimePeriodSelect = ({}: TimePeriodSelectProps) => {
+const TimePeriodSelect = ({ value, onChange }: TimePeriodSelectProps) => {
   const surface = useThemeColor("surface");
-  const [period, setPeriod] = useState(TIME_PERIODS[1]);
-
+  const surfaceSecondary = useThemeColor("surface-secondary");
+  const foreground = useThemeColor("foreground");
   return (
     <View
       style={{
@@ -36,32 +39,35 @@ const TimePeriodSelect = ({}: TimePeriodSelectProps) => {
       >
         <StyledFeather name="calendar" size={18} color="#0E0F0C" />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text
-          className="text-[11px] text-muted-foreground"
-          style={{ marginBottom: 4 }}
-        >
-          Time Period
-        </Text>
-        <Select
-          value={period}
-          onValueChange={(v) => {
-            if (v) setPeriod(v);
-          }}
-        >
-          <Select.Trigger>
-            <Select.Value placeholder="Select period" />
-            <Select.TriggerIndicator />
-          </Select.Trigger>
-          <Select.Portal>
-            <Select.Overlay />
-            <Select.Content presentation="popover" width="trigger">
-              {TIME_PERIODS.map((p) => (
-                <Select.Item key={p.value} value={p.value} label={p.label} />
-              ))}
-            </Select.Content>
-          </Select.Portal>
-        </Select>
+      <View style={{ flex: 1, flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+        {TIME_PERIODS.map((p) => {
+          const isSelected = value.value === p.value;
+          return (
+            <Pressable
+              key={p.value}
+              onPress={() => onChange(p)}
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.85 : 1,
+                paddingVertical: 8,
+                paddingHorizontal: 14,
+                borderRadius: 12,
+                backgroundColor: isSelected ? "#0E0F0C" : surface,
+                borderWidth: 1.5,
+                borderColor: isSelected ? "#0E0F0C" : surfaceSecondary,
+              })}
+            >
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 12,
+                  color: isSelected ? "#FFFFFF" : foreground,
+                }}
+              >
+                {p.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );

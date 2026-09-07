@@ -3,8 +3,7 @@ import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { DonutChart, type DonutSegment } from "@/components/common/charts";
-import { DIVERSITY_METRICS } from "./data";
-import type { DiversitySegment } from "./types";
+import type { DiversityData, DiversitySegment } from "./types";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
@@ -44,12 +43,39 @@ const DiversityDonut = ({
   );
 };
 
-const DiversitySection = () => {
-  const background = useThemeColor("background");
+type DiversitySectionProps = {
+  data: DiversityData[];
+};
 
+const DiversitySection = ({ data }: DiversitySectionProps) => {
+  const background = useThemeColor("background");
   const foreground = useThemeColor("foreground");
-  const mainData = DIVERSITY_METRICS[0];
-  const miniData = DIVERSITY_METRICS.slice(1);
+
+  if (data.length === 0) {
+    return (
+      <View
+        className="bg-surface rounded-[24px] p-5"
+        style={{ marginHorizontal: 24, marginTop: 16 }}
+      >
+        <Text
+          style={{
+            fontFamily: "SpaceGrotesk-SemiBold",
+            fontSize: 17,
+            color: foreground,
+            marginBottom: 4,
+          }}
+        >
+          Diversity Metrics
+        </Text>
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "#8A8A82" }}>
+          No employee data available yet.
+        </Text>
+      </View>
+    );
+  }
+
+  const mainData = data[0];
+  const miniData = data.slice(1);
   const total = mainData.segments.reduce((sum, s) => sum + s.value, 0);
 
   return (
@@ -96,7 +122,7 @@ const DiversitySection = () => {
               color: foreground,
             }}
           >
-            DEI Score: A-
+            Live
           </Text>
         </View>
       </View>
@@ -134,6 +160,7 @@ const DiversitySection = () => {
               <Text
                 className="text-[12px] text-foreground"
                 style={{ flex: 1, fontFamily: "Inter-Regular" }}
+                numberOfLines={1}
               >
                 {seg.label}
               </Text>

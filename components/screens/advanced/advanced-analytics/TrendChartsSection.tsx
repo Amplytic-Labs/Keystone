@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import { View, Text } from "react-native";
 import { LineAreaChart, type LineDataPoint } from "@/components/common/charts";
-import { HIRING_TREND, ATTRITION_TREND } from "./data";
 import type { TrendPoint } from "./types";
 import { useThemeColor } from "heroui-native";
 
 const CHART_HEIGHT = 130;
 const ATTRITION_HEIGHT = 100;
-const HIRING_MAX = 45;
 const SECTION_HORIZONTAL_PADDING = 20;
 
 const toLineData = (points: TrendPoint[]): LineDataPoint[] =>
@@ -20,11 +18,11 @@ const toSecondaryLineData = (points: TrendPoint[]): LineDataPoint[] =>
 
 type DualLineChartProps = {
   primary: TrendPoint[];
-  secondary: TrendPoint[];
   width: number;
 };
 
-const DualLineChart = ({ primary, secondary, width }: DualLineChartProps) => {
+const DualLineChart = ({ primary, width }: DualLineChartProps) => {
+  const maxValue = Math.max(20, ...primary.map((p) => Math.max(p.value, p.secondary || 0)));
   return (
     <View style={{ width, height: CHART_HEIGHT, position: "relative" }}>
       <LineAreaChart
@@ -40,11 +38,11 @@ const DualLineChart = ({ primary, secondary, width }: DualLineChartProps) => {
         dotColor="#FF5A1F"
         showLabels={true}
         labelColor="#8A8A82"
-        maxValue={HIRING_MAX}
+        maxValue={maxValue}
       />
       <View style={{ position: "absolute", top: 0, left: 0 }}>
         <LineAreaChart
-          data={toSecondaryLineData(secondary)}
+          data={toSecondaryLineData(primary)}
           width={width}
           height={CHART_HEIGHT}
           strokeColor="rgb(1, 1, 1)"
@@ -54,16 +52,24 @@ const DualLineChart = ({ primary, secondary, width }: DualLineChartProps) => {
           dashed={true}
           showDots={false}
           showLabels={false}
-          maxValue={HIRING_MAX}
+          maxValue={maxValue}
         />
       </View>
     </View>
   );
 };
 
-const TrendChartsSection = () => {
+type TrendChartsSectionProps = {
+  trend: TrendPoint[];
+};
+
+const TrendChartsSection = ({ trend }: TrendChartsSectionProps) => {
   const foreground = useThemeColor("foreground");
+  const muted = useThemeColor("muted");
   const [chartWidth, setChartWidth] = useState(0);
+
+  const totalLeave = trend.reduce((sum, p) => sum + p.value, 0);
+  const totalHires = trend.reduce((sum, p) => sum + (p.secondary || 0), 0);
 
   return (
     <View
@@ -83,13 +89,10 @@ const TrendChartsSection = () => {
           marginBottom: 4,
         }}
       >
-        Hiring & Attrition Trends
+        Leave & Hiring Trends
       </Text>
-      <Text
-        className="text-[12px] text-muted-foreground"
-        style={{ marginBottom: 16 }}
-      >
-        12-month overview with projections
+      <Text className="text-[12px] text-muted-foreground" style={{ marginBottom: 16 }}>
+        12-month overview
       </Text>
 
       <View style={{ marginBottom: 24 }}>
@@ -110,7 +113,7 @@ const TrendChartsSection = () => {
                 borderRadius: 2,
               }}
             />
-            <Text className="text-[11px] text-muted-foreground">Hires</Text>
+            <Text className="text-[11px] text-muted-foreground">Leave events</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <View
@@ -122,16 +125,18 @@ const TrendChartsSection = () => {
                 opacity: 0.5,
               }}
             />
-            <Text className="text-[11px] text-muted-foreground">Departures</Text>
+            <Text className="text-[11px] text-muted-foreground">New hires</Text>
           </View>
         </View>
 
-        {chartWidth > 0 && (
-          <DualLineChart
-            primary={HIRING_TREND}
-            secondary={HIRING_TREND}
-            width={chartWidth}
-          />
+        {chartWidth > 0 && trend.length > 0 ? (
+          <DualLineChart primary={trend} width={chartWidth} />
+        ) : (
+          <View style={{ height: CHART_HEIGHT, justifyContent: "center", alignItems: "center" }}>
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: muted }}>
+              No trend data available yet.
+            </Text>
+          </View>
         )}
       </View>
 
@@ -148,7 +153,7 @@ const TrendChartsSection = () => {
             className="text-[13px] text-foreground"
             style={{ fontFamily: "Inter-SemiBold", fontWeight: 600 }}
           >
-            Monthly Attrition Count
+            Monthly Leave Count
           </Text>
           <Text
             style={{
@@ -158,13 +163,13 @@ const TrendChartsSection = () => {
               color: "#22C55E",
             }}
           >
-            -15% vs LY
+            {totalLeave} leave · {totalHires} hires
           </Text>
         </View>
 
-        {chartWidth > 0 && (
+        {chartWidth > 0 && trend.length > 0 ? (
           <LineAreaChart
-            data={toLineData(ATTRITION_TREND)}
+            data={toLineData(trend)}
             width={chartWidth}
             height={ATTRITION_HEIGHT}
             strokeColor="#0E0F0C"
@@ -177,7 +182,7 @@ const TrendChartsSection = () => {
             showLabels={true}
             labelColor="#8A8A82"
           />
-        )}
+        ) : null}
       </View>
     </View>
   );

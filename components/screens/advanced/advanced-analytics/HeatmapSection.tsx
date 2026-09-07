@@ -1,6 +1,5 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { ATTRITION_HEATMAP } from "./data";
 import type { HeatmapCell } from "./types";
 import { useThemeColor } from "heroui-native";
 
@@ -50,20 +49,46 @@ const HeatmapCellView = ({ cell }: HeatmapCellViewProps) => {
   );
 };
 
-const HeatmapSection = () => {
+type HeatmapSectionProps = {
+  cells: HeatmapCell[];
+};
+
+const HeatmapSection = ({ cells }: HeatmapSectionProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const separator = useThemeColor("separator");
-  const departments = Array.from(new Set(ATTRITION_HEATMAP.map((h) => h.department)));
-  const roles = Array.from(new Set(ATTRITION_HEATMAP.map((h) => h.role)));
-  const slicedDepts = departments.slice(0, 5);
-  const slicedRoles = roles.slice(0, 4);
+
+  if (cells.length === 0) {
+    return (
+      <View
+        className="bg-surface rounded-[24px] p-5"
+        style={{ marginHorizontal: 24, marginTop: 20 }}
+      >
+        <Text
+          style={{
+            fontFamily: "SpaceGrotesk-SemiBold",
+            fontSize: 17,
+            color: foreground,
+            marginBottom: 4,
+          }}
+        >
+          Attrition Risk Heatmap
+        </Text>
+        <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground }}>
+          No data available yet. Heatmap populates once reviews are submitted.
+        </Text>
+      </View>
+    );
+  }
+
+  const departments = Array.from(new Set(cells.map((h) => h.department))).slice(0, 5);
+  const roles = Array.from(new Set(cells.map((h) => h.role))).slice(0, 4);
 
   let totalHeadcount = 0;
   let weightedRiskSum = 0;
-  for (let i = 0; i < ATTRITION_HEATMAP.length; i++) {
-    totalHeadcount += ATTRITION_HEATMAP[i].headcount;
-    weightedRiskSum += ATTRITION_HEATMAP[i].riskScore * ATTRITION_HEATMAP[i].headcount;
+  for (let i = 0; i < cells.length; i++) {
+    totalHeadcount += cells[i].headcount;
+    weightedRiskSum += cells[i].riskScore * cells[i].headcount;
   }
   const avgRiskScore = totalHeadcount > 0 ? Math.round(weightedRiskSum / totalHeadcount) : 0;
 
@@ -137,7 +162,7 @@ const HeatmapSection = () => {
               Dept \ Role
             </Text>
           </View>
-          {slicedRoles.map((role) => (
+          {roles.map((role) => (
             <View key={role} style={{ flex: 1, alignItems: "center" }}>
               <Text
                 style={{
@@ -155,7 +180,7 @@ const HeatmapSection = () => {
           ))}
         </View>
 
-        {slicedDepts.map((dept) => (
+        {departments.map((dept) => (
           <View key={dept} style={{ flexDirection: "row", gap: 6, marginBottom: 6 }}>
             <View style={{ width: 90, justifyContent: "center" }}>
               <Text
@@ -170,10 +195,8 @@ const HeatmapSection = () => {
                 {dept}
               </Text>
             </View>
-            {slicedRoles.map((role) => {
-              const cell = ATTRITION_HEATMAP.find(
-                (h) => h.department === dept && h.role === role
-              );
+            {roles.map((role) => {
+              const cell = cells.find((h) => h.department === dept && h.role === role);
               const cellData: HeatmapCell =
                 cell || { department: dept, role, riskScore: 0, headcount: 0 };
               return <HeatmapCellView key={`${dept}-${role}`} cell={cellData} />;
