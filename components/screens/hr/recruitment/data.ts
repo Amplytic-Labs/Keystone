@@ -1,182 +1,134 @@
-import type { ComponentProps } from "react";
-import Feather from "@react-native-vector-icons/feather";
+export type CandidateStage = "applied" | "screening" | "interviewed" | "offered" | "hired" | "rejected";
 
-export type IconName = ComponentProps<typeof Feather>["name"];
+export type CandidateSourceType = "linkedin" | "referral" | "website" | "agency" | "direct" | "job_board" | "other";
 
-export type CandidateStatus =
-  | "interviewed"
-  | "screening"
-  | "applied"
-  | "offered"
-  | "hired";
-
-export type SourceType = "linkedin" | "referral" | "website" | "agency";
-
-export type Candidate = {
-  id: string;
-  name: string;
-  initials: string;
-  role: string;
-  status: CandidateStatus;
-  statusLabel: string;
-  statusColor: string;
-  appliedLabel: string;
-  appliedAgo: string;
-  source: SourceType;
-  sourceLabel: string;
-  gradientStart: string;
-  gradientEnd: string;
-  expandable?: boolean;
-  interviewNotes?: string;
-  notesUpdatedLabel?: string;
-  hasOfferAction?: boolean;
+export type CandidateRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  applied_position: string;
+  position_id: string | null;
+  source: string;
+  current_stage: string;
+  applied_at: string;
+  created_at: string;
+  notes: string | null;
+  resume_file_id: string | null;
+  hired_at: string | null;
 };
 
-export const PIPELINE_STATS = [
-  { label: "Applied", value: 8, isHighlighted: false },
-  { label: "Screening", value: 5, isHighlighted: false },
-  { label: "Interviewed", value: 3, isHighlighted: true },
-  { label: "Hired", value: 2, isHighlighted: true },
-] as const;
+export type PositionRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  title: string;
+  description: string | null;
+  department_id: string | null;
+  status: string;
+  candidate_count: number;
+  created_at: string;
+};
 
-export const STAGE_FILTERS = [
+export type StageHistoryRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  candidate_id: string;
+  from_stage: string;
+  to_stage: string;
+  changed_by: string;
+  notes: string | null;
+  created_at: string;
+};
+
+export const PIPELINE_STAGES: { key: CandidateStage; label: string }[] = [
+  { key: "applied", label: "Applied" },
+  { key: "screening", label: "Screening" },
+  { key: "interviewed", label: "Interviewed" },
+  { key: "offered", label: "Offered" },
+  { key: "hired", label: "Hired" },
+];
+
+export const STAGE_FILTERS: string[] = [
   "All Candidates",
   "Applied",
   "Screening",
   "Interviewed",
   "Offered",
   "Hired",
+  "Rejected",
 ];
 
-export const CANDIDATES: Candidate[] = [
-  {
-    id: "jessica",
-    name: "Jessica Lee",
-    initials: "JL",
-    role: "UX Designer",
-    status: "interviewed",
-    statusLabel: "Interviewed - Round 2",
-    statusColor: "#4F46E5",
-    appliedLabel: "Interviewed",
-    appliedAgo: "3 days ago",
-    source: "linkedin",
-    sourceLabel: "LinkedIn",
-    gradientStart: "#FF5A1F",
-    gradientEnd: "#FF8A5C",
-    expandable: true,
-    interviewNotes:
-      "Strong portfolio with excellent UX case studies. Demonstrated deep understanding of user research methodologies. Good cultural fit.",
-    notesUpdatedLabel: "Updated 2 days ago",
-    hasOfferAction: true,
-  },
-  {
-    id: "ryan",
-    name: "Ryan Thompson",
-    initials: "RT",
-    role: "Backend Developer",
-    status: "screening",
-    statusLabel: "In Screening",
-    statusColor: "#D97706",
-    appliedLabel: "Screening",
-    appliedAgo: "5 days ago",
-    source: "referral",
-    sourceLabel: "Referral",
-    gradientStart: "#6366F1",
-    gradientEnd: "#8B5CF6",
-  },
-  {
-    id: "aisha",
-    name: "Aisha Patel",
-    initials: "AP",
-    role: "Marketing Manager",
-    status: "applied",
-    statusLabel: "📝 New Application",
-    statusColor: "#059669",
-    appliedLabel: "Applied",
-    appliedAgo: "1 day ago",
-    source: "website",
-    sourceLabel: "Website",
-    gradientStart: "#10B981",
-    gradientEnd: "#34D399",
-  },
-  {
-    id: "tom",
-    name: "Tom Wilson",
-    initials: "TW",
-    role: "Sales Director",
-    status: "offered",
-    statusLabel: "✉️ Offer Sent",
-    statusColor: "#65A30D",
-    appliedLabel: "Offered",
-    appliedAgo: "2 weeks ago",
-    source: "agency",
-    sourceLabel: "Agency",
-    gradientStart: "#FF5A1F",
-    gradientEnd: "#FF8A5C",
-  },
-  {
-    id: "maria",
-    name: "Maria Garcia",
-    initials: "MG",
-    role: "Product Designer",
-    status: "interviewed",
-    statusLabel: "Interviewed - Round 1",
-    statusColor: "#4F46E5",
-    appliedLabel: "Interviewed",
-    appliedAgo: "1 week ago",
-    source: "linkedin",
-    sourceLabel: "LinkedIn",
-    gradientStart: "#EC4899",
-    gradientEnd: "#F472B6",
-    expandable: true,
-    interviewNotes:
-      "Creative problem solver. Impressive design system experience. Needs more exposure to enterprise projects.",
-    notesUpdatedLabel: "Updated 5 days ago",
-  },
-  {
-    id: "james",
-    name: "James Chen",
-    initials: "JC",
-    role: "Data Analyst",
-    status: "applied",
-    statusLabel: "📝 New Application",
-    statusColor: "#059669",
-    appliedLabel: "Applied",
-    appliedAgo: "Today",
-    source: "referral",
-    sourceLabel: "Referral",
-    gradientStart: "#0EA5E9",
-    gradientEnd: "#38BDF8",
-  },
+export const SOURCE_OPTIONS: { value: string; label: string }[] = [
+  { value: "direct", label: "Direct Application" },
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "referral", label: "Employee Referral" },
+  { value: "agency", label: "Recruiting Agency" },
+  { value: "job_board", label: "Job Board" },
+  { value: "website", label: "Website" },
+  { value: "other", label: "Other" },
 ];
 
-export const OPEN_POSITIONS = [
-  {
-    id: "pos-1",
-    title: "UX Designer",
-    department: "Engineering",
-    candidates: 2,
-  },
-  {
-    id: "pos-2",
-    title: "Backend Developer",
-    department: "Engineering",
-    candidates: 1,
-  },
-  {
-    id: "pos-3",
-    title: "Marketing Manager",
-    department: "Marketing",
-    candidates: 1,
-  },
-];
+export const STAGE_LABEL_MAP: Record<string, string> = {
+  applied: "Applied",
+  screening: "In Screening",
+  interviewed: "Interviewed",
+  offered: "Offer Sent",
+  hired: "Hired",
+  rejected: "Rejected",
+};
 
-export const SOURCE_OPTIONS = [
-  "Select source...",
-  "Direct Application",
-  "LinkedIn",
-  "Employee Referral",
-  "Recruiting Agency",
-  "Job Board",
-  "Other",
-];
+export const STAGE_COLOR_MAP: Record<string, string> = {
+  applied: "#059669",
+  screening: "#D97706",
+  interviewed: "#4F46E5",
+  offered: "#65A30D",
+  hired: "#16A34A",
+  rejected: "#EF4444",
+};
+
+export function stageLabel(stage: string): string {
+  return STAGE_LABEL_MAP[stage] || stage;
+}
+
+export function stageColor(stage: string): string {
+  return STAGE_COLOR_MAP[stage] || "#8A8A82";
+}
+
+export function sourceLabel(value: string): string {
+  const found = SOURCE_OPTIONS.find((s) => s.value === value);
+  return found ? found.label : value || "Unknown";
+}
+
+export function initialsFromName(name: string): string {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function appliedAgoLabel(appliedAt: string): string {
+  if (!appliedAt) return "";
+  const diff = Date.now() - new Date(appliedAt).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  const weeks = Math.floor(days / 7);
+  if (weeks < 4) return `${weeks}w ago`;
+  const months = Math.floor(days / 30);
+  return `${months}mo ago`;
+}
+
+export function nextStage(currentStage: string): string | null {
+  const order: string[] = ["applied", "screening", "interviewed", "offered", "hired"];
+  const idx = order.indexOf(currentStage);
+  if (idx < 0 || idx >= order.length - 1) return null;
+  return order[idx + 1];
+}

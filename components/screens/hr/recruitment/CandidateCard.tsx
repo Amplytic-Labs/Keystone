@@ -1,28 +1,54 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, TextInput } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Chip, useThemeColor } from "heroui-native";
+import { useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import type { Candidate, SourceType } from "./data";
+import {
+  type CandidateRow,
+  type PositionRow,
+  initialsFromName,
+  appliedAgoLabel,
+  stageColor,
+  stageLabel,
+  sourceLabel,
+  nextStage,
+} from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
-const SOURCE_ICON: Record<SourceType, "link" | "users" | "mail" | "briefcase"> = {
+const GRADIENT_PALETTE: { start: string; end: string }[] = [
+  { start: "#FF5A1F", end: "#FF8A5C" },
+  { start: "#6366F1", end: "#8B5CF6" },
+  { start: "#10B981", end: "#34D399" },
+  { start: "#EC4899", end: "#F472B6" },
+  { start: "#0EA5E9", end: "#38BDF8" },
+];
+
+function gradientFor(id: string) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return GRADIENT_PALETTE[h % GRADIENT_PALETTE.length];
+}
+
+const SOURCE_ICON: Record<string, "link" | "users" | "mail" | "briefcase" | "globe" | "file-text" | "help-circle"> = {
   linkedin: "link",
   referral: "users",
-  website: "mail",
+  website: "globe",
   agency: "briefcase",
+  direct: "mail",
+  job_board: "file-text",
+  other: "help-circle",
 };
 
 type SourceChipProps = {
-  source: SourceType;
-  label: string;
+  source: string;
 };
 
-const SourceChip = ({ source, label }: SourceChipProps) => {
+const SourceChip = ({ source }: SourceChipProps) => {
   const mutedForeground = useThemeColor("muted");
   const surfaceSecondary = useThemeColor("surface-secondary");
+  const icon = SOURCE_ICON[source] || "help-circle";
   return (
     <View
       style={{
@@ -35,7 +61,7 @@ const SourceChip = ({ source, label }: SourceChipProps) => {
         borderRadius: 10,
       }}
     >
-      <StyledFeather name={SOURCE_ICON[source]} size={10} color="#8A8A82" />
+      <StyledFeather name={icon} size={10} color="#8A8A82" />
       <Text
         style={{
           fontFamily: "Inter-Medium",
@@ -43,39 +69,52 @@ const SourceChip = ({ source, label }: SourceChipProps) => {
           color: mutedForeground,
         }}
       >
-        {label}
+        {sourceLabel(source)}
       </Text>
     </View>
   );
 };
 
 type CandidateCardProps = {
-  candidate: Candidate;
+  candidate: CandidateRow;
+  position?: PositionRow | null;
   expanded?: boolean;
+  canManage?: boolean;
   onToggle?: () => void;
   onAdvance?: () => void;
   onReject?: () => void;
-  onOffer?: () => void;
-  onNotesChange?: (notes: string) => void;
+  onHire?: () => void;
   notesInput?: string;
+  onNotesChange?: (notes: string) => void;
+  onNotesBlur?: () => void;
 };
 
 const CandidateCard = ({
   candidate,
+  position,
   expanded = false,
+  canManage = false,
   onToggle,
   onAdvance,
   onReject,
-  onOffer,
-  onNotesChange,
+  onHire,
   notesInput = "",
+  onNotesChange,
+  onNotesBlur,
 }: CandidateCardProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
-  const isExpandable = candidate.expandable;
+
+  const color = stageColor(candidate.current_stage);
+  const stageStr = stageLabel(candidate.current_stage);
+  const isOffered = candidate.current_stage === "offered";
+  const isHired = candidate.current_stage === "hired";
+  const isRejected = candidate.current_stage === "rejected";
+  const canAdvance = !!nextStage(candidate.current_stage) && canManage;
+  const grad = gradientFor(candidate.$id || candidate.email);
+  const positionTitle = position?.title || candidate.applied_position || "Open Role";
 
   return (
     <View
@@ -86,7 +125,7 @@ const CandidateCard = ({
       }}
     >
       <Pressable
-        onPress={isExpandable ? onToggle : undefined}
+        onPress={canManage ? onToggle : undefined}
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -94,7 +133,7 @@ const CandidateCard = ({
         }}
       >
         <LinearGradient
-          colors={[candidate.gradientStart, candidate.gradientEnd]}
+          colors={[grad.start, grad.end]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{
@@ -112,7 +151,7 @@ const CandidateCard = ({
               color: "#FFFFFF",
             }}
           >
-            {candidate.initials}
+            {initialsFromName(candidate.full_name)}
           </Text>
         </LinearGradient>
 
@@ -124,10 +163,11 @@ const CandidateCard = ({
                 fontSize: 15,
                 color: foreground,
               }}
+              numberOfLines={1}
             >
-              {candidate.name}
+              {candidate.full_name}
             </Text>
-            <SourceChip source={candidate.source} label={candidate.sourceLabel} />
+            <SourceChip source={candidate.source} />
           </View>
 
           <Text
@@ -136,8 +176,9 @@ const CandidateCard = ({
               fontSize: 13,
               color: mutedForeground,
             }}
+            numberOfLines={1}
           >
-            {candidate.role}
+            {positionTitle}
           </Text>
 
           <View
@@ -151,10 +192,10 @@ const CandidateCard = ({
               style={{
                 fontFamily: "Inter-Medium",
                 fontSize: 12,
-                color: candidate.statusColor,
+                color,
               }}
             >
-              {candidate.statusLabel}
+              {stageStr}
             </Text>
             <Text
               style={{
@@ -163,19 +204,21 @@ const CandidateCard = ({
                 color: mutedForeground,
               }}
             >
-              {candidate.appliedAgo}
+              {appliedAgoLabel(candidate.applied_at || candidate.created_at)}
             </Text>
           </View>
         </View>
 
-        <StyledFeather
-          name={expanded ? "chevron-down" : "chevron-right"}
-          size={20}
-          color="#8A8A82"
-        />
+        {canManage && (
+          <StyledFeather
+            name={expanded ? "chevron-down" : "chevron-right"}
+            size={20}
+            color="#8A8A82"
+          />
+        )}
       </Pressable>
 
-      {expanded && candidate.interviewNotes && (
+      {expanded && canManage && (
         <View
           style={{
             borderTopWidth: 1,
@@ -184,11 +227,7 @@ const CandidateCard = ({
             marginTop: 14,
           }}
         >
-          <View
-            style={{
-              marginBottom: 14,
-            }}
-          >
+          <View style={{ marginBottom: 14 }}>
             <View
               style={{
                 flexDirection: "row",
@@ -205,17 +244,7 @@ const CandidateCard = ({
                   color: foreground,
                 }}
               >
-                Interview Notes
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 10,
-                  color: mutedForeground,
-                  marginLeft: "auto",
-                }}
-              >
-                {candidate.notesUpdatedLabel}
+                Candidate Notes
               </Text>
             </View>
 
@@ -230,18 +259,19 @@ const CandidateCard = ({
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: 13,
-                  color: "#5A5A52",
+                  color: foreground,
                   lineHeight: 18,
                 }}
               >
-                {candidate.interviewNotes}
+                {candidate.notes || candidate.email}
               </Text>
             </View>
 
             <TextInput
               value={notesInput}
               onChangeText={onNotesChange}
-              placeholder="Interview feedback, notes, observations..."
+              onBlur={onNotesBlur}
+              placeholder="Add interview feedback, observations..."
               placeholderTextColor="#8A8A82"
               multiline
               maxLength={500}
@@ -272,68 +302,43 @@ const CandidateCard = ({
             </Text>
           </View>
 
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <Pressable
-              onPress={onAdvance}
-              style={({ pressed }) => ({
-                flex: 1,
-                opacity: pressed ? 0.9 : 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 6,
-                paddingVertical: 12,
-                paddingHorizontal: 16,
-                backgroundColor: "rgba(34, 197, 94, 0.1)",
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: "rgba(34, 197, 94, 0.3)",
-              })}
-            >
-              <StyledFeather name="chevron-right" size={16} color="#16A34A" />
-              <Text
-                style={{
-                  fontFamily: "Inter-SemiBold",
-                  fontSize: 13,
-                  color: "#16A34A",
-                }}
-              >
-                Advance
-              </Text>
-            </Pressable>
+          {!isHired && !isRejected && (
+            <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
+              {canAdvance && (
+                <Pressable
+                  onPress={onAdvance}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    opacity: pressed ? 0.9 : 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    paddingVertical: 12,
+                    paddingHorizontal: 16,
+                    backgroundColor: "rgba(34, 197, 94, 0.1)",
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: "rgba(34, 197, 94, 0.3)",
+                  })}
+                >
+                  <StyledFeather name="chevron-right" size={16} color="#16A34A" />
+                  <Text
+                    style={{
+                      fontFamily: "Inter-SemiBold",
+                      fontSize: 13,
+                      color: "#16A34A",
+                    }}
+                  >
+                    Advance
+                  </Text>
+                </Pressable>
+              )}
 
-            <Pressable
-              onPress={onReject}
-              style={({ pressed }) => ({
-                opacity: pressed ? 0.9 : 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 6,
-                paddingVertical: 12,
-                paddingHorizontal: 16,
-                backgroundColor: "rgba(239, 68, 68, 0.1)",
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: "rgba(239, 68, 68, 0.3)",
-              })}
-            >
-              <StyledFeather name="x" size={16} color="#DC2626" />
-              <Text
-                style={{
-                  fontFamily: "Inter-SemiBold",
-                  fontSize: 13,
-                  color: "#DC2626",
-                }}
-              >
-                Reject
-              </Text>
-            </Pressable>
-
-            {candidate.hasOfferAction && (
               <Pressable
-                onPress={onOffer}
+                onPress={onReject}
                 style={({ pressed }) => ({
+                  flex: 1,
                   opacity: pressed ? 0.9 : 1,
                   flexDirection: "row",
                   alignItems: "center",
@@ -341,28 +346,108 @@ const CandidateCard = ({
                   gap: 6,
                   paddingVertical: 12,
                   paddingHorizontal: 16,
-                  backgroundColor: "#FF5A1F",
+                  backgroundColor: "rgba(239, 68, 68, 0.1)",
                   borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: "rgba(239, 68, 68, 0.3)",
                 })}
               >
+                <StyledFeather name="x" size={16} color="#DC2626" />
                 <Text
                   style={{
                     fontFamily: "Inter-SemiBold",
                     fontSize: 13,
-                    color: "#FFFFFF",
+                    color: "#DC2626",
                   }}
                 >
-                  Offer
+                  Reject
                 </Text>
               </Pressable>
-            )}
-          </View>
+
+              {isOffered && (
+                <Pressable
+                  onPress={onHire}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    opacity: pressed ? 0.9 : 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    paddingVertical: 12,
+                    paddingHorizontal: 16,
+                    backgroundColor: "#FF5A1F",
+                    borderRadius: 12,
+                  })}
+                >
+                  <StyledFeather name="check" size={16} color="#FFFFFF" />
+                  <Text
+                    style={{
+                      fontFamily: "Inter-SemiBold",
+                      fontSize: 13,
+                      color: "#FFFFFF",
+                    }}
+                  >
+                    Hire
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {isHired && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: "rgba(34, 197, 94, 0.08)",
+                borderRadius: 12,
+                padding: 12,
+              }}
+            >
+              <StyledFeather name="check-circle" size={18} color="#22C55E" />
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 13,
+                  color: "#22C55E",
+                  flex: 1,
+                }}
+              >
+                Hired — invite sent to {candidate.email}
+              </Text>
+            </View>
+          )}
+
+          {isRejected && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: "rgba(239, 68, 68, 0.08)",
+                borderRadius: 12,
+                padding: 12,
+              }}
+            >
+              <StyledFeather name="x-circle" size={18} color="#EF4444" />
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 13,
+                  color: "#EF4444",
+                  flex: 1,
+                }}
+              >
+                Rejected
+              </Text>
+            </View>
+          )}
         </View>
       )}
     </View>
   );
 };
-
-import { TextInput } from "react-native";
 
 export default CandidateCard;
