@@ -15,6 +15,8 @@ type GoalTabsProps = {
 
 const GoalTabs = ({ activeTab, onChange }: GoalTabsProps) => {
   const surfaceSecondary = useThemeColor("surface-secondary");
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("muted");
   const tabs: { id: PerfTab; label: string; iconName: "target" | "star" }[] = [
     { id: "goals", label: "Goals & OKRs", iconName: "target" },
     { id: "reviews", label: "Reviews", iconName: "star" },
@@ -55,13 +57,13 @@ const GoalTabs = ({ activeTab, onChange }: GoalTabsProps) => {
             <StyledFeather
               name={tab.iconName}
               size={15}
-              color={isActive ? "#0E0F0C" : "#8A8A82"}
+              color={isActive ? "#0E0F0C" : mutedForeground}
             />
             <Text
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 13,
-                color: isActive ? "#0E0F0C" : "#8A8A82",
+                color: isActive ? "#0E0F0C" : mutedForeground,
               }}
             >
               {tab.label}

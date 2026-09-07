@@ -1,6 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { Switch } from "heroui-native";
+import { View, Text, Pressable } from "react-native";
+import { Switch, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 
@@ -12,13 +12,15 @@ type ManagerToggleProps = {
 };
 
 const ManagerToggle = ({ isManagerView, onChange }: ManagerToggleProps) => {
+  const foreground = useThemeColor("foreground");
+  const surface = useThemeColor("surface");
   return (
     <View
       style={{
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        backgroundColor: isManagerView ? "#FF5A1F" : "#FFFFFF",
+        backgroundColor: isManagerView ? "#FF5A1F" : surface,
         borderRadius: 10,
         paddingVertical: 10,
         paddingHorizontal: 16,
@@ -27,19 +29,19 @@ const ManagerToggle = ({ isManagerView, onChange }: ManagerToggleProps) => {
       }}
     >
       <StyledFeather
-        name={isManagerView ? "eye-off" : "eye"}
+        name={isManagerView ? "star" : "star"}
         size={16}
-        color={isManagerView ? "#FFFFFF" : "#0E0F0C"}
+        color={isManagerView ? "#FFFFFF" : foreground}
       />
       <Text
         style={{
           fontFamily: "Inter-SemiBold",
           fontSize: 13,
-          color: isManagerView ? "#FFFFFF" : "#0E0F0C",
+          color: isManagerView ? "#FFFFFF" : foreground,
           flex: 1,
         }}
       >
-        {isManagerView ? "Manager Mode: ON" : "Enable Manager Mode"}
+        {isManagerView ? "Manager Mode: ON" : "Enable Rating Mode"}
       </Text>
 
       {isManagerView && (

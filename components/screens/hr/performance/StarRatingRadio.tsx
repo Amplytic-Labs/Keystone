@@ -7,7 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 const StyledFeather = withUniwind(Feather);
 
 type StarRatingRadioProps = {
-  value?: number;
+  value?: number | null;
   onChange: (rating: number) => void;
   size?: number;
   readonly?: boolean;
@@ -26,7 +26,7 @@ const StarRatingRadio = ({
   readonly = false,
 }: StarRatingRadioProps) => {
   const accent = useThemeColor("accent");
-  const currentValue = value?.toString() ?? "";
+  const currentValue = value != null ? value.toString() : "";
 
   if (readonly) {
     return (
@@ -43,7 +43,7 @@ const StarRatingRadio = ({
             color: accent,
           }}
         >
-          {value?.toFixed(1)}
+          {value != null ? value.toFixed(1) : "—"}
         </Text>
       </View>
     );

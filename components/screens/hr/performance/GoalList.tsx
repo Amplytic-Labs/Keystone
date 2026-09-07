@@ -1,22 +1,26 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Pressable, useWindowDimensions } from "react-native";
 import { Accordion, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { ProgressBar } from "@/components/common/charts";
-import { GOALS, STATUS_CONFIG, type Goal, type KeyResult } from "./data";
 import StarRatingRadio from "./StarRatingRadio";
+import { STATUS_CONFIG, type GoalRow, type KeyResultRow } from "./data";
+import { initialsFromName, formatDate } from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
 type GoalListProps = {
+  goals: GoalRow[];
+  keyResultsByGoal: Record<string, KeyResultRow[]>;
+  ownerMap: Record<string, string>;
   isManagerView: boolean;
-  onRateChange: (goalId: number, krIndex: number, rating: number) => void;
-  goals: Goal[];
+  canManage: boolean;
+  onRateKR: (goal: GoalRow, kr: KeyResultRow, rating: number) => void;
 };
 
-const StatusBadge = ({ status }: { status: Goal["status"] }) => {
-  const config = STATUS_CONFIG[status];
+const StatusBadge = ({ status }: { status: string }) => {
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG.goals_pending;
   return (
     <View
       style={{
@@ -45,7 +49,7 @@ const KeyResultRow = ({
   isManagerView,
   onRate,
 }: {
-  kr: KeyResult;
+  kr: KeyResultRow;
   isLast: boolean;
   isManagerView: boolean;
   onRate: (rating: number) => void;
@@ -98,16 +102,18 @@ const KeyResultRow = ({
         >
           {kr.title}
         </Text>
-        <Text
-          style={{
-            fontFamily: "Inter-Regular",
-            fontSize: 11,
-            color: mutedForeground,
-            lineHeight: 14,
-          }}
-        >
-          {kr.description}
-        </Text>
+        {kr.description ? (
+          <Text
+            style={{
+              fontFamily: "Inter-Regular",
+              fontSize: 11,
+              color: mutedForeground,
+              lineHeight: 14,
+            }}
+          >
+            {kr.description}
+          </Text>
+        ) : null}
 
         {isManagerView ? (
           <View
@@ -127,12 +133,8 @@ const KeyResultRow = ({
             >
               Rate:
             </Text>
-            <StarRatingRadio
-              value={kr.rating}
-              onChange={onRate}
-              size={15}
-            />
-            {kr.rating !== undefined && (
+            <StarRatingRadio value={kr.rating} onChange={onRate} size={15} />
+            {kr.rating !== null && kr.rating !== undefined && (
               <Text
                 style={{
                   fontFamily: "SpaceGrotesk-SemiBold",
@@ -145,6 +147,7 @@ const KeyResultRow = ({
             )}
           </View>
         ) : (
+          kr.rating !== null &&
           kr.rating !== undefined && (
             <View style={{ marginTop: 4 }}>
               <StarRatingRadio value={kr.rating} onChange={() => {}} size={12} readonly />
@@ -156,7 +159,14 @@ const KeyResultRow = ({
   );
 };
 
-const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
+const GoalList = ({
+  goals,
+  keyResultsByGoal,
+  ownerMap,
+  isManagerView,
+  canManage,
+  onRateKR,
+}: GoalListProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const accent = useThemeColor("accent");
@@ -164,6 +174,33 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
   const separator = useThemeColor("separator");
   const { width: screenWidth } = useWindowDimensions();
   const barWidth = Math.max(screenWidth - 104, 80);
+
+  if (goals.length === 0) {
+    return (
+      <View
+        style={{
+          backgroundColor: surface,
+          borderRadius: 16,
+          padding: 24,
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        <StyledFeather name="target" size={28} color="#8A8A82" />
+        <Text
+          style={{
+            fontFamily: "Inter-Regular",
+            fontSize: 13,
+            color: mutedForeground,
+            textAlign: "center",
+          }}
+        >
+          No goals yet for this cycle.
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <Accordion
       selectionMode="multiple"
@@ -172,16 +209,16 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
       style={{ gap: 12 }}
     >
       {goals.map((goal) => {
-        const totalWeight = goal.keyResults.reduce(
-          (sum, kr) => sum + kr.weight,
-          0,
-        );
+        const krs = keyResultsByGoal[goal.$id] || [];
+        const totalWeight = krs.reduce((sum, kr) => sum + (kr.weight || 0), 0);
         const isWeightComplete = totalWeight === 100;
+        const finalRating = goal.final_rating;
+        const ownerName = ownerMap[goal.user_id] || "Unknown";
 
         return (
           <Accordion.Item
-            key={goal.id}
-            value={goal.id.toString()}
+            key={goal.$id}
+            value={goal.$id}
             style={{
               backgroundColor: surface,
               borderRadius: 18,
@@ -195,12 +232,12 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                     style={{
                       fontFamily: "Inter-SemiBold",
                       fontSize: 11,
-                      color: goal.color,
+                      color: accent,
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
                     }}
                   >
-                    {goal.category}
+                    {goal.category || "Goal"}
                   </Text>
                   <Text
                     style={{
@@ -213,17 +250,19 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                   >
                     {goal.title}
                   </Text>
-                  <Text
-                    style={{
-                      fontFamily: "Inter-Regular",
-                      fontSize: 11,
-                      color: mutedForeground,
-                      marginTop: 2,
-                      lineHeight: 14,
-                    }}
-                  >
-                    {goal.description}
-                  </Text>
+                  {goal.description ? (
+                    <Text
+                      style={{
+                        fontFamily: "Inter-Regular",
+                        fontSize: 11,
+                        color: mutedForeground,
+                        marginTop: 2,
+                        lineHeight: 14,
+                      }}
+                    >
+                      {goal.description}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
               <View
@@ -240,7 +279,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
 
             <Accordion.Content style={{ paddingHorizontal: 16, paddingBottom: 14 }}>
               <View style={{ gap: 12 }}>
-                {goal.finalRating !== undefined && (
+                {finalRating !== null && finalRating !== undefined && (
                   <View
                     style={{
                       flexDirection: "row",
@@ -269,7 +308,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                         color: accent,
                       }}
                     >
-                      {goal.finalRating.toFixed(1)}
+                      {finalRating.toFixed(2)}
                     </Text>
                     <Text
                       style={{
@@ -307,14 +346,14 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                         color: foreground,
                       }}
                     >
-                      {goal.progress}%
+                      {goal.progress || 0}%
                     </Text>
                   </View>
                   <ProgressBar
-                    progress={goal.progress}
+                    progress={goal.progress || 0}
                     width={barWidth}
                     height={8}
-                    color={goal.color}
+                    color={goal.status === "rated" || goal.status === "closed" ? "#22C55E" : "#FF5A1F"}
                     trackColor="#F4F2EC"
                     radius={9999}
                   />
@@ -342,7 +381,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                         color: mutedForeground,
                       }}
                     >
-                      Due: {goal.dueDate}
+                      Due: {formatDate(goal.due_date)}
                     </Text>
                   </View>
                   <View
@@ -369,7 +408,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                           color: "#FFFFFF",
                         }}
                       >
-                        {goal.ownerAvatar}
+                        {initialsFromName(ownerName)}
                       </Text>
                     </View>
                     <Text
@@ -379,7 +418,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                         color: mutedForeground,
                       }}
                     >
-                      {goal.owner}
+                      {ownerName}
                     </Text>
                   </View>
                 </View>
@@ -394,7 +433,7 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                   backgroundColor: "#FAFAF8",
                   marginHorizontal: -16,
                   paddingHorizontal: 16,
-                  paddingBottom: 0,
+                  paddingBottom: 4,
                   marginBottom: -14,
                 }}
               >
@@ -429,15 +468,28 @@ const GoalList = ({ isManagerView, onRateChange, goals }: GoalListProps) => {
                 </View>
 
                 <View style={{ gap: 10 }}>
-                  {goal.keyResults.map((kr, idx) => (
-                    <KeyResultRow
-                      key={idx}
-                      kr={kr}
-                      isLast={idx === goal.keyResults.length - 1}
-                      isManagerView={isManagerView}
-                      onRate={(rating) => onRateChange(goal.id, idx, rating)}
-                    />
-                  ))}
+                  {krs.length === 0 ? (
+                    <Text
+                      style={{
+                        fontFamily: "Inter-Regular",
+                        fontSize: 12,
+                        color: mutedForeground,
+                        paddingVertical: 8,
+                      }}
+                    >
+                      No key results defined.
+                    </Text>
+                  ) : (
+                    krs.map((kr, idx) => (
+                      <KeyResultRow
+                        key={kr.$id}
+                        kr={kr}
+                        isLast={idx === krs.length - 1}
+                        isManagerView={isManagerView && canManage}
+                        onRate={(rating) => onRateKR(goal, kr, rating)}
+                      />
+                    ))
+                  )}
                 </View>
               </View>
             </Accordion.Content>

@@ -1,11 +1,16 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import React, { useMemo, useState } from "react";
+import { View, Text, ScrollView, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
-import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+
 import {
+  PerformanceHeader,
   CycleCard,
   ManagerToggle,
   GoalTabs,
@@ -15,116 +20,399 @@ import {
   FeedbackSummary,
   ReviewList,
   NewReviewButton,
-  GOALS,
-  type Goal,
-  type KeyResult,
+  CreateCycleSheet,
+  AssignReviewSheet,
+  AddGoalSheet,
+  EmptyPerformanceState,
+  type PerformanceCycleRow,
+  type GoalRow,
+  type KeyResultRow,
+  type ReviewRow,
+  type UserProfileRow,
+  type PerfTab,
+  computeWeightedFinalRating,
 } from "@/components/screens/hr/performance";
-import type { PerfTab } from "@/components/screens/hr/performance/GoalTabs";
 
-const PerformanceScreen = () => {
-  const [background, muted] = useThemeColor(["background", "muted"]);
+const FEATURE_KEY = "performance";
 
+export default function PerformanceScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [activeTab, setActiveTab] = React.useState<PerfTab>("goals");
-  const [isManagerView, setIsManagerView] = React.useState(false);
-  const [goals, setGoals] = React.useState<Goal[]>(GOALS);
-  const foreground = useThemeColor("foreground");
-  const mutedForeground = useThemeColor("muted");
-  const accent = useThemeColor("accent");
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface, accent] = useThemeColor(["foreground", "muted", "surface", "accent"]);
 
-  const handleRateChange = (
-    goalId: number,
-    krIndex: number,
-    rating: number,
-  ) => {
-    setGoals((prev) =>
-      prev.map((goal) => {
-        if (goal.id !== goalId) return goal;
-        const updatedKeyResults = [...goal.keyResults];
-        updatedKeyResults[krIndex] = {
-          ...updatedKeyResults[krIndex],
-          rating,
-        } as KeyResult;
-        const ratingsWithWeights = updatedKeyResults.filter(
-          (kr) => kr.rating !== undefined,
-        );
-        let finalRating: number | undefined = undefined;
-        if (ratingsWithWeights.length === updatedKeyResults.length) {
-          finalRating =
-            updatedKeyResults.reduce(
-              (sum, kr) => sum + ((kr.rating || 0) * kr.weight),
-              0,
-            ) / 100;
-        }
-        return {
-          ...goal,
-          keyResults: updatedKeyResults,
-          finalRating,
-        };
-      }),
+  const companyId = profile?.company_id || "";
+  const canManage = isHR || isAdministrator || isOwner;
+  const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
+
+  const [activeTab, setActiveTab] = useState<PerfTab>("goals");
+  const [isManagerView, setIsManagerView] = useState(false);
+  const [cycleId, setCycleId] = useState<string>("");
+  const [createCycleOpen, setCreateCycleOpen] = useState(false);
+  const [assignReviewOpen, setAssignReviewOpen] = useState(false);
+  const [addGoalOpen, setAddGoalOpen] = useState(false);
+
+  const { data: cycles, isLoading: cyclesLoading } = useCachedQuery<PerformanceCycleRow>(
+    "performance_cycles",
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)],
+    { ttlMs: 60 * 60_000, limit: 50 }
+  );
+
+  const activeCycle = useMemo(() => {
+    if (cycleId) return (cycles || []).find((c) => c.$id === cycleId) || null;
+    if (!cycles || cycles.length === 0) return null;
+    return (
+      cycles.find((c) => c.status === "active") ||
+      cycles[0]
     );
+  }, [cycles, cycleId]);
+
+  const cycleIdFilter = activeCycle?.$id || "";
+
+  const { data: goals, isLoading: goalsLoading } = useCachedQuery<GoalRow>(
+    "goals",
+    [
+      Query.equal("company_id", companyId),
+      ...(cycleIdFilter ? [Query.equal("cycle_id", cycleIdFilter)] : []),
+      Query.orderDesc("created_at"),
+      Query.limit(100),
+    ],
+    { ttlMs: 30_000, limit: 100 }
+  );
+
+  const { data: keyResults } = useCachedQuery<KeyResultRow>(
+    "key_results",
+    [
+      Query.equal("company_id", companyId),
+      Query.orderAsc("sort_order"),
+      Query.limit(500),
+    ],
+    { ttlMs: 30_000, limit: 500 }
+  );
+
+  const { data: reviews, isLoading: reviewsLoading } = useCachedQuery<ReviewRow>(
+    "reviews",
+    [
+      Query.equal("company_id", companyId),
+      ...(cycleIdFilter ? [Query.equal("cycle_id", cycleIdFilter)] : []),
+      Query.orderDesc("created_at"),
+      Query.limit(100),
+    ],
+    { ttlMs: 30_000, limit: 100 }
+  );
+
+  const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
+    "users",
+    [
+      Query.equal("company_id", companyId),
+      Query.equal("employment_status", "active"),
+      Query.limit(200),
+    ],
+    { ttlMs: 60 * 60_000, limit: 200 }
+  );
+
+  const userMap = useMemo(() => {
+    const m: Record<string, UserProfileRow> = {};
+    (users || []).forEach((u) => {
+      m[u.$id] = u;
+    });
+    return m;
+  }, [users]);
+
+  const keyResultsByGoal = useMemo(() => {
+    const m: Record<string, KeyResultRow[]> = {};
+    (keyResults || []).forEach((kr) => {
+      if (!m[kr.goal_id]) m[kr.goal_id] = [];
+      m[kr.goal_id].push(kr);
+    });
+    Object.keys(m).forEach((goalId) => {
+      m[goalId].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    });
+    return m;
+  }, [keyResults]);
+
+  const visibleGoals = useMemo(() => {
+    return goals || [];
+  }, [goals]);
+
+  const stats = useMemo(() => {
+    const onTrackCount = visibleGoals.filter((g) => g.status === "goals_set").length;
+    const atRiskCount = visibleGoals.filter((g) => g.status === "goals_pending").length;
+    const completeCount = visibleGoals.filter(
+      (g) => g.status === "rated" || g.status === "closed"
+    ).length;
+    const avgProgress = visibleGoals.length === 0
+      ? 0
+      : Math.round(
+          visibleGoals.reduce((sum, g) => sum + (g.progress || 0), 0) /
+            visibleGoals.length
+        );
+    return { onTrackCount, atRiskCount, completeCount, avgProgress };
+  }, [visibleGoals]);
+
+  const feedbackSummary = useMemo(() => {
+    const completed = (reviews || []).filter((r) => r.status === "completed");
+    const total = completed.length;
+    if (total === 0) return [];
+    const high = completed.filter((r) => (r.rating || 0) >= 4).length;
+    const mid = completed.filter((r) => (r.rating || 0) >= 3 && (r.rating || 0) < 4).length;
+    const low = completed.filter((r) => (r.rating || 0) > 0 && (r.rating || 0) < 3).length;
+    return [
+      { type: "Positive", count: high, percentage: total === 0 ? 0 : Math.round((high / total) * 100), color: "#22C55E" },
+      { type: "Constructive", count: mid, percentage: total === 0 ? 0 : Math.round((mid / total) * 100), color: "#FF5A1F" },
+      { type: "Needs Attention", count: low, percentage: total === 0 ? 0 : Math.round((low / total) * 100), color: "#EF4444" },
+    ];
+  }, [reviews]);
+
+  const handleRateKR = async (goal: GoalRow, kr: KeyResultRow, rating: number) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can rate key results.");
+      return;
+    }
+    try {
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "key_results",
+        rowId: kr.$id,
+        data: {
+          rating,
+          rated_at: new Date().toISOString(),
+          rated_by: user?.$id || "",
+        },
+      });
+      await invalidateCacheForTable("key_results");
+      const allKrs = keyResultsByGoal[goal.$id] || [];
+      const updatedKrs = allKrs.map((k) =>
+        k.$id === kr.$id ? { ...k, rating } : k
+      );
+      const finalRating = computeWeightedFinalRating(updatedKrs);
+      if (finalRating !== null) {
+        await tablesDB.updateRow({
+          databaseId: DATABASE_ID,
+          tableId: "goals",
+          rowId: goal.$id,
+          data: {
+            final_rating: finalRating,
+            status: "rated",
+            updated_at: new Date().toISOString(),
+          },
+        });
+        await invalidateCacheForTable("goals");
+      }
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to rate KR.");
+    }
   };
 
-  const onTrackCount = goals.filter((g) => g.status === "goals_set").length;
-  const atRiskCount = goals.filter((g) => g.status === "goals_pending").length;
-  const completeCount = goals.filter(
-    (g) => g.status === "rated" || g.status === "closed",
-  ).length;
-  const avgProgress = Math.round(
-    goals.reduce((sum, g) => sum + g.progress, 0) / goals.length,
-  );
+  const handleCreateCycle = async (payload: {
+    name: string;
+    startDate: string;
+    endDate: string;
+  }) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can create cycles.");
+      return;
+    }
+    try {
+      const newCycle = await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: "performance_cycles",
+        rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          name: payload.name,
+          start_date: payload.startDate,
+          end_date: payload.endDate,
+          status: "active",
+          avg_progress: 0,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          ...teamPermission("read", companyId, ["employee", "manager", "hr", "administrator", "owner"]),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamAdminRoles()),
+        ],
+      });
+      setCycleId(newCycle.$id);
+      await invalidateCacheForTable("performance_cycles");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to create cycle.");
+      throw err;
+    }
+  };
+
+  const handleAssignReview = async (payload: {
+    revieweeId: string;
+    reviewerId: string;
+    type: string;
+  }) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can assign reviews.");
+      return;
+    }
+    try {
+      const reviewerIdForCreate = payload.type === "self" ? payload.revieweeId : payload.reviewerId;
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: "reviews",
+        rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          cycle_id: activeCycle?.$id || null,
+          user_id: payload.revieweeId,
+          reviewer_id: reviewerIdForCreate,
+          type: payload.type,
+          status: "pending",
+          rating: null,
+          feedback: "",
+          last_review_date: null,
+          next_review_date: null,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.user(payload.revieweeId)),
+          Permission.read(Role.user(reviewerIdForCreate)),
+          ...teamPermission("read", companyId, teamAllRoles()),
+          Permission.update(Role.user(reviewerIdForCreate)),
+          ...teamPermission("update", companyId, teamAllRoles()),
+        ],
+      });
+      await invalidateCacheForTable("reviews");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to assign review.");
+      throw err;
+    }
+  };
+
+  const handleAddGoal = async (payload: {
+    userId: string;
+    title: string;
+    description: string;
+    category: string;
+    dueDate: string;
+    keyResults: { title: string; description: string; weight: number }[];
+  }) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can add goals.");
+      return;
+    }
+    try {
+      const goalRow = await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: "goals",
+        rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          user_id: payload.userId,
+          cycle_id: activeCycle?.$id || null,
+          title: payload.title,
+          description: payload.description || null,
+          category: payload.category,
+          progress: 0,
+          status: "goals_set",
+          due_date: payload.dueDate,
+          final_rating: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.user(payload.userId)),
+          ...teamPermission("read", companyId, teamAllRoles()),
+          Permission.update(Role.user(payload.userId)),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamAdminRoles()),
+        ],
+      });
+      for (let i = 0; i < payload.keyResults.length; i++) {
+        const kr = payload.keyResults[i];
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID,
+          tableId: "key_results",
+          rowId: ID.unique(),
+          data: {
+            company_id: companyId,
+            goal_id: goalRow.$id,
+            user_id: payload.userId,
+            title: kr.title,
+            description: kr.description || null,
+            weight: kr.weight,
+            progress: 0,
+            rating: null,
+            rated_at: null,
+            rated_by: null,
+            sort_order: i + 1,
+            created_at: new Date().toISOString(),
+          },
+          permissions: [
+            Permission.read(Role.user(payload.userId)),
+            ...teamPermission("read", companyId, teamAllRoles()),
+            Permission.update(Role.user(payload.userId)),
+            ...teamPermission("update", companyId, teamAllRoles()),
+            ...teamPermission("delete", companyId, teamAdminRoles()),
+          ],
+        });
+      }
+      await invalidateCacheForTable("goals");
+      await invalidateCacheForTable("key_results");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to add goal.");
+      throw err;
+    }
+  };
+
+  if (!featureEnabled) {
+    return (
+      <View className="flex-1 bg-background">
+        <StatusBar />
+        <View style={{ flex: 1, paddingTop: insets.top }}>
+          <PerformanceHeader onBack={() => router.back()} canManage={false} />
+          <EmptyPerformanceState featureDisabled tab={activeTab} />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: 16,
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-            <BackButton onPress={() => router.back()} />
-            <View style={{ marginLeft: 12, flex: 1 }}>
-              <Text
-                style={{
-                  fontFamily: "SpaceGrotesk-Bold",
-                  fontSize: 24,
-                  color: foreground,
-                  lineHeight: 30,
-                  letterSpacing: -0.5,
+          <PerformanceHeader
+            onBack={() => router.back()}
+            onAddCycle={() => setCreateCycleOpen(true)}
+            canManage={canManage}
+          />
+
+          <View style={{ paddingHorizontal: 20, marginTop: 8 }}>
+            {cyclesLoading ? (
+              <View style={{ alignItems: "center", paddingVertical: 24 }}>
+                <ActivityIndicator color="#FF5A1F" size="large" />
+              </View>
+            ) : (
+              <CycleCard
+                cycle={activeCycle}
+                cycles={cycles || []}
+                avgProgress={stats.avgProgress}
+                onSelectCycle={() => {
+                  const buttons: any[] = (cycles || []).map((c) => ({
+                    text: c.name,
+                    onPress: () => setCycleId(c.$id),
+                  }));
+                  buttons.push({ text: "Cancel", style: "cancel" });
+                  Alert.alert("Switch Cycle", "Pick a cycle:", buttons);
                 }}
-              >
-                Performance
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 13,
-                  color: mutedForeground,
-                  marginTop: 2,
-                }}
-              >
-                Track goals & reviews
-              </Text>
+              />
+            )}
+          </View>
+
+          {canManage && (
+            <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+              <ManagerToggle
+                isManagerView={isManagerView}
+                onChange={setIsManagerView}
+              />
             </View>
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <CycleCard avgProgress={avgProgress} />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <ManagerToggle
-              isManagerView={isManagerView}
-              onChange={setIsManagerView}
-            />
-          </View>
+          )}
 
           <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
             <GoalTabs activeTab={activeTab} onChange={setActiveTab} />
@@ -135,46 +423,105 @@ const PerformanceScreen = () => {
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
                 <QuickStats
                   stats={[
-                    { label: "On Track", value: onTrackCount, color: "#22C55E" },
-                    { label: "At Risk", value: atRiskCount, color: accent },
-                    { label: "Complete", value: completeCount, color: foreground },
+                    { label: "On Track", value: stats.onTrackCount, color: "#22C55E" },
+                    { label: "At Risk", value: stats.atRiskCount, color: accent },
+                    { label: "Complete", value: stats.completeCount, color: foreground },
                   ]}
                 />
               </View>
 
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-                <GoalList
-                  isManagerView={isManagerView}
-                  onRateChange={handleRateChange}
-                  goals={goals}
-                />
+                {goalsLoading ? (
+                  <View style={{ alignItems: "center", paddingVertical: 24 }}>
+                    <ActivityIndicator color="#FF5A1F" size="large" />
+                  </View>
+                ) : visibleGoals.length === 0 ? (
+                  <EmptyPerformanceState tab="goals" />
+                ) : (
+                  <GoalList
+                    goals={visibleGoals}
+                    keyResultsByGoal={keyResultsByGoal}
+                    ownerMap={Object.keys(userMap).reduce(
+                      (acc, id) => ({ ...acc, [id]: userMap[id].full_name }),
+                      {} as Record<string, string>
+                    )}
+                    isManagerView={isManagerView}
+                    canManage={canManage}
+                    onRateKR={handleRateKR}
+                  />
+                )}
               </View>
 
-              <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-                <AddGoalButton />
-              </View>
+              {canManage && (
+                <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+                  <AddGoalButton onPress={() => setAddGoalOpen(true)} />
+                </View>
+              )}
             </>
           )}
 
           {activeTab === "reviews" && (
             <>
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-                <FeedbackSummary />
+                <FeedbackSummary items={feedbackSummary} />
               </View>
 
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-                <ReviewList isManagerView={isManagerView} />
+                {reviewsLoading ? (
+                  <View style={{ alignItems: "center", paddingVertical: 24 }}>
+                    <ActivityIndicator color="#FF5A1F" size="large" />
+                  </View>
+                ) : (
+                  <ReviewList
+                    reviews={reviews || []}
+                    userMap={Object.keys(userMap).reduce(
+                      (acc, id) => ({
+                        ...acc,
+                        [id]: { full_name: userMap[id].full_name, job_title: userMap[id].job_title },
+                      }),
+                      {} as Record<string, { full_name: string; job_title: string | null }>
+                    )}
+                    reviewerMap={Object.keys(userMap).reduce(
+                      (acc, id) => ({ ...acc, [id]: userMap[id].full_name }),
+                      {} as Record<string, string>
+                    )}
+                    isManagerView={isManagerView}
+                  />
+                )}
               </View>
 
-              <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-                <NewReviewButton />
-              </View>
+              {canManage && (
+                <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+                  <NewReviewButton onPress={() => setAssignReviewOpen(true)} />
+                </View>
+              )}
             </>
           )}
         </ScrollView>
       </View>
+
+      <CreateCycleSheet
+        isOpen={createCycleOpen}
+        onOpenChange={setCreateCycleOpen}
+        onSubmit={handleCreateCycle}
+      />
+
+      <AssignReviewSheet
+        isOpen={assignReviewOpen}
+        onOpenChange={setAssignReviewOpen}
+        users={users || []}
+        cycle={activeCycle}
+        usersLoading={usersLoading}
+        onSubmit={handleAssignReview}
+      />
+
+      <AddGoalSheet
+        isOpen={addGoalOpen}
+        onOpenChange={setAddGoalOpen}
+        users={users || []}
+        cycle={activeCycle}
+        onSubmit={handleAddGoal}
+      />
     </View>
   );
-};
-
-export default PerformanceScreen;
+}

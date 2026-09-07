@@ -33,7 +33,7 @@ const NewReviewButton = ({ onPress }: NewReviewButtonProps) => {
           color: "#FFFFFF",
         }}
       >
-        Start New Review
+        Assign Review
       </Text>
     </Pressable>
   );
