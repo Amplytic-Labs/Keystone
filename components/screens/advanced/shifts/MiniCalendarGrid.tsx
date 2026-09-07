@@ -1,14 +1,15 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { Card } from "heroui-native";
-import { weekDays } from "./data";
+import type { DayCell } from "./data";
 
 type MiniCalendarGridProps = {
+  cells: DayCell[];
   selectedIndex: number;
   onSelect: (index: number) => void;
 };
 
-const MiniCalendarGrid = ({ selectedIndex, onSelect }: MiniCalendarGridProps) => {
+const MiniCalendarGrid = ({ cells, selectedIndex, onSelect }: MiniCalendarGridProps) => {
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
       <Card
@@ -16,12 +17,12 @@ const MiniCalendarGrid = ({ selectedIndex, onSelect }: MiniCalendarGridProps) =>
         style={{ borderRadius: 24, padding: 16 }}
       >
         <View style={{ flexDirection: "row", gap: 6 }}>
-          {weekDays.map((day, index) => {
+          {cells.map((day, index) => {
             const isToday = day.isToday;
             const isSelected = selectedIndex === index;
             const bg = isToday ? "#FF5A1F" : isSelected ? "#EBE8E0" : "transparent";
             const dayColor = isToday ? "#FFFFFF" : "#8A8A82";
-            const dateColor = isToday || isSelected ? (isToday ? "#FFFFFF" : "#0E0F0C") : "#0E0F0C";
+            const dateColor = isToday ? "#FFFFFF" : "#0E0F0C";
             return (
               <Pressable
                 key={index}
@@ -48,7 +49,7 @@ const MiniCalendarGrid = ({ selectedIndex, onSelect }: MiniCalendarGridProps) =>
                       letterSpacing: 0.5,
                     }}
                   >
-                    {day.dayName}
+                    {day.label}
                   </Text>
                   <Text
                     style={{
@@ -58,7 +59,7 @@ const MiniCalendarGrid = ({ selectedIndex, onSelect }: MiniCalendarGridProps) =>
                       lineHeight: 22,
                     }}
                   >
-                    {day.date}
+                    {day.dayNumber}
                   </Text>
                   {day.hasShifts ? (
                     <View style={{ flexDirection: "row", gap: 3 }}>

@@ -1,32 +1,67 @@
-import React, { useMemo, useState } from "react";
-import { View, Text } from "react-native";
+import React, { useMemo } from "react";
+import { View, Text, FlatList, ActivityIndicator } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import ShiftCard from "./ShiftCard";
 import ShiftFilter from "./ShiftFilter";
-import { shiftsData, weekDays } from "./data";
+import type { ShiftRow, OrgUserRow, DepartmentRow, LocationRow } from "./data";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 type ShiftListProps = {
-  selectedIndex: number;
+  shifts: ShiftRow[];
+  userMap: Record<string, OrgUserRow>;
+  departmentMap: Record<string, DepartmentRow>;
+  locationMap: Record<string, LocationRow>;
+  isLoading?: boolean;
+  canManage?: boolean;
+  dayLabel: string;
+  daySubLabel: string;
+  filterValue: string;
+  filterOptions: { value: string; label: string }[];
+  onFilterChange: (value: string) => void;
+  onPressShift?: (shift: ShiftRow) => void;
+  onSwapShift?: (shift: ShiftRow) => void;
 };
 
-const ShiftList = ({ selectedIndex }: ShiftListProps) => {
+const ShiftList = ({
+  shifts,
+  userMap,
+  departmentMap,
+  locationMap,
+  isLoading,
+  canManage,
+  dayLabel,
+  daySubLabel,
+  filterValue,
+  filterOptions,
+  onFilterChange,
+  onPressShift,
+  onSwapShift,
+}: ShiftListProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
   const surfaceSecondary = useThemeColor("surface-secondary");
-  const [filterValue, setFilterValue] = useState("all");
-
-  const selectedDay = weekDays[selectedIndex];
-  const dayTitle = `${selectedDay.dayName === "Mon" ? "Monday" : selectedDay.dayName === "Tue" ? "Tuesday" : selectedDay.dayName === "Wed" ? "Wednesday" : selectedDay.dayName === "Thu" ? "Thursday" : selectedDay.dayName === "Fri" ? "Friday" : selectedDay.dayName === "Sat" ? "Saturday" : "Sunday"}, Mar ${selectedDay.date}`;
 
   const filteredShifts = useMemo(() => {
-    if (filterValue === "all") return shiftsData;
-    return shiftsData.filter((s) => s.type.toLowerCase() === filterValue);
-  }, [filterValue]);
+    if (filterValue === "all") return shifts;
+    if (filterValue === "my") return shifts;
+    return shifts.filter((s) => s.shift_type?.toLowerCase() === filterValue);
+  }, [shifts, filterValue]);
+
+  const renderItem = ({ item }: { item: ShiftRow }) => (
+    <ShiftCard
+      shift={item}
+      user={item.user_id ? userMap[item.user_id] : null}
+      department={item.department_id ? departmentMap[item.department_id] : null}
+      location={item.location_id ? locationMap[item.location_id] : null}
+      canManage={canManage}
+      onPress={() => onPressShift?.(item)}
+      onSwap={() => onSwapShift?.(item)}
+    />
+  );
 
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
@@ -48,7 +83,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
               marginBottom: 2,
             }}
           >
-            {dayTitle}
+            {dayLabel}
           </Text>
           <Text
             style={{
@@ -57,7 +92,7 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
               color: mutedForeground,
             }}
           >
-            {shiftsData.length} shifts scheduled
+            {daySubLabel}
           </Text>
         </View>
         <View
@@ -79,42 +114,48 @@ const ShiftList = ({ selectedIndex }: ShiftListProps) => {
               color: foreground,
             }}
           >
-            {shiftsData.length} staff
+            {shifts.length} staff
           </Text>
         </View>
       </View>
 
       <View style={{ marginBottom: 12 }}>
-        <ShiftFilter value={filterValue} onValueChange={setFilterValue} />
+        <ShiftFilter value={filterValue} options={filterOptions} onValueChange={onFilterChange} />
       </View>
 
-      <View>
-        {filteredShifts.length > 0 ? (
-          filteredShifts.map((shift) => (
-            <ShiftCard key={shift.id} shift={shift} />
-          ))
-        ) : (
-          <View
-            style={{
-              alignItems: "center",
-              justifyContent: "center",
-              paddingVertical: 32,
-              backgroundColor: surface,
-              borderRadius: 20,
-            }}
-          >
-            <Text
+      {isLoading ? (
+        <View style={{ alignItems: "center", paddingVertical: 24 }}>
+          <ActivityIndicator color="#FF5A1F" size="small" />
+        </View>
+      ) : (
+        <FlatList
+          data={filteredShifts}
+          keyExtractor={(item) => item.$id}
+          renderItem={renderItem}
+          scrollEnabled={false}
+          ListEmptyComponent={
+            <View
               style={{
-                fontFamily: "Inter-Medium",
-                fontSize: 14,
-                color: mutedForeground,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingVertical: 32,
+                backgroundColor: surface,
+                borderRadius: 20,
               }}
             >
-              No shifts match this filter
-            </Text>
-          </View>
-        )}
-      </View>
+              <Text
+                style={{
+                  fontFamily: "Inter-Medium",
+                  fontSize: 14,
+                  color: mutedForeground,
+                }}
+              >
+                No shifts match this filter.
+              </Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 };

@@ -7,22 +7,15 @@ import Feather from "@react-native-vector-icons/feather";
 const StyledFeather = withUniwind(Feather);
 
 type WeekNavigatorProps = {
-  rangeLabel?: string;
-  subLabel?: string;
+  rangeLabel: string;
+  subLabel: string;
   onPrev?: () => void;
   onNext?: () => void;
   onToday?: () => void;
 };
 
-const WeekNavigator = ({
-  rangeLabel = "Mar 17 – Mar 23",
-  subLabel = "Week 12, 2025",
-  onPrev,
-  onNext,
-  onToday,
-}: WeekNavigatorProps) => {
+const WeekNavigator = ({ rangeLabel, subLabel, onPrev, onNext, onToday }: WeekNavigatorProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");

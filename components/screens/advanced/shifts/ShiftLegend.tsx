@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { shiftLegend } from "./data";
+import { SHIFT_LEGEND } from "./data";
 import { useThemeColor } from "heroui-native";
 
 const ShiftLegend = () => {
@@ -15,7 +15,7 @@ const ShiftLegend = () => {
           flexWrap: "wrap",
         }}
       >
-        {shiftLegend.map((item) => (
+        {SHIFT_LEGEND.map((item) => (
           <View
             key={item.type}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
@@ -33,6 +33,7 @@ const ShiftLegend = () => {
                 fontFamily: "Inter-Medium",
                 fontSize: 11,
                 color: item.textColor,
+                textTransform: "capitalize",
               }}
             >
               {item.type}
