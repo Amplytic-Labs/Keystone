@@ -1,14 +1,22 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { FEATURED_ASSET } from "./data";
+import { useThemeColor } from "heroui-native";
+import type { AssetRow, UserProfileRow } from "./data";
+import { categoryEmoji, formatDate, formatCurrency, initialsFromName, statusLabel } from "./data";
 
-const FeaturedAssetCard = () => {
+type FeaturedAssetCardProps = {
+  asset: AssetRow | null;
+  assignee?: UserProfileRow | null;
+};
+
+const FeaturedAssetCard = ({ asset, assignee }: FeaturedAssetCardProps) => {
+  if (!asset) return null;
   return (
     <View
       style={{
         marginHorizontal: 20,
         marginBottom: 24,
-        height: 140,
+        minHeight: 140,
         backgroundColor: "#FF5A1F",
         borderRadius: 32,
         padding: 24,
@@ -26,7 +34,7 @@ const FeaturedAssetCard = () => {
           opacity: 0.85,
         }}
       >
-        Newly Added
+        Newest Asset
       </Text>
 
       <View>
@@ -38,8 +46,9 @@ const FeaturedAssetCard = () => {
             color: "#FFFFFF",
             marginBottom: 6,
           }}
+          numberOfLines={1}
         >
-          {FEATURED_ASSET.title}
+          {categoryEmoji(asset.category)} {asset.name}
         </Text>
         <Text
           style={{
@@ -50,7 +59,7 @@ const FeaturedAssetCard = () => {
             marginBottom: 4,
           }}
         >
-          {FEATURED_ASSET.id} • {FEATURED_ASSET.price}
+          {asset.serial_number || "—"} · {formatCurrency(asset.purchase_value)}
         </Text>
         <Text
           style={{
@@ -59,7 +68,9 @@ const FeaturedAssetCard = () => {
             color: "#FFFFFF",
           }}
         >
-          Assigned to: {FEATURED_ASSET.assignee}
+          {asset.status === "assigned" && assignee
+            ? `Assigned to: ${assignee.full_name}`
+            : `Status: ${statusLabel(asset.status)}`}
         </Text>
       </View>
     </View>

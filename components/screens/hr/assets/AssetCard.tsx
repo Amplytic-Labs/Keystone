@@ -3,36 +3,42 @@ import { View, Text, Pressable } from "react-native";
 import { Chip, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import type { Asset } from "./data";
+import type { AssetRow, UserProfileRow } from "./data";
+import {
+  categoryEmoji,
+  formatDate,
+  formatCurrency,
+  initialsFromName,
+  statusLabel,
+  STATUS_COLORS,
+} from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
 type AssetCardProps = {
-  asset: Asset;
-  isAdmin: boolean;
+  asset: AssetRow;
+  assignee?: UserProfileRow | null;
+  canManage: boolean;
   onPress: () => void;
   onReturn?: () => void;
-  onDispose?: () => void;
+  onMarkDamaged?: () => void;
 };
-
-const formatCurrency = (value: number) =>
-  value.toLocaleString("en-US", { minimumFractionDigits: 2 });
 
 const AssetCard = ({
   asset,
-  isAdmin,
+  assignee,
+  canManage,
   onPress,
   onReturn,
-  onDispose,
+  onMarkDamaged,
 }: AssetCardProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
   const surfaceSecondary = useThemeColor("surface-secondary");
-  const showActions = isAdmin && asset.status === "assigned";
-  const isInactive = asset.assignee && !asset.assignee.active;
+  const showActions = canManage && asset.status === "assigned";
+  const statusColor = STATUS_COLORS[asset.status] || STATUS_COLORS.available;
 
   return (
     <Pressable
@@ -70,7 +76,7 @@ const AssetCard = ({
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 22 }}>{asset.emoji}</Text>
+              <Text style={{ fontSize: 22 }}>{categoryEmoji(asset.category)}</Text>
             </View>
 
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -91,7 +97,7 @@ const AssetCard = ({
                   color: mutedForeground,
                 }}
               >
-                {asset.id}
+                {categoryEmoji(asset.category)} · {formatDate(asset.created_at)}
               </Text>
             </View>
           </View>
@@ -101,10 +107,7 @@ const AssetCard = ({
               variant="secondary"
               animation="disable-all"
               style={{
-                backgroundColor:
-                  asset.status === "assigned"
-                    ? "rgba(255, 90, 31, 0.12)"
-                    : "rgba(138, 138, 130, 0.12)",
+                backgroundColor: statusColor.bg,
                 paddingHorizontal: 0,
                 paddingVertical: 0,
               }}
@@ -113,74 +116,12 @@ const AssetCard = ({
                 style={{
                   fontFamily: "Inter-SemiBold",
                   fontSize: 11,
-                  color:
-                    asset.status === "assigned" ? "#FF5A1F" : "#8A8A82",
+                  color: statusColor.color,
                 }}
               >
-                {asset.status === "assigned" ? "✓ Assigned" : "○ In Stock"}
+                {statusLabel(asset.status)}
               </Text>
             </Chip>
-
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <View
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor:
-                    asset.status === "in_stock" ? "#FF5A1F" : "#22C55E",
-                }}
-              />
-              <View
-                style={{
-                  width: 12,
-                  height: 2,
-                  backgroundColor:
-                    asset.status === "assigned" ||
-                    asset.status === "returned" ||
-                    asset.status === "disposed"
-                      ? "#22C55E"
-                      : "#D6D4CC",
-                }}
-              />
-              <View
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor:
-                    asset.status === "assigned"
-                      ? "#FF5A1F"
-                      : asset.status === "returned" ||
-                        asset.status === "disposed"
-                      ? "#22C55E"
-                      : "#D6D4CC",
-                }}
-              />
-              <View
-                style={{
-                  width: 12,
-                  height: 2,
-                  backgroundColor:
-                    asset.status === "returned" || asset.status === "disposed"
-                      ? "#22C55E"
-                      : "#D6D4CC",
-                }}
-              />
-              <View
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor:
-                    asset.status === "returned"
-                      ? "#22C55E"
-                      : asset.status === "disposed"
-                      ? "#EF4444"
-                      : "#D6D4CC",
-                }}
-              />
-            </View>
           </View>
         </View>
       </View>
@@ -211,10 +152,10 @@ const AssetCard = ({
               fontFamily: "Inter-Medium",
               fontSize: 10,
               color: foreground,
-              maxWidth: 80,
+              maxWidth: 110,
             }}
           >
-            {asset.serialNumber}
+            {asset.serial_number || "—"}
           </Text>
         </View>
 
@@ -227,7 +168,7 @@ const AssetCard = ({
               color: foreground,
             }}
           >
-            {asset.purchaseDate}
+            {formatDate(asset.purchase_date)}
           </Text>
         </View>
 
@@ -240,20 +181,7 @@ const AssetCard = ({
               color: foreground,
             }}
           >
-            ${formatCurrency(asset.purchaseValue)}
-          </Text>
-        </View>
-
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-          <StyledFeather name="refresh-cw" size={12} color="#8A8A82" />
-          <Text
-            style={{
-              fontFamily: "Inter-Medium",
-              fontSize: 10,
-              color: asset.assignedDate ? "#0E0F0C" : "#8A8A82",
-            }}
-          >
-            {asset.assignedDate || "—"}
+            {formatCurrency(asset.purchase_value)}
           </Text>
         </View>
       </View>
@@ -285,16 +213,14 @@ const AssetCard = ({
             minWidth: 0,
           }}
         >
-          {asset.assignee ? (
+          {assignee ? (
             <>
               <View
                 style={{
                   width: 28,
                   height: 28,
                   borderRadius: 10,
-                  backgroundColor: asset.assignee.active
-                    ? "#FF5A1F"
-                    : "#8A8A82",
+                  backgroundColor: "#FF5A1F",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -306,7 +232,7 @@ const AssetCard = ({
                     color: "#FFFFFF",
                   }}
                 >
-                  {asset.assignee.initials}
+                  {initialsFromName(assignee.full_name)}
                 </Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -318,7 +244,7 @@ const AssetCard = ({
                     color: foreground,
                   }}
                 >
-                  {asset.assignee.name}
+                  {assignee.full_name}
                 </Text>
                 <Text
                   style={{
@@ -326,13 +252,9 @@ const AssetCard = ({
                     fontSize: 10,
                     color: mutedForeground,
                   }}
+                  numberOfLines={1}
                 >
-                  {asset.assignee.department}
-                  {!asset.assignee.active && (
-                    <Text style={{ color: "#EF4444", marginLeft: 4 }}>
-                      {" • Inactive"}
-                    </Text>
-                  )}
+                  {assignee.job_title || "—"}
                 </Text>
               </View>
             </>
@@ -352,76 +274,52 @@ const AssetCard = ({
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 12 }}>
           {showActions ? (
             <View style={{ flexDirection: "row", gap: 6 }}>
-              <Pressable
-                onPress={(e) => {
-                  e.stopPropagation?.();
-                  onReturn?.();
-                }}
-                style={{
-                  height: 32,
-                  paddingHorizontal: 10,
-                  backgroundColor: "#F0FDF4",
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: "#BBF7D0",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <StyledFeather name="rotate-ccw" size={14} color="#22C55E" />
-              </Pressable>
-              <Pressable
-                onPress={(e) => {
-                  e.stopPropagation?.();
-                  onDispose?.();
-                }}
-                style={{
-                  height: 32,
-                  paddingHorizontal: 10,
-                  backgroundColor: "#FEF2F2",
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: "#FECACA",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <StyledFeather name="trash-2" size={14} color="#EF4444" />
-              </Pressable>
+              {onReturn && (
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation?.();
+                    onReturn();
+                  }}
+                  style={{
+                    height: 32,
+                    paddingHorizontal: 10,
+                    backgroundColor: "#F0FDF4",
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: "#BBF7D0",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <StyledFeather name="rotate-ccw" size={14} color="#22C55E" />
+                </Pressable>
+              )}
+              {onMarkDamaged && (
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation?.();
+                    onMarkDamaged();
+                  }}
+                  style={{
+                    height: 32,
+                    paddingHorizontal: 10,
+                    backgroundColor: "#FEF2F2",
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: "#FECACA",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <StyledFeather name="alert-triangle" size={14} color="#EF4444" />
+                </Pressable>
+              )}
             </View>
           ) : (
             <StyledFeather name="chevron-right" size={18} color="#8A8A82" />
           )}
         </View>
       </View>
-
-      {isInactive && (
-        <View
-          style={{
-            marginHorizontal: 16,
-            marginBottom: 16,
-            backgroundColor: "#FFF8E6",
-            borderRadius: 10,
-            paddingVertical: 10,
-            paddingHorizontal: 12,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <StyledFeather name="alert-triangle" size={14} color="#F59E0B" />
-          <Text
-            style={{
-              fontFamily: "Inter-Medium",
-              fontSize: 11,
-              color: "#B45309",
-              flex: 1,
-            }}
-          >
-            Employee inactive — consider reassignment
-          </Text>
-        </View>
-      )}
     </Pressable>
   );
 };

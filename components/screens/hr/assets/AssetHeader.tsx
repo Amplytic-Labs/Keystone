@@ -18,7 +18,7 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
   const mutedForeground = useThemeColor("muted");
   const surfaceSecondary = useThemeColor("surface-secondary");
   return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, gap: 20 }}>
+    <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, gap: 16 }}>
       <View
         style={{
           flexDirection: "row",
@@ -27,19 +27,31 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
           width: "100%",
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
           <BackButton onPress={onBack} />
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-Bold",
-              fontSize: 24,
-              color: foreground,
-              lineHeight: 30,
-              letterSpacing: -0.5,
-            }}
-          >
-            Assets
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontFamily: "SpaceGrotesk-Bold",
+                fontSize: 24,
+                color: foreground,
+                lineHeight: 30,
+                letterSpacing: -0.5,
+              }}
+            >
+              Assets
+            </Text>
+            <Text
+              style={{
+                fontFamily: "Inter-Regular",
+                fontSize: 13,
+                color: mutedForeground,
+                marginTop: 2,
+              }}
+            >
+              Company asset register
+            </Text>
+          </View>
         </View>
 
         {showAddButton && (
@@ -51,7 +63,7 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
               alignItems: "center",
               gap: 6,
               paddingVertical: 10,
-              paddingHorizontal: 18,
+              paddingHorizontal: 16,
               backgroundColor: "#0E0F0C",
               borderRadius: 24,
             })}
@@ -69,30 +81,6 @@ const AssetHeader = ({ onBack, onAddAsset, showAddButton }: AssetHeaderProps) =>
           </Pressable>
         )}
       </View>
-
-      <Pressable
-        style={({ pressed }) => ({
-          opacity: pressed ? 0.85 : 1,
-          height: 48,
-          backgroundColor: surfaceSecondary,
-          borderRadius: 24,
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: 18,
-          gap: 12,
-        })}
-      >
-        <StyledFeather name="search" size={18} color="#8A8A82" />
-        <Text
-          style={{
-            fontFamily: "Inter-Regular",
-            fontSize: 15,
-            color: mutedForeground,
-          }}
-        >
-          Search assets...
-        </Text>
-      </Pressable>
     </View>
   );
 };

@@ -16,11 +16,11 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
         contentContainerStyle={{ paddingRight: 16, gap: 10 }}
       >
         {CATEGORIES.map((cat) => {
-          const isActive = activeCategory === cat.label;
+          const isActive = activeCategory === cat.value;
           return (
             <Pressable
-              key={cat.label}
-              onPress={() => onChange(cat.label)}
+              key={cat.value}
+              onPress={() => onChange(cat.value)}
               style={({ pressed }) => ({
                 opacity: pressed ? 0.85 : 1,
                 height: 32,
@@ -33,9 +33,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
                 gap: 6,
               })}
             >
-              {cat.emoji ? (
-                <Text style={{ fontSize: 12 }}>{cat.emoji}</Text>
-              ) : null}
+              {cat.emoji ? <Text style={{ fontSize: 12 }}>{cat.emoji}</Text> : null}
               <Text
                 style={{
                   fontFamily: isActive ? "Inter-SemiBold" : "Inter-Medium",
