@@ -3,25 +3,28 @@ import { View, Text, Pressable } from "react-native";
 import { ControlField, Checkbox, useThemeColor } from "heroui-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import type { OnboardingTask } from "./data";
+import type { OnboardingTaskRow } from "./data";
+import { phaseLabel, taskTypeLabel, formatDate } from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
 type TaskRowProps = {
-  task: OnboardingTask;
-  isChecked: boolean;
-  onToggle: (id: string, next: boolean) => void;
+  task: OnboardingTaskRow;
+  isComplete: boolean;
+  canManage: boolean;
+  onToggle: () => void;
+  onSkip?: () => void;
 };
 
-const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
+const TaskRow = ({ task, isComplete, canManage, onToggle, onSkip }: TaskRowProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
-  const isLocked = task.status === "locked";
-  const isCompleted = task.status === "completed" || isChecked;
-  const showBadge =
-    task.status === "completed" ||
-    (isChecked && task.status !== "in-progress");
+  const accent = useThemeColor("accent");
+  const isSkipped = task.status === "skipped";
+  const isOverdue =
+    task.status === "pending" && !!task.due_date && new Date(task.due_date).getTime() < Date.now();
+  const isLocked = false;
 
   return (
     <View
@@ -32,54 +35,118 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
         opacity: isLocked ? 0.7 : 1,
       }}
     >
-      <ControlField
-        isSelected={isChecked}
-        onSelectedChange={(next: boolean) => onToggle(task.id, next)}
-        isDisabled={isLocked || isCompleted}
-        animation="disable-all"
-        style={{ flexDirection: "row", alignItems: "flex-start", gap: 14 }}
-      >
-        <ControlField.Indicator variant="checkbox">
-          <Checkbox
-            isDisabled={isLocked || isCompleted}
-            animation="disable-all"
-          />
-        </ControlField.Indicator>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 14 }}>
+        <ControlField
+          isSelected={isComplete}
+          onSelectedChange={(next: boolean) => {
+            if (next) onToggle();
+          }}
+          isDisabled={isLocked || !canManage}
+          animation="disable-all"
+          style={{ paddingTop: 2 }}
+        >
+          <ControlField.Indicator variant="checkbox">
+            <Checkbox
+              isDisabled={isLocked || !canManage}
+              animation="disable-all"
+            />
+          </ControlField.Indicator>
+        </ControlField>
 
         <View style={{ flex: 1, gap: 4 }}>
-          <Text
-            style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 14,
-              color: foreground,
-            }}
-          >
-            {task.title}
-          </Text>
-          <Text
-            style={{
-              fontFamily: "Inter-Regular",
-              fontSize: 12,
-              color: mutedForeground,
-            }}
-          >
-            {task.description}
-          </Text>
-
-          {task.progressLabel && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <Text
+              style={{
+                fontFamily: "Inter-SemiBold",
+                fontSize: 14,
+                color: foreground,
+                flexShrink: 1,
+              }}
+            >
+              {task.title}
+            </Text>
+            <View
+              style={{
+                backgroundColor: "rgba(107, 114, 128, 0.1)",
+                borderRadius: 6,
+                paddingHorizontal: 6,
+                paddingVertical: 2,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 9,
+                  color: mutedForeground,
+                  textTransform: "uppercase",
+                }}
+              >
+                {phaseLabel(task.phase)}
+              </Text>
+            </View>
+            {task.is_required && (
+              <View
+                style={{
+                  backgroundColor: "rgba(255, 90, 31, 0.1)",
+                  borderRadius: 6,
+                  paddingHorizontal: 6,
+                  paddingVertical: 2,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: "Inter-SemiBold",
+                    fontSize: 9,
+                    color: accent,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Required
+                </Text>
+              </View>
+            )}
+          </View>
+          {task.description ? (
             <Text
               style={{
                 fontFamily: "Inter-Regular",
-                fontSize: 11,
-                color: task.status === "in-progress" ? "#FF5A1F" : "#8A8A82",
-                marginTop: 4,
+                fontSize: 12,
+                color: mutedForeground,
+                lineHeight: 16,
               }}
             >
-              {task.progressLabel}
+              {task.description}
             </Text>
-          )}
+          ) : null}
 
-          {isLocked && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <StyledFeather name="clock" size={11} color="#8A8A82" />
+              <Text
+                style={{
+                  fontFamily: "Inter-Regular",
+                  fontSize: 11,
+                  color: isOverdue ? "#EF4444" : mutedForeground,
+                }}
+              >
+                Due {formatDate(task.due_date)}
+              </Text>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <StyledFeather name="tag" size={11} color="#8A8A82" />
+              <Text
+                style={{
+                  fontFamily: "Inter-Regular",
+                  fontSize: 11,
+                  color: mutedForeground,
+                }}
+              >
+                {taskTypeLabel(task.task_type)}
+              </Text>
+            </View>
+          </View>
+
+          {isOverdue && (
             <View
               style={{
                 flexDirection: "row",
@@ -88,22 +155,35 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
                 marginTop: 4,
               }}
             >
-              <StyledFeather name="lock" size={12} color="#8A8A82" />
+              <StyledFeather name="alert-circle" size={12} color="#EF4444" />
               <Text
                 style={{
                   fontFamily: "Inter-Medium",
                   fontSize: 11,
-                  color: mutedForeground,
+                  color: "#EF4444",
                 }}
               >
-                Available after Day 30
+                Overdue
               </Text>
             </View>
           )}
+
+          {isSkipped && (
+            <Text
+              style={{
+                fontFamily: "Inter-Medium",
+                fontSize: 11,
+                color: "#F59E0B",
+                marginTop: 4,
+              }}
+            >
+              Skipped
+            </Text>
+          )}
         </View>
 
-        <View style={{ alignSelf: "center", flexShrink: 0 }}>
-          {showBadge ? (
+        <View style={{ alignSelf: "flex-start", flexShrink: 0 }}>
+          {isComplete ? (
             <View
               style={{
                 backgroundColor: "rgba(34, 197, 94, 0.1)",
@@ -119,34 +199,33 @@ const TaskRow = ({ task, isChecked, onToggle }: TaskRowProps) => {
                   color: "#22C55E",
                 }}
               >
-                {task.badgeText || "Completed"}
+                Completed
               </Text>
             </View>
-          ) : task.actionLabel ? (
+          ) : canManage && !isSkipped && onSkip ? (
             <Pressable
+              onPress={onSkip}
               style={({ pressed }) => ({
                 opacity: pressed ? 0.85 : 1,
-                backgroundColor:
-                  task.actionVariant === "primary" ? "#0E0F0C" : "#F4F2EC",
+                backgroundColor: "#F4F2EC",
                 borderRadius: 12,
-                paddingVertical: 8,
-                paddingHorizontal: 14,
+                paddingVertical: 6,
+                paddingHorizontal: 12,
               })}
             >
               <Text
                 style={{
                   fontFamily: "Inter-SemiBold",
-                  fontSize: 12,
-                  color:
-                    task.actionVariant === "primary" ? "#FFFFFF" : "#FF5A1F",
+                  fontSize: 11,
+                  color: mutedForeground,
                 }}
               >
-                {task.actionLabel}
+                Skip
               </Text>
             </Pressable>
           ) : null}
         </View>
-      </ControlField>
+      </View>
     </View>
   );
 };

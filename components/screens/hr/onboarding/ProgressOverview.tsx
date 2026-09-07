@@ -10,7 +10,7 @@ type ProgressOverviewProps = {
 const ProgressOverview = ({ completedTasks, totalTasks }: ProgressOverviewProps) => {
   const mutedForeground = useThemeColor("muted");
   const progressPercent =
-    totalTasks === 0 ? 0 : (completedTasks / totalTasks) * 100;
+    totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
 
   return (
     <View>
@@ -41,7 +41,7 @@ const ProgressOverview = ({ completedTasks, totalTasks }: ProgressOverviewProps)
           textAlign: "right",
         }}
       >
-        {completedTasks} of {totalTasks} tasks completed
+        {completedTasks} of {totalTasks} tasks completed · {progressPercent}%
       </Text>
     </View>
   );

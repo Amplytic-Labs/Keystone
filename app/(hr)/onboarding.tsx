@@ -1,116 +1,396 @@
-import React from "react";
-import { View, Text, FlatList } from "react-native";
+import React, { useMemo, useState } from "react";
+import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
-import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamPermission, teamAllRoles } from "@/lib/appwrite-helpers";
+
 import {
-  NewHireCard,
+  OnboardingHeader,
   ProgressOverview,
+  CaseCard,
   TaskRow,
-  ONBOARDING_TASKS,
+  AssignTemplateSheet,
+  EmptyOnboardingState,
+  type OnboardingCaseRow,
+  type OnboardingTaskRow,
+  type OnboardingTemplateRow,
+  type OnboardingTemplateTaskRow,
+  type UserProfileRow,
+  computeDueDate,
 } from "@/components/screens/hr/onboarding";
 
-const OnboardingScreen = () => {
+const FEATURE_KEY = "onboarding";
+
+export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const foreground = useThemeColor("foreground");
-  const mutedForeground = useThemeColor("muted");
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
 
-  const initialChecked: Record<string, boolean> = {};
-  ONBOARDING_TASKS.forEach((task) => {
-    initialChecked[task.id] = task.status === "completed";
-  });
+  const companyId = profile?.company_id || "";
+  const canManage = isHR || isAdministrator || isOwner;
+  const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
 
-  const [checkedTasks, setCheckedTasks] = React.useState<Record<string, boolean>>(
-    initialChecked,
+  const [expandedCaseId, setExpandedCaseId] = useState<string | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
+
+  const { data: cases, isLoading: casesLoading } = useCachedQuery<OnboardingCaseRow>(
+    "onboarding_cases",
+    [
+      Query.equal("company_id", companyId),
+      Query.orderDesc("created_at"),
+      Query.limit(50),
+    ],
+    { ttlMs: 30_000, limit: 50 }
   );
 
-  const handleToggle = (id: string, next: boolean) => {
-    setCheckedTasks((prev) => ({ ...prev, [id]: next }));
+  const { data: caseTasks } = useCachedQuery<OnboardingTaskRow>(
+    "onboarding_tasks",
+    [
+      Query.equal("company_id", companyId),
+      Query.equal("case_id", expandedCaseId || ""),
+      Query.orderAsc("sort_order"),
+      Query.limit(200),
+    ],
+    { ttlMs: 30_000, limit: 200, enabled: !!expandedCaseId }
+  );
+
+  const { data: templates, isLoading: templatesLoading } = useCachedQuery<OnboardingTemplateRow>(
+    "onboarding_templates",
+    [
+      Query.equal("company_id", companyId),
+      Query.equal("is_active", true),
+      Query.orderDesc("created_at"),
+      Query.limit(100),
+    ],
+    { ttlMs: 60 * 60_000, limit: 100 }
+  );
+
+  const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
+    "users",
+    [
+      Query.equal("company_id", companyId),
+      Query.equal("employment_status", "active"),
+      Query.limit(200),
+    ],
+    { ttlMs: 60 * 60_000, limit: 200 }
+  );
+
+  const userMap = useMemo(() => {
+    const m: Record<string, UserProfileRow> = {};
+    (users || []).forEach((u) => {
+      m[u.$id] = u;
+    });
+    return m;
+  }, [users]);
+
+  const overallCompleted = useMemo(() => {
+    const completed = (cases || []).reduce((sum, c) => {
+      if (c.status === "completed") return sum + (c.total_tasks_count || 0);
+      return sum + Math.round(((c.progress_percent || 0) / 100) * (c.total_tasks_count || 0));
+    }, 0);
+    const total = (cases || []).reduce((sum, c) => sum + (c.total_tasks_count || 0), 0);
+    return { completed, total };
+  }, [cases]);
+
+  const handleToggleCase = (id: string) => {
+    setExpandedCaseId(expandedCaseId === id ? null : id);
   };
 
-  const completedCount = Object.values(checkedTasks).filter(Boolean).length;
-  const totalCount = ONBOARDING_TASKS.length;
+  const recomputeCaseProgress = async (caseId: string) => {
+    try {
+      const allTasksResp = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_tasks",
+        queries: [
+          Query.equal("company_id", companyId),
+          Query.equal("case_id", caseId),
+          Query.limit(500),
+        ],
+      });
+      const rows = allTasksResp.rows as any[];
+      const total = rows.length;
+      const completedCount = rows.filter((r) => r.status === "completed").length;
+      const progressPercent = total === 0 ? 0 : Math.round((completedCount / total) * 100);
+      const isComplete = progressPercent === 100;
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_cases",
+        rowId: caseId,
+        data: {
+          progress_percent: progressPercent,
+          status: isComplete ? "completed" : "in_progress",
+          completed_at: isComplete ? new Date().toISOString() : null,
+        },
+      });
+      await invalidateCacheForTable("onboarding_cases");
+    } catch {}
+  };
+
+  const handleToggleTask = async (task: OnboardingTaskRow) => {
+    try {
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_tasks",
+        rowId: task.$id,
+        data: {
+          status: "completed",
+          completed_at: new Date().toISOString(),
+          completed_by: user?.$id || "",
+        },
+      });
+      await invalidateCacheForTable("onboarding_tasks");
+      await recomputeCaseProgress(task.case_id);
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to complete task.");
+    }
+  };
+
+  const handleSkipTask = async (task: OnboardingTaskRow) => {
+    try {
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_tasks",
+        rowId: task.$id,
+        data: {
+          status: "skipped",
+          completed_at: new Date().toISOString(),
+          completed_by: user?.$id || "",
+        },
+      });
+      await invalidateCacheForTable("onboarding_tasks");
+      await recomputeCaseProgress(task.case_id);
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to skip task.");
+    }
+  };
+
+  const handleAssign = async (payload: { userId: string; templateId: string }) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can assign templates.");
+      return;
+    }
+    try {
+      const newCase = await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_cases",
+        rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          user_id: payload.userId,
+          template_id: payload.templateId,
+          start_date: new Date().toISOString(),
+          current_day: 0,
+          current_step: "preboarding",
+          total_days: 30,
+          total_tasks_count: 0,
+          progress_percent: 0,
+          status: "in_progress",
+          initiated_by: user?.$id || "",
+          completed_at: null,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.user(payload.userId)),
+          ...teamPermission("read", companyId, teamAllRoles()),
+          Permission.update(Role.user(payload.userId)),
+          ...teamPermission("update", companyId, teamAllRoles()),
+        ],
+      });
+
+      const templateTasksResp = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_template_tasks",
+        queries: [
+          Query.equal("template_id", payload.templateId),
+          Query.orderAsc("sort_order"),
+          Query.limit(500),
+        ],
+      });
+      const templateTasks = templateTasksResp.rows as any[];
+      const startDate = new Date();
+      for (const task of templateTasks) {
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID,
+          tableId: "onboarding_tasks",
+          rowId: ID.unique(),
+          data: {
+            company_id: companyId,
+            case_id: newCase.$id,
+            user_id: payload.userId,
+            template_task_id: task.$id,
+            phase: task.phase,
+            title: task.title,
+            description: task.description || "",
+            is_required: task.is_required ?? false,
+            status: "pending",
+            task_type: task.task_type || "manual",
+            assigned_to: payload.userId,
+            assigned_to_role: "employee",
+            sort_order: task.sort_order || 0,
+            due_date: computeDueDate(task.phase, startDate),
+            completed_at: null,
+            completed_by: null,
+            timing_label: task.timing_label || null,
+            created_at: new Date().toISOString(),
+          },
+          permissions: [
+            Permission.read(Role.user(payload.userId)),
+            ...teamPermission("read", companyId, teamAllRoles()),
+            Permission.update(Role.user(payload.userId)),
+            ...teamPermission("update", companyId, teamAllRoles()),
+          ],
+        });
+      }
+
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_cases",
+        rowId: newCase.$id,
+        data: { total_tasks_count: templateTasks.length },
+      });
+
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "onboarding_templates",
+        rowId: payload.templateId,
+        data: { used_count: (templates?.find((t) => t.$id === payload.templateId)?.used_count || 0) + 1 },
+      });
+
+      await invalidateCacheForTable("onboarding_cases");
+      await invalidateCacheForTable("onboarding_tasks");
+      await invalidateCacheForTable("onboarding_templates");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to assign template.");
+      throw err;
+    }
+  };
+
+  const renderItem = ({ item }: { item: OnboardingCaseRow }) => {
+    const caseUser = userMap[item.user_id];
+    const expanded = expandedCaseId === item.$id;
+    return (
+      <View style={{ paddingHorizontal: 20 }}>
+        <CaseCard
+          caseRow={item}
+          user={caseUser}
+          expanded={expanded}
+          onToggle={() => handleToggleCase(item.$id)}
+          onViewEmployee={
+            canManage
+              ? () => router.push(`/(tabs)/profile?userId=${item.user_id}`)
+              : undefined
+          }
+        />
+        {expanded && (
+          <View style={{ marginTop: 12, gap: 10, paddingBottom: 16 }}>
+            {casesLoading || (caseTasks || []).length === 0 ? (
+              <View style={{ alignItems: "center", paddingVertical: 20 }}>
+                <ActivityIndicator color="#FF5A1F" size="small" />
+              </View>
+            ) : (
+              (caseTasks || []).map((task) => (
+                <TaskRow
+                  key={task.$id}
+                  task={task}
+                  isComplete={task.status === "completed"}
+                  canManage={canManage}
+                  onToggle={() => handleToggleTask(task)}
+                  onSkip={() => handleSkipTask(task)}
+                />
+              ))
+            )}
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  if (!featureEnabled) {
+    return (
+      <View className="flex-1 bg-background">
+        <StatusBar />
+        <View style={{ flex: 1, paddingTop: insets.top }}>
+          <OnboardingHeader onBack={() => router.back()} canManage={false} />
+          <EmptyOnboardingState featureDisabled />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <FlatList
-          data={ONBOARDING_TASKS}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={{ paddingHorizontal: 20 }}>
-              <TaskRow
-                task={item}
-                isChecked={checkedTasks[item.id] || false}
-                onToggle={handleToggle}
-              />
-            </View>
-          )}
+          data={cases || []}
+          keyExtractor={(item) => item.$id}
+          renderItem={renderItem}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           ListHeaderComponent={
             <View>
-              <View
-                style={{
-                  paddingHorizontal: 20,
-                  paddingTop: 12,
-                  paddingBottom: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                <BackButton onPress={() => router.back()} />
-                <View style={{ marginLeft: 12, flex: 1 }}>
-                  <Text
-                    style={{
-                      fontFamily: "SpaceGrotesk-Bold",
-                      fontSize: 24,
-                      color: foreground,
-                      lineHeight: 30,
-                      letterSpacing: -0.5,
-                    }}
-                  >
-                    Onboarding
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: "Inter-Regular",
-                      fontSize: 13,
-                      color: mutedForeground,
-                      marginTop: 2,
-                    }}
-                  >
-                    Welcome aboard! Let's get you set up.
-                  </Text>
+              <OnboardingHeader
+                onBack={() => router.back()}
+                onAssignTemplate={() => setAssignOpen(true)}
+                canManage={canManage}
+              />
+              <View style={{ paddingHorizontal: 20, marginTop: 8, marginBottom: 12 }}>
+                <ProgressOverview
+                  completedTasks={overallCompleted.completed}
+                  totalTasks={overallCompleted.total}
+                />
+              </View>
+              <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+                <View
+                  style={{
+                    backgroundColor: surface,
+                    borderRadius: 14,
+                    padding: 12,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <View>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: foreground }}>
+                      Active Cases
+                    </Text>
+                    <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, marginTop: 2 }}>
+                      {(cases || []).length} onboarding {(cases || []).length === 1 ? "case" : "cases"}
+                    </Text>
+                  </View>
                 </View>
               </View>
-
-              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-                <NewHireCard
-                  completedTasks={completedCount}
-                  totalTasks={totalCount}
-                />
-              </View>
-
-              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-                <ProgressOverview
-                  completedTasks={completedCount}
-                  totalTasks={totalCount}
-                />
-              </View>
-
-              <View style={{ height: 16 }} />
             </View>
+          }
+          ListEmptyComponent={
+            casesLoading ? (
+              <View style={{ alignItems: "center", paddingVertical: 40 }}>
+                <ActivityIndicator color="#FF5A1F" size="large" />
+              </View>
+            ) : (
+              <EmptyOnboardingState />
+            )
           }
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
       </View>
+
+      <AssignTemplateSheet
+        isOpen={assignOpen}
+        onOpenChange={setAssignOpen}
+        users={users || []}
+        templates={templates || []}
+        usersLoading={usersLoading}
+        templatesLoading={templatesLoading}
+        onSubmit={handleAssign}
+      />
     </View>
   );
-};
-
-export default OnboardingScreen;
+}
