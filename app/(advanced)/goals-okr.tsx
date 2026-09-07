@@ -1,91 +1,78 @@
-import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
+import React from "react";
+import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader, AddFab } from "@/components/screens/advanced/_shared";
 import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query } from "react-native-appwrite";
 import {
-  ProgressOverviewCard,
-  ManagerModeToggle,
-  ManagerInfoBanner,
-  GoalsTabBar,
-  GoalsList,
-  goalsData,
-  type Goal,
-  type GoalTabId,
+  ProgressOverviewCard, ManagerModeToggle, ManagerInfoBanner,
+  GoalsTabBar, GoalsList, categoryForTab,
+  type Goal, type KeyResult, type GoalTabId,
 } from "@/components/screens/advanced/goals-okr";
 
-const GoalsOKRScreen = () => {
-  const background = useThemeColor("background");
-
+export default function GoalsOKRScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState<GoalTabId>("my-goals");
-  const [isManagerView, setIsManagerView] = useState(false);
-  const [goals, setGoals] = useState<Goal[]>(goalsData);
+  const { user, profile, isManager, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
+  const companyId = profile?.company_id || "";
+  const goalsEnabled = enabledFeatures.includes("goals_okr");
+  const canManageTeam = isManager || isHR || isAdministrator || isOwner;
+  const [activeTab, setActiveTab] = React.useState<GoalTabId>("personal");
+  const [isManagerView, setIsManagerView] = React.useState(false);
+  const [busyKrId, setBusyKrId] = React.useState<string | null>(null);
 
-  const handleRateChange = (goalId: number, krIndex: number, rating: number) => {
-    setGoals((prev) =>
-      prev.map((goal) => {
-        if (goal.id !== goalId) return goal;
-        const updatedKeyResults = [...goal.keyResults];
-        updatedKeyResults[krIndex] = { ...updatedKeyResults[krIndex], rating };
-        const allRated = updatedKeyResults.every((kr) => kr.rating !== undefined);
-        let finalRating: number | undefined = undefined;
-        if (allRated) {
-          finalRating = updatedKeyResults.reduce(
-            (sum, kr) => sum + ((kr.rating || 0) * kr.weight),
-            0,
-          ) / 100;
-        }
-        return { ...goal, keyResults: updatedKeyResults, finalRating };
-      }),
-    );
+  const category = categoryForTab(activeTab);
+  const queries = activeTab === "personal"
+    ? [Query.equal("company_id", companyId), Query.equal("category", category), Query.equal("user_id", user?.$id || "_none"), Query.orderDesc("updated_at"), Query.limit(100)]
+    : [Query.equal("company_id", companyId), Query.equal("category", category), Query.orderDesc("updated_at"), Query.limit(100)];
+  const { data: goalsRaw, isLoading } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 100 });
+  const goals = (goalsRaw || []) as Goal[];
+
+  const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(500)], { ttlMs: 30_000, limit: 500 });
+  const keyResults = (krRaw || []) as KeyResult[];
+  const keyResultsByGoal = (goalId: string) => keyResults.filter((kr) => kr.goal_id === goalId);
+
+  const avgProgress = goals.length > 0 ? Math.round(goals.reduce((s, g) => s + (g.progress || 0), 0) / goals.length) : 0;
+  const onTrack = goals.filter((g) => g.status === "goals_set").length;
+
+  const handleRateKr = async (krId: string, rating: number) => {
+    setBusyKrId(krId);
+    try {
+      const kr = keyResults.find((k) => k.$id === krId);
+      if (!kr || !kr.goal_id) return;
+      await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "key_results", rowId: krId, data: { rating, rated_at: new Date().toISOString(), rated_by: user?.$id || "" } });
+      await invalidateCacheForTable("key_results");
+      const goalKrs = keyResults.filter((k) => k.goal_id === kr.goal_id);
+      if (goalKrs.length > 0 && goalKrs.every((k) => k.$id === krId ? true : k.rating != null)) {
+        const weighted = goalKrs.reduce((s, k) => s + ((k.$id === krId ? rating : (k.rating || 0)) * k.weight), 0) / 100;
+        await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "goals", rowId: kr.goal_id, data: { final_rating: Math.round(weighted * 10) / 10, status: "rated" } });
+        await invalidateCacheForTable("goals");
+      }
+    } catch (err: any) { Alert.alert("Error", err.message); }
+    setBusyKrId(null);
   };
+
+  if (!goalsEnabled) { return (<View className="flex-1 bg-background"><StatusBar /><View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground, marginBottom: 8 }}>Goals & OKR is disabled</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted, textAlign: "center" }}>Enable from Company Settings.</Text></View></View>); }
+
+  const Header = (
+    <View>
+      <AdvancedHeader title="Goals & OKR" subtitle="Track objectives" onBack={() => {}} />
+      <View style={{ marginTop: 8 }}><ProgressOverviewCard progress={avgProgress} onTrackCount={`${onTrack} of ${goals.length}`} onTrackLabel="goals on track" quarterLabel={`Q${Math.floor(new Date().getMonth() / 3) + 1} ${new Date().getFullYear()}`} /></View>
+      <View style={{ marginTop: 16 }}><GoalsTabBar value={activeTab} onChange={setActiveTab} /></View>
+      {canManageTeam && activeTab !== "personal" && (<View><ManagerModeToggle enabled={isManagerView} onToggle={() => setIsManagerView((v) => !v)} /><ManagerInfoBanner visible={isManagerView} /></View>)}
+      {isLoading && goals.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 96 }}>
-          <AdvancedHeader
-            title="Goals & OKRs"
-            subtitle="Q1 2025 Progress"
-            titleSize={20}
-            onBack={() => router.back()}
-          />
-
-          <ProgressOverviewCard
-            progress={72}
-            onTrackCount="8 of 11"
-            onTrackLabel="goals on track"
-            quarterLabel="Q1 2025"
-          />
-
-          <ManagerModeToggle
-            enabled={isManagerView}
-            onToggle={() => setIsManagerView(!isManagerView)}
-          />
-
-          <ManagerInfoBanner visible={isManagerView} />
-
-          <View style={{ marginTop: isManagerView ? 16 : 20 }}>
-            <GoalsTabBar value={activeTab} onChange={setActiveTab} />
-          </View>
-
-          <GoalsList
-            goals={goals}
-            activeTab={activeTab}
-            isManagerView={isManagerView}
-            onRateChange={handleRateChange}
-          />
-        </ScrollView>
-
-        <AddFab onPress={() => {}} color="#FF5A1F" iconColor="#FFFFFF" />
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => <GoalsList goals={goals} keyResultsByGoal={keyResultsByGoal} activeTab={activeTab} isManagerView={isManagerView && canManageTeam} onRateKr={handleRateKr} />} ListHeaderComponent={Header} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );
-};
-
-export default GoalsOKRScreen;
+}

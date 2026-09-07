@@ -99,7 +99,7 @@ const KeyResultItem = ({
               Rating:
             </Text>
             <StarRating
-              value={kr.rating}
+              value={kr.rating ?? undefined}
               onChange={onRateChange}
               size={16}
             />
@@ -111,7 +111,7 @@ const KeyResultItem = ({
                   color: accent,
                 }}
               >
-                {kr.rating.toFixed(1)}
+                {(kr.rating ?? 0).toFixed(1)}
               </Text>
             ) : null}
           </View>

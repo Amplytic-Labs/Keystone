@@ -1,75 +1,23 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import GoalCard from "./GoalCard";
-import { goalTabs, type Goal, type GoalTabId } from "./data";
-import { useThemeColor } from "heroui-native";
+import type { Goal, KeyResult, GoalTabId } from "./data";
 
 type GoalsListProps = {
   goals: Goal[];
+  keyResultsByGoal: (goalId: string) => KeyResult[];
   activeTab: GoalTabId;
   isManagerView: boolean;
-  onRateChange: (goalId: number, krIndex: number, rating: number) => void;
-  onViewAll?: () => void;
+  onRateKr?: (krId: string, rating: number) => void;
 };
 
-const getSectionTitle = (tab: GoalTabId): string => {
-  if (tab === "my-goals") return "My Active Goals";
-  if (tab === "team-goals") return "Team Objectives";
-  return "Company OKRs";
-};
-
-const GoalsList = ({
-  goals,
-  activeTab,
-  isManagerView,
-  onRateChange,
-  onViewAll,
-}: GoalsListProps) => {
-  const foreground = useThemeColor("foreground");
-  const accent = useThemeColor("accent");
+const GoalsList = ({ goals, keyResultsByGoal, activeTab, isManagerView, onRateKr }: GoalsListProps) => {
+  const title = activeTab === "personal" ? "Personal Goals" : activeTab === "team" ? "Team Objectives" : "Company OKRs";
   return (
     <View style={{ paddingHorizontal: 24, marginTop: 20, gap: 14 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: "SpaceGrotesk-SemiBold",
-            fontSize: 18,
-            color: foreground,
-          }}
-        >
-          {getSectionTitle(activeTab)}
-        </Text>
-        <Pressable onPress={onViewAll} hitSlop={8}>
-          <Text
-            style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 13,
-              color: accent,
-            }}
-          >
-            View all
-          </Text>
-        </Pressable>
-      </View>
-
-      {goals.map((goal) => (
-        <GoalCard
-          key={goal.id}
-          goal={goal}
-          isManagerView={isManagerView}
-          onRateChange={(krIndex, rating) => onRateChange(goal.id, krIndex, rating)}
-        />
-      ))}
+      <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 18, color: "#0E0F0C" }}>{title}</Text>
+      {goals.length === 0 ? <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#8A8A82", paddingVertical: 24, textAlign: "center" }}>No goals in this category yet.</Text> : goals.map((goal) => <GoalCard key={goal.$id} goal={goal} keyResults={keyResultsByGoal(goal.$id)} isManagerView={isManagerView} onRateKr={onRateKr} />)}
     </View>
   );
 };
-
 export default GoalsList;
-
-export { goalTabs };
