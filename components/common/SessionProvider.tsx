@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "expo-router";
-import { Client, Account, Teams, TablesDB, Query, ID } from "react-native-appwrite";
+import { Client, Account, Teams, TablesDB, Storage, Query, ID } from "react-native-appwrite";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -82,6 +82,7 @@ export const appwriteClient = new Client()
 export const account = new Account(appwriteClient);
 export const teams = new Teams(appwriteClient);
 export const tablesDB = new TablesDB(appwriteClient);
+export const storage = new Storage(appwriteClient);
 
 export const DATABASE_ID = "69930d6100289effdb90";
 
