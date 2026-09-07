@@ -1,53 +1,54 @@
 import React from "react";
-import { View, ScrollView } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { AdvancedHeader } from "@/components/screens/advanced/_shared";
 import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query } from "react-native-appwrite";
 import {
-  Header,
-  EngagementScoreCard,
-  ActiveSurveysSection,
-  RecentResultsSection,
-  QuickPollSection,
-  ACTIVE_SURVEYS,
-  RECENT_RESULTS,
-  QUICK_POLL,
-  NPS_SCORE,
-  NPS_TREND,
-  NPS_PARTICIPATION,
+  Header, ActiveSurveysSection, RespondSheet, CreateSurveySheet,
+  type SurveyRow, type SurveyResponseRow,
 } from "@/components/screens/advanced/surveys";
 
-const SurveysScreen = () => {
-  const background = useThemeColor("background");
-
+export default function SurveysScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
+  const companyId = profile?.company_id || "";
+  const userId = user?.$id || "";
+  const surveysEnabled = enabledFeatures.includes("surveys");
+  const canCreate = isHR || isAdministrator || isOwner;
+  const [respondSurvey, setRespondSurvey] = React.useState<SurveyRow | null>(null);
+  const [showCreate, setShowCreate] = React.useState(false);
+
+  const { data: surveysRaw, isLoading } = useCachedQuery("surveys", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)], { ttlMs: 30_000, limit: 50 });
+  const surveys = (surveysRaw || []) as SurveyRow[];
+
+  const { data: responsesRaw } = useCachedQuery("survey_responses", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.limit(50)], { ttlMs: 30_000, limit: 50 });
+  const responses = (responsesRaw || []) as SurveyResponseRow[];
+  const hasResponded = (surveyId: string) => responses.some((r) => r.survey_id === surveyId);
+
+  if (!surveysEnabled) { return (<View className="flex-1 bg-background"><StatusBar /><View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground, marginBottom: 8 }}>Surveys is disabled</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted, textAlign: "center" }}>Enable from Company Settings.</Text></View></View>); }
+
+  const Body = (
+    <View>
+      <ActiveSurveysSection surveys={surveys} hasResponded={hasResponded} onRespond={(s) => setRespondSurvey(s)} canCreate={canCreate} onCreate={() => setShowCreate(true)} />
+      {isLoading && surveys.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <Header onBellPress={() => {}} />
-
-          <EngagementScoreCard
-            score={NPS_SCORE}
-            trend={NPS_TREND}
-            participation={NPS_PARTICIPATION}
-          />
-
-          <ActiveSurveysSection
-            surveys={ACTIVE_SURVEYS}
-            onCreateNew={() => {}}
-            onTakeSurvey={() => {}}
-          />
-
-          <RecentResultsSection results={RECENT_RESULTS} onViewReport={() => {}} />
-
-          <QuickPollSection poll={QUICK_POLL} />
-        </ScrollView>
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<AdvancedHeader title="Surveys" subtitle="Pulse surveys & feedback" onBack={() => router.back()} />} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
+      <RespondSheet isOpen={!!respondSurvey} onOpenChange={(o) => { if (!o) setRespondSurvey(null); }} survey={respondSurvey} />
+      <CreateSurveySheet isOpen={showCreate} onOpenChange={setShowCreate} />
     </View>
   );
-};
-
-export default SurveysScreen;
+}
