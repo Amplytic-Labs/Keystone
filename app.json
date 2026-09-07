@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "UniferaHR",
-    "slug": "uniferahr",
+    "name": "Keystone",
+    "slug": "keystone",
     "scheme": [
-      "uniferahr"
+      "keystone"
     ],
     "version": "1.0.0",
     "orientation": "portrait",

@@ -58,7 +58,7 @@ export default function ResetPasswordScreen() {
     setLoading(true);
     try {
       // Step 1: Update the password via the recovery secret
-      await account.updateRecovery(userId, secret, newPassword, confirmPassword);
+      await account.updateRecovery({ userId, secret, password: newPassword });
 
       // Step 2: Auto-login (create a new session with the new password)
       // We need the email to login — but we don't have it from the params.

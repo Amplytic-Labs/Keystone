@@ -28,7 +28,7 @@ const QuickActionCard = ({ action, onPress }: QuickActionCardProps) => {
   const accent = useThemeColor("accent");
   const foreground = useThemeColor("foreground");
   const muted = useThemeColor("muted");
-  const cardBackground = useThemeColor("card");
+  const cardBackground = useThemeColor("surface");
 
   const isAccent = action.bgColor === ACCENT_BG || action.bgColor === accent;
 

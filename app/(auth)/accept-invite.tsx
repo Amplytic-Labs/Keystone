@@ -42,7 +42,7 @@ export default function AcceptInviteScreen() {
         const currentUser = await account.get();
 
         // User is authenticated — check multi-team rejection
-        const teamList = await teams.list();
+        const teamList = await teams.list({});
         if (teamList.total > 0) {
           setError("This account is already associated with another company. To join this company, your previous employer must complete your offboarding first, or use a different email address.");
           setStep("error");
@@ -50,10 +50,12 @@ export default function AcceptInviteScreen() {
         }
 
         // Check users table for orphan rows (non-terminated)
-        const orphanRows = await tablesDB.listRows(DATABASE_ID, "users", [
-          Query.equal("$id", currentUser.$id),
-          Query.notEqual("employment_status", "terminated"),
-        ]);
+        const orphanRows = await tablesDB.listRows({
+          databaseId: DATABASE_ID, tableId: "users", queries: [
+            Query.equal("$id", currentUser.$id),
+            Query.notEqual("employment_status", "terminated"),
+          ],
+        });
         if (orphanRows.rows.length > 0) {
           setError("Your previous employer must complete your offboarding first.");
           setStep("error");
@@ -85,14 +87,14 @@ export default function AcceptInviteScreen() {
       }
 
       // Step 1: Create the Appwrite account
-      await account.create(ID.unique(), email, password, fullName);
+      await account.create({ userId: ID.unique(), email, password, name: fullName });
 
       // Step 2: Create the session
-      await account.createEmailPasswordSession(email, password);
+      await account.createEmailPasswordSession({ email, password });
 
       // Step 3: Accept the team membership
       if (teamId && membershipId && secret) {
-        await account.updateTeamMembership(teamId, membershipId, secret);
+        await teams.updateMembershipStatus({ teamId, membershipId, userId: (await account.get()).$id, secret });
       }
 
       // Step 4: Sync labels (server-side — call API route)
@@ -128,7 +130,7 @@ export default function AcceptInviteScreen() {
 
       // Accept the team membership
       if (teamId && membershipId && secret) {
-        await account.updateTeamMembership(teamId, membershipId, secret);
+        await teams.updateMembershipStatus({ teamId, membershipId, userId: currentUser.$id, secret });
       }
 
       // Sync labels

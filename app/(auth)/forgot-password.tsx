@@ -32,7 +32,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     try {
       // Appwrite sends a reset link (not a code) via the configured SMTP provider
-      await account.createRecovery(email, "https://keystone.amplytic.dev/(auth)/reset-password");
+      await account.createRecovery({ email, url: "keystone://(auth)/reset-password" });
       setSent(true);
     } catch (err: any) {
       // Appwrite always returns 200 for security (doesn't leak which emails exist)

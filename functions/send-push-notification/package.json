@@ -1,6 +1,8 @@
 {
-  "name": "send-push-notification",
+  "name": "@keystone/cf-send-push-notification",
   "version": "1.0.0",
+  "type": "module",
+  "private": true,
   "main": "src/main.js",
   "dependencies": {
     "node-appwrite": "^29.0.0"

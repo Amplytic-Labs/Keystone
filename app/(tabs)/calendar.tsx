@@ -9,6 +9,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamAllRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -56,12 +57,12 @@ export default function CalendarScreen() {
   const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString();
 
   // ─── Queries ───────────────────────────────────────────────
-  const { data: leaveBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
-  const { data: myRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: leaveBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
+  const { data: myRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: calendarEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(100)], { ttlMs: 5 * 60_000, limit: 100 });
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
-    ? [Query.equal("approver_user_id", userId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)]
-    : [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)];
+    ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)]
+    : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   const { data: pendingApprovals } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25, enabled: canApprove });
   const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 60 * 60_000, limit: 20 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.greaterThanEqual("date", today), Query.orderAsc("date"), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 20 });
@@ -73,25 +74,33 @@ export default function CalendarScreen() {
     try {
       const managerUserId = profile?.reports_to || null;
       const totalDays = isHalfDay ? 0.5 : Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / 86400000) + 1;
-      await tablesDB.createRow(DATABASE_ID, "leave_requests", ID.unique(), {
-        company_id: companyId, user_id: userId, leave_type_id: selectedLeaveType,
-        start_date: startDate, end_date: endDate, is_half_day: isHalfDay,
-        total_days: totalDays, status: "pending", approver_user_id: managerUserId,
-        reason: reason, created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.user(userId)),
-        ...(managerUserId ? [Permission.read(Role.user(managerUserId))] : []),
-        Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
-        ...(managerUserId ? [Permission.update(Role.user(managerUserId))] : []),
-        Permission.update(Role.team(companyId, ["hr", "administrator", "owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "leave_requests", rowId: ID.unique(),
+        data: {
+          company_id: companyId, user_id: userId, leave_type_id: selectedLeaveType,
+          start_date: startDate, end_date: endDate, is_half_day: isHalfDay,
+          total_days: totalDays, approver_user_id: managerUserId,
+          reason: reason, created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.user(userId)),
+          ...(managerUserId ? [Permission.read(Role.user(managerUserId))] : []),
+          ...teamPermission("read", companyId, teamAllRoles()),
+          ...(managerUserId ? [Permission.update(Role.user(managerUserId))] : []),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
       if (managerUserId) {
-        await tablesDB.createRow(DATABASE_ID, "notifications", ID.unique(), {
-          company_id: companyId, target_user_id: managerUserId, type: "leave_request",
-          title: "New leave request", body: `${profile?.full_name || "Employee"} requested leave from ${startDate} to ${endDate}`,
-          is_read: false, created_at: new Date().toISOString(),
-        }, [Permission.read(Role.user(managerUserId)), Permission.update(Role.user(managerUserId)), Permission.delete(Role.team(companyId, "owner"))]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
+          data: {
+            company_id: companyId, target_user_id: managerUserId, type: "leave_request",
+            title: "New leave request", body: `${profile?.full_name || "Employee"} requested leave from ${startDate} to ${endDate}`,
+            is_read: false, created_at: new Date().toISOString(),
+          },
+          permissions: [Permission.read(Role.user(managerUserId)), Permission.update(Role.user(managerUserId)), ...teamPermission("delete", companyId, teamOwnerOnly())],
+        });
       }
       await invalidateCacheForTable("leave_requests");
       await invalidateCacheForTable("notifications");
@@ -102,10 +111,10 @@ export default function CalendarScreen() {
   };
 
   const handleApprove = async (requestId: string) => {
-    try { await tablesDB.updateRow(DATABASE_ID, "leave_requests", requestId, { status: "approved", approved_by: userId, approved_at: new Date().toISOString() }); await invalidateCacheForTable("leave_requests"); } catch {}
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: requestId, data: { status: "approved", approved_by: userId, approved_at: new Date().toISOString() } }); await invalidateCacheForTable("leave_requests"); } catch {}
   };
   const handleReject = async (requestId: string) => {
-    try { await tablesDB.updateRow(DATABASE_ID, "leave_requests", requestId, { status: "rejected", approved_by: userId, approved_at: new Date().toISOString() }); await invalidateCacheForTable("leave_requests"); } catch {}
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: requestId, data: { status: "rejected", approved_by: userId, approved_at: new Date().toISOString() } }); await invalidateCacheForTable("leave_requests"); } catch {}
   };
 
   // ─── Render helpers ─────────────────────────────────────────

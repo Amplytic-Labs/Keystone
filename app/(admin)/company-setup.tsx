@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { ID, Permission, Role, Query } from "react-native-appwrite";
+import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 import * as Notifications from "expo-notifications";
 
 const StyledFeather = withUniwind(Feather);
@@ -39,7 +40,6 @@ const FEATURE_CATALOG = [
   { id: "benefits", name: "Benefits", category: "advanced", description: "Enrollment, plans", defaultBySize: { "1-10": false, "11-50": false, "51-200": true, "200+": true } },
   { id: "org_chart", name: "Org Chart", category: "advanced", description: "Company hierarchy", defaultBySize: { "1-10": false, "11-50": false, "51-200": true, "200+": true } },
   { id: "offboarding", name: "Offboarding", category: "advanced", description: "Pipeline, asset return", defaultBySize: { "1-10": false, "11-50": false, "51-200": true, "200+": true } },
-  { id: "skills_marketplace", name: "Skills Marketplace", category: "advanced", description: "Skills, mentors, gigs", defaultBySize: { "1-10": false, "11-50": false, "51-200": false, "200+": true } },
   { id: "advanced_analytics", name: "Advanced Analytics", category: "advanced", description: "Engagement, diversity, heatmaps", defaultBySize: { "1-10": false, "11-50": false, "51-200": false, "200+": true } },
 ];
 
@@ -63,7 +63,7 @@ export default function CompanySetupScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, profile, company, refresh } = useSession();
-  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
 
   // Resume from saved step
   const [currentStep, setCurrentStep] = useState(START_STEP);
@@ -154,16 +154,21 @@ export default function CompanySetupScreen() {
     setSaving(true);
     try {
       for (const dept of departments) {
-        await tablesDB.createRow(DATABASE_ID, "departments", ID.unique(), {
-          company_id: companyId,
-          name: dept.name,
-          color: dept.color,
-          created_at: new Date().toISOString(),
-        }, [
-          Permission.read(Role.team(companyId)),
-          Permission.update(Role.team(companyId, ["administrator", "owner"])),
-          Permission.delete(Role.team(companyId, "owner")),
-        ]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "departments", rowId: ID.unique(),
+          data: {
+            company_id: companyId,
+            name: dept.name,
+            color: dept.color,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          permissions: [
+            Permission.read(Role.team(companyId)),
+            ...teamPermission("update", companyId, teamAdminRoles()),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
+          ],
+        });
       }
       await invalidateCacheForTable("departments");
     } catch (err: any) {
@@ -177,18 +182,24 @@ export default function CompanySetupScreen() {
   const savePayscaleConfig = async () => {
     setSaving(true);
     try {
-      await tablesDB.createRow(DATABASE_ID, "payscale_config", ID.unique(), {
-        company_id: companyId,
-        pay_frequency: payFrequency,
-        default_currency: currency,
-        first_pay_date: firstPayDate,
-        setup_payscale_later: setupPayscaleLater,
-        created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.team(companyId)),
-        Permission.update(Role.team(companyId, ["administrator", "owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "payscale_config", rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          pay_frequency: payFrequency,
+          default_currency: currency,
+          currency: currency,
+          first_pay_date: firstPayDate,
+          setup_payscale_later: setupPayscaleLater,
+          auto_approval_threshold: 0,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.team(companyId)),
+          ...teamPermission("update", companyId, teamAdminRoles()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
       await invalidateCacheForTable("payscale_config");
     } catch (err: any) {
       setError(err.message);
@@ -201,16 +212,23 @@ export default function CompanySetupScreen() {
   const saveCompanyPreferences = async () => {
     setSaving(true);
     try {
-      await tablesDB.createRow(DATABASE_ID, "company_preferences", ID.unique(), {
-        company_id: companyId,
-        enabled_features: JSON.stringify(enabledFeatures),
-        enabled_levels: JSON.stringify(enabledLevels),
-        created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.team(companyId)),
-        Permission.update(Role.team(companyId, ["owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "company_preferences", rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          enabled_features: JSON.stringify(enabledFeatures),
+          enabled_levels: JSON.stringify(enabledLevels),
+          auto_approve_expense_threshold: 0,
+          late_grace_period_minutes: 10,
+          level_labels: JSON.stringify(["Intern", "Junior", "Mid", "Senior", "Lead", "Manager", "Sr Manager", "Director", "Sr Director", "VP", "C-Level", "CEO"]),
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.team(companyId)),
+          ...teamPermission("update", companyId, teamOwnerOnly()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
       await invalidateCacheForTable("company_preferences");
     } catch (err: any) {
       setError(err.message);
@@ -223,20 +241,24 @@ export default function CompanySetupScreen() {
   const saveApprovalPolicy = async () => {
     setSaving(true);
     try {
-      await tablesDB.createRow(DATABASE_ID, "company_approval_policies", ID.unique(), {
-        company_id: companyId,
-        leave_approvers: leaveApprovers,
-        expense_approvers: expenseApprovers,
-        expense_auto_approve_threshold_cents: expenseThreshold,
-        document_verifiers: documentVerifiers,
-        offboarding_initiators: "hr,administrator,owner",
-        offboarding_finalizers: "administrator,owner",
-        created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.team(companyId)),
-        Permission.update(Role.team(companyId, ["owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "company_approval_policies", rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          leave_approvers: leaveApprovers,
+          expense_approvers: expenseApprovers,
+          expense_auto_approve_threshold_cents: expenseThreshold,
+          document_verifiers: documentVerifiers,
+          offboarding_initiators: "hr,administrator,owner",
+          offboarding_finalizers: "administrator,owner",
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.team(companyId)),
+          ...teamPermission("update", companyId, teamOwnerOnly()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
       await invalidateCacheForTable("company_approval_policies");
     } catch (err: any) {
       setError(err.message);
@@ -249,10 +271,12 @@ export default function CompanySetupScreen() {
   const completeSetup = async () => {
     setSaving(true);
     try {
-      // Mark company setup as complete
-      await tablesDB.updateRow(DATABASE_ID, "companies", companyId, {
-        setup_status: "complete",
-        setup_completed_at: new Date().toISOString(),
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID, tableId: "companies", rowId: companyId,
+        data: {
+          setup_status: "complete",
+          setup_completed_at: new Date().toISOString(),
+        },
       });
       await invalidateCacheForTable("companies");
 

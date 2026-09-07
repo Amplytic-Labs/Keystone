@@ -3,7 +3,6 @@ import { View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
-import RolePicker from "@/components/common/RolePicker";
 import { useThemeColor } from "heroui-native";
 import {
   DemoHeader,
@@ -71,7 +70,6 @@ const ADVANCED_SCREENS: DemoScreen[] = [
   { label: "Offboarding", route: "/(advanced)/offboarding" },
   { label: "Surveys", route: "/(advanced)/surveys" },
   { label: "Benefits", route: "/(advanced)/benefits" },
-  { label: "Skills Marketplace", route: "/(advanced)/skills-marketplace" },
   { label: "Advanced Analytics", route: "/(advanced)/advanced-analytics" },
 ];
 
@@ -106,7 +104,6 @@ const DemoMenu = () => {
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <RolePicker />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <ScrollView
           contentContainerStyle={{ paddingBottom: 32 }}

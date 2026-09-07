@@ -66,10 +66,10 @@ export default function CompanyRegistrationScreen() {
     setLoading(true);
     try {
       // Step 1: Create the Appwrite account (client SDK)
-      const newUser = await account.create(ID.unique(), adminEmail, adminPassword, adminFullName);
+      const newUser = await account.create({ userId: ID.unique(), email: adminEmail, password: adminPassword, name: adminFullName });
 
       // Step 2: Create the session (auto-login)
-      await account.createEmailPasswordSession(adminEmail, adminPassword);
+      await account.createEmailPasswordSession({ email: adminEmail, password: adminPassword });
 
       // Step 3: Get JWT for the API call
       const jwtResponse = await account.createJWT();

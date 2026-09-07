@@ -8,7 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, teams, account, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
-import { Query } from "react-native-appwrite";
+import { Query, ID, Permission, Role } from "react-native-appwrite";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -18,8 +18,8 @@ export default function EmployeeManagementScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { action } = useLocalSearchParams<{ action?: string }>();
-  const { user, profile, isOwner, isAdministrator, isHR } = useSession();
-  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const { user, profile, company, isOwner, isAdministrator, isHR } = useSession();
+  const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cursor, setCursor] = useState<string | undefined>(undefined);
@@ -59,7 +59,7 @@ export default function EmployeeManagementScreen() {
         email: inviteEmail.trim(),
         roles: [inviteRole],
         name: inviteName.trim(),
-        url: "https://keystone.amplytic.dev/(auth)/accept-invite",
+        url: "keystone://(auth)/accept-invite",
       });
       setShowInvite(false);
       setInviteEmail(""); setInviteName(""); setInviteRole("employee");
@@ -77,30 +77,38 @@ export default function EmployeeManagementScreen() {
       { text: "Terminate", style: "destructive", onPress: async () => {
         try {
           // Get the user's team membership
-          const membershipList = await teams.listMemberships(companyId);
+          const membershipList = await teams.listMemberships({ teamId: companyId });
           const membership = membershipList.memberships.find((m: any) => m.userId === employeeId);
           if (!membership) { Alert.alert("Error", "Could not find team membership."); return; }
+          const targetUserEmail = (membership as any).userEmail || (membership as any).userEmailInternal || "";
 
           // Create termination record BEFORE removing from team (so per-row RLS still works)
-          await tablesDB.createRow(DATABASE_ID, "termination_records", "unique()", {
-            target_user_id: employeeId,
-            target_user_email: "", // Will be filled by the admin
-            company_id: companyId,
-            company_name: company?.name || "Keystone",
-            terminated_by_user_id: user?.$id || "",
-            terminated_by_name: profile?.full_name || "Owner",
-            terminated_by_email: user?.email || "",
-            hr_contact_email: "",
-            reason: "Terminated by administrator",
-            terminated_at: new Date().toISOString(),
-            created_at: new Date().toISOString(),
-          }, [Permission.read(Role.user(employeeId))]);
+          await tablesDB.createRow({
+            databaseId: DATABASE_ID, tableId: "termination_records", rowId: ID.unique(),
+            data: {
+              target_user_id: employeeId,
+              target_user_email: targetUserEmail,
+              company_id: companyId,
+              company_name: company?.name || "Keystone",
+              terminated_by_user_id: user?.$id || "",
+              terminated_by_name: profile?.full_name || "Owner",
+              terminated_by_email: user?.email || "",
+              hr_contact_email: "",
+              reason: "Terminated by administrator",
+              terminated_at: new Date().toISOString(),
+              created_at: new Date().toISOString(),
+            },
+            permissions: [Permission.read(Role.user(employeeId))],
+          });
 
           // Remove from team (does NOT kill sessions, does NOT rewrite RLS)
-          await teams.deleteMembership(companyId, membership.$id);
+          await teams.deleteMembership({ teamId: companyId, membershipId: membership.$id });
 
           // Update employment_status
-          await tablesDB.updateRow(DATABASE_ID, "users", employeeId, { employment_status: "terminated", exit_date: new Date().toISOString() });
+          await tablesDB.updateRow({
+            databaseId: DATABASE_ID, tableId: "users", rowId: employeeId,
+            data: { employment_status: "terminated", exit_date: new Date().toISOString() },
+          });
           await invalidateCacheForTable("users");
           await invalidateCacheForTable("termination_records");
 
@@ -241,5 +249,3 @@ export default function EmployeeManagementScreen() {
     </View>
   );
 }
-
-import { Role, Permission } from "react-native-appwrite";

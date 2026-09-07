@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -27,13 +28,13 @@ const DEFAULT_TEMPLATE = {
   description: "Default onboarding template — customize as needed",
   target_role_category: "all",
   tasks: [
-    { phase: "preboarding", title: "Send welcome email", description: "HR sends a welcome email with first-day instructions", assigned_to_role: "hr", is_required: true },
-    { phase: "preboarding", title: "Set up email account", description: "IT provisions the employee's email", assigned_to_role: "it", is_required: true },
-    { phase: "day1", title: "Office tour", description: "Show the new hire around the office", assigned_to_role: "hr", is_required: true },
-    { phase: "day1", title: "Team introduction", description: "Introduce the new hire to their team", assigned_to_role: "manager", is_required: true },
-    { phase: "week1", title: "Complete HR paperwork", description: "Sign contracts, NDA, tax forms", assigned_to_role: "employee", is_required: true },
-    { phase: "week1", title: "Tool access setup", description: "Provision access to required tools and systems", assigned_to_role: "it", is_required: true },
-    { phase: "month1", title: "30-day check-in", description: "Manager checks in on progress and feedback", assigned_to_role: "manager", is_required: false },
+    { phase: "preboarding", title: "Send welcome email", description: "HR sends a welcome email with first-day instructions", task_type: "auto", is_required: true },
+    { phase: "preboarding", title: "Set up email account", description: "IT provisions the employee's email", task_type: "auto", is_required: true },
+    { phase: "day1", title: "Office tour", description: "Show the new hire around the office", task_type: "meeting", is_required: true },
+    { phase: "day1", title: "Team introduction", description: "Introduce the new hire to their team", task_type: "meeting", is_required: true },
+    { phase: "week1", title: "Complete HR paperwork", description: "Sign contracts, NDA, tax forms", task_type: "form", is_required: true },
+    { phase: "week1", title: "Tool access setup", description: "Provision access to required tools and systems", task_type: "auto", is_required: true },
+    { phase: "month1", title: "30-day check-in", description: "Manager checks in on progress and feedback", task_type: "meeting", is_required: false },
   ],
 };
 
@@ -41,7 +42,7 @@ export default function OnboardingBuilderScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, profile, enabledFeatures } = useSession();
-  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [showNewTemplate, setShowNewTemplate] = useState(false);
@@ -71,39 +72,49 @@ export default function OnboardingBuilderScreen() {
     if (!editingName.trim()) return;
     setSaving(true);
     try {
-      const templateRow = await tablesDB.createRow(DATABASE_ID, "onboarding_templates", ID.unique(), {
-        company_id: companyId,
-        name: editingName.trim(),
-        description: editingDesc.trim(),
-        target_role_category: editingCategory,
-        is_active: false,
-        used_count: 0,
-        duration_days: 30,
-        created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
-        Permission.update(Role.team(companyId, ["administrator", "owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      const templateRow = await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "onboarding_templates", rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          name: editingName.trim(),
+          description: editingDesc.trim(),
+          target_role_category: editingCategory,
+          is_active: false,
+          used_count: 0,
+          duration_days: 30,
+          pre_boarding_enabled: true,
+          target_departments: JSON.stringify([]),
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          ...teamPermission("read", companyId, teamAllRoles()),
+          ...teamPermission("update", companyId, teamAdminRoles()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
 
       // If the category matches a default template, pre-fill tasks
       const defaultTasks = DEFAULT_TEMPLATE.tasks;
       for (let i = 0; i < defaultTasks.length; i++) {
         const task = defaultTasks[i];
-        await tablesDB.createRow(DATABASE_ID, "onboarding_template_tasks", ID.unique(), {
-          template_id: templateRow.$id,
-          company_id: companyId,
-          phase: task.phase,
-          title: task.title,
-          description: task.description,
-          is_required: task.is_required,
-          assigned_to_role: task.assigned_to_role,
-          sort_order: i + 1,
-        }, [
-          Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
-          Permission.update(Role.team(companyId, ["administrator", "owner"])),
-          Permission.delete(Role.team(companyId, ["administrator", "owner"])),
-        ]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "onboarding_template_tasks", rowId: ID.unique(),
+          data: {
+            template_id: templateRow.$id,
+            company_id: companyId,
+            phase: task.phase,
+            title: task.title,
+            description: task.description,
+            is_required: task.is_required,
+            task_type: task.task_type,
+            sort_order: i + 1,
+          },
+          permissions: [
+            ...teamPermission("read", companyId, teamAllRoles()),
+            ...teamPermission("update", companyId, teamAdminRoles()),
+            ...teamPermission("delete", companyId, teamAdminRoles()),
+          ],
+        });
       }
 
       await invalidateCacheForTable("onboarding_templates");
@@ -121,7 +132,7 @@ export default function OnboardingBuilderScreen() {
 
   const handlePublish = async (templateId: string) => {
     try {
-      await tablesDB.updateRow(DATABASE_ID, "onboarding_templates", templateId, { is_active: true });
+      await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "onboarding_templates", rowId: templateId, data: { is_active: true } });
       await invalidateCacheForTable("onboarding_templates");
     } catch {}
   };
@@ -135,11 +146,11 @@ export default function OnboardingBuilderScreen() {
           if (templateTasks) {
             for (const task of templateTasks) {
               if ((task as any).template_id === templateId) {
-                await tablesDB.deleteRow(DATABASE_ID, "onboarding_template_tasks", (task as any).$id);
+                await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "onboarding_template_tasks", rowId: (task as any).$id });
               }
             }
           }
-          await tablesDB.deleteRow(DATABASE_ID, "onboarding_templates", templateId);
+          await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "onboarding_templates", rowId: templateId });
           await invalidateCacheForTable("onboarding_templates");
           await invalidateCacheForTable("onboarding_template_tasks");
           setSelectedTemplate(null);
@@ -190,7 +201,7 @@ export default function OnboardingBuilderScreen() {
       {item.description && <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.description}</Text>}
       <View className="flex-row items-center gap-2 mt-2">
         <View style={{ backgroundColor: "rgba(255, 90, 31, 0.1)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#FF5A1F", textTransform: "capitalize" }}>{item.assigned_to_role || "employee"}</Text>
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: "#FF5A1F", textTransform: "capitalize" }}>{item.task_type || "manual"}</Text>
         </View>
         {item.is_required && <Text className="text-[11px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Required</Text>}
       </View>

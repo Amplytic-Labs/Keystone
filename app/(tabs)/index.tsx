@@ -9,6 +9,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamAllRoles, teamAdminRoles, teamPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -24,40 +25,41 @@ export default function DashboardScreen() {
   const [accent, background, foreground, muted, surface, border] = useThemeColor(["accent", "background", "foreground", "muted", "surface", "border"]);
 
   const today = new Date().toISOString().split("T")[0];
+  const companyId = profile?.company_id || "";
 
   // ─── Today's attendance ────────────────────────────────────
   const { data: todayAttendance } = useCachedQuery(
     "attendance_records",
-    [Query.equal("user_id", user?.$id || ""), Query.equal("date", today), Query.limit(1)],
+    [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.equal("date", today), Query.limit(1)],
     { ttlMs: 30_000, limit: 1 }
   );
 
   // ─── Leave balances ─────────────────────────────────────────
   const { data: leaveBalances } = useCachedQuery(
     "leave_balances",
-    [Query.equal("user_id", user?.$id || ""), Query.equal("year", new Date().getFullYear()), Query.limit(10)],
+    [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.equal("year", new Date().getFullYear()), Query.limit(10)],
     { ttlMs: 30_000, limit: 10 }
   );
 
   // ─── Pending items ──────────────────────────────────────────
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
-    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("status", "pending"), Query.limit(50)]
+    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(50)]
     : (isHR || isAdministrator || isOwner)
-    ? [Query.equal("company_id", profile?.company_id || ""), Query.equal("status", "pending"), Query.limit(50)]
-    : [Query.equal("user_id", user?.$id || ""), Query.equal("status", "pending"), Query.limit(50)];
+    ? [Query.equal("company_id", companyId), Query.limit(50)]
+    : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(50)];
   const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 50 });
 
   // ─── Recent activity ────────────────────────────────────────
   const { data: recentActivity } = useCachedQuery(
     "notifications",
-    [Query.equal("target_user_id", user?.$id || ""), Query.orderDesc("created_at"), Query.limit(5)],
+    [Query.equal("target_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(5)],
     { ttlMs: 30_000, limit: 5 }
   );
 
   // ─── Onboarding ─────────────────────────────────────────────
   const { data: onboardingCases } = useCachedQuery(
     "onboarding_cases",
-    [Query.equal("user_id", user?.$id || ""), Query.equal("status", "in_progress"), Query.limit(1)],
+    [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.equal("status", "in_progress"), Query.limit(1)],
     { ttlMs: 30_000, limit: 1, enabled: !!user }
   );
 
@@ -101,16 +103,21 @@ export default function DashboardScreen() {
   const handleCheckIn = async () => {
     if (!user || !profile) return;
     try {
-      await tablesDB.createRow(DATABASE_ID, "attendance_records", ID.unique(), {
-        company_id: profile.company_id, user_id: user.$id, date: today,
-        check_in_time: new Date().toISOString(), status: "present",
-      }, [
-        Permission.read(Role.user(user.$id)),
-        Permission.read(Role.team(profile.company_id, "manager")),
-        Permission.read(Role.team(profile.company_id, ["hr", "administrator", "owner"])),
-        Permission.update(Role.user(user.$id)),
-        Permission.update(Role.team(profile.company_id, ["hr", "administrator", "owner"])),
-      ]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "attendance_records", rowId: ID.unique(),
+        data: {
+          company_id: profile.company_id, user_id: user.$id, date: today,
+          check_in_time: new Date().toISOString(), status: "present",
+          is_late: false, late_minutes: 0, created_at: new Date().toISOString(),
+        },
+        permissions: [
+          Permission.read(Role.user(user.$id)),
+          Permission.read(Role.team(profile.company_id, "manager")),
+          ...teamPermission("read", profile.company_id, teamAllRoles()),
+          Permission.update(Role.user(user.$id)),
+          ...teamPermission("update", profile.company_id, teamAllRoles()),
+        ],
+      });
       await invalidateCacheForTable("attendance_records");
     } catch {}
   };
@@ -121,8 +128,9 @@ export default function DashboardScreen() {
     const checkIn = new Date(record.check_in_time);
     const workHours = (Date.now() - checkIn.getTime()) / 3600000;
     try {
-      await tablesDB.updateRow(DATABASE_ID, "attendance_records", record.$id, {
-        check_out_time: new Date().toISOString(), work_hours: workHours,
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID, tableId: "attendance_records", rowId: record.$id,
+        data: { check_out_time: new Date().toISOString(), work_hours: workHours },
       });
       await invalidateCacheForTable("attendance_records");
     } catch {}

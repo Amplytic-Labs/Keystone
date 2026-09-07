@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, FlatList, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -93,10 +93,13 @@ export default function AnnouncementsScreen() {
 
   const toggleGlobalPin = async (announcementId: string, currentlyPinned: boolean) => {
     try {
-      await tablesDB.updateRow(DATABASE_ID, "announcements", announcementId, {
-        is_pinned: !currentlyPinned,
-        pinned_at: !currentlyPinned ? new Date().toISOString() : null,
-        pinned_by: !currentlyPinned ? user?.$id : null,
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID, tableId: "announcements", rowId: announcementId,
+        data: {
+          is_pinned: !currentlyPinned,
+          pinned_at: !currentlyPinned ? new Date().toISOString() : null,
+          pinned_by: !currentlyPinned ? user?.$id : null,
+        },
       });
       await invalidateCacheForTable("announcements");
     } catch {}
@@ -127,7 +130,7 @@ export default function AnnouncementsScreen() {
             {/* Global pin (HR+ only) */}
             {canPinGlobally && (
               <Pressable onPress={() => toggleGlobalPin(item.$id, item.is_pinned)} hitSlop={8}>
-                <StyledFeather name={item.is_pinned ? "pin" : "pin"} size={18} color={item.is_pinned ? "#FF5A1F" : "#8A8A82"} className={item.is_pinned ? "text-accent" : "text-muted-foreground"} />
+                <StyledFeather name={item.is_pinned ? "bookmark" : "bookmark"} size={18} color={item.is_pinned ? "#FF5A1F" : "#8A8A82"} className={item.is_pinned ? "text-accent" : "text-muted-foreground"} />
               </Pressable>
             )}
           </View>
@@ -243,5 +246,3 @@ export default function AnnouncementsScreen() {
     </View>
   );
 }
-
-import { ScrollView } from "react-native";

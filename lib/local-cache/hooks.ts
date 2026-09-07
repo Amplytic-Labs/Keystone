@@ -86,7 +86,7 @@ export function useCachedQuery<T = any>(
           ...(cursor ? [Query.cursorAfter(cursor)] : []),
         ];
 
-        const response = await tablesDB.listRows(DATABASE_ID, table, appwriteQueries);
+        const response = await tablesDB.listRows({ databaseId: DATABASE_ID, tableId: table, queries: appwriteQueries });
 
         if (cancelled) return;
 

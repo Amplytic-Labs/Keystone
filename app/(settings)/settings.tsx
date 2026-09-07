@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
-import { useRole } from "@/components/common/RoleContext";
+import { useSession } from "@/components/common/SessionProvider";
 import {
   ProfileCard,
   SettingsCard,
@@ -19,6 +19,7 @@ import {
   ORGANIZATION_ITEMS,
   SUPPORT_ITEMS,
   APP_VERSION,
+  type SettingsRole,
   type SettingsItem,
 } from "@/components/screens/settings/settings";
 
@@ -27,12 +28,13 @@ const SettingsScreen = () => {
 
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { userRole, canAccessHRFeatures } = useRole();
+  const { isOwner, isAdministrator, isHR } = useSession();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const foreground = useThemeColor("foreground");
 
+  const userRole: SettingsRole = isOwner || isAdministrator ? "admin" : isHR ? "hr" : "employee";
   const currentRole = ROLE_CONFIG[userRole];
-  const canViewOrganizationSettings = canAccessHRFeatures();
+  const canViewOrganizationSettings = isOwner || isAdministrator || isHR;
 
   const handleBack = () => {
     if (router.canGoBack()) {

@@ -1,30 +1,11 @@
-/**
- * Cloud Function: send-push-notification
- * Trigger: Event — databases.{DB_ID}.tables.notifications.rows.*.create
- * 
- * When a new notification row is created, this CF:
- * 1. Looks up the target user's active device tokens
- * 2. Sends a push notification via Appwrite Messaging (messaging.createPush)
- * 3. The push appears in the OS notification area (not just in-app)
- */
-
-const { Client, Databases, Messaging, Query } = require("node-appwrite");
-
-const client = new Client()
-  .setEndpoint(process.env.APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1")
-  .setProject(process.env.APPWRITE_PROJECT_ID || "698a0975000d2b5a47df")
-  .setKey(process.env.APPWRITE_API_KEY);
-
-const databases = new Databases(client);
-const messaging = new Messaging(client);
+import { Client, TablesDB, Query } from "node-appwrite";
 
 const DB_ID = process.env.APPWRITE_DATABASE_ID || "69930d6100289effdb90";
 
-module.exports = async function (req, res) {
+export default async ({ req, res, log, error }: any) => {
   const event = req.headers["x-appwrite-event"];
-  const eventData = JSON.parse(req.body || "{}");
+  const eventData = req.bodyJson || {};
 
-  // Only handle notification creation events
   if (!event || !event.includes("notifications") || !event.includes("create")) {
     return res.json({ ok: true, skipped: "not a notification create event" });
   }
@@ -41,53 +22,39 @@ module.exports = async function (req, res) {
     return res.json({ ok: true, skipped: "no target user" });
   }
 
-  try {
-    // Step 1: Get active device tokens for the target user
-    const tokensResult = await databases.listDocuments(DB_ID, "device_tokens", [
-      Query.equal("user_id", targetUserId),
-      Query.equal("is_active", true),
-      Query.limit(10),
-    ]);
+  const apiKey = req.headers["x-appwrite-key"];
+  if (!apiKey) {
+    return res.status(401).json({ ok: false, error: "missing x-appwrite-key header" });
+  }
 
-    if (tokensResult.documents.length === 0) {
+  try {
+    const client = new Client()
+      .setEndpoint(process.env.APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1")
+      .setProject(process.env.APPWRITE_PROJECT_ID || "698a0975000d2b5a47df")
+      .setKey(apiKey);
+
+    const tablesDB = new TablesDB(client);
+
+    const tokensResult = await tablesDB.listRows({
+      databaseId: DB_ID,
+      tableId: "device_tokens",
+      queries: [
+        Query.equal("user_id", targetUserId),
+        Query.equal("is_active", true),
+        Query.limit(10),
+      ],
+    });
+
+    if (tokensResult.rows.length === 0) {
       return res.json({ ok: true, skipped: "no active device tokens" });
     }
 
-    // Step 2: Get push targets from Appwrite Messaging for this user
-    let pushTargets = [];
-    try {
-      const targetsResult = await messaging.listTargets({
-        queries: [Query.equal("target_id", targetUserId), Query.limit(10)],
-      });
-      pushTargets = targetsResult.targets || [];
-    } catch {
-      // messaging.listTargets might not be available — fall back to expo-server-sdk
-    }
-
-    // Step 3: Send push notification via Appwrite Messaging
-    if (pushTargets.length > 0) {
-      // Use Appwrite Messaging to send the push
-      const message = await messaging.createPush({
-        title: title,
-        body: body,
-        data: {
-          type: type,
-          notification_id: notificationId,
-          company_id: companyId,
-        },
-        targets: pushTargets.map((t: any) => t.$id),
-      });
-      return res.json({ ok: true, sent: true, messageId: message.$id });
-    }
-
-    // Step 4: Fallback — if no Appwrite Messaging targets, try Expo Push API
-    // This uses the expo_token stored in device_tokens table
-    const expoTokens = tokensResult.documents.map((d: any) => d.expo_token).filter(Boolean);
+    const expoTokens = (tokensResult.rows as any[]).map((d) => d.expo_token).filter(Boolean);
     if (expoTokens.length === 0) {
-      return res.json({ ok: true, skipped: "no expo tokens either" });
+      return res.json({ ok: true, skipped: "no expo tokens" });
     }
 
-    // Send via Expo Push API (HTTP)
+    let sentCount = 0;
     for (const token of expoTokens) {
       try {
         await fetch("https://exp.host/--/api/v2/push/send", {
@@ -109,13 +76,15 @@ module.exports = async function (req, res) {
             badge: 1,
           }),
         });
-      } catch (err) {
-        // Continue with other tokens
+        sentCount++;
+      } catch (err: any) {
+        log?.(`Failed to send to token ${token}: ${err?.message || err}`);
       }
     }
 
-    return res.json({ ok: true, sent: true, method: "expo-relay", count: expoTokens.length });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+    return res.json({ ok: true, sent: true, method: "expo-relay", count: sentCount });
+  } catch (err: any) {
+    error?.(`send-push-notification error: ${err?.message || err}`);
+    return res.status(500).json({ ok: false, error: err?.message || "internal error" });
   }
 };

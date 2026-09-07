@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Linking, Platform } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -10,8 +10,8 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { ID, Permission, Role } from "react-native-appwrite";
-import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system";
+import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
+import { File, Paths, EncodingType } from "expo-file-system";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -37,17 +37,17 @@ export default function DataImportScreen() {
 
   const handlePickFile = async () => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: "text/comma-separated-values,text/csv,application/vnd.ms-excel", copyToCacheDirectory: true });
-      if (result.canceled || !result.assets?.[0]) return;
-      const file = result.assets[0];
-      setCsvFile(file.uri);
+      const pickedFileResult = await File.pickFileAsync({ mimeTypes: ["text/comma-separated-values", "text/csv", "application/vnd.ms-excel"] });
+      if (pickedFileResult.canceled || !pickedFileResult.result) return;
+      const pickedFile = pickedFileResult.result;
+      setCsvFile(pickedFile.uri);
 
       // Read and parse CSV
-      const content = await FileSystem.readAsStringAsync(file.uri);
-      const lines = content.split("\n").filter(l => l.trim());
+      const content = await pickedFile.text();
+      const lines = content.split("\n").filter((l: string) => l.trim());
       if (lines.length === 0) return;
 
-      const csvHeaders = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/"/g, ""));
+      const csvHeaders = lines[0].split(",").map((h: string) => h.trim().toLowerCase().replace(/"/g, ""));
       setHeaders(csvHeaders);
 
       // Auto-map headers to Appwrite fields
@@ -62,14 +62,14 @@ export default function DataImportScreen() {
         "employment_type": "employment_type", "type": "employment_type",
       };
       const autoMapping: Record<string, string> = {};
-      csvHeaders.forEach(h => { autoMapping[h] = fieldMap[h] || ""; });
+      csvHeaders.forEach((h: string) => { autoMapping[h] = fieldMap[h] || ""; });
       setMapping(autoMapping);
 
       // Parse rows (simple CSV — doesn't handle quoted commas)
-      const rows = lines.slice(1, 51).map(line => {
-        const values = line.split(",").map(v => v.trim().replace(/"/g, ""));
+      const rows = lines.slice(1, 51).map((line: string) => {
+        const values = line.split(",").map((v: string) => v.trim().replace(/"/g, ""));
         const obj: any = {};
-        csvHeaders.forEach((h, i) => { obj[h] = values[i] || ""; });
+        csvHeaders.forEach((h: string, i: number) => { obj[h] = values[i] || ""; });
         return obj;
       });
       setCsvData(rows);
@@ -78,16 +78,12 @@ export default function DataImportScreen() {
   };
 
   const handleDownloadTemplate = () => {
-    // Create a simple CSV template and share it
     const csv = TEMPLATE_HEADERS.join("");
-    const path = `${FileSystem.cacheDirectory}keystone_import_template.csv`;
-    FileSystem.writeAsStringAsync(path, csv).then(() => {
-      if (Platform.OS === "android") {
-        Linking.openURL(`file://${path}`);
-      } else {
-        Share.share({ url: path, mimeType: "text/csv" });
-      }
-    }).catch(() => {});
+    try {
+      const file = new File(Paths.cache, "keystone_import_template.csv");
+      file.write(csv, { encoding: EncodingType.UTF8 });
+      Linking.openURL(file.uri);
+    } catch {}
   };
 
   const handleStartImport = async () => {
@@ -117,12 +113,16 @@ export default function DataImportScreen() {
         // The actual bulk import should use the CF, but for small imports (<50), client SDK works
 
         // Create users table row
-        await tablesDB.createRow(DATABASE_ID, "users", ID.unique(), mappedData, [
-          Permission.read(Role.team(companyId)),
-          Permission.read(Role.user(mappedData.$id || "")),
-          Permission.update(Role.team(companyId, ["hr", "administrator", "owner"])),
-          Permission.delete(Role.team(companyId, "owner")),
-        ]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "users", rowId: ID.unique(),
+          data: mappedData,
+          permissions: [
+            Permission.read(Role.team(companyId)),
+            ...teamPermission("read", companyId, teamAllRoles()),
+            ...teamPermission("update", companyId, teamAllRoles()),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
+          ],
+        });
 
         success++;
       } catch (err: any) {
@@ -281,5 +281,3 @@ export default function DataImportScreen() {
     </View>
   );
 }
-
-import { Share } from "react-native";

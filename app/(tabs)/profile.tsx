@@ -22,18 +22,19 @@ export default function ProfileScreen() {
   const isOwnProfile = !queryUserId || queryUserId === user?.$id;
   const targetUserId = isOwnProfile ? user?.$id || "" : queryUserId!;
   const canSeeSensitive = isOwnProfile || isHR || isAdministrator || isOwner;
+  const companyId = profile?.company_id || "";
 
   // ─── Target user's profile ───────────────────────────────
   const { data: targetProfile, isLoading } = useCachedQuery(
     "users",
-    [Query.equal("$id", targetUserId), Query.limit(1)],
+    [Query.equal("$id", targetUserId), Query.equal("company_id", companyId), Query.limit(1)],
     { ttlMs: 5 * 60_000, limit: 1 }
   );
 
   // ─── Sensitive data (only if permitted) ───────────────────
   const { data: sensitiveData } = useCachedQuery(
     "users_sensitive",
-    [Query.equal("user_id", targetUserId), Query.limit(1)],
+    [Query.equal("user_id", targetUserId), Query.equal("company_id", companyId), Query.limit(1)],
     { ttlMs: 5 * 60_000, limit: 1, enabled: canSeeSensitive }
   );
 
@@ -42,7 +43,7 @@ export default function ProfileScreen() {
   const deptId = targetUser?.department_id;
   const { data: department } = useCachedQuery(
     "departments",
-    [Query.equal("$id", deptId || ""), Query.limit(1)],
+    [Query.equal("$id", deptId || ""), Query.equal("company_id", companyId), Query.limit(1)],
     { ttlMs: 60 * 60_000, limit: 1, enabled: !!deptId }
   );
 
@@ -50,7 +51,7 @@ export default function ProfileScreen() {
   const managerId = targetUser?.reports_to;
   const { data: manager } = useCachedQuery(
     "users",
-    [Query.equal("$id", managerId || ""), Query.limit(1)],
+    [Query.equal("$id", managerId || ""), Query.equal("company_id", companyId), Query.limit(1)],
     { ttlMs: 5 * 60_000, limit: 1, enabled: !!managerId }
   );
 

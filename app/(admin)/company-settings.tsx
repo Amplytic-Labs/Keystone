@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -28,7 +29,7 @@ export default function CompanySettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, profile, isOwner } = useSession();
-  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [activeTab, setActiveTab] = useState<Tab>("general");
   const [saving, setSaving] = useState(false);
   const [newDeptName, setNewDeptName] = useState("");
@@ -56,30 +57,34 @@ export default function CompanySettingsScreen() {
   // ─── Save handlers ────────────────────────────────────────
   const saveCompany = async (data: any) => {
     setSaving(true);
-    try { await tablesDB.updateRow(DATABASE_ID, "companies", companyId, data); await invalidateCacheForTable("companies"); } catch {} finally { setSaving(false); }
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "companies", rowId: companyId, data }); await invalidateCacheForTable("companies"); } catch {} finally { setSaving(false); }
   };
 
   const addDepartment = async () => {
     if (!newDeptName.trim()) return;
     try {
-      await tablesDB.createRow(DATABASE_ID, "departments", ID.unique(), {
-        company_id: companyId, name: newDeptName.trim(), color: "#FF5A1F", created_at: new Date().toISOString(),
-      }, [Permission.read(Role.team(companyId)), Permission.update(Role.team(companyId, ["administrator", "owner"])), Permission.delete(Role.team(companyId, "owner"))]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "departments", rowId: ID.unique(),
+        data: { company_id: companyId, name: newDeptName.trim(), color: "#FF5A1F", created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+        permissions: [Permission.read(Role.team(companyId)), ...teamPermission("update", companyId, teamAdminRoles()), ...teamPermission("delete", companyId, teamOwnerOnly())],
+      });
       await invalidateCacheForTable("departments");
       setNewDeptName("");
     } catch {}
   };
 
   const deleteDepartment = async (id: string) => {
-    try { await tablesDB.deleteRow(DATABASE_ID, "departments", id); await invalidateCacheForTable("departments"); } catch {}
+    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "departments", rowId: id }); await invalidateCacheForTable("departments"); } catch {}
   };
 
   const addLocation = async () => {
     if (!newLocName.trim()) return;
     try {
-      await tablesDB.createRow(DATABASE_ID, "locations", ID.unique(), {
-        company_id: companyId, name: newLocName.trim(), address: newLocAddress, is_primary: false, created_at: new Date().toISOString(),
-      }, [Permission.read(Role.team(companyId)), Permission.update(Role.team(companyId, ["administrator", "owner"])), Permission.delete(Role.team(companyId, "owner"))]);
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "locations", rowId: ID.unique(),
+        data: { company_id: companyId, name: newLocName.trim(), address: newLocAddress, is_primary: false, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+        permissions: [Permission.read(Role.team(companyId)), ...teamPermission("update", companyId, teamAdminRoles()), ...teamPermission("delete", companyId, teamOwnerOnly())],
+      });
       await invalidateCacheForTable("locations");
       setNewLocName(""); setNewLocAddress("");
     } catch {}
@@ -90,11 +95,18 @@ export default function CompanySettingsScreen() {
     const newFeatures = enabledFeatures.includes(featureId) ? enabledFeatures.filter((f: string) => f !== featureId) : [...enabledFeatures, featureId];
     try {
       if (prefs) {
-        await tablesDB.updateRow(DATABASE_ID, "company_preferences", prefs.$id, { enabled_features: JSON.stringify(newFeatures) });
+        await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "company_preferences", rowId: prefs.$id, data: { enabled_features: JSON.stringify(newFeatures) } });
       } else {
-        await tablesDB.createRow(DATABASE_ID, "company_preferences", ID.unique(), {
-          company_id: companyId, enabled_features: JSON.stringify(newFeatures), enabled_levels: JSON.stringify(enabledLevels), created_at: new Date().toISOString(),
-        }, [Permission.read(Role.team(companyId)), Permission.update(Role.team(companyId, ["owner"])), Permission.delete(Role.team(companyId, "owner"))]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "company_preferences", rowId: ID.unique(),
+          data: {
+            company_id: companyId, enabled_features: JSON.stringify(newFeatures), enabled_levels: JSON.stringify(enabledLevels),
+            auto_approve_expense_threshold: 0, late_grace_period_minutes: 10,
+            level_labels: JSON.stringify(["Intern", "Junior", "Mid", "Senior", "Lead", "Manager", "Sr Manager", "Director", "Sr Director", "VP", "C-Level", "CEO"]),
+            created_at: new Date().toISOString(),
+          },
+          permissions: [Permission.read(Role.team(companyId)), ...teamPermission("update", companyId, teamOwnerOnly()), ...teamPermission("delete", companyId, teamOwnerOnly())],
+        });
       }
       await invalidateCacheForTable("company_preferences");
     } catch {}
@@ -103,11 +115,13 @@ export default function CompanySettingsScreen() {
   const saveApprovalPolicy = async (field: string, value: string) => {
     try {
       if (policy) {
-        await tablesDB.updateRow(DATABASE_ID, "company_approval_policies", policy.$id, { [field]: value });
+        await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "company_approval_policies", rowId: policy.$id, data: { [field]: value } });
       } else {
-        await tablesDB.createRow(DATABASE_ID, "company_approval_policies", ID.unique(), {
-          company_id: companyId, [field]: value, created_at: new Date().toISOString(),
-        }, [Permission.read(Role.team(companyId)), Permission.update(Role.team(companyId, ["owner"])), Permission.delete(Role.team(companyId, "owner"))]);
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "company_approval_policies", rowId: ID.unique(),
+          data: { company_id: companyId, [field]: value, created_at: new Date().toISOString() },
+          permissions: [Permission.read(Role.team(companyId)), ...teamPermission("update", companyId, teamOwnerOnly()), ...teamPermission("delete", companyId, teamOwnerOnly())],
+        });
       }
       await invalidateCacheForTable("company_approval_policies");
     } catch {}
@@ -193,7 +207,7 @@ export default function CompanySettingsScreen() {
                   </Text>
                   <TextInput
                     defaultValue={company?.[field] || ""}
-                    onBlur={(e) => saveCompany({ [field]: e.nativeEvent.text })}
+                    onBlur={(e: any) => saveCompany({ [field]: e.nativeEvent.text })}
                     style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }}
                     placeholderTextColor="#C4C4BE"
                   />
@@ -246,7 +260,7 @@ export default function CompanySettingsScreen() {
 
           {activeTab === "features" && (
             <FlatList
-              data={["wellness", "recognition", "recruitment", "onboarding", "performance", "training", "assets", "reports", "expenses", "travel", "shifts", "surveys", "helpdesk", "goals_okr", "benefits", "org_chart", "offboarding", "skills_marketplace", "advanced_analytics"]}
+              data={["wellness", "recognition", "recruitment", "onboarding", "performance", "training", "assets", "reports", "expenses", "travel", "shifts", "surveys", "helpdesk", "goals_okr", "benefits", "org_chart", "offboarding", "advanced_analytics"]}
               keyExtractor={(item) => item}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 120 }}
@@ -295,7 +309,7 @@ export default function CompanySettingsScreen() {
                   <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>{item.label}</Text>
                   <TextInput
                     defaultValue={item.value}
-                    onBlur={(e) => saveApprovalPolicy(item.field, e.nativeEvent.text)}
+                    onBlur={(e: any) => saveApprovalPolicy(item.field, e.nativeEvent.text)}
                     style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }}
                     placeholderTextColor="#C4C4BE"
                   />

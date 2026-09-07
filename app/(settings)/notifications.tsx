@@ -3,7 +3,7 @@ import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
-import { useRole } from "@/components/common/RoleContext";
+import { useSession } from "@/components/common/SessionProvider";
 import { useThemeColor } from "heroui-native";
 import {
   Header,
@@ -18,10 +18,10 @@ const NotificationsScreen = () => {
 
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { canAccessHRFeatures } = useRole();
+  const { isOwner, isAdministrator, isHR } = useSession();
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const isManager = canAccessHRFeatures();
+  const isManager = isOwner || isAdministrator || isHR;
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();

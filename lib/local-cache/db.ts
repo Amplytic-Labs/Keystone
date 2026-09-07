@@ -61,9 +61,10 @@ export async function clearCache(): Promise<void> {
 export async function dropCacheDb(): Promise<void> {
   try {
     if (dbInstance) {
-      await dbInstance.deleteAsync();
+      await dbInstance.closeAsync();
       dbInstance = null;
     }
+    await SQLite.deleteDatabaseAsync(DB_NAME);
   } catch {}
 }
 

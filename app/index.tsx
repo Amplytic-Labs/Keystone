@@ -16,7 +16,7 @@ const FEATURES = [
   { iconName: "users", label: "10K+ Employees" },
   { iconName: "shield", label: "SOC2 Secure" },
   { iconName: "bar-chart-2", label: "99.9% Uptime" },
-];
+] as const;
 
 export default function WelcomeScreen() {
   const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);

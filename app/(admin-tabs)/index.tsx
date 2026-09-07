@@ -28,10 +28,10 @@ export default function AdminDashboardScreen() {
 
   // ─── Queries ───────────────────────────────────────────────
   const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(500)], { ttlMs: 5 * 60_000, limit: 500 });
-  const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingExpenses } = useCachedQuery("expense_claims", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingDocs } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("status", "pending_verification"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: recentActivity } = useCachedQuery("notifications", [Query.equal("target_user_id", user?.$id || ""), Query.orderDesc("created_at"), Query.limit(5)], { ttlMs: 30_000, limit: 5 });
+  const { data: recentActivity } = useCachedQuery("notifications", [Query.equal("target_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(5)], { ttlMs: 30_000, limit: 5 });
   const { data: onboardingCases } = useCachedQuery("onboarding_cases", [Query.equal("company_id", companyId), Query.equal("status", "in_progress"), Query.limit(10)], { ttlMs: 5 * 60_000, limit: 10 });
 
   // ─── Build sections ────────────────────────────────────────

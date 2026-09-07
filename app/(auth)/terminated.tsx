@@ -41,11 +41,13 @@ export default function TerminatedScreen() {
         setUserEmail(user.email);
 
         // Query termination_records table (per-row RLS: Role.user(targetUserId))
-        const result = await tablesDB.listRows(DATABASE_ID, "termination_records", [
-          Query.equal("target_user_id", user.$id),
-          Query.orderDesc("terminated_at"),
-          Query.limit(1),
-        ]);
+        const result = await tablesDB.listRows({
+          databaseId: DATABASE_ID, tableId: "termination_records", queries: [
+            Query.equal("target_user_id", user.$id),
+            Query.orderDesc("terminated_at"),
+            Query.limit(1),
+          ],
+        });
 
         if (result.rows.length > 0) {
           const r = result.rows[0] as any;
@@ -70,7 +72,7 @@ export default function TerminatedScreen() {
 
   const handleSignOut = async () => {
     try {
-      await account.deleteSession("current");
+      await account.deleteSession({ sessionId: "current" });
     } catch {}
     router.replace("/(auth)/login");
   };

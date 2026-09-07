@@ -76,7 +76,7 @@ export interface SessionContextType {
 // ─── Appwrite client (shared) ────────────────────────────────────────────────
 
 export const appwriteClient = new Client()
-  .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1")
+  .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1")
   .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID || "698a0975000d2b5a47df");
 
 export const account = new Account(appwriteClient);
@@ -139,7 +139,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setUser(sessionUser);
 
       // Step 2: List teams (must be exactly 1 — no multi-team)
-      const teamList = await teams.list();
+      const teamList = await teams.list({});
       if (teamList.total === 0) {
         // No team membership — user is terminated or orphaned
         router.replace("/(auth)/terminated");
@@ -152,7 +152,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setActiveTenantId(teamId);
 
       // Step 3: Get the user's membership + roles in this team
-      const membershipList = await teams.listMemberships(teamId);
+      const membershipList = await teams.listMemberships({ teamId });
       const userMembership = membershipList.memberships.find(
         (m: any) => m.userId === currentUser.$id
       );
@@ -160,11 +160,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setRoles(userRoles);
 
       // Step 4: Fetch the user's profile from the users table
-      const profileResult = await tablesDB.listRows(DATABASE_ID, "users", [
-        Query.equal("$id", currentUser.$id),
-        Query.equal("company_id", teamId),
-        Query.limit(1),
-      ]);
+      const profileResult = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: "users",
+        queries: [
+          Query.equal("$id", currentUser.$id),
+          Query.equal("company_id", teamId),
+          Query.limit(1),
+        ],
+      });
       if (profileResult.rows.length > 0) {
         const p = profileResult.rows[0];
         setProfile({
@@ -186,10 +190,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Step 5: Fetch company info
-      const companyResult = await tablesDB.listRows(DATABASE_ID, "companies", [
-        Query.equal("$id", teamId),
-        Query.limit(1),
-      ]);
+      const companyResult = await tablesDB.listRows({
+        databaseId: DATABASE_ID, tableId: "companies", queries: [
+          Query.equal("$id", teamId),
+          Query.limit(1),
+        ] });
       if (companyResult.rows.length > 0) {
         const c = companyResult.rows[0];
         setCompany({
@@ -207,10 +212,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Step 6: Fetch company preferences (features + levels)
-      const prefsResult = await tablesDB.listRows(DATABASE_ID, "company_preferences", [
-        Query.equal("company_id", teamId),
-        Query.limit(1),
-      ]);
+      const prefsResult = await tablesDB.listRows({
+        databaseId: DATABASE_ID, tableId: "company_preferences", queries: [
+          Query.equal("company_id", teamId),
+          Query.limit(1),
+        ] });
       if (prefsResult.rows.length > 0) {
         const prefs = prefsResult.rows[0];
         setEnabledFeatures(
@@ -227,12 +233,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
       // Step 7: Fetch direct reports (for managers)
       if (userRoles.includes("manager") || userRoles.includes("hr") || userRoles.includes("administrator") || userRoles.includes("owner")) {
-        const reportsResult = await tablesDB.listRows(DATABASE_ID, "users", [
-          Query.equal("company_id", teamId),
-          Query.equal("reports_to", currentUser.$id),
-          Query.equal("employment_status", "active"),
-          Query.limit(100),
-        ]);
+        const reportsResult = await tablesDB.listRows({
+          databaseId: DATABASE_ID, tableId: "users", queries: [
+            Query.equal("company_id", teamId),
+            Query.equal("reports_to", currentUser.$id),
+            Query.equal("employment_status", "active"),
+            Query.limit(100),
+          ] });
         setDirectReports(reportsResult.rows.map((d: any) => d.$id));
       }
 
@@ -271,15 +278,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // Non-critical
     }
     try {
-      await account.deleteSession("current");
+      await account.deleteSession({ sessionId: "current" });
     } catch {
       // Ignore errors — session might already be invalid
     }
     // Clear local SQLite cache
     try {
-      const { getDb } = await import("@/lib/local-cache/db");
-      const db = await getDb();
-      await db.deleteAsync();
+      const { dropCacheDb } = await import("@/lib/local-cache/db");
+      await dropCacheDb();
     } catch {
       // Cache might not be initialized yet
     }

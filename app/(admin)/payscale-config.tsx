@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -21,7 +22,7 @@ export default function PayscaleConfigScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, profile, isAdministrator, isOwner } = useSession();
-  const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
+  const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [activeTab, setActiveTab] = useState<Tab>("grades");
   const [selectedCurrency, setSelectedCurrency] = useState("all");
   const [showAddGrade, setShowAddGrade] = useState(false);
@@ -47,20 +48,26 @@ export default function PayscaleConfigScreen() {
     if (!gradeName.trim() || !gradeMin || !gradeMax) return;
     setSaving(true);
     try {
-      await tablesDB.createRow(DATABASE_ID, "pay_grades", ID.unique(), {
-        company_id: companyId,
-        name: gradeName.trim(),
-        currency: gradeCurrency,
-        min_salary: parseInt(gradeMin) * 100,
-        max_salary: parseInt(gradeMax) * 100,
-        role_name: gradeRole.trim() || null,
-        sort_order: (payGrades?.length || 0) + 1,
-        created_at: new Date().toISOString(),
-      }, [
-        Permission.read(Role.team(companyId, ["hr", "administrator", "owner"])),
-        Permission.update(Role.team(companyId, ["administrator", "owner"])),
-        Permission.delete(Role.team(companyId, "owner")),
-      ]);
+      const gradeCode = gradeName.trim().toUpperCase().replace(/[^A-Z0-9]/g, "_").slice(0, 24) || "GRADE";
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "pay_grades", rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          grade_code: gradeCode,
+          name: gradeName.trim(),
+          currency: gradeCurrency,
+          min_salary: parseInt(gradeMin) * 100,
+          max_salary: parseInt(gradeMax) * 100,
+          role_name: gradeRole.trim() || null,
+          sort_order: (payGrades?.length || 0) + 1,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          ...teamPermission("read", companyId, teamAllRoles()),
+          ...teamPermission("update", companyId, teamAdminRoles()),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
       await invalidateCacheForTable("pay_grades");
       setShowAddGrade(false);
       setGradeName(""); setGradeMin(""); setGradeMax(""); setGradeRole("");
@@ -68,12 +75,12 @@ export default function PayscaleConfigScreen() {
   };
 
   const handleDeleteGrade = async (id: string) => {
-    try { await tablesDB.deleteRow(DATABASE_ID, "pay_grades", id); await invalidateCacheForTable("pay_grades"); } catch {}
+    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "pay_grades", rowId: id }); await invalidateCacheForTable("pay_grades"); } catch {}
   };
 
   const handleToggleDeduction = async (item: any) => {
     try {
-      await tablesDB.updateRow(DATABASE_ID, "pay_components", item.$id, { is_active: !item.is_active });
+      await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "pay_components", rowId: item.$id, data: { is_active: !item.is_active } });
       await invalidateCacheForTable("pay_components");
     } catch {}
   };

@@ -9,6 +9,7 @@ import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import { useThemeColor } from "heroui-native";
 import { useSession, account, teams } from "@/components/common/SessionProvider";
 import { useSession as useAuthSession } from "@/components/common/SessionProvider";
+import { OAuthProvider } from "react-native-appwrite";
 import { EmailField, PasswordField, GoogleButton, MicrosoftButton, RegisterCompanyCta } from "@/components/screens/auth/login";
 
 const StyledFeather = withUniwind(Feather);
@@ -32,23 +33,22 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       // Step 1: Create session via Appwrite client SDK
-      await account.createEmailPasswordSession(email, password);
+      await account.createEmailPasswordSession({ email, password });
 
       // Step 2: Refresh the session context (loads user, roles, company, etc.)
       await refresh();
 
       // Step 3: Route based on role
-      // The SessionProvider's loadSession will handle the redirect
-      // But we also check here for immediate feedback
       try {
-        const teamList = await teams.list();
+        const currentUserId = (await account.get()).$id;
+        const teamList = await teams.list({});
         if (teamList.total === 0) {
           router.replace("/(auth)/terminated");
           return;
         }
         const teamId = teamList.teams[0].$id;
-        const membershipList = await teams.listMemberships(teamId);
-        const userMembership = membershipList.memberships.find((m: any) => m.userId === (await account.get()).$id);
+        const membershipList = await teams.listMemberships({ teamId });
+        const userMembership = membershipList.memberships.find((m: any) => m.userId === currentUserId);
         const userRoles = userMembership?.roles || ["employee"];
 
         if (userRoles.includes("owner") || userRoles.includes("administrator")) {
@@ -76,7 +76,8 @@ export default function LoginScreen() {
   const handleOAuth = async (provider: "google" | "microsoft") => {
     setError(null);
     try {
-      await account.createOAuth2Session(provider, "keystone://(tabs)", "keystone://(auth)/login");
+      const oauthProvider = provider === "google" ? OAuthProvider.Google : OAuthProvider.Microsoft;
+      await account.createOAuth2Session({ provider: oauthProvider, success: "keystone://(tabs)", failure: "keystone://(auth)/login" });
       // After OAuth redirect, the session will be created
       // The app will reload and SessionProvider will pick it up
     } catch (err: any) {
