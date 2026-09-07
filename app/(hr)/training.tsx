@@ -1,91 +1,390 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import React, { useMemo, useState } from "react";
+import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native";
 import { StatusBar } from "@/components/common/StatusBar";
-import { BackButton } from "@/components/common/BackButton";
+import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+
 import {
+  TrainingHeader,
   StatsRow,
   UpcomingSessions,
   CategoryFilter,
-  CourseList,
+  CourseCard,
   BrowseLibraryButton,
+  AddCourseSheet,
+  AssignCourseSheet,
+  CourseDetailSheet,
+  EmptyTrainingState,
+  DEFAULT_CATEGORIES,
+  type CourseRow,
+  type CourseAssignmentRow,
+  type TrainingSessionRow,
+  type UserProfileRow,
 } from "@/components/screens/hr/training";
 
-const TrainingScreen = () => {
+const FEATURE_KEY = "training";
+
+export default function TrainingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [activeCategory, setActiveCategory] = React.useState("All");
-  const foreground = useThemeColor("foreground");
-  const mutedForeground = useThemeColor("muted");
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface] = useThemeColor(["foreground", "muted", "surface"]);
+
+  const companyId = profile?.company_id || "";
+  const canManage = isHR || isAdministrator || isOwner;
+  const canDelete = isAdministrator || isOwner;
+  const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
+
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [addOpen, setAddOpen] = useState(false);
+  const [detailCourse, setDetailCourse] = useState<CourseRow | null>(null);
+  const [assignForCourse, setAssignForCourse] = useState<CourseRow | null>(null);
+
+  const { data: courses, isLoading: coursesLoading } = useCachedQuery<CourseRow>(
+    "courses",
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)],
+    { ttlMs: 60 * 60_000, limit: 100 }
+  );
+
+  const { data: assignments, isLoading: assignmentsLoading } = useCachedQuery<CourseAssignmentRow>(
+    "course_assignments",
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(500)],
+    { ttlMs: 30_000, limit: 500 }
+  );
+
+  const { data: sessions, isLoading: sessionsLoading } = useCachedQuery<TrainingSessionRow>(
+    "training_sessions",
+    [
+      Query.equal("company_id", companyId),
+      Query.orderAsc("scheduled_at"),
+      Query.limit(50),
+    ],
+    { ttlMs: 60 * 60_000, limit: 50 }
+  );
+
+  const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
+    "users",
+    [
+      Query.equal("company_id", companyId),
+      Query.equal("employment_status", "active"),
+      Query.limit(200),
+    ],
+    { ttlMs: 60 * 60_000, limit: 200 }
+  );
+
+  const userMap = useMemo(() => {
+    const m: Record<string, UserProfileRow> = {};
+    (users || []).forEach((u) => {
+      m[u.$id] = u;
+    });
+    return m;
+  }, [users]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>(["All"]);
+    (courses || []).forEach((c) => {
+      if (c.category) set.add(c.category);
+    });
+    return Array.from(set);
+  }, [courses]);
+
+  const filteredCourses = useMemo(() => {
+    if (activeCategory === "All") return courses || [];
+    return (courses || []).filter((c) => c.category === activeCategory);
+  }, [courses, activeCategory]);
+
+  const progressByCourse = useMemo(() => {
+    const map: Record<string, { avg: number; isCompleted: boolean }> = {};
+    (courses || []).forEach((c) => {
+      const courseAssignments = (assignments || []).filter((a) => a.course_id === c.$id);
+      if (courseAssignments.length === 0) {
+        map[c.$id] = { avg: 0, isCompleted: false };
+      } else {
+        const avg = Math.round(
+          courseAssignments.reduce((sum, a) => sum + (a.progress || 0), 0) /
+            courseAssignments.length
+        );
+        const allComplete = courseAssignments.every((a) => a.status === "completed");
+        map[c.$id] = { avg, isCompleted: allComplete };
+      }
+    });
+    return map;
+  }, [courses, assignments]);
+
+  const stats = useMemo(() => {
+    const totalCourses = (courses || []).length;
+    const totalAssignments = (assignments || []).length;
+    const completedCount = (assignments || []).filter((a) => a.status === "completed").length;
+    const inProgressCount = (assignments || []).filter(
+      (a) => a.status === "in_progress"
+    ).length;
+    const avgCompletion =
+      totalAssignments === 0
+        ? 0
+        : Math.round((completedCount / totalAssignments) * 100);
+    return { totalCourses, avgCompletion, inProgress: inProgressCount };
+  }, [courses, assignments]);
+
+  const handleCreateCourse = async (payload: {
+    title: string;
+    description: string;
+    category: string;
+    durationHours: number;
+    contentUrl: string;
+  }) => {
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can create courses.");
+      return;
+    }
+    try {
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: "courses",
+        rowId: ID.unique(),
+        data: {
+          company_id: companyId,
+          title: payload.title,
+          description: payload.description || null,
+          category: payload.category,
+          duration_hours: payload.durationHours,
+          content_url: payload.contentUrl || null,
+          thumbnail_file_id: null,
+          is_active: true,
+          enrolled_count: 0,
+          created_at: new Date().toISOString(),
+        },
+        permissions: [
+          ...teamPermission("read", companyId, ["employee", "manager", "hr", "administrator", "owner"]),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamAdminRoles()),
+        ],
+      });
+      await invalidateCacheForTable("courses");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to create course.");
+      throw err;
+    }
+  };
+
+  const handleEditCourse = (course: CourseRow) => {
+    Alert.alert("Edit Course", "Course editing will be available in a future update. Use delete + re-create for now.");
+  };
+
+  const handleDeleteCourse = async (course: CourseRow) => {
+    if (!canDelete) {
+      Alert.alert("Permission denied", "Only admin+ can delete courses.");
+      return;
+    }
+    try {
+      await tablesDB.deleteRow({
+        databaseId: DATABASE_ID,
+        tableId: "courses",
+        rowId: course.$id,
+      });
+      await invalidateCacheForTable("courses");
+      setDetailCourse(null);
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to delete course.");
+    }
+  };
+
+  const handleAssign = async (userIds: string[]) => {
+    if (!assignForCourse) return;
+    if (!canManage) {
+      Alert.alert("Permission denied", "Only HR+ can assign courses.");
+      return;
+    }
+    try {
+      for (const userId of userIds) {
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID,
+          tableId: "course_assignments",
+          rowId: ID.unique(),
+          data: {
+            company_id: companyId,
+            course_id: assignForCourse.$id,
+            user_id: userId,
+            assigned_by: user?.$id || "",
+            status: "not_started",
+            progress: 0,
+            assigned_at: new Date().toISOString(),
+            completed_at: null,
+            created_at: new Date().toISOString(),
+          },
+          permissions: [
+            Permission.read(Role.user(userId)),
+            ...teamPermission("read", companyId, teamAllRoles()),
+            Permission.update(Role.user(userId)),
+            ...teamPermission("update", companyId, teamAllRoles()),
+            Permission.delete(Role.user(userId)),
+          ],
+        });
+      }
+      await tablesDB.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: "courses",
+        rowId: assignForCourse.$id,
+        data: {
+          enrolled_count: (assignForCourse.enrolled_count || 0) + userIds.length,
+        },
+      });
+      await invalidateCacheForTable("course_assignments");
+      await invalidateCacheForTable("courses");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to assign course.");
+      throw err;
+    }
+  };
+
+  const alreadyAssignedUserIds = useMemo(() => {
+    if (!detailCourse) return [];
+    return (assignments || [])
+      .filter((a) => a.course_id === detailCourse.$id)
+      .map((a) => a.user_id);
+  }, [assignments, detailCourse]);
+
+  const renderCourse = ({ item }: { item: CourseRow }) => {
+    const meta = progressByCourse[item.$id] || { avg: 0, isCompleted: false };
+    return (
+      <View style={{ paddingHorizontal: 20 }}>
+        <CourseCard
+          course={item}
+          avgProgress={meta.avg}
+          isCompleted={meta.isCompleted}
+          onPress={() => setDetailCourse(item)}
+        />
+      </View>
+    );
+  };
+
+  if (!featureEnabled) {
+    return (
+      <View className="flex-1 bg-background">
+        <StatusBar />
+        <View style={{ flex: 1, paddingTop: insets.top }}>
+          <TrainingHeader onBack={() => router.back()} canManage={false} />
+          <EmptyTrainingState featureDisabled />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: 16,
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-            <BackButton onPress={() => router.back()} />
-            <View style={{ marginLeft: 12, flex: 1 }}>
-              <Text
-                style={{
-                  fontFamily: "SpaceGrotesk-Bold",
-                  fontSize: 24,
-                  color: foreground,
-                  lineHeight: 30,
-                  letterSpacing: -0.5,
-                }}
-              >
-                Learning & Development
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter-Regular",
-                  fontSize: 13,
-                  color: mutedForeground,
-                  marginTop: 2,
-                }}
-              >
-                Grow your team's skills
-              </Text>
+        <FlatList
+          data={filteredCourses}
+          keyExtractor={(item) => item.$id}
+          renderItem={renderCourse}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListHeaderComponent={
+            <View>
+              <TrainingHeader
+                onBack={() => router.back()}
+                onAddCourse={() => setAddOpen(true)}
+                canManage={canManage}
+              />
+              <View style={{ paddingHorizontal: 20, marginTop: 8 }}>
+                <StatsRow
+                  totalCourses={stats.totalCourses}
+                  avgCompletion={stats.avgCompletion}
+                  inProgress={stats.inProgress}
+                />
+              </View>
+              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+                <UpcomingSessions sessions={sessions || []} isLoading={sessionsLoading} />
+              </View>
+              <View style={{ marginTop: 16 }}>
+                <CategoryFilter
+                  categories={categories.length > 0 ? categories : DEFAULT_CATEGORIES}
+                  activeCategory={activeCategory}
+                  onChange={setActiveCategory}
+                />
+              </View>
+              <View style={{ paddingHorizontal: 20, marginTop: 16, marginBottom: 12 }}>
+                <Text
+                  style={{
+                    fontFamily: "SpaceGrotesk-SemiBold",
+                    fontSize: 17,
+                    color: foreground,
+                  }}
+                >
+                  Course Catalog ({filteredCourses.length})
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: "Inter-Regular",
+                    fontSize: 12,
+                    color: muted,
+                    marginTop: 4,
+                  }}
+                >
+                  Tap a course to view assignments, edit, or assign.
+                </Text>
+              </View>
+              {coursesLoading ? (
+                <View style={{ alignItems: "center", paddingVertical: 20 }}>
+                  <ActivityIndicator color="#FF5A1F" size="large" />
+                </View>
+              ) : null}
             </View>
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <StatsRow />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-            <UpcomingSessions />
-          </View>
-
-          <View style={{ marginTop: 20 }}>
-            <CategoryFilter
-              activeCategory={activeCategory}
-              onChange={setActiveCategory}
-            />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <CourseList />
-          </View>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <BrowseLibraryButton />
-          </View>
-        </ScrollView>
+          }
+          ListEmptyComponent={
+            !coursesLoading ? <EmptyTrainingState /> : null
+          }
+          ListFooterComponent={
+            <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+              <BrowseLibraryButton onPress={() => canManage && setAddOpen(true)} />
+            </View>
+          }
+          contentContainerStyle={{ paddingBottom: 32 }}
+          showsVerticalScrollIndicator={false}
+        />
       </View>
+
+      <AddCourseSheet
+        isOpen={addOpen}
+        onOpenChange={setAddOpen}
+        onSubmit={handleCreateCourse}
+      />
+
+      <CourseDetailSheet
+        course={detailCourse}
+        isOpen={!!detailCourse}
+        onOpenChange={(open) => {
+          if (!open) setDetailCourse(null);
+        }}
+        assignments={assignments || []}
+        userMap={userMap}
+        isLoading={assignmentsLoading}
+        canManage={canManage}
+        canDelete={canDelete}
+        onAssign={() => {
+          if (detailCourse) {
+            setAssignForCourse(detailCourse);
+            setDetailCourse(null);
+          }
+        }}
+        onEdit={() => detailCourse && handleEditCourse(detailCourse)}
+        onDelete={() => detailCourse && handleDeleteCourse(detailCourse)}
+      />
+
+      <AssignCourseSheet
+        isOpen={!!assignForCourse}
+        onOpenChange={(open) => {
+          if (!open) setAssignForCourse(null);
+        }}
+        users={users || []}
+        usersLoading={usersLoading}
+        alreadyAssignedUserIds={alreadyAssignedUserIds}
+        onSubmit={handleAssign}
+      />
     </View>
   );
-};
-
-export default TrainingScreen;
+}

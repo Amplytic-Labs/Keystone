@@ -2,18 +2,45 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import { TRAINING_STATS } from "./data";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-const StatsRow = () => {
+type StatsRowProps = {
+  totalCourses: number;
+  avgCompletion: number;
+  inProgress: number;
+};
+
+const StatsRow = ({ totalCourses, avgCompletion, inProgress }: StatsRowProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surface = useThemeColor("surface");
+
+  const stats = [
+    {
+      value: String(totalCourses),
+      label: "Courses",
+      iconName: "book-open" as const,
+      color: "#0E0F0C",
+    },
+    {
+      value: `${avgCompletion}%`,
+      label: "Avg Completion",
+      iconName: "trending-up" as const,
+      color: "#22C55E",
+    },
+    {
+      value: String(inProgress),
+      label: "In Progress",
+      iconName: "users" as const,
+      color: "#FF5A1F",
+    },
+  ];
+
   return (
     <View style={{ flexDirection: "row", gap: 12 }}>
-      {TRAINING_STATS.map((stat) => (
+      {stats.map((stat) => (
         <View
           key={stat.label}
           style={{

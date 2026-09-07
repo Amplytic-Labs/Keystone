@@ -1,111 +1,103 @@
-export type CourseStatus = "in-progress" | "completed" | "not-started";
-
-export type Course = {
-  id: number;
+export type CourseRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
   title: string;
+  description: string | null;
   category: string;
-  duration: string;
-  enrolled: number;
+  duration_hours: number;
+  content_url: string | null;
+  thumbnail_file_id: string | null;
+  is_active: boolean;
+  enrolled_count: number;
+  created_at: string;
+};
+
+export type CourseAssignmentRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  course_id: string;
+  user_id: string;
+  assigned_by: string;
+  status: string;
   progress: number;
-  status: CourseStatus;
-  color: string;
-  gradientStart: string;
-  gradientEnd: string;
+  assigned_at: string;
+  completed_at: string | null;
+  created_at: string;
 };
 
-export type TrainingStat = {
-  value: string;
-  label: string;
-  iconName: "book-open" | "trending-up" | "users";
-  color: string;
-};
-
-export type Session = {
-  id: number;
+export type TrainingSessionRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  course_id: string;
   title: string;
-  date: string;
-  time: string;
-  attendees: number;
+  scheduled_at: string;
+  duration_minutes: number;
+  instructor_user_id: string | null;
+  meeting_link: string | null;
+  status: string;
+  attendee_count: number;
+  created_at: string;
 };
 
-export const CATEGORIES: string[] = [
+export type UserProfileRow = {
+  $id: string;
+  full_name: string;
+  email: string;
+  job_title: string | null;
+  employment_status: string;
+  company_id: string;
+};
+
+export const DEFAULT_CATEGORIES: string[] = [
   "All",
   "Management",
   "Technical",
   "Compliance",
   "Soft Skills",
+  "Onboarding",
+  "Safety",
 ];
 
-export const TRAINING_STATS: TrainingStat[] = [
-  { value: "12", label: "Courses", iconName: "book-open", color: "#0E0F0C" },
-  { value: "68%", label: "Avg Completion", iconName: "trending-up", color: "#22C55E" },
-  { value: "24", label: "In Progress", iconName: "users", color: "#FF5A1F" },
-];
+export function initialsFromName(name: string): string {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
-export const UPCOMING_SESSIONS: Session[] = [
-  {
-    id: 1,
-    title: "Workshop: Remote Team Management",
-    date: "Today",
-    time: "2:00 PM",
-    attendees: 12,
-  },
-  {
-    id: 2,
-    title: "Live Q&A: Performance Reviews",
-    date: "Tomorrow",
-    time: "10:00 AM",
-    attendees: 28,
-  },
-];
+export function formatRelative(timestamp: string): string {
+  if (!timestamp) return "";
+  const now = Date.now();
+  const t = new Date(timestamp).getTime();
+  if (Number.isNaN(t)) return "";
+  const diff = t - now;
+  const absDiff = Math.abs(diff);
+  const minutes = Math.floor(absDiff / 60000);
+  if (minutes < 60) return diff > 0 ? `in ${minutes}m` : `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return diff > 0 ? `in ${hours}h` : `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return diff > 0 ? `in ${days}d` : `${days}d ago`;
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
 
-export const COURSES: Course[] = [
-  {
-    id: 1,
-    title: "Leadership Essentials",
-    category: "Management",
-    duration: "4 hours",
-    enrolled: 24,
-    progress: 68,
-    status: "in-progress",
-    color: "#FF5A1F",
-    gradientStart: "#FF5A1F",
-    gradientEnd: "#FF8A5C",
-  },
-  {
-    id: 2,
-    title: "DEI in the Workplace",
-    category: "Compliance",
-    duration: "2.5 hours",
-    enrolled: 156,
-    progress: 100,
-    status: "completed",
-    color: "#22C55E",
-    gradientStart: "#22C55E",
-    gradientEnd: "#4ADE80",
-  },
-  {
-    id: 3,
-    title: "Data-Driven Decision Making",
-    category: "Analytics",
-    duration: "6 hours",
-    enrolled: 42,
-    progress: 30,
-    status: "in-progress",
-    color: "#FF5A1F",
-    gradientStart: "#FF5A1F",
-    gradientEnd: "#FF8A5C",
-  },
-  {
-    id: 4,
-    title: "Effective Communication",
-    category: "Soft Skills",
-    duration: "3 hours",
-    enrolled: 89,
-    progress: 0,
-    status: "not-started",
-    color: "#8A8A82",
-    gradientStart: "#8A8A82",
-    gradientEnd: "#A8A8A2",
-  },
-];
+export function sessionStatusLabel(status: string): string {
+  switch (status) {
+    case "scheduled":
+      return "Scheduled";
+    case "live":
+      return "Live now";
+    case "completed":
+      return "Completed";
+    case "cancelled":
+      return "Cancelled";
+    default:
+      return status || "Scheduled";
+  }
+}

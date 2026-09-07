@@ -6,12 +6,17 @@ import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-const BrowseLibraryButton = () => {
+type BrowseLibraryButtonProps = {
+  onPress?: () => void;
+}
+
+const BrowseLibraryButton = ({ onPress }: BrowseLibraryButtonProps) => {
   const foreground = useThemeColor("foreground");
   const surface = useThemeColor("surface");
   const border = useThemeColor("border");
   return (
     <Pressable
+      onPress={onPress}
       style={({ pressed }) => ({
         opacity: pressed ? 0.85 : 1,
         width: "100%",

@@ -1,13 +1,13 @@
 import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
-import { CATEGORIES } from "./data";
 
 type CategoryFilterProps = {
+  categories: string[];
   activeCategory: string;
   onChange: (category: string) => void;
 };
 
-const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
+const CategoryFilter = ({ categories, activeCategory, onChange }: CategoryFilterProps) => {
   return (
     <View style={{ paddingLeft: 20, paddingRight: 4 }}>
       <ScrollView
@@ -15,7 +15,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingRight: 16, gap: 8 }}
       >
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isActive = activeCategory === cat;
           return (
             <Pressable
@@ -31,7 +31,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
             >
               <Text
                 style={{
-                  fontFamily: "Inter-SemiBold",
+                  fontFamily: isActive ? "Inter-SemiBold" : "Inter-Medium",
                   fontSize: 12,
                   color: isActive ? "#FFFFFF" : "#8A8A82",
                 }}
