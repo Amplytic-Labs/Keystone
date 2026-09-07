@@ -1,12 +1,13 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import OrgAvatar from "./OrgAvatar";
-import type { OrgPerson } from "./data";
+import type { OrgUserRow } from "./data";
+import { initialsFromName, colorForUser } from "./data";
 import { useThemeColor } from "heroui-native";
 
 type MemberNodeProps = {
-  member: OrgPerson;
-  onPress?: (member: OrgPerson) => void;
+  member: OrgUserRow;
+  onPress?: (member: OrgUserRow) => void;
 };
 
 const MemberNode = ({ member, onPress }: MemberNodeProps) => {
@@ -28,7 +29,7 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
           borderRadius: 10,
         }}
       >
-        <OrgAvatar initials={member.initials} bgColor={member.bgColor} size={26} />
+        <OrgAvatar initials={initialsFromName(member.full_name)} bgColor={colorForUser(member.$id)} size={26} />
         <View>
           <Text
             style={{
@@ -37,8 +38,9 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
               color: foreground,
               lineHeight: 14,
             }}
+            numberOfLines={1}
           >
-            {member.name}
+            {member.full_name || "Unknown"}
           </Text>
           <Text
             style={{
@@ -46,8 +48,9 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
               fontSize: 9,
               color: mutedForeground,
             }}
+            numberOfLines={1}
           >
-            {member.title}
+            {member.job_title || "—"}
           </Text>
         </View>
       </View>

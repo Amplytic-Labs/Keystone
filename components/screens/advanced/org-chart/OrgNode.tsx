@@ -1,29 +1,32 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import OrgAvatar from "./OrgAvatar";
-import type { OrgPerson } from "./data";
+import type { OrgUserRow } from "./data";
+import { initialsFromName, colorForUser } from "./data";
 import { useThemeColor } from "heroui-native";
 
 type OrgNodeProps = {
-  person: OrgPerson;
+  user: OrgUserRow;
+  teamSize?: number;
   isCEO?: boolean;
   isCompact?: boolean;
-  onPress?: (person: OrgPerson) => void;
+  onPress?: (user: OrgUserRow) => void;
 };
 
-const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeProps) => {
+const OrgNode = ({ user, teamSize, isCEO = false, isCompact = false, onPress }: OrgNodeProps) => {
   const background = useThemeColor("background");
-
   const mutedForeground = useThemeColor("muted");
-  const nodePaddingHorizontal = isCompact ? 10 : isCEO ? 14 : 14;
-  const nodePaddingVertical = isCompact ? 8 : isCEO ? 12 : 12;
+  const nodePaddingHorizontal = isCompact ? 10 : 14;
+  const nodePaddingVertical = isCompact ? 8 : 12;
   const avatarSize = isCompact ? 28 : isCEO ? 44 : 36;
   const nameSize = isCompact ? 11 : isCEO ? 13 : 12;
   const titleSize = isCompact ? 9 : 10;
+  const initials = initialsFromName(user.full_name);
+  const avatarColor = isCEO ? "#FF5A1F" : colorForUser(user.$id);
 
   return (
     <Pressable
-      onPress={() => onPress?.(person)}
+      onPress={() => onPress?.(user)}
       style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
     >
       <View
@@ -37,8 +40,8 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
         }}
       >
         <OrgAvatar
-          initials={person.initials}
-          bgColor={isCEO ? "#FF5A1F" : person.bgColor}
+          initials={initials}
+          bgColor={avatarColor}
           size={avatarSize}
         />
         <Text
@@ -49,8 +52,9 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
             textAlign: "center",
             lineHeight: nameSize + 4,
           }}
+          numberOfLines={1}
         >
-          {person.name}
+          {user.full_name || "Unknown"}
         </Text>
         <Text
           style={{
@@ -59,10 +63,11 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
             color: isCEO ? "rgba(255, 255, 255, 0.7)" : "#8A8A82",
             textAlign: "center",
           }}
+          numberOfLines={1}
         >
-          {person.title}
+          {user.job_title || "—"}
         </Text>
-        {person.teamSize ? (
+        {teamSize !== undefined && teamSize > 0 ? (
           <View
             style={{
               backgroundColor: background,
@@ -79,7 +84,7 @@ const OrgNode = ({ person, isCEO = false, isCompact = false, onPress }: OrgNodeP
                 color: mutedForeground,
               }}
             >
-              {person.teamSize} members
+              {teamSize} members
             </Text>
           </View>
         ) : null}

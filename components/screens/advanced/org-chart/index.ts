@@ -6,4 +6,6 @@ export { default as OrgTreeCard } from "./OrgTreeCard";
 export { default as StatsCard } from "./StatsCard";
 export { default as DepartmentStats } from "./DepartmentStats";
 export { default as DepartmentListView } from "./DepartmentListView";
+export { default as EmployeeSheet } from "./EmployeeSheet";
+export { default as EditManagerSheet } from "./EditManagerSheet";
 export * from "./data";

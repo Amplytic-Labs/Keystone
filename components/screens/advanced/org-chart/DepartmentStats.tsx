@@ -1,10 +1,14 @@
 import React from "react";
 import { View, Text } from "react-native";
 import StatsCard from "./StatsCard";
-import { statsData } from "./data";
+import type { OrgStat } from "./data";
 import { useThemeColor } from "heroui-native";
 
-const DepartmentStats = () => {
+type DepartmentStatsProps = {
+  stats: OrgStat[];
+};
+
+const DepartmentStats = ({ stats }: DepartmentStatsProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   return (
@@ -33,7 +37,7 @@ const DepartmentStats = () => {
       </View>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        {statsData.map((stat) => (
+        {stats.map((stat) => (
           <View key={stat.label} style={{ width: "48%" }}>
             <StatsCard stat={stat} />
           </View>
