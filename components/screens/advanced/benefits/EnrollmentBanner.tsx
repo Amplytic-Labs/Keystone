@@ -54,7 +54,7 @@ const EnrollmentBanner = ({ onEnroll }: EnrollmentBannerProps) => {
                 textTransform: "uppercase",
               }}
             >
-              Open Enrollment
+              Self-Service Enrollment
             </Text>
           </View>
 
@@ -67,7 +67,7 @@ const EnrollmentBanner = ({ onEnroll }: EnrollmentBannerProps) => {
               lineHeight: 20,
             }}
           >
-            Nov 1-30, 2025
+            Add a new benefit
           </Text>
 
           <Text
@@ -78,7 +78,7 @@ const EnrollmentBanner = ({ onEnroll }: EnrollmentBannerProps) => {
               lineHeight: 16,
             }}
           >
-            Review and update your coverage
+            Enroll yourself in coverage
           </Text>
         </View>
 

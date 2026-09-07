@@ -2,24 +2,28 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import type { Benefit, IconName } from "./types";
+import type { IconName } from "./types";
+import type { BenefitEnrollmentRow } from "./data";
+import { statusLabel, statusColor, formatMonthlyCost, iconForBenefit } from "./data";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
 type BenefitCardProps = {
-  benefit: Benefit;
+  enrollment: BenefitEnrollmentRow;
   onPress?: () => void;
+  onToggleAutoRenew?: () => void;
 };
 
-const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
+const BenefitCard = ({ enrollment, onPress, onToggleAutoRenew }: BenefitCardProps) => {
   const background = useThemeColor("background");
-
   const foreground = useThemeColor("foreground");
-  const statusBg =
-    benefit.status === "Enrolled"
-      ? "rgba(34, 197, 94, 0.12)"
-      : "rgba(138, 138, 130, 0.12)";
+  const muted = useThemeColor("muted");
+  const isActive = enrollment.status === "active" || !enrollment.status;
+  const statusBg = isActive ? "rgba(34, 197, 94, 0.12)" : "rgba(239, 68, 68, 0.12)";
+  const color = statusColor(enrollment.status || "active");
+  const iconName = (iconForBenefit(enrollment.benefit_name) || "plus-circle") as IconName;
+
   return (
     <Pressable
       onPress={onPress}
@@ -50,7 +54,7 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               justifyContent: "center",
             }}
           >
-            <StyledFeather name={benefit.iconName as IconName} size={20} color="#0E0F0C" />
+            <StyledFeather name={iconName} size={20} color="#0E0F0C" />
           </View>
 
           <View
@@ -64,21 +68,17 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               backgroundColor: statusBg,
             }}
           >
-            <StyledFeather
-              name="check-circle"
-              size={10}
-              color={benefit.statusColor}
-            />
+            <StyledFeather name="check-circle" size={10} color={color} />
             <Text
               style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: 10,
                 fontWeight: 600,
-                color: benefit.statusColor,
+                color: color,
                 letterSpacing: 0.3,
               }}
             >
-              {benefit.status}
+              {statusLabel(enrollment.status || "active")}
             </Text>
           </View>
         </View>
@@ -93,14 +93,12 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               color: foreground,
               marginBottom: 4,
             }}
+            numberOfLines={1}
           >
-            {benefit.name}
+            {enrollment.benefit_name}
           </Text>
-          <Text
-            className="text-[12px] text-muted-foreground"
-            style={{ lineHeight: 16 }}
-          >
-            {benefit.plan}
+          <Text className="text-[12px] text-muted-foreground" style={{ lineHeight: 16 }} numberOfLines={1}>
+            {enrollment.plan_name || "—"}
           </Text>
         </View>
 
@@ -119,26 +117,83 @@ const BenefitCard = ({ benefit, onPress }: BenefitCardProps) => {
               color: foreground,
             }}
           >
-            {benefit.cost}
+            {formatMonthlyCost(enrollment.monthly_cost)}
           </Text>
-          <Text className="text-[11px] text-muted-foreground">employee</Text>
+          <Text className="text-[11px] text-muted-foreground">
+            employee · {enrollment.plan_year}
+          </Text>
         </View>
+
+        {isActive ? (
+          <Pressable
+            onPress={onToggleAutoRenew}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.85 : 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 8,
+              paddingHorizontal: 10,
+              backgroundColor: background,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: enrollment.auto_renew ? "#22C55E" : "#D5D3CC",
+            })}
+          >
+            <Text className="text-[11px] text-muted-foreground" style={{ fontFamily: "Inter-Medium" }}>
+              Auto-renew
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: "Inter-SemiBold",
+                  fontSize: 11,
+                  color: enrollment.auto_renew ? "#22C55E" : muted,
+                }}
+              >
+                {enrollment.auto_renew ? "ON" : "OFF"}
+              </Text>
+              <StyledFeather
+                name={enrollment.auto_renew ? "check-square" : "square"}
+                size={14}
+                color={enrollment.auto_renew ? "#22C55E" : "#8A8A82"}
+              />
+            </View>
+          </Pressable>
+        ) : null}
       </View>
     </Pressable>
   );
 };
 
 type MyBenefitsSectionProps = {
-  benefits: Benefit[];
-  onViewAll: () => void;
+  enrollments: BenefitEnrollmentRow[];
+  isLoading?: boolean;
+  onViewAll?: () => void;
+  onPressEnrollment?: (enrollment: BenefitEnrollmentRow) => void;
+  onToggleAutoRenew?: (enrollment: BenefitEnrollmentRow) => void;
 };
 
-const MyBenefitsSection = ({ benefits, onViewAll }: MyBenefitsSectionProps) => {
+const MyBenefitsSection = ({
+  enrollments,
+  isLoading,
+  onViewAll,
+  onPressEnrollment,
+  onToggleAutoRenew,
+}: MyBenefitsSectionProps) => {
   const foreground = useThemeColor("foreground");
-  const accent = useThemeColor("accent");
-  const rows: Benefit[][] = [];
-  for (let i = 0; i < benefits.length; i += 2) {
-    rows.push(benefits.slice(i, i + 2));
+  const muted = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const rows: BenefitEnrollmentRow[][] = [];
+  for (let i = 0; i < enrollments.length; i += 2) {
+    rows.push(enrollments.slice(i, i + 2));
   }
 
   return (
@@ -165,33 +220,62 @@ const MyBenefitsSection = ({ benefits, onViewAll }: MyBenefitsSectionProps) => {
             My Benefits
           </Text>
           <Text className="text-[12px] text-muted-foreground">
-            {benefits.length} active enrollments
+            {enrollments.length} active enrollments
           </Text>
         </View>
-        <Pressable onPress={onViewAll} hitSlop={4}>
-          <Text
-            style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 12,
-              fontWeight: 600,
-              color: accent,
-            }}
-          >
-            View All
-          </Text>
-        </Pressable>
+        {onViewAll ? (
+          <Pressable onPress={onViewAll} hitSlop={4}>
+            <Text
+              style={{
+                fontFamily: "Inter-SemiBold",
+                fontSize: 12,
+                fontWeight: 600,
+                color: "#FF5A1F",
+              }}
+            >
+              View All
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
-      <View style={{ gap: 12 }}>
-        {rows.map((row, rowIndex) => (
-          <View key={rowIndex} style={{ flexDirection: "row", gap: 12 }}>
-            {row.map((benefit) => (
-              <BenefitCard key={benefit.id} benefit={benefit} />
-            ))}
-            {row.length === 1 && <View style={{ flex: 1 }} />}
-          </View>
-        ))}
-      </View>
+      {isLoading ? (
+        <View style={{ alignItems: "center", paddingVertical: 24 }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: muted }}>
+            Loading enrollments…
+          </Text>
+        </View>
+      ) : enrollments.length === 0 ? (
+        <View
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            paddingVertical: 28,
+            backgroundColor: surface,
+            borderRadius: 20,
+          }}
+        >
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>
+            No enrollments yet. Tap “Enroll Now” to add a benefit.
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: 12 }}>
+          {rows.map((row, rowIndex) => (
+            <View key={rowIndex} style={{ flexDirection: "row", gap: 12 }}>
+              {row.map((enrollment) => (
+                <BenefitCard
+                  key={enrollment.$id}
+                  enrollment={enrollment}
+                  onPress={() => onPressEnrollment?.(enrollment)}
+                  onToggleAutoRenew={() => onToggleAutoRenew?.(enrollment)}
+                />
+              ))}
+              {row.length === 1 && <View style={{ flex: 1 }} />}
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 };

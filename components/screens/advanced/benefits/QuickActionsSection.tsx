@@ -7,9 +7,9 @@ import { useThemeColor } from "heroui-native";
 const StyledFeather = withUniwind(Feather);
 
 type QuickActionsSectionProps = {
-  onViewGuide: () => void;
-  onDownloadCards: () => void;
-  onContactAdmin: () => void;
+  onViewGuide?: () => void;
+  onDownloadCards?: () => void;
+  onContactAdmin?: () => void;
 };
 
 const QuickActionsSection = ({
@@ -36,80 +36,86 @@ const QuickActionsSection = ({
       </Text>
 
       <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
-        <Pressable
-          onPress={onViewGuide}
-          hitSlop={4}
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.85 : 1,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            backgroundColor: surface,
-            borderRadius: 14,
-          })}
-        >
-          <StyledFeather name="file-text" size={16} color="#0E0F0C" />
-          <Text
-            className="text-[13px] font-medium text-foreground"
-            style={{ fontFamily: "Inter-Medium" }}
+        {onViewGuide ? (
+          <Pressable
+            onPress={onViewGuide}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.85 : 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              backgroundColor: surface,
+              borderRadius: 14,
+            })}
           >
-            View Benefits Guide
-          </Text>
-        </Pressable>
+            <StyledFeather name="file-text" size={16} color="#0E0F0C" />
+            <Text
+              className="text-[13px] font-medium text-foreground"
+              style={{ fontFamily: "Inter-Medium" }}
+            >
+              View Benefits Guide
+            </Text>
+          </Pressable>
+        ) : null}
 
-        <Pressable
-          onPress={onDownloadCards}
-          hitSlop={4}
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.9 : 1,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            backgroundColor: "#0E0F0C",
-            borderRadius: 14,
-          })}
-        >
-          <StyledFeather name="download" size={16} color="#FFFFFF" />
-          <Text
-            style={{
-              fontFamily: "Inter-SemiBold",
-              fontSize: 13,
-              fontWeight: 600,
-              color: "#FFFFFF",
-            }}
+        {onDownloadCards ? (
+          <Pressable
+            onPress={onDownloadCards}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.9 : 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              backgroundColor: "#0E0F0C",
+              borderRadius: 14,
+            })}
           >
-            Download ID Cards
-          </Text>
-        </Pressable>
+            <StyledFeather name="download" size={16} color="#FFFFFF" />
+            <Text
+              style={{
+                fontFamily: "Inter-SemiBold",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#FFFFFF",
+              }}
+            >
+              Download ID Cards
+            </Text>
+          </Pressable>
+        ) : null}
 
-        <Pressable
-          onPress={onContactAdmin}
-          hitSlop={4}
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.85 : 1,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            backgroundColor: surface,
-            borderWidth: 1,
-            borderColor: border,
-            borderRadius: 14,
-          })}
-        >
-          <StyledFeather name="message-square" size={16} color="#0E0F0C" />
-          <Text
-            className="text-[13px] font-medium text-foreground"
-            style={{ fontFamily: "Inter-Medium" }}
+        {onContactAdmin ? (
+          <Pressable
+            onPress={onContactAdmin}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.85 : 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              backgroundColor: surface,
+              borderWidth: 1,
+              borderColor: border,
+              borderRadius: 14,
+            })}
           >
-            Contact Benefits Admin
-          </Text>
-        </Pressable>
+            <StyledFeather name="message-square" size={16} color="#0E0F0C" />
+            <Text
+              className="text-[13px] font-medium text-foreground"
+              style={{ fontFamily: "Inter-Medium" }}
+            >
+              Contact Benefits Admin
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

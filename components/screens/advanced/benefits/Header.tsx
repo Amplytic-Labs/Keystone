@@ -9,10 +9,11 @@ import { useThemeColor } from "heroui-native";
 const StyledFeather = withUniwind(Feather);
 
 type HeaderProps = {
-  onBellPress: () => void;
+  onBellPress?: () => void;
+  avatarText?: string;
 };
 
-const Header = ({ onBellPress }: HeaderProps) => {
+const Header = ({ onBellPress, avatarText = "?" }: HeaderProps) => {
   const foreground = useThemeColor("foreground");
   const surfaceSecondary = useThemeColor("surface-secondary");
   const router = useRouter();
@@ -52,35 +53,26 @@ const Header = ({ onBellPress }: HeaderProps) => {
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Pressable
-          onPress={onBellPress}
-          hitSlop={8}
-          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-        >
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: surfaceSecondary,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+        {onBellPress ? (
+          <Pressable
+            onPress={onBellPress}
+            hitSlop={8}
+            style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
           >
-            <StyledFeather name="bell" size={18} color="#0E0F0C" />
             <View
               style={{
-                position: "absolute",
-                top: 8,
-                right: 8,
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: "#FF5A1F",
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: surfaceSecondary,
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
-          </View>
-        </Pressable>
+            >
+              <StyledFeather name="bell" size={18} color="#0E0F0C" />
+            </View>
+          </Pressable>
+        ) : null}
 
         <View
           style={{
@@ -100,7 +92,7 @@ const Header = ({ onBellPress }: HeaderProps) => {
               color: foreground,
             }}
           >
-            AR
+            {avatarText}
           </Text>
         </View>
       </View>
