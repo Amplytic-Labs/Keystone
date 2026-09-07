@@ -1,18 +1,24 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
 
-const ExportActions = () => {
+type ExportActionsProps = {
+  onExportCsv: () => void;
+  onShare?: () => void;
+}
+
+const ExportActions = ({ onExportCsv, onShare }: ExportActionsProps) => {
   const foreground = useThemeColor("foreground");
   const surface = useThemeColor("surface");
   const border = useThemeColor("border");
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
       <Pressable
+        onPress={onExportCsv}
         style={({ pressed }) => ({
           flex: 1,
           opacity: pressed ? 0.9 : 1,
@@ -34,11 +40,12 @@ const ExportActions = () => {
             color: "#FFFFFF",
           }}
         >
-          Export PDF
+          Export CSV
         </Text>
       </Pressable>
 
       <Pressable
+        onPress={onShare}
         style={({ pressed }) => ({
           flex: 1,
           opacity: pressed ? 0.9 : 1,

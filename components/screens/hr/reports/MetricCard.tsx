@@ -2,8 +2,8 @@ import React from "react";
 import { View, Text } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
-import type { Metric } from "./data";
 import { useThemeColor } from "heroui-native";
+import type { Metric } from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -57,11 +57,12 @@ const MetricCard = ({ metric }: MetricCardProps) => {
       <Text
         style={{
           fontFamily: "SpaceGrotesk-Bold",
-          fontSize: 32,
+          fontSize: 28,
           color: foreground,
-          lineHeight: 36,
+          lineHeight: 32,
           letterSpacing: -1,
         }}
+        numberOfLines={1}
       >
         {metric.value}
       </Text>
@@ -75,9 +76,11 @@ const MetricCard = ({ metric }: MetricCardProps) => {
         <Text
           style={{
             fontFamily: "Inter-SemiBold",
-            fontSize: 12,
+            fontSize: 11,
             color: metric.isPositive ? "#22C55E" : "#FF5A1F",
+            flexShrink: 1,
           }}
+          numberOfLines={2}
         >
           {metric.change}
         </Text>

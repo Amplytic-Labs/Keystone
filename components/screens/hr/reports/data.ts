@@ -1,10 +1,102 @@
+import type { ComponentProps } from "react";
+import Feather from "@react-native-vector-icons/feather";
+
+export type IconName = ComponentProps<typeof Feather>["name"];
+
+export type UserProfileRow = {
+  $id: string;
+  full_name: string;
+  email: string;
+  job_title: string | null;
+  department_id: string | null;
+  employment_status: string;
+  company_id: string;
+  join_date: string | null;
+  exit_date: string | null;
+};
+
+export type DepartmentRow = {
+  $id: string;
+  name: string;
+  company_id: string;
+};
+
+export type AttendanceRecordRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  user_id: string;
+  date: string;
+  status: string;
+  check_in_time: string | null;
+  check_out_time: string | null;
+  is_late: boolean;
+  late_minutes: number | null;
+  work_hours: number | null;
+  overtime_hours: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LeaveRequestRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  user_id: string;
+  start_date: string;
+  end_date: string;
+  status: string;
+  total_days: number;
+  is_half_day: boolean;
+  reason: string | null;
+  leave_type_id: string | null;
+  created_at: string;
+};
+
+export type PayrollRunRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  pay_period_start: string;
+  pay_period_end: string;
+  pay_date: string;
+  status: string;
+  total_employees: number;
+  total_gross: number;
+  total_net: number;
+  currency: string | null;
+  initiated_by: string;
+  completed_at: string | null;
+  created_at: string;
+};
+
+export type PayslipRow = {
+  $id: string;
+  $createdAt: string;
+  company_id: string;
+  user_id: string;
+  payroll_run_id: string | null;
+  pay_period_start: string;
+  pay_period_end: string;
+  pay_date: string;
+  gross_pay: number;
+  total_earnings: number;
+  total_deductions: number;
+  net_pay: number;
+  lop_amount: number;
+  breakdown_json: string;
+  pdf_file_id: string | null;
+  status: string;
+  created_at: string;
+}
+
 export type Metric = {
   id: string;
   label: string;
   value: string;
   change: string;
   isPositive: boolean;
-  iconName: "users" | "trending-down" | "calendar" | "dollar-sign";
+  iconName: IconName;
   iconBg: string;
   iconColor: string;
 };
@@ -14,7 +106,6 @@ export type DepartmentStat = {
   count: number;
   percentage: number;
   color: string;
-  bgColor?: string;
 };
 
 export type AttendancePoint = {
@@ -29,85 +120,80 @@ export const PERIODS: string[] = [
   "This Year",
 ];
 
-export const METRICS: Metric[] = [
-  {
-    id: "headcount",
-    label: "Total Headcount",
-    value: "248",
-    change: "+12 this month",
-    isPositive: true,
-    iconName: "users",
-    iconBg: "#F4F2EC",
-    iconColor: "#0E0F0C",
-  },
-  {
-    id: "attrition",
-    label: "Attrition Rate",
-    value: "3.2%",
-    change: "-0.8% from last quarter",
-    isPositive: true,
-    iconName: "trending-down",
-    iconBg: "#FFF0E8",
-    iconColor: "#FF5A1F",
-  },
-  {
-    id: "attendance",
-    label: "Avg Attendance",
-    value: "94.2%",
-    change: "+2.1%",
-    isPositive: true,
-    iconName: "calendar",
-    iconBg: "#FF5A1F",
-    iconColor: "#FFFFFF",
-  },
-  {
-    id: "cost",
-    label: "Cost/Employee",
-    value: "$8,450",
-    change: "+$320",
-    isPositive: false,
-    iconName: "dollar-sign",
-    iconBg: "#F4F2EC",
-    iconColor: "#0E0F0C",
-  },
+export function periodRange(period: string): { start: string; end: string } {
+  const now = new Date();
+  const start = new Date(now);
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 999);
+  switch (period) {
+    case "This Week": {
+      const day = start.getDay();
+      start.setDate(start.getDate() - day);
+      start.setHours(0, 0, 0, 0);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
+    case "This Month": {
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
+    case "This Quarter": {
+      const month = start.getMonth();
+      start.setMonth(Math.floor(month / 3) * 3);
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
+    case "This Year":
+    default: {
+      start.setMonth(0);
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
+  }
+}
+
+export const DEPARTMENT_PALETTE: string[] = [
+  "#0E0F0C",
+  "#FF5A1F",
+  "#22C55E",
+  "#6366F1",
+  "#F59E0B",
+  "#8B5CF6",
+  "#0EA5E9",
+  "#EF4444",
 ];
 
-export const DEPARTMENTS: DepartmentStat[] = [
-  { name: "Engineering", count: 68, percentage: 65, color: "#0E0F0C" },
-  { name: "Design", count: 24, percentage: 23, color: "#FF5A1F" },
-  { name: "Marketing", count: 32, percentage: 31, color: "#FF5A1F" },
-  { name: "Sales", count: 45, percentage: 43, color: "#0E0F0C" },
-  { name: "HR", count: 18, percentage: 17, color: "#8A8A82" },
-  {
-    name: "Finance",
-    count: 22,
-    percentage: 21,
-    color: "#0E0F0C",
-    bgColor: "#F4F2EC",
-  },
-  { name: "Operations", count: 39, percentage: 38, color: "#0E0F0C" },
-];
+export function currencySymbol(currency: string | null): string {
+  switch ((currency || "").toUpperCase()) {
+    case "USD":
+      return "$";
+    case "EUR":
+      return "€";
+    case "GBP":
+      return "£";
+    case "INR":
+      return "₹";
+    case "AED":
+      return "د.إ";
+    default:
+      return currency ? `${currency} ` : "$";
+  }
+}
 
-export const ATTENDANCE_TREND: AttendancePoint[] = [
-  { month: "Oct", rate: 91 },
-  { month: "Nov", rate: 93 },
-  { month: "Dec", rate: 88 },
-  { month: "Jan", rate: 95 },
-  { month: "Feb", rate: 94 },
-  { month: "Mar", rate: 94 },
-];
+export function formatMoney(value: number, currency: string | null): string {
+  const sym = currencySymbol(currency);
+  return `${sym}${(value || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
-export const CHART_WIDTH = 294;
-export const CHART_HEIGHT = 80;
-export const CHART_PADDING = 10;
-export const MIN_RATE = 85;
-export const MAX_RATE = 100;
-
-export const scaleY = (rate: number) =>
-  CHART_HEIGHT -
-  CHART_PADDING -
-  ((rate - MIN_RATE) / (MAX_RATE - MIN_RATE)) *
-    (CHART_HEIGHT - CHART_PADDING * 2);
-
-export const scaleStepX = () =>
-  (CHART_WIDTH - CHART_PADDING * 2) / (ATTENDANCE_TREND.length - 1);
+export function monthLabel(dateStr: string): string {
+  try {
+    return new Date(dateStr).toLocaleDateString("en-US", { month: "short" });
+  } catch {
+    return "";
+  }
+}

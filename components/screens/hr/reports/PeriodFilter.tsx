@@ -9,7 +9,7 @@ type PeriodFilterProps = {
 
 const PeriodFilter = ({ activePeriod, onChange }: PeriodFilterProps) => {
   return (
-    <View style={{ paddingLeft: 20, paddingRight: 4 }}>
+    <View style={{ paddingLeft: 20, paddingRight: 4, paddingBottom: 16 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -31,7 +31,7 @@ const PeriodFilter = ({ activePeriod, onChange }: PeriodFilterProps) => {
             >
               <Text
                 style={{
-                  fontFamily: "Inter-SemiBold",
+                  fontFamily: isActive ? "Inter-SemiBold" : "Inter-Medium",
                   fontSize: 12,
                   color: isActive ? "#FFFFFF" : "#8A8A82",
                 }}
