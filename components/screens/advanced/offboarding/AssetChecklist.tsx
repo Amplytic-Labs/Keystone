@@ -1,132 +1,30 @@
-import React, { useState } from "react";
-import { View, Text } from "react-native";
-import { withUniwind } from "uniwind";
-import Feather from "@react-native-vector-icons/feather";
-import { Checkbox, useThemeColor } from "heroui-native";
-import type { AssetItem } from "./types";
+import React from "react";
+import { View, Text, Pressable, Alert } from "react-native";
+import { useThemeColor } from "heroui-native";
+import { formatDate, type OffboardingAsset } from "./data";
 
-const StyledFeather = withUniwind(Feather);
+type Props = { assets: OffboardingAsset[]; onMarkReturned: (a: OffboardingAsset) => void; busyAssetId?: string | null };
 
-type AssetChecklistProps = {
-  items: AssetItem[];
-};
-
-const AssetChecklist = ({ items: initialItems }: AssetChecklistProps) => {
+const AssetChecklist = ({ assets, onMarkReturned, busyAssetId }: Props) => {
   const foreground = useThemeColor("foreground");
-  const surfaceSecondary = useThemeColor("surface-secondary");
-  const [items, setItems] = useState(initialItems);
-
-  const toggleItem = (id: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, returned: !item.returned } : item
-      )
-    );
-  };
-
-  const returnedCount = items.filter((item) => item.returned).length;
-
+  const muted = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  const handleReturn = (a: OffboardingAsset) => Alert.alert("Mark Returned", `Mark "${a.asset_name}" as returned?`, [{ text: "Cancel", style: "cancel" }, { text: "Mark Returned", onPress: () => onMarkReturned(a) }]);
   return (
-    <View style={{ marginHorizontal: 24, marginTop: 16 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 12,
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: "SpaceGrotesk-SemiBold",
-            fontSize: 16,
-            fontWeight: 600,
-            color: foreground,
-          }}
-        >
-          Asset Return Checklist
-        </Text>
-        <StyledFeather name="package" size={18} color="#8A8A82" />
-      </View>
-
-      <View className="bg-surface rounded-[20px] p-4">
-        <View style={{ gap: 10 }}>
-          {items.map((item) => (
-            <View
-              key={item.id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                padding: 10,
-                backgroundColor: "#F9F8F6",
-                borderRadius: 12,
-              }}
-            >
-              <Checkbox
-                isSelected={item.returned}
-                onSelectedChange={() => toggleItem(item.id)}
-                animation="disable-all"
-                className="w-5 h-5 rounded-md"
-              >
-                <Checkbox.Indicator animation={false} />
-              </Checkbox>
-
-              <View
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  backgroundColor: surfaceSecondary,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <StyledFeather name={item.iconName} size={14} color="#0E0F0C" />
-              </View>
-
-              <View style={{ flex: 1 }}>
-                <Text
-                  className="text-[13px] font-medium text-foreground"
-                 style={{fontFamily: "Inter-Medium"}}>
-                  {item.name}
-                </Text>
-                {item.detail ? (
-                  <Text className="text-[11px] text-muted-foreground">
-                    {item.detail}
-                  </Text>
-                ) : null}
-              </View>
+    <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}>
+      <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 17, color: foreground, marginBottom: 12 }}>Asset Return Checklist</Text>
+      <View style={{ backgroundColor: surface, borderRadius: 20, padding: 16, gap: 12 }}>
+        {assets.length === 0 ? <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, paddingVertical: 16, textAlign: "center" }}>No assets to return.</Text> : assets.map((a) => (
+          <View key={a.$id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EBE8E0" }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: foreground }}>{a.asset_name}</Text>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted }}>{a.is_returned ? `Returned ${formatDate(a.returned_at)}` : "Pending return"}</Text>
             </View>
-          ))}
-        </View>
-
-        <View
-          style={{
-            marginTop: 14,
-            paddingTop: 14,
-            borderTopWidth: 1,
-            borderTopColor: "#EDEAE4",
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text className="text-[12px] text-muted-foreground">Progress</Text>
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-SemiBold",
-              fontSize: 13,
-              fontWeight: 600,
-              color: foreground,
-            }}
-          >
-            {returnedCount} of {items.length} returned
-          </Text>
-        </View>
+            {!a.is_returned && <Pressable onPress={() => handleReturn(a)} disabled={busyAssetId === a.$id} style={({ pressed }) => ({ opacity: pressed ? 0.85 : busyAssetId === a.$id ? 0.5 : 1, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "rgba(34,197,94,0.1)", borderWidth: 1, borderColor: "rgba(34,197,94,0.3)" })}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: "#16A34A" }}>Return</Text></Pressable>}
+          </View>
+        ))}
       </View>
     </View>
   );
 };
-
 export default AssetChecklist;

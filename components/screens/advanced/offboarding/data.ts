@@ -1,39 +1,58 @@
-import type {
-  PipelineStep,
-  OffboardingEmployee,
-  AssetItem,
-  CurrentEmployee,
-} from "./types";
-
-export const PIPELINE_STEPS: PipelineStep[] = [
-  { id: 1, title: "Resignation Received", status: "completed" },
-  { id: 2, title: "Exit Interview Scheduled", status: "current" },
-  { id: 3, title: "Knowledge Transfer", status: "pending" },
-  { id: 4, title: "Asset Return", status: "pending" },
-  { id: 5, title: "Access Revocation", status: "pending" },
-  { id: 6, title: "Final Payroll", status: "pending" },
-  { id: 7, title: "Offboarding Complete", status: "pending" },
-];
-
-export const ACTIVE_OFFBOARDINGS: OffboardingEmployee[] = [
-  { id: 1, name: "James Wilson", lastDay: "12 days left", initials: "JW" },
-  { id: 2, name: "Emily Chen", lastDay: "5 days left", initials: "EC" },
-  { id: 3, name: "Michael Brown", lastDay: "18 days left", initials: "MB" },
-];
-
-export const ASSET_ITEMS: AssetItem[] = [
-  { id: 1, name: "Laptop", detail: 'MacBook Pro 14"', returned: false, iconName: "monitor" },
-  { id: 2, name: "Monitor", detail: '27" Dell', returned: false, iconName: "monitor" },
-  { id: 3, name: "Security Badge", detail: "", returned: false, iconName: "key" },
-  { id: 4, name: "Credit Card", detail: "Corporate", returned: false, iconName: "file-text" },
-  { id: 5, name: "Documents", detail: "Confidential", returned: false, iconName: "file-text" },
-];
-
-export const CURRENT_EMPLOYEE: CurrentEmployee = {
-  initials: "JW",
-  name: "James Wilson",
-  title: "Senior Developer \u00B7 Engineering",
-  lastDay: "March 28, 2025",
-  reason: "New opportunity",
-  daysLeft: 12,
+export type OffboardingCase = {
+  $id: string;
+  company_id: string;
+  user_id: string;
+  initiated_by: string;
+  reason: string;
+  last_working_date: string;
+  status: string;
+  current_step: string;
+  exit_interview_at?: string | null;
+  exit_interview_with?: string | null;
+  completed_at?: string | null;
+  created_at: string;
 };
+
+export type OffboardingAsset = {
+  $id: string;
+  company_id: string;
+  case_id: string;
+  asset_name: string;
+  is_returned: boolean;
+  notes?: string | null;
+  returned_at?: string | null;
+  created_at: string;
+};
+
+export const PIPELINE_STEPS: Array<{ id: string; title: string; order: number }> = [
+  { id: "initiated", title: "Offboarding Initiated", order: 1 },
+  { id: "assets", title: "Asset Return", order: 2 },
+  { id: "exit_interview", title: "Exit Interview", order: 3 },
+  { id: "knowledge_transfer", title: "Knowledge Transfer", order: 4 },
+  { id: "final_pay", title: "Final Payroll", order: 5 },
+  { id: "complete", title: "Offboarding Complete", order: 6 },
+];
+
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+export function daysUntil(iso: string): number {
+  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+}
+
+export function computeInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function stepStatus(currentStep: string, stepId: string): "completed" | "current" | "pending" {
+  const currentOrder = PIPELINE_STEPS.find((s) => s.id === currentStep)?.order || 0;
+  const stepOrder = PIPELINE_STEPS.find((s) => s.id === stepId)?.order || 0;
+  if (stepOrder < currentOrder) return "completed";
+  if (stepOrder === currentOrder) return "current";
+  return "pending";
+}

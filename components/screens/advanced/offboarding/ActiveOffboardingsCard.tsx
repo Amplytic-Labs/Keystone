@@ -1,111 +1,40 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { withUniwind } from "uniwind";
-import Feather from "@react-native-vector-icons/feather";
-import type { OffboardingEmployee } from "./types";
+import { View, Text, Pressable } from "react-native";
+import { useThemeColor } from "heroui-native";
+import { computeInitials, daysUntil, type OffboardingCase } from "./data";
 
-const StyledFeather = withUniwind(Feather);
-
-type ActiveOffboardingsCardProps = {
-  employees: OffboardingEmployee[];
+type Props = {
+  cases: OffboardingCase[];
+  usersById: (id: string) => { full_name: string; job_title?: string | null } | null;
+  selectedCaseId?: string | null;
+  onSelect: (c: OffboardingCase) => void;
 };
 
-const ActiveOffboardingsCard = ({ employees }: ActiveOffboardingsCardProps) => {
+const ActiveOffboardingsCard = ({ cases, usersById, selectedCaseId, onSelect }: Props) => {
+  const foreground = useThemeColor("foreground");
+  const muted = useThemeColor("muted");
+  const surface = useThemeColor("surface");
+  if (cases.length === 0) return <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 17, color: foreground, marginBottom: 12 }}>Active Offboardings</Text><View style={{ backgroundColor: surface, borderRadius: 20, padding: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>No active offboarding cases.</Text></View></View>;
   return (
-    <View
-      className="bg-surface rounded-[20px] p-5"
-      style={{ marginHorizontal: 24, marginTop: 16 }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 }}>
-        <View
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 12,
-            backgroundColor: "rgba(255, 90, 31, 0.1)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <StyledFeather name="user-x" size={18} color="#FF5A1F" />
-        </View>
-        <Text
-          className="text-[14px] font-semibold text-foreground"
-          style={{fontFamily: "Inter-SemiBold", flex: 1 }}
-        >
-          {employees.length} employees in offboarding process
-        </Text>
-      </View>
-
+    <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}>
+      <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 17, color: foreground, marginBottom: 12 }}>Active Offboardings ({cases.length})</Text>
       <View style={{ gap: 10 }}>
-        {employees.map((employee, index) => {
-          const isFirst = index === 0;
+        {cases.map((c) => {
+          const u = usersById(c.user_id);
+          const days = daysUntil(c.last_working_date);
+          const isSelected = selectedCaseId === c.$id;
           return (
-            <View
-              key={employee.id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                borderRadius: 12,
-                backgroundColor: isFirst ? "rgba(255, 90, 31, 0.1)" : "#F9F8F6",
-                borderWidth: isFirst ? 1 : 0,
-                borderColor: isFirst ? "rgba(255, 90, 31, 0.2)" : "transparent",
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 10,
-                    backgroundColor: isFirst ? "#FF5A1F" : "#EBE8E0",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: "SpaceGrotesk-Bold",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: isFirst ? "#FFFFFF" : "#0E0F0C",
-                    }}
-                  >
-                    {employee.initials}
-                  </Text>
-                </View>
-                <Text
-                  className="text-[13px] font-medium text-foreground"
-                 style={{fontFamily: "Inter-Medium"}}>
-                  {employee.name}
-                </Text>
+            <Pressable key={c.$id} onPress={() => onSelect(c)} style={({ pressed }) => ({ opacity: pressed ? 0.95 : 1 })}>
+              <View style={{ backgroundColor: isSelected ? "#0E0F0C" : surface, borderRadius: 16, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, borderWidth: isSelected ? 0 : 1, borderColor: "#EBE8E0" }}>
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#FF5A1F", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 13, color: "#FFFFFF" }}>{computeInitials(u?.full_name || "?")}</Text></View>
+                <View style={{ flex: 1 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: isSelected ? "#FFFFFF" : foreground }} numberOfLines={1}>{u?.full_name || "Unknown"}</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: isSelected ? "rgba(255,255,255,0.6)" : muted }}>{days > 0 ? `${days} days left` : "Last day passed"}</Text></View>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: isSelected ? "#FF5A1F" : "#8A8A82", textTransform: "capitalize" }}>{c.current_step.replace(/_/g, " ")}</Text>
               </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <StyledFeather
-                  name="clock"
-                  size={12}
-                  color={isFirst ? "#FF5A1F" : "#8A8A82"}
-                />
-                <Text
-                  style={{
-                    fontFamily: "Inter-Medium",
-                    fontSize: 11,
-                    fontWeight: 500,
-                    color: isFirst ? "#FF5A1F" : "#8A8A82",
-                  }}
-                >
-                  {employee.lastDay}
-                </Text>
-              </View>
-            </View>
+            </Pressable>
           );
         })}
       </View>
     </View>
   );
 };
-
 export default ActiveOffboardingsCard;

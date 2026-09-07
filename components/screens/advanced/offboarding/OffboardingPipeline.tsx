@@ -1,148 +1,36 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { withUniwind } from "uniwind";
-import Feather from "@react-native-vector-icons/feather";
-import type { PipelineStep as StepType } from "./types";
 import { useThemeColor } from "heroui-native";
+import Feather from "@react-native-vector-icons/feather";
+import { withUniwind } from "uniwind";
+import { PIPELINE_STEPS, stepStatus } from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
-type OffboardingPipelineProps = {
-  steps: StepType[];
-};
+type Props = { currentStep: string };
 
-const OffboardingPipeline = ({ steps }: OffboardingPipelineProps) => {
+const OffboardingPipeline = ({ currentStep }: Props) => {
   const foreground = useThemeColor("foreground");
-  const accent = useThemeColor("accent");
+  const muted = useThemeColor("muted");
+  const surface = useThemeColor("surface");
   return (
-    <View style={{ marginHorizontal: 24, marginTop: 16 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 12,
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: "SpaceGrotesk-SemiBold",
-            fontSize: 16,
-            fontWeight: 600,
-            color: foreground,
-          }}
-        >
-          Offboarding Pipeline
-        </Text>
-        <StyledFeather name="clipboard" size={18} color="#8A8A82" />
-      </View>
-
-      <View className="bg-surface rounded-[20px] p-4">
-        {steps.map((step, index) => {
-          const isLast = index === steps.length - 1;
-          const indicatorBg =
-            step.status === "completed"
-              ? "#22C55E"
-              : step.status === "current"
-              ? "#FF5A1F"
-              : "#E3E0D7";
-          const innerDotColor =
-            step.status === "current"
-              ? "#FFFFFF"
-              : step.status === "completed"
-              ? "#FFFFFF"
-              : "#8A8A82";
-          const connectorBg =
-            step.status === "completed" ? "#22C55E" : "#E3E0D7";
-          const titleColor = step.status === "pending" ? "#8A8A82" : "#0E0F0C";
-          const titleWeight = step.status === "current" ? 600 : 500;
-
+    <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}>
+      <Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 17, color: foreground, marginBottom: 12 }}>Pipeline</Text>
+      <View style={{ backgroundColor: surface, borderRadius: 20, padding: 16 }}>
+        {PIPELINE_STEPS.map((step, i) => {
+          const status = stepStatus(currentStep, step.id);
+          const isLast = i === PIPELINE_STEPS.length - 1;
           return (
-            <View key={step.id}>
-              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
-                <View style={{ alignItems: "center", flexShrink: 0 }}>
-                  <View
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: 12,
-                      backgroundColor: indicatorBg,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {step.status === "completed" ? (
-                      <StyledFeather name="check" size={14} color="#FFFFFF" />
-                    ) : (
-                      <View
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: innerDotColor,
-                        }}
-                      />
-                    )}
-                  </View>
-                  {!isLast && (
-                    <View
-                      style={{
-                        width: 2,
-                        height: 24,
-                        backgroundColor: connectorBg,
-                        marginTop: 4,
-                      }}
-                    />
-                  )}
+            <View key={step.id} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+              <View style={{ alignItems: "center" }}>
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: status === "completed" ? "#22C55E" : status === "current" ? "#FF5A1F" : "#EBE8E0", alignItems: "center", justifyContent: "center" }}>
+                  {status === "completed" ? <StyledFeather name="check" size={16} color="#FFFFFF" /> : <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 12, color: status === "current" ? "#FFFFFF" : "#8A8A82" }}>{step.order}</Text>}
                 </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    paddingTop: 2,
-                    paddingBottom: isLast ? 0 : 20,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: "Inter-Medium",
-                      fontSize: 13,
-                      fontWeight: titleWeight,
-                      color: titleColor,
-                    }}
-                  >
-                    {step.title}
-                  </Text>
-                  {step.status === "completed" && (
-                    <Text
-                      style={{
-                        marginLeft: 8,
-                        fontFamily: "Inter-SemiBold",
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: "#22C55E",
-                      }}
-                    >
-                      {"\u2713"} Done
-                    </Text>
-                  )}
-                  {step.status === "current" && (
-                    <Text
-                      style={{
-                        marginLeft: 8,
-                        fontFamily: "Inter-SemiBold",
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: accent,
-                      }}
-                    >
-                      In Progress
-                    </Text>
-                  )}
-                </View>
+                {!isLast && <View style={{ width: 2, height: 28, backgroundColor: status === "completed" ? "#22C55E" : "#EBE8E0" }} />}
+              </View>
+              <View style={{ flex: 1, paddingBottom: isLast ? 0 : 20 }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: status === "pending" ? muted : foreground }}>{step.title}</Text>
+                {status === "current" && <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "#FF5A1F", marginTop: 2 }}>In progress</Text>}
               </View>
             </View>
           );
@@ -151,5 +39,4 @@ const OffboardingPipeline = ({ steps }: OffboardingPipelineProps) => {
     </View>
   );
 };
-
 export default OffboardingPipeline;

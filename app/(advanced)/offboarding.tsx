@@ -1,54 +1,91 @@
 import React from "react";
-import { View, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
+import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
+import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { Query } from "react-native-appwrite";
 import {
-  Header,
-  ActiveOffboardingsCard,
-  CurrentEmployeeCard,
-  OffboardingPipeline,
-  AssetChecklist,
-  ExitInterviewCard,
-  ActionButtons,
-  PIPELINE_STEPS,
-  ACTIVE_OFFBOARDINGS,
-  ASSET_ITEMS,
-  CURRENT_EMPLOYEE,
+  Header, ActiveOffboardingsCard, OffboardingPipeline, AssetChecklist,
+  ExitInterviewCard, ActionButtons, InitiateOffboardingSheet,
+  formatDate, computeInitials, type OffboardingCase, type OffboardingAsset,
 } from "@/components/screens/advanced/offboarding";
 
-const OffboardingScreen = () => {
-  const background = useThemeColor("background");
-
+export default function OffboardingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
+  const companyId = profile?.company_id || "";
+  const canManage = isHR || isAdministrator || isOwner;
+  const canComplete = isAdministrator || isOwner;
+  const offboardingEnabled = enabledFeatures.includes("offboarding");
+  const [selectedCase, setSelectedCase] = React.useState<OffboardingCase | null>(null);
+  const [showInitiate, setShowInitiate] = React.useState(false);
+  const [busyAssetId, setBusyAssetId] = React.useState<string | null>(null);
+
+  const { data: casesRaw, isLoading } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const cases = (casesRaw || []) as OffboardingCase[];
+
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.limit(500)], { ttlMs: 60_000, limit: 500 });
+  const users = (usersRaw || []) as Array<{ $id: string; full_name: string; job_title?: string | null; employment_status: string }>;
+  const usersById = (id: string) => users.find((u) => u.$id === id) || null;
+  const terminatedUsers = users.filter((u) => u.employment_status === "terminated");
+
+  const { data: assetsRaw } = useCachedQuery("offboarding_assets", [Query.equal("company_id", companyId), ...(selectedCase ? [Query.equal("case_id", selectedCase.$id)] : []), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100, enabled: !!selectedCase });
+  const assets = (assetsRaw || []) as OffboardingAsset[];
+
+  const handleMarkReturned = async (a: OffboardingAsset) => {
+    setBusyAssetId(a.$id);
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_assets", rowId: a.$id, data: { is_returned: true, returned_at: new Date().toISOString() } }); await invalidateCacheForTable("offboarding_assets"); if (selectedCase && assets.every((x) => x.$id === a.$id || x.is_returned)) { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { current_step: "exit_interview" } }); await invalidateCacheForTable("offboarding_cases"); } } catch (err: any) { Alert.alert("Error", err.message); }
+    setBusyAssetId(null);
+  };
+
+  const handleScheduleExit = async () => {
+    if (!selectedCase) return;
+    const date = new Date(); date.setDate(date.getDate() + 3);
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { exit_interview_at: date.toISOString(), exit_interview_with: user?.$id || "" } }); await invalidateCacheForTable("offboarding_cases"); } catch (err: any) { Alert.alert("Error", err.message); }
+  };
+
+  const handleComplete = async () => {
+    if (!selectedCase) return;
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { status: "completed", current_step: "complete", completed_at: new Date().toISOString() } }); await invalidateCacheForTable("offboarding_cases"); setSelectedCase(null); } catch (err: any) { Alert.alert("Error", err.message); }
+  };
+
+  if (!offboardingEnabled) { return (<View className="flex-1 bg-background"><StatusBar /><View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground, marginBottom: 8 }}>Offboarding is disabled</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted, textAlign: "center" }}>Enable from Company Settings.</Text></View></View>); }
+
+  const selectedUser = selectedCase ? usersById(selectedCase.user_id) : null;
+
+  const Body = (
+    <View>
+      <ActiveOffboardingsCard cases={cases} usersById={usersById} selectedCaseId={selectedCase?.$id || null} onSelect={(c) => setSelectedCase(c)} />
+      {selectedCase ? (
+        <View>
+          <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
+            <View style={{ backgroundColor: "#0E0F0C", borderRadius: 20, padding: 18, flexDirection: "row", alignItems: "center", gap: 14 }}>
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "#FF5A1F", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 16, color: "#FFFFFF" }}>{computeInitials(selectedUser?.full_name || "?")}</Text></View>
+              <View style={{ flex: 1 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: "#FFFFFF" }}>{selectedUser?.full_name || "Unknown"}</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: "rgba(255,255,255,0.6)" }}>{selectedCase.reason} · Last day {formatDate(selectedCase.last_working_date)}</Text></View>
+            </View>
+          </View>
+          <OffboardingPipeline currentStep={selectedCase.current_step} />
+          <AssetChecklist assets={assets} onMarkReturned={handleMarkReturned} busyAssetId={busyAssetId} />
+          <ExitInterviewCard caseRow={selectedCase} interviewerName={selectedCase.exit_interview_with ? usersById(selectedCase.exit_interview_with)?.full_name : null} onSchedule={handleScheduleExit} />
+          {canComplete && <ActionButtons canComplete={true} onComplete={handleComplete} onInitiate={() => {}} canInitiate={false} />}
+        </View>
+      ) : <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, textAlign: "center", paddingVertical: 24 }}>Select a case to view details.</Text></View>}
+      {canManage && <ActionButtons canComplete={false} onComplete={() => {}} onInitiate={() => setShowInitiate(true)} canInitiate={true} />}
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <Header onBack={() => router.back()} onBellPress={() => {}} />
-
-          <ActiveOffboardingsCard employees={ACTIVE_OFFBOARDINGS} />
-
-          <CurrentEmployeeCard employee={CURRENT_EMPLOYEE} />
-
-          <OffboardingPipeline steps={PIPELINE_STEPS} />
-
-          <AssetChecklist items={ASSET_ITEMS} />
-
-          <ExitInterviewCard onReschedule={() => {}} onStart={() => {}} />
-
-          <ActionButtons
-            onViewChecklist={() => {}}
-            onProcessOffboarding={() => {}}
-          />
-        </ScrollView>
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<Header onBack={() => router.back()} onBellPress={() => {}} />} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
+      <InitiateOffboardingSheet isOpen={showInitiate} onOpenChange={setShowInitiate} terminatedUsers={terminatedUsers} />
     </View>
   );
-};
-
-export default OffboardingScreen;
+}
