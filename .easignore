@@ -1,40 +1,38 @@
-# EAS Build Ignore — these files/directories are NOT included in the EAS build
-# (they're for server-side / Cloud Functions, not the mobile app)
+# === Merged from .gitignore (EAS uses .easignore INSTEAD of .gitignore) ===
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+/ios
+/android
+/example
 
-# Cloud Functions directory
+# === Monorepo extras (NOT needed for mobile app build) ===
 functions/
-
-# API routes (Expo Router server-side, not part of native bundle)
 app/api/
-
-# Server-side scripts
 scripts/
-
-# Node.js dependencies for server-side
-server/
-
-# Documentation
 docs/
-*.md
-
-# Migration scripts
-scripts/migrate_*.js
-scripts/dump_*.js
-scripts/check_*.js
-
-# Research files
-research/
-
-# Git
+oldhrms-trash/
+server/
+build/
+/*.md
 .git/
 .gitignore
-
-# CI/CD
 .github/
-
-# Node modules (EAS installs its own)
-node_modules/
-
-# Misc
 *.log
-.DS_Store

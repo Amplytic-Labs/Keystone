@@ -21,10 +21,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "server"
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "origin": "https://keystone.expo.app" }],
       "expo-splash-screen",
       "@react-native-vector-icons/material-design-icons",
       "@react-native-vector-icons/material-icons",
