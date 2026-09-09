@@ -4,20 +4,23 @@ import { SCHEMA_SQL, CACHED_TABLES, REFERENCE_TABLES, HISTORY_TABLES } from "./s
 const DB_NAME = "keystone_cache.db";
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
+let dbInitPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 export async function getDb(): Promise<SQLite.SQLiteDatabase> {
-  if (!dbInstance) {
+  // If db is already initialized, return it immediately.
+  if (dbInstance) return dbInstance;
+
+  // If initialization is in progress (another caller started it), wait for it.
+  // This prevents the race where two screens mount simultaneously and both
+  // call openDatabaseAsync, creating two connections.
+  if (dbInitPromise) return dbInitPromise;
+
+  dbInitPromise = (async () => {
     dbInstance = await SQLite.openDatabaseAsync(DB_NAME);
     // Enable WAL mode for better concurrent read performance
     await dbInstance.execAsync("PRAGMA journal_mode = WAL;");
 
     // ─── Migration: drop old-schema tables if they exist ───────────────
-    // The old cache used generic JSON-blob tables (cached_rows, cached_queries).
-    // The new cache uses identical-per-Appwrite-table SQLite tables.
-    // If the old tables exist, DROP them — the new SCHEMA_SQL will recreate
-    // the _sync_meta and _local_pinned_announcements tables, and the 61
-    // Appwrite-mirror tables. Old cached data is lost (acceptable — it's
-    // just a cache, will be re-fetched on demand).
     try {
       await dbInstance.execAsync(`
         DROP TABLE IF EXISTS cached_rows;
@@ -27,8 +30,14 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
     } catch {}
 
     await dbInstance.execAsync(SCHEMA_SQL);
+    return dbInstance;
+  })();
+
+  try {
+    return await dbInitPromise;
+  } finally {
+    dbInitPromise = null;
   }
-  return dbInstance;
 }
 
 export { CACHED_TABLES, REFERENCE_TABLES, HISTORY_TABLES };

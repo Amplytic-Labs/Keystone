@@ -7,8 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import { useThemeColor } from "heroui-native";
-import { useSession, account, teams } from "@/components/common/SessionProvider";
-import { useSession as useAuthSession } from "@/components/common/SessionProvider";
+import { useSession, account } from "@/components/common/SessionProvider";
 import { OAuthProvider } from "react-native-appwrite";
 import { EmailField, PasswordField, GoogleButton, MicrosoftButton, RegisterCompanyCta } from "@/components/screens/auth/login";
 
@@ -18,7 +17,7 @@ export default function LoginScreen() {
   const [accent, background, border, foreground, muted] = useThemeColor(["accent", "background", "border", "foreground", "muted"]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { refresh } = useAuthSession();
+  const { refresh, isOwner, isAdministrator } = useSession();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,28 +35,16 @@ export default function LoginScreen() {
       await account.createEmailPasswordSession({ email, password });
 
       // Step 2: Refresh the session context (loads user, roles, company, etc.)
+      // refresh() calls loadSession() which does:
+      //   account.get + teams.list + teams.listMemberships + profile/company/prefs
+      // All of that is now in the context — no need to re-fetch.
       await refresh();
 
-      // Step 3: Route based on role
-      try {
-        const currentUserId = (await account.get()).$id;
-        const teamList = await teams.list({});
-        if (teamList.total === 0) {
-          router.replace("/(auth)/terminated");
-          return;
-        }
-        const teamId = teamList.teams[0].$id;
-        const membershipList = await teams.listMemberships({ teamId });
-        const userMembership = membershipList.memberships.find((m: any) => m.userId === currentUserId);
-        const userRoles = userMembership?.roles || ["employee"];
-
-        if (userRoles.includes("owner") || userRoles.includes("administrator")) {
-          router.replace("/(admin-tabs)");
-        } else {
-          router.replace("/(tabs)");
-        }
-      } catch {
-        // If we can't determine role, default to employee tabs
+      // Step 3: Route based on role using the context (0 extra API calls)
+      // useSession() already has roles, isOwner, isAdministrator, etc.
+      if (isOwner || isAdministrator) {
+        router.replace("/(admin-tabs)");
+      } else {
         router.replace("/(tabs)");
       }
     } catch (err: any) {

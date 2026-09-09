@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader, AddFab } from "@/components/screens/advanced/_shared";
@@ -15,6 +16,7 @@ import {
 
 export default function GoalsOKRScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { user, profile, isManager, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
   const companyId = profile?.company_id || "";
@@ -59,7 +61,7 @@ export default function GoalsOKRScreen() {
 
   const Header = (
     <View>
-      <AdvancedHeader title="Goals & OKR" subtitle="Track objectives" onBack={() => {}} />
+      <AdvancedHeader title="Goals & OKR" subtitle="Track objectives" onBack={() => router.back()} />
       <View style={{ marginTop: 8 }}><ProgressOverviewCard progress={avgProgress} onTrackCount={`${onTrack} of ${goals.length}`} onTrackLabel="goals on track" quarterLabel={`Q${Math.floor(new Date().getMonth() / 3) + 1} ${new Date().getFullYear()}`} /></View>
       <View style={{ marginTop: 16 }}><GoalsTabBar value={activeTab} onChange={setActiveTab} /></View>
       {canManageTeam && activeTab !== "personal" && (<View><ManagerModeToggle enabled={isManagerView} onToggle={() => setIsManagerView((v) => !v)} /><ManagerInfoBanner visible={isManagerView} /></View>)}

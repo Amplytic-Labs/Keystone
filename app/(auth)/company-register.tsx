@@ -7,7 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
-import { account, teams, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { account, teams, tablesDB, DATABASE_ID, useSession } from "@/components/common/SessionProvider";
 import { ID, Permission, Role } from "react-native-appwrite";
 import {
   IndustryDropdown,
@@ -32,6 +32,7 @@ const PLAN_TIERS = [
 export default function CompanyRegistrationScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { refresh } = useSession();
   const [accent, background, foreground, muted, surface, border] = useThemeColor(["accent", "background", "foreground", "muted", "surface", "border"]);
 
   // Step 1: Company basics
@@ -104,7 +105,13 @@ export default function CompanyRegistrationScreen() {
 
       const data = await response.json();
 
-      // Step 5: Navigate to the company-setup wizard (Steps 3-6)
+      // Step 5: Refresh the session context so that profile.company_id is
+      // populated (the API route created the users table row + team membership).
+      // Without this, company-setup.tsx derives companyId="" and creates
+      // orphan rows with Role.team("") permissions.
+      await refresh();
+
+      // Step 6: Navigate to the company-setup wizard (Steps 3-6)
       router.replace("/(admin)/company-setup");
     } catch (err: any) {
       if (err.code === 409) {

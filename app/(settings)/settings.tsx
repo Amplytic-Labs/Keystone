@@ -28,7 +28,7 @@ const SettingsScreen = () => {
 
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { isOwner, isAdministrator, isHR } = useSession();
+  const { isOwner, isAdministrator, isHR, signOut } = useSession();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const foreground = useThemeColor("foreground");
 
@@ -134,7 +134,7 @@ const SettingsScreen = () => {
           </View>
 
           <View style={{ paddingHorizontal: 24, marginTop: 24 }}>
-            <SignOutButton onPress={() => {}} />
+            <SignOutButton onPress={signOut} />
           </View>
 
           <View style={{ paddingTop: 32, paddingBottom: 32 }}>

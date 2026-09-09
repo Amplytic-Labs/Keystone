@@ -147,20 +147,24 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     try {
       // Step 1: Check if user is authenticated
       const currentUser = await account.get();
+
+      // Step 2: List teams (must be exactly 1 — no multi-team)
+      const teamList = await teams.list({});
+      if (teamList.total === 0) {
+        // No team membership — user is terminated or orphaned.
+        // Redirect BEFORE setUser() so index.tsx doesn't see a user and
+        // redirect to /(tabs) (which would crash for terminated users).
+        router.replace("/(auth)/terminated");
+        return;
+      }
+
+      // Now safe to set user — we know they have a valid team membership.
       const sessionUser: SessionUser = {
         $id: currentUser.$id,
         email: currentUser.email,
         name: currentUser.name,
       };
       setUser(sessionUser);
-
-      // Step 2: List teams (must be exactly 1 — no multi-team)
-      const teamList = await teams.list({});
-      if (teamList.total === 0) {
-        // No team membership — user is terminated or orphaned
-        router.replace("/(auth)/terminated");
-        return;
-      }
 
       // Multi-team is not allowed — if >1, pick the first and log a warning
       // (This shouldn't happen due to accept-invite check, but handle gracefully)
@@ -265,9 +269,28 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
-      // direct_reports is now lazy-fetched by screens that need it
-      // (dashboard, team-detail) via useCachedQuery. Not fetched on login.
-      // setDirectReports stays as [] until a screen populates it.
+      // ─── Fetch direct reports for managerial roles ────────────────────
+      // This is needed by multiple screens (expenses, travel, dashboard) to
+      // filter "my reports" data. We fetch it here so it's available in the
+      // context immediately — screens don't need to each do their own query.
+      const isManagerial = userRoles.some((r) =>
+        ["manager", "hr", "administrator", "owner"].includes(r)
+      );
+      if (isManagerial) {
+        try {
+          const reportsResult = await tablesDB.listRows({
+            databaseId: DATABASE_ID,
+            tableId: "users",
+            queries: [
+              Query.equal("company_id", teamId),
+              Query.equal("reports_to", currentUser.$id),
+              Query.equal("employment_status", "active"),
+              Query.limit(25),
+            ],
+          });
+          setDirectReports(reportsResult.rows.map((d: any) => d.$id));
+        } catch {}
+      }
 
       // Step 8: Register for push notifications (OS-level) — async, don't block
       try {
