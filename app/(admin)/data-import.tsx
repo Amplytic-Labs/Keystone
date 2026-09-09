@@ -7,7 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
-import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useSession, tablesDB, DATABASE_ID, account } from "@/components/common/SessionProvider";
 import { invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
@@ -90,51 +90,63 @@ export default function DataImportScreen() {
     setStep("importing");
     setImportProgress(0);
 
-    let success = 0, skipped = 0, failed = 0;
-    const errors: string[] = [];
+    // Build the rows payload for the bulk-import API endpoint. The endpoint
+    // delegates to the Appwrite CF `bulkImportEmployees` which creates Appwrite
+    // Auth accounts + team memberships + label syncs + users table rows +
+    // users_sensitive rows in one batch. Per docs §3.0 this MUST be a CF —
+    // each row needs 3 sequential SDK calls (account.create +
+    // teams.createMembership + users.updateLabels) which exceeds Workers'
+    // 30s limit even for small imports.
+    const rows: any[] = csvData.map((row, i) => {
+      const mapped: any = {};
+      Object.entries(mapping).forEach(([csvHeader, appwriteField]) => {
+        if (appwriteField && row[csvHeader]) {
+          if (appwriteField === "level") mapped.level = parseInt(row[csvHeader]) || 0;
+          else mapped[appwriteField] = row[csvHeader];
+        }
+      });
+      return mapped;
+    }).filter((r) => r.email && r.full_name);
 
-    for (let i = 0; i < csvData.length; i++) {
-      const row = csvData[i];
-      try {
-        // Map row data to Appwrite fields
-        const mappedData: any = { company_id: companyId, employment_status: "active", join_date: new Date().toISOString(), created_at: new Date().toISOString() };
-        Object.entries(mapping).forEach(([csvHeader, appwriteField]) => {
-          if (appwriteField && row[csvHeader]) {
-            if (appwriteField === "level") mappedData.level = parseInt(row[csvHeader]) || 0;
-            else mappedData[appwriteField] = row[csvHeader];
-          }
-        });
+    try {
+      // Get a JWT to authenticate the API call
+      const jwtRes = await account.createJWT();
+      const response = await fetch("/api/employees/bulk-import", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${jwtRes.jwt}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          companyId,
+          rows,
+          sendInvitations,
+        }),
+      });
 
-        if (!mappedData.email) { skipped++; errors.push(`Row ${i + 2}: No email — skipped`); continue; }
-        if (!mappedData.full_name) { skipped++; errors.push(`Row ${i + 2}: No name — skipped`); continue; }
-
-        // Create team membership (sends invite email if sendInvitations=true)
-        // This is client SDK — can create membership if caller is owner/admin
-        // The actual bulk import should use the CF, but for small imports (<50), client SDK works
-
-        // Create users table row
-        await tablesDB.createRow({
-          databaseId: DATABASE_ID, tableId: "users", rowId: ID.unique(),
-          data: mappedData,
-          permissions: [
-            Permission.read(Role.team(companyId)),
-            ...teamPermission("read", companyId, teamAllRoles()),
-            ...teamPermission("update", companyId, teamAllRoles()),
-            ...teamPermission("delete", companyId, teamOwnerOnly()),
-          ],
-        });
-
-        success++;
-      } catch (err: any) {
-        failed++;
-        errors.push(`Row ${i + 2}: ${err.message}`);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || data.error || `Bulk import failed (${response.status})`);
       }
-      setImportProgress(Math.round(((i + 1) / csvData.length) * 100));
-    }
 
-    setImportResults({ success, skipped, failed, errors });
-    await invalidateCacheForTable("users");
-    setStep("complete");
+      setImportProgress(100);
+      setImportResults({
+        success: data.success || 0,
+        skipped: data.skipped || 0,
+        failed: data.failed || 0,
+        errors: data.errors || [],
+      });
+      await invalidateCacheForTable("users");
+      setStep("complete");
+    } catch (err: any) {
+      setImportResults({
+        success: 0,
+        skipped: 0,
+        failed: rows.length,
+        errors: [err.message || "Bulk import failed"],
+      });
+      setStep("complete");
+    }
   };
 
   return (

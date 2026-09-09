@@ -97,13 +97,14 @@ export default function AcceptInviteScreen() {
         await teams.updateMembershipStatus({ teamId, membershipId, userId: (await account.get()).$id, secret });
       }
 
-      // Step 4: Sync labels (server-side — call API route)
+      // Step 4: Sync labels (server-side — call API route at /api/auth/sync-labels)
       try {
         const jwt = await account.createJWT();
-        await fetch("/api/sync-labels", {
+        const currentUser = await account.get();
+        await fetch("/api/auth/sync-labels", {
           method: "POST",
-          headers: { Authorization: `Bearer ${jwt.jwt}` },
-          body: JSON.stringify({ userId: (await account.get()).$id }),
+          headers: { Authorization: `Bearer ${jwt.jwt}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: currentUser.$id }),
         });
       } catch {
         // Label sync can fail gracefully — it'll be retried on next app open
@@ -133,12 +134,12 @@ export default function AcceptInviteScreen() {
         await teams.updateMembershipStatus({ teamId, membershipId, userId: currentUser.$id, secret });
       }
 
-      // Sync labels
+      // Sync labels (server-side — call API route at /api/auth/sync-labels)
       try {
         const jwt = await account.createJWT();
-        await fetch("/api/sync-labels", {
+        await fetch("/api/auth/sync-labels", {
           method: "POST",
-          headers: { Authorization: `Bearer ${jwt.jwt}` },
+          headers: { Authorization: `Bearer ${jwt.jwt}`, "Content-Type": "application/json" },
           body: JSON.stringify({ userId: currentUser.$id }),
         });
       } catch {

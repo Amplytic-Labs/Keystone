@@ -14,7 +14,9 @@ const AUTH_SCREENS: DemoScreen[] = [
   { label: "Login", route: "/(auth)/login" },
   { label: "Forgot Password", route: "/(auth)/forgot-password" },
   { label: "Company Register", route: "/(auth)/company-register" },
-  { label: "Employee Register", route: "/(auth)/employee-register" },
+  { label: "Accept Invite", route: "/(auth)/accept-invite" },
+  { label: "Reset Password", route: "/(auth)/reset-password" },
+  { label: "Terminated", route: "/(auth)/terminated" },
 ];
 
 const TAB_SCREENS: DemoScreen[] = [
@@ -74,13 +76,14 @@ const ADVANCED_SCREENS: DemoScreen[] = [
 ];
 
 const ADMIN_SCREENS: DemoScreen[] = [
-  { label: "Admin Dashboard", route: "/(admin)/dashboard" },
+  { label: "Admin Overview", route: "/(admin-tabs)" },
   { label: "Company Setup", route: "/(admin)/company-setup" },
   { label: "Company Settings", route: "/(admin)/company-settings" },
-  { label: "Employee Management", route: "/(admin)/employee-mgmt" },
   { label: "Payscale Config", route: "/(admin)/payscale-config" },
   { label: "Data Import", route: "/(admin)/data-import" },
   { label: "Onboarding Builder", route: "/(admin)/onboarding-builder" },
+  { label: "Salary Changes", route: "/(admin)/salary-changes" },
+  { label: "Billing", route: "/(settings)/billing" },
 ];
 
 const DemoMenu = () => {

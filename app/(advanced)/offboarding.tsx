@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
-import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useSession, tablesDB, DATABASE_ID, account } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query } from "react-native-appwrite";
 import {
@@ -51,7 +51,28 @@ export default function OffboardingScreen() {
 
   const handleComplete = async () => {
     if (!selectedCase) return;
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { status: "completed", current_step: "complete", completed_at: new Date().toISOString() } }); await invalidateCacheForTable("offboarding_cases"); setSelectedCase(null); } catch (err: any) { Alert.alert("Error", err.message); }
+    // Per docs §2.4 + 08-screen-gaps.md §2.4, finalize must call the
+    // /api/offboarding/:id/finalize Tier 1 endpoint — it does server-side
+    // work the client can't: delete target user's sessions + rewrite RLS.
+    try {
+      const jwtRes = await account.createJWT();
+      const response = await fetch(`/api/offboarding/${selectedCase.$id}/finalize`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${jwtRes.jwt}`,
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || errData.error || `Finalize failed (${response.status})`);
+      }
+      await invalidateCacheForTable("offboarding_cases");
+      setSelectedCase(null);
+      Alert.alert("Done", "Offboarding finalized — access revoked.");
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to finalize offboarding.");
+    }
   };
 
   if (!offboardingEnabled) { return (<View className="flex-1 bg-background"><StatusBar /><View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}><Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground, marginBottom: 8 }}>Offboarding is disabled</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted, textAlign: "center" }}>Enable from Company Settings.</Text></View></View>); }

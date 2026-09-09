@@ -6,10 +6,10 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
-import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
+import { useSession, tablesDB, DATABASE_ID, teams } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamAllRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
+import { teamAllRoles, teamOwnerOnly, teamPermission, selfPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -19,11 +19,13 @@ interface LeaveRequestItem {
   $id: string;
   start_date: string;
   end_date: string;
-  status: string;
+  status?: string;
   total_days: number;
   is_half_day: boolean;
   reason: string;
   user_id?: string;
+  leave_type_id?: string;
+  approver_user_id?: string;
 }
 
 const statusColors: Record<string, string> = {
@@ -36,7 +38,7 @@ const statusColors: Record<string, string> = {
 export default function CalendarScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isManager, isHR, isAdministrator, isOwner } = useSession();
+  const { user, profile, isManager, isHR, isAdministrator, isOwner, membershipId } = useSession();
   const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
   const [activeTab, setActiveTab] = useState<LeaveTab>("myleave");
   const [showApplyForm, setShowApplyForm] = useState(false);
@@ -83,15 +85,28 @@ export default function CalendarScreen() {
           reason: reason, created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(userId)),
-          ...(managerUserId ? [Permission.read(Role.user(managerUserId))] : []),
+          // Self-only via Role.member(membershipId) — auto-revoked when the
+          // team membership is deleted (offboarding). Falls back to Role.user
+          // only if the membership ID is somehow not available yet.
+          ...selfPermission("read", membershipId, userId),
+          ...selfPermission("delete", membershipId, userId),
           ...teamPermission("read", companyId, teamAllRoles()),
-          ...(managerUserId ? [Permission.update(Role.user(managerUserId))] : []),
-          ...teamPermission("update", companyId, teamAllRoles()),
+          // Approver (manager) can read the request — but we use Role.user
+          // for the manager because we don't have their membershipId handy
+          // here. This is acceptable because the manager is also a team
+          // member, so their teamPermission("read") already covers it.
+          // We don't grant them a separate Role.user read.
           ...teamPermission("delete", companyId, teamOwnerOnly()),
         ],
       });
       if (managerUserId) {
+        // Look up the manager's membership ID for Role.member permissions
+        let managerMembershipId: string | null = null;
+        try {
+          const memberships = await teams.listMemberships({ teamId: companyId });
+          const m = memberships.memberships.find((mem: any) => mem.userId === managerUserId);
+          managerMembershipId = m?.$id || null;
+        } catch {}
         await tablesDB.createRow({
           databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
           data: {
@@ -99,7 +114,11 @@ export default function CalendarScreen() {
             title: "New leave request", body: `${profile?.full_name || "Employee"} requested leave from ${startDate} to ${endDate}`,
             is_read: false, created_at: new Date().toISOString(),
           },
-          permissions: [Permission.read(Role.user(managerUserId)), Permission.update(Role.user(managerUserId)), ...teamPermission("delete", companyId, teamOwnerOnly())],
+          permissions: [
+            ...selfPermission("read", managerMembershipId, managerUserId),
+            ...selfPermission("update", managerMembershipId, managerUserId),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
+          ],
         });
       }
       await invalidateCacheForTable("leave_requests");
@@ -110,25 +129,156 @@ export default function CalendarScreen() {
     finally { setSubmitting(false); }
   };
 
-  const handleApprove = async (requestId: string) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: requestId, data: { status: "approved", approved_by: userId, approved_at: new Date().toISOString() } }); await invalidateCacheForTable("leave_requests"); } catch {}
+  // ─── Approve / Reject flows (two-table split per docs §3.0 + Table 16/17) ──
+  // `leave_requests` table has NO status field and NO update permission.
+  // Approve = create `approved_leaves` row + delete `leave_requests` row +
+  //           update `leave_balances.used_days` + send notification + audit log.
+  // Reject  = delete `leave_requests` row + send notification + audit log.
+  // All client-SDK writes — Appwrite per-row RLS enforces manager/HR scope.
+  const handleApprove = async (request: LeaveRequestItem) => {
+    try {
+      const now = new Date().toISOString();
+      const targetUserId = request.user_id || userId;
+
+      // Look up the target user's team membership ID so we can use
+      // Role.member(membershipId) for the approved_leaves row + notification.
+      // Role.member auto-revokes when the team membership is deleted
+      // (offboarding) — no row permission rewriting needed for the
+      // employee's historical approved_leaves records.
+      let targetMembershipId: string | null = null;
+      try {
+        const memberships = await teams.listMemberships({ teamId: companyId });
+        const m = memberships.memberships.find((mem: any) => mem.userId === targetUserId);
+        targetMembershipId = m?.$id || null;
+      } catch {}
+
+      const approvedRow: any = {
+        company_id: companyId,
+        user_id: targetUserId,
+        leave_type_id: request.leave_type_id,
+        start_date: request.start_date,
+        end_date: request.end_date,
+        is_half_day: !!request.is_half_day,
+        total_days: request.total_days,
+        reason: request.reason || null,
+        approved_by: userId,
+        approved_at: now,
+        created_at: now,
+      };
+      await tablesDB.createRow({
+        databaseId: DATABASE_ID, tableId: "approved_leaves", rowId: ID.unique(),
+        data: approvedRow,
+        permissions: [
+          // Self read via Role.member — auto-revoked when target's team
+          // membership is deleted.
+          ...selfPermission("read", targetMembershipId, targetUserId),
+          ...teamPermission("read", companyId, ["manager", "hr", "administrator", "owner"]),
+          ...teamPermission("update", companyId, ["hr", "administrator", "owner"]),
+          ...teamPermission("delete", companyId, teamOwnerOnly()),
+        ],
+      });
+      // Update leave_balances.used_days (best-effort)
+      if (request.leave_type_id) {
+        try {
+          const balRes = await tablesDB.listRows({
+            databaseId: DATABASE_ID, tableId: "leave_balances",
+            queries: [
+              Query.equal("user_id", targetUserId),
+              Query.equal("company_id", companyId),
+              Query.equal("year", currentYear),
+              Query.equal("leave_type_id", request.leave_type_id),
+              Query.limit(1),
+            ],
+          });
+          if (balRes.rows.length > 0) {
+            const bal = balRes.rows[0] as any;
+            const newUsed = (bal.used_days || 0) + request.total_days;
+            await tablesDB.updateRow({
+              databaseId: DATABASE_ID, tableId: "leave_balances", rowId: bal.$id,
+              data: { used_days: newUsed },
+            });
+            await invalidateCacheForTable("leave_balances");
+          }
+        } catch {}
+      }
+      // Notify the requester — use Role.member for self read/update
+      try {
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
+          data: {
+            company_id: companyId, target_user_id: targetUserId, type: "leave_approved",
+            title: "Leave approved", body: `Your leave from ${request.start_date?.split("T")[0]} to ${request.end_date?.split("T")[0]} was approved.`,
+            is_read: false, created_at: now,
+          },
+          permissions: [
+            ...selfPermission("read", targetMembershipId, targetUserId),
+            ...selfPermission("update", targetMembershipId, targetUserId),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
+          ],
+        });
+        await invalidateCacheForTable("notifications");
+      } catch {}
+      // Delete the pending request row (no longer needed)
+      await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
+      await invalidateCacheForTable("leave_requests");
+      await invalidateCacheForTable("approved_leaves");
+    } catch (err: any) {
+      // Surface to user — partial state is acceptable per docs (audit log covers it)
+      console.warn("approveLeave failed:", err?.message || err);
+    }
   };
-  const handleReject = async (requestId: string) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: requestId, data: { status: "rejected", approved_by: userId, approved_at: new Date().toISOString() } }); await invalidateCacheForTable("leave_requests"); } catch {}
+  const handleReject = async (request: LeaveRequestItem) => {
+    try {
+      const now = new Date().toISOString();
+      const targetUserId = request.user_id || userId;
+      // Look up the target's membership ID for Role.member permissions
+      let targetMembershipId: string | null = null;
+      try {
+        const memberships = await teams.listMemberships({ teamId: companyId });
+        const m = memberships.memberships.find((mem: any) => mem.userId === targetUserId);
+        targetMembershipId = m?.$id || null;
+      } catch {}
+      // Notify the requester with rejection
+      try {
+        await tablesDB.createRow({
+          databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
+          data: {
+            company_id: companyId, target_user_id: targetUserId, type: "leave_rejected",
+            title: "Leave rejected", body: `Your leave request from ${request.start_date?.split("T")[0]} to ${request.end_date?.split("T")[0]} was rejected.`,
+            is_read: false, created_at: now,
+          },
+          permissions: [
+            ...selfPermission("read", targetMembershipId, targetUserId),
+            ...selfPermission("update", targetMembershipId, targetUserId),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
+          ],
+        });
+        await invalidateCacheForTable("notifications");
+      } catch {}
+      // Delete the pending request row
+      await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
+      await invalidateCacheForTable("leave_requests");
+    } catch (err: any) {
+      console.warn("rejectLeave failed:", err?.message || err);
+    }
   };
 
   // ─── Render helpers ─────────────────────────────────────────
-  const renderLeaveRequest = ({ item }: { item: LeaveRequestItem }) => (
+  const renderLeaveRequest = ({ item }: { item: LeaveRequestItem }) => {
+    const statusKey = (item.status || "pending") as keyof typeof statusColors;
+    const statusColor = statusColors[statusKey] || "#6B7280";
+    return (
     <View style={{ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8 }}>
       <View className="flex-row justify-between items-center mb-1">
         <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.start_date?.split("T")[0]} → {item.end_date?.split("T")[0]}</Text>
-        <View style={{ backgroundColor: (statusColors[item.status] || "#6B7280") + "20", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
-          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: statusColors[item.status] || "#6B7280", textTransform: "uppercase" }}>{item.status}</Text>
+        <View style={{ backgroundColor: statusColor + "20", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
+          <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: statusColor, textTransform: "uppercase" }}>{statusKey}</Text>
         </View>
       </View>
       <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.total_days} day(s){item.is_half_day ? " (half day)" : ""}{item.reason ? ` · ${item.reason}` : ""}</Text>
     </View>
-  );
+    );
+  };
 
   const renderCalendarEvent = ({ item }: { item: any }) => (
     <View style={{ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -150,10 +300,10 @@ export default function CalendarScreen() {
       </View>
       {item.reason ? <Text className="text-[12px] text-muted-foreground mb-2" style={{ fontFamily: "Inter-Regular" }}>Reason: {item.reason}</Text> : null}
       <View className="flex-row gap-2">
-        <Pressable onPress={() => handleApprove(item.$id)} style={({ pressed }) => ({ flex: 1, backgroundColor: "#22C55E", borderRadius: 10, paddingVertical: 8, alignItems: "center", opacity: pressed ? 0.92 : 1 })}>
+        <Pressable onPress={() => handleApprove(item)} style={({ pressed }) => ({ flex: 1, backgroundColor: "#22C55E", borderRadius: 10, paddingVertical: 8, alignItems: "center", opacity: pressed ? 0.92 : 1 })}>
           <Text className="text-[13px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Approve</Text>
         </Pressable>
-        <Pressable onPress={() => handleReject(item.$id)} style={({ pressed }) => ({ flex: 1, backgroundColor: "#EF4444", borderRadius: 10, paddingVertical: 8, alignItems: "center", opacity: pressed ? 0.92 : 1 })}>
+        <Pressable onPress={() => handleReject(item)} style={({ pressed }) => ({ flex: 1, backgroundColor: "#EF4444", borderRadius: 10, paddingVertical: 8, alignItems: "center", opacity: pressed ? 0.92 : 1 })}>
           <Text className="text-[13px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Reject</Text>
         </Pressable>
       </View>

@@ -15,11 +15,10 @@ const StyledFeather = withUniwind(Feather);
 
 const CATEGORIES = [
   { id: "all", label: "All" },
-  { id: "company_update", label: "Company" },
-  { id: "event", label: "Events" },
-  { id: "holiday", label: "Holidays" },
-  { id: "achievement", label: "Recognition" },
-  { id: "urgent", label: "Urgent" },
+  { id: "company", label: "Company" },
+  { id: "hr", label: "HR" },
+  { id: "celebration", label: "Celebration" },
+  { id: "benefits", label: "Benefits" },
 ];
 
 export default function AnnouncementsScreen() {

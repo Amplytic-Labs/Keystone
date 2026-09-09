@@ -57,6 +57,19 @@ export interface SessionContextType {
   isManager: boolean;
   isEmployee: boolean;
 
+  // Team membership ID — used for Role.member(membershipId) permissions.
+  // Per Appwrite docs (https://appwrite.io/docs/advanced/security/permissions):
+  //   "Role.member([MEMBERSHIP_ID]) — Grants access to a specific member of a
+  //    team. When the member is removed from the team, they will no longer
+  //    have access."
+  // This is preferred over Role.user(userId) for self-only row permissions
+  // (notifications, payslips, documents, leave_requests) because deleting
+  // the team membership (e.g. during offboarding) auto-revokes access to
+  // every row that referenced the membership — no row permission rewriting
+  // needed. For a company with millions of historical payslips, this is the
+  // difference between a 30s offboarding and an impossible one.
+  membershipId: string | null;
+
   // User profile
   profile: SessionProfile | null;
 
@@ -99,6 +112,7 @@ const SessionContext = createContext<SessionContextType>({
   isHR: false,
   isManager: false,
   isEmployee: false,
+  membershipId: null,
   profile: null,
   planTier: "free",
   enabledFeatures: [],
@@ -123,6 +137,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [activeTenantId, setActiveTenantId] = useState<string | null>(null);
   const [company, setCompany] = useState<SessionCompany | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
+  const [membershipId, setMembershipId] = useState<string | null>(null);
   const [profile, setProfile] = useState<SessionProfile | null>(null);
   const [enabledFeatures, setEnabledFeatures] = useState<string[]>([]);
   const [enabledLevels, setEnabledLevels] = useState<number[]>([]);
@@ -159,6 +174,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       );
       const userRoles = userMembership?.roles || ["employee"];
       setRoles(userRoles);
+      // Capture the membership ID — used for Role.member(membershipId) so
+      // deleting this team membership auto-revokes access to all self-only
+      // rows (notifications, payslips, documents, leave_requests, etc.).
+      setMembershipId(userMembership?.$id || null);
 
       // Step 4: Fetch the user's profile from the users table
       const profileResult = await tablesDB.listRows({
@@ -256,6 +275,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (err.code === 401) {
         setUser(null);
         setActiveTenantId(null);
+        setMembershipId(null);
         setProfile(null);
         setRoles([]);
         setCompany(null);
@@ -292,6 +312,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     setActiveTenantId(null);
+    setMembershipId(null);
     setProfile(null);
     setRoles([]);
     setCompany(null);
@@ -322,6 +343,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     isHR,
     isManager,
     isEmployee,
+    membershipId,
     profile,
     planTier,
     enabledFeatures,

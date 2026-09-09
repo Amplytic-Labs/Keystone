@@ -49,6 +49,7 @@ export const CATEGORIES: Category[] = [
   { id: "all", label: "All" },
   { id: "company", label: "Company", count: 12 },
   { id: "hr", label: "HR", count: 8 },
+  { id: "celebration", label: "Celebration", count: 3 },
   { id: "benefits", label: "Benefits", count: 4 },
 ];
 
