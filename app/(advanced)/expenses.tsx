@@ -160,10 +160,13 @@ const ExpenseManagementScreen = () => {
         },
         permissions: [
           Permission.read(Role.user(userId)),
-          ...teamPermission("read", companyId, canManage ? teamAllRoles() : ["hr", "administrator", "owner"]),
           Permission.update(Role.user(userId)),
-          ...teamPermission("update", companyId, teamAllRoles()),
           Permission.delete(Role.user(userId)),
+          // All company members can read expense claims — managers need
+          // to see their direct reports' claims for approval. Previously
+          // only granted read to hr/admin/owner, blocking managers.
+          Permission.read(Role.team(companyId)),
+          ...teamPermission("update", companyId, teamAllRoles()),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });

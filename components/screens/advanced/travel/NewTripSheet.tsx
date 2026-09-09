@@ -41,7 +41,17 @@ const NewTripSheet = ({ isOpen, onOpenChange, onCreated }: NewTripSheetProps) =>
       await tablesDB.createRow({
         databaseId: DATABASE_ID, tableId: "travel_trips", rowId: ID.unique(),
         data: { company_id: companyId, user_id: user?.$id || "", title: title.trim(), destination: destination.trim(), purpose: purpose.trim() || "Other", start_date: new Date(startDate).toISOString(), end_date: new Date(endDate).toISOString(), estimated_cost: estimatedCost ? Math.round(parseFloat(estimatedCost) * 100) : 0, currency, status: "pending", created_at: new Date().toISOString() },
-        permissions: [Permission.read(Role.user(user?.$id || "")), ...teamPermission("read", companyId, teamAllRoles()), Permission.update(Role.user(user?.$id || "")), ...teamPermission("update", companyId, teamAllRoles()), ...teamPermission("delete", companyId, teamAllRoles())],
+        permissions: [
+          Permission.read(Role.user(user?.$id || "")),
+          Permission.update(Role.user(user?.$id || "")),
+          // All company members can read travel trips — managers need to
+          // see their direct reports' trips for approval. Previously only
+          // granted read to hr/admin/owner, blocking managers from the
+          // Pending tab.
+          Permission.read(Role.team(companyId)),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamAllRoles()),
+        ],
       });
       await invalidateCacheForTable("travel_trips");
       onOpenChange(false);

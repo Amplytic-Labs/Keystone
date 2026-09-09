@@ -238,8 +238,9 @@ const ShiftSchedulingScreen = () => {
           created_at: new Date().toISOString(),
         },
         permissions: [
+          // All company members can read shifts — needed for schedule coordination
+          Permission.read(Role.team(companyId)),
           Permission.read(Role.user(payload.userId)),
-          ...teamPermission("read", companyId, teamAllRoles()),
           ...teamPermission("update", companyId, teamAllRoles()),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
@@ -342,8 +343,11 @@ const ShiftSchedulingScreen = () => {
                       created_at: new Date().toISOString(),
                     },
                     permissions: [
+                      // All company members can read shifts — needed for
+                      // schedule coordination. Previously only granted to
+                      // assigned user + hr/admin/owner.
+                      Permission.read(Role.team(companyId)),
                       Permission.read(Role.user(s.user_id)),
-                      ...teamPermission("read", companyId, teamAllRoles()),
                       ...teamPermission("update", companyId, teamAllRoles()),
                       ...teamPermission("delete", companyId, teamAdminRoles()),
                     ],

@@ -108,6 +108,17 @@ async function setSyncMeta(
 // ─── Row upsert (batch, transactional) ────────────────────────────────────
 
 /**
+ * Validate that a table name is in our known list of Appwrite tables.
+ * Prevents SQL injection — table names can't be parameterized in SQLite,
+ * so we must validate them before interpolating into SQL strings.
+ */
+function validateTableName(tableName: string): void {
+  if (!CACHED_TABLES.includes(tableName)) {
+    throw new Error(`Unknown table: ${tableName}`);
+  }
+}
+
+/**
  * Upsert a batch of Appwrite rows into the local SQLite table in a single
  * transaction. Each row is a plain object with $id, $createdAt, $updatedAt,
  * + the table's columns.
@@ -117,6 +128,7 @@ async function setSyncMeta(
  */
 export async function upsertRows(tableName: string, rows: any[]): Promise<void> {
   if (rows.length === 0) return;
+  validateTableName(tableName); // SQL injection prevention
   try {
     const db = await getDb();
     const isHistory = HISTORY_TABLES.has(tableName);
@@ -172,6 +184,7 @@ export async function queryLocalCache(
   queries: any[]
 ): Promise<any[]> {
   try {
+    validateTableName(tableName); // SQL injection prevention
     const db = await getDb();
     let where: string[] = [];
     let orderBy = "";
