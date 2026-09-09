@@ -16,7 +16,7 @@ export default function DocumentsScreen() {
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
 
-  const { data: docsRaw, isLoading } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: docsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const documents = (docsRaw || []) as any[];
 
   const handleUpload = async () => {
@@ -69,7 +69,13 @@ export default function DocumentsScreen() {
               <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: "#FFFFFF" }}>Upload</Text>
             </Pressable>
           </View>
-        } contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListFooterComponent={
+          hasMore ? (
+            <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+            </Pressable>
+          ) : null
+        } onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

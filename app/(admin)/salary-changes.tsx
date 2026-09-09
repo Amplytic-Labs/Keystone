@@ -56,7 +56,7 @@ export default function SalaryChangesScreen() {
   // Fetch salary_changes (all for the company — HR/admin/owner RLS)
   const salaryQueries: any[] = [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   if (activeFilter !== "all") salaryQueries.push(Query.equal("status", activeFilter));
-  const { data: salaryChangesRaw, isLoading } = useCachedQuery("salary_changes", salaryQueries, {
+  const { data: salaryChangesRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("salary_changes", salaryQueries, {
     ttlMs: 30_000,
     limit: 25,
   });
@@ -256,6 +256,15 @@ export default function SalaryChangesScreen() {
           renderItem={renderItem}
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 120 }}
           showsVerticalScrollIndicator={false}
+          onRefresh={refetch}
+          refreshing={isLoading}
+          ListFooterComponent={
+            hasMore ? (
+              <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+              </Pressable>
+            ) : null
+          }
           ListEmptyComponent={
             isLoading ? (
               <View className="items-center py-12">

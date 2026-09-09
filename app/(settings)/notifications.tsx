@@ -17,11 +17,11 @@ export default function NotificationsScreen() {
   const userId = user?.$id || "";
   const [activeFilter, setActiveFilter] = React.useState("all");
 
-  const queries: any[] = [Query.equal("company_id", companyId), Query.equal("target_user_id", userId), Query.orderDesc("created_at"), Query.limit(50)];
+  const queries: any[] = [Query.equal("company_id", companyId), Query.equal("target_user_id", userId), Query.orderDesc("created_at"), Query.limit(25)];
   if (activeFilter === "unread") queries.push(Query.equal("is_read", false));
   else if (activeFilter === "read") queries.push(Query.equal("is_read", true));
 
-  const { data: notifsRaw, isLoading } = useCachedQuery("notifications", queries, { ttlMs: 15_000, limit: 50 });
+  const { data: notifsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("notifications", queries, { ttlMs: 15_000, limit: 25 });
   const notifications = (notifsRaw || []) as any[];
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
@@ -60,7 +60,13 @@ export default function NotificationsScreen() {
             </View>
             {isLoading && notifications.length === 0 ? <View style={{ paddingVertical: 32, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}
           </View>
-        } ListEmptyComponent={!isLoading ? <View style={{ paddingVertical: 40, paddingHorizontal: 32, alignItems: "center" }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: foreground, marginBottom: 4 }}>No notifications</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, textAlign: "center" }}>You're all caught up.</Text></View> : null} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListEmptyComponent={!isLoading ? <View style={{ paddingVertical: 40, paddingHorizontal: 32, alignItems: "center" }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: foreground, marginBottom: 4 }}>No notifications</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, textAlign: "center" }}>You're all caught up.</Text></View> : null} ListFooterComponent={
+          hasMore ? (
+            <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+            </Pressable>
+          ) : null
+        } onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );
