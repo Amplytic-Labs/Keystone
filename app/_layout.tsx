@@ -59,17 +59,22 @@ function RootStack() {
   );
 }
 
-function ThemeAwareRoot({ fontsReady }: { fontsReady: boolean }) {
+function ThemeAwareRoot({ fontsReady }: { fontsReady: boolean | null }) {
   const { theme, themeLoaded } = useTheme();
   const isDark = theme === "dark";
 
   useEffect(() => {
-    if (themeLoaded && fontsReady) {
+    // Hide splash screen when theme is loaded AND either fonts are ready
+    // OR font loading failed (error state — fall back to system fonts).
+    // Previously: if fonts failed to load, splash screen was infinite.
+    if (themeLoaded && (fontsReady || fontsReady === null)) {
       SplashScreen.hideAsync();
     }
   }, [themeLoaded, fontsReady]);
 
-  if (!fontsReady) {
+  // If fonts are still loading (not yet ready, not yet failed), show nothing.
+  // If fonts failed, proceed with system fonts (don't block the app).
+  if (fontsReady === false) {
     return null;
   }
 
@@ -99,6 +104,12 @@ export default function RootLayout() {
     "Almarai-ExtraBold": require("../assets/fonts/Almarai-ExtraBold.ttf"),
   });
 
+  // If font loading fails, log the error but continue with system fonts
+  // instead of showing an infinite splash screen.
+  if (error) {
+    console.error("Font loading error:", error);
+  }
+
   return (
     <ThemeProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -111,7 +122,9 @@ export default function RootLayout() {
                 },
               }}
             >
-              <ThemeAwareRoot fontsReady={fontsLoaded} />
+              {/* If font loading failed (error truthy), treat as ready (null)
+                  so the app doesn't hang on splash screen forever. */}
+              <ThemeAwareRoot fontsReady={error ? null : fontsLoaded} />
             </HeroUINativeProvider>
           </SessionProvider>
         </SafeAreaProvider>

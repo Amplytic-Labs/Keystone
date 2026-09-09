@@ -75,10 +75,17 @@ export async function verifySession(request: Request): Promise<SessionPayload | 
     // Cache the success
     cache.set(jwt, { payload, expiresAt: Date.now() + SESSION_CACHE_TTL_MS });
     return payload;
-  } catch {
-    // Cache the failure too — but with a shorter TTL (5s) so a transient
-    // network error doesn't lock the user out for a full minute.
-    cache.set(jwt, { payload: null, expiresAt: Date.now() + 5_000 });
+  } catch (err: any) {
+    // Only cache AUTH failures (401/403) — don't cache transient errors
+    // (500 server error, 429 rate limit, network timeout) because caching
+    // those would cause false lockouts for 5 seconds.
+    const code = err?.code || err?.status || 0;
+    if (code === 401 || code === 403) {
+      // Auth failure — JWT is invalid/expired. Cache for 5s.
+      cache.set(jwt, { payload: null, expiresAt: Date.now() + 5_000 });
+    }
+    // Transient errors (500/429/network) — don't cache, let the next
+    // request retry immediately.
     return null;
   }
 }

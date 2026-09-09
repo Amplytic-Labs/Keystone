@@ -13,19 +13,22 @@ const StyledFeather = withUniwind(Feather);
 const AdminTabsLayout = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { isOwner, isAdministrator, loading } = useSession();
+  const { isOwner, isAdministrator, loading, user } = useSession();
 
-  // Protected route: only owner/administrator can access
-  // If loading, show nothing (the SessionProvider handles the redirect)
-  // If not owner/admin, redirect to /(tabs)
+  // Protected route: only owner/administrator can access.
+  // Also: if not authenticated, redirect to login.
   React.useEffect(() => {
     if (loading) return;
+    if (!user) {
+      router.replace("/(auth)/login");
+      return;
+    }
     if (!isOwner && !isAdministrator) {
       router.replace("/(tabs)");
     }
-  }, [isOwner, isAdministrator, loading, router]);
+  }, [isOwner, isAdministrator, loading, user, router]);
 
-  if (loading) return null;
+  if (loading || !user) return null;
 
   return (
     <Tabs>

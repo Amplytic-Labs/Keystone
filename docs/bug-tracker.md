@@ -1,6 +1,6 @@
 # Keystone Bug Tracker
 
-> **Last updated**: 2026-09-10
+> **Last updated**: 2026-09-10 (updated continuously)
 > **Source**: 8 parallel agent audit + manual verification
 > **Full report**: [docs/bug-audit-report.md](./bug-audit-report.md)
 
@@ -8,15 +8,15 @@
 
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
-| CRITICAL | 25 | 11 | 14 |
-| HIGH | 69 | 31 | 38 |
+| CRITICAL | 25 | 17 | 8 |
+| HIGH | 69 | 35 | 34 |
 | MEDIUM | 81 | 0 | 81 |
 | LOW | 60 | 0 | 60 |
-| **Total** | **235** | **42** | **193** |
+| **Total** | **235** | **52** | **183** |
 
-## Fixed Bugs (42)
+## Fixed Bugs (52)
 
-### CRITICAL (11 fixed)
+### CRITICAL (17 fixed)
 
 | # | File | Bug | Fix |
 |---|------|-----|-----|
@@ -31,8 +31,14 @@
 | 9 | RespondSheet.tsx:41 | Survey response_count increment fails for employees (RLS) | Best-effort try/catch — response saved, count synced later |
 | 10 | expenses data.ts:92 | Amount in dollars, threshold in cents — comparison always false | Store in cents (×100), display in dollars (÷100) |
 | 11 | SessionProvider.tsx:144 | directReports always [] — never populated | Re-added fetch for managerial roles |
+| 12 | NewTripSheet.tsx:44 | RLS blocks managers from reading travel trips for approval | Permission.read(Role.team(companyId)) |
+| 13 | expenses.tsx:161 | RLS blocks managers from reading direct reports' claims | Permission.read(Role.team(companyId)) |
+| 14 | shifts.tsx:241,344 | RLS blocks non-HR+ from reading all shifts (schedule coordination) | Permission.read(Role.team(companyId)) |
+| 15 | db.ts:109 | SQL injection on tableName (4 sites use ${tableName}) | validateTableName() checks against CACHED_TABLES |
+| 16 | RespondSheet.tsx:39 | Anonymous survey stores user_id — HR can de-anonymize | Don't store user_id for anonymous surveys |
+| 17 | SessionProvider.tsx:179 | Defaults to ["employee"] when membership not found → unauthorized access | Redirect to terminated if no membership |
 
-### HIGH (31 fixed)
+### HIGH (35 fixed)
 
 | # | File | Bug | Fix |
 |---|------|-----|-----|
@@ -67,29 +73,27 @@
 | 29 | accept-invite.tsx:97 | account.get() called 4 times in new-user flow | Reused newUser.$id |
 | 30 | calendar.tsx:100 | leaveTypes TTL too short (1h) | Bumped to 24h (reference table) |
 | 31 | schema.ts:1456 | HISTORY_TABLES contained phantom "approved_leaves" | Removed non-existent table |
+| 32 | login.tsx:80 | OAuth success URL `keystone://(tabs)` has invalid parentheses | Changed to `keystone://oauth-callback` |
+| 33 | attendance.tsx:17 | Timezone bug — today in UTC, off-by-1 in timezones behind UTC | Use local date components |
+| 34 | (tabs)/index.tsx:27 | Same timezone bug | Use local date components |
+| 35 | (tabs)/calendar.tsx:88 | Same timezone bug | Use local date components |
 
-## Remaining Bugs (193)
+## Remaining Bugs (183)
 
-### CRITICAL (14 remaining)
+### CRITICAL (8 remaining)
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
-| 1 | travel.tsx:44 | NewTripSheet grants read only to creator + HR/admin/owner — managers can't read trips for approval | TODO |
-| 2 | expenses.tsx:92 | RLS blocks managers from reading direct reports' claims | TODO |
-| 3 | shifts.tsx:241 | Shifts RLS blocks non-HR+ from reading all shifts (schedule coordination) | TODO |
-| 4 | RespondSheet.tsx:39 | Anonymous survey privacy violation — user_id stored + readable by HR | TODO |
-| 5 | offboarding.tsx:32 | users query capped at 25 — usersById returns null beyond row 25 | TODO |
-| 6 | (auth)/_layout.tsx | No auth guard — authenticated users can access login screen | TODO |
-| 7 | (tabs)/_layout.tsx | No auth guard — unauthenticated users can land on /(tabs) via deep link | TODO |
-| 8 | +middleware.ts:32 | No team-membership check — terminated users can call any API | TODO |
-| 9 | company-register.tsx:69 | No rollback on partial failure — orphaned Appwrite account if API fails | TODO |
-| 10 | login.tsx:80 | OAuth success URL `keystone://(tabs)` has parentheses (invalid URI) | TODO |
-| 11 | session.ts:78 | Caches transient errors (500/429) as null for 5s → false lockouts | TODO |
-| 12 | SessionProvider.tsx:175 | Defaults to ["employee"] when membership not found → unauthorized access | TODO |
-| 13 | _layout.tsx:87 | Unchecked useFonts error → infinite splash screen | TODO |
-| 14 | db.ts:109 | SQL injection on tableName (4 sites use `${tableName}` in SQL) | TODO |
+| 1 | (auth)/_layout.tsx | No auth guard — authenticated users can access login screen | TODO |
+| 2 | (tabs)/_layout.tsx | No auth guard — unauthenticated users can land on /(tabs) via deep link | TODO |
+| 3 | +middleware.ts:32 | No team-membership check — terminated users can call any API | TODO |
+| 4 | company-register.tsx:69 | No rollback on partial failure — orphaned Appwrite account if API fails | TODO |
+| 5 | session.ts:78 | Caches transient errors (500/429) as null for 5s → false lockouts | TODO |
+| 6 | _layout.tsx:87 | Unchecked useFonts error → infinite splash screen | TODO |
+| 7 | offboarding.tsx:32 | users query capped at 25 — usersById returns null beyond row 25 | TODO |
+| 8 | (auth)/_layout.tsx | No role-based route guard — employees can access admin routes via deep link | TODO |
 
-### HIGH (38 remaining) — Top priorities
+### HIGH (34 remaining) — Top priorities
 
 | # | File | Bug | Status |
 |---|------|-----|--------|

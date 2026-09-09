@@ -1,13 +1,36 @@
 import React from "react";
 import { View } from "react-native";
 import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator } from "react-native";
 import TabButton from "@/components/common/TabButton";
 import { useTheme } from "@/lib/theme-context";
+import { useSession } from "@/components/common/SessionProvider";
 
 const TabsLayout = () => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { isDark } = useTheme();
+  const { user, loading } = useSession();
+
+  // Auth guard: if not authenticated, redirect to login.
+  // Prevents unauthenticated users from accessing tabs via deep links.
+  React.useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/(auth)/login");
+    }
+  }, [user, loading, router]);
+
+  // Show loading spinner while session is being checked
+  if (loading || !user) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" color="#FF5A1F" />
+      </View>
+    );
+  }
+
   const tabBarBackground = isDark ? "#1A1B18" : "#F4F2EC";
   const tabBarShadow = isDark ? "rgba(0,0,0,0.45)" : "rgba(0,0,0,0.12)";
   const tabBarBorder = isDark ? "#383936" : "#E3E0D7";
