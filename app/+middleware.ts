@@ -1,6 +1,6 @@
 import { verifySession } from "@/lib/server/auth/session";
 
-export async function onRequest(request: Request) {
+export default async function middleware(request: Request) {
   const path = new URL(request.url).pathname;
   if (path.startsWith("/api/auth/register-company")) {
     return;

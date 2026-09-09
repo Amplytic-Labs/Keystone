@@ -443,7 +443,7 @@ export default function CompanyRegistrationScreen() {
                   ) : (
                     <>
                       <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Create Account & Continue
+                        Create Account
                       </Text>
                       <StyledFeather name="arrow-right" size={18} className="text-background" />
                     </>

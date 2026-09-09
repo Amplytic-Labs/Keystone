@@ -17,7 +17,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.keystone.amplyticlabs"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -25,8 +26,13 @@
       "output": "server"
     },
     "plugins": [
-      ["expo-router", { "origin": "https://keystone.expo.app" }],
       "expo-splash-screen",
+      [
+        "expo-router",
+        {
+          "unstable_useServerMiddleware": true
+        }
+      ],
       "@react-native-vector-icons/material-design-icons",
       "@react-native-vector-icons/material-icons",
       "@react-native-vector-icons/fontawesome",
