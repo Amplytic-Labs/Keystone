@@ -32,7 +32,12 @@ export default function OffboardingScreen() {
   const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as Array<{ $id: string; full_name: string; job_title?: string | null; employment_status: string }>;
   const usersById = (id: string) => users.find((u) => u.$id === id) || null;
-  const terminatedUsers = users.filter((u) => u.employment_status === "terminated");
+  // Offboarding should be initiated for ACTIVE employees (termination is
+  // the OUTCOME of finalize, not a prerequisite). The InitiateOffboardingSheet
+  // lists users eligible for offboarding = active employees not already
+  // in an in-progress offboarding case.
+  const activeUserIds = new Set(cases.map((c) => c.user_id));
+  const offboardableUsers = users.filter((u) => u.employment_status === "active" && !activeUserIds.has(u.$id));
 
   const { data: assetsRaw } = useCachedQuery("offboarding_assets", [Query.equal("company_id", companyId), ...(selectedCase ? [Query.equal("case_id", selectedCase.$id)] : []), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25, enabled: !!selectedCase });
   const assets = (assetsRaw || []) as OffboardingAsset[];
@@ -106,7 +111,7 @@ export default function OffboardingScreen() {
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<Header onBack={() => router.back()} onBellPress={() => {}} />} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
-      <InitiateOffboardingSheet isOpen={showInitiate} onOpenChange={setShowInitiate} terminatedUsers={terminatedUsers} />
+      <InitiateOffboardingSheet isOpen={showInitiate} onOpenChange={setShowInitiate} terminatedUsers={offboardableUsers} />
     </View>
   );
 }

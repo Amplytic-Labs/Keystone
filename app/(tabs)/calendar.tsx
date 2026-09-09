@@ -87,7 +87,10 @@ export default function CalendarScreen() {
   const currentYear = new Date().getFullYear();
   const today = new Date().toISOString().split("T")[0];
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-  const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString();
+  // Use the FIRST day of NEXT month as the end boundary (exclusive upper bound).
+  // Previously used day 0 of next month (= last day of current month at 00:00:00),
+  // which excluded events on the last day with a non-midnight start time.
+  const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString();
 
   // ─── Queries ───────────────────────────────────────────────
   const { data: leaveBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
@@ -103,6 +106,15 @@ export default function CalendarScreen() {
   const handleSubmitLeave = async () => {
     setError(null);
     if (!selectedLeaveType || !startDate || !endDate) { setError("Please fill in all required fields."); return; }
+    // Validate date format + order
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      setError("Invalid date format. Use YYYY-MM-DD."); return;
+    }
+    if (!isHalfDay && end < start) {
+      setError("End date must be on or after the start date."); return;
+    }
     setSubmitting(true);
     try {
       const managerUserId = profile?.reports_to || null;
