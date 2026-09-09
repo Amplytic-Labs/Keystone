@@ -92,7 +92,7 @@ export default function CalendarScreen() {
   // ─── Queries ───────────────────────────────────────────────
   const { data: leaveBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
   const { data: myRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: calendarEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(100)], { ttlMs: 5 * 60_000, limit: 100 });
+  const { data: calendarEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
     ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)]
     : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];

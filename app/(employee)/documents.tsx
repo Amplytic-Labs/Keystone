@@ -16,7 +16,7 @@ export default function DocumentsScreen() {
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
 
-  const { data: docsRaw, isLoading } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const { data: docsRaw, isLoading } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const documents = (docsRaw || []) as any[];
 
   const handleUpload = async () => {

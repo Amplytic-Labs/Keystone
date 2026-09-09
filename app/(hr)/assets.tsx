@@ -41,10 +41,10 @@ export default function AssetsScreen() {
   const [showAssign, setShowAssign] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
-  const { data: assetsRaw, isLoading } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(500)], { ttlMs: 5 * 60_000, limit: 500 });
+  const { data: assetsRaw, isLoading } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const assets = ((assetsRaw || []) as AssetRow[]).filter((a) => activeCategory === "All" || a.category === activeCategory);
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(500)], { ttlMs: 60_000, limit: 500 });
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as UserProfileRow[];
   const userById = (id: string) => users.find((u) => u.$id === id) || null;
 

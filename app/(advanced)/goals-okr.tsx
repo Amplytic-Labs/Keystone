@@ -26,12 +26,12 @@ export default function GoalsOKRScreen() {
 
   const category = categoryForTab(activeTab);
   const queries = activeTab === "personal"
-    ? [Query.equal("company_id", companyId), Query.equal("category", category), Query.equal("user_id", user?.$id || "_none"), Query.orderDesc("updated_at"), Query.limit(100)]
-    : [Query.equal("company_id", companyId), Query.equal("category", category), Query.orderDesc("updated_at"), Query.limit(100)];
-  const { data: goalsRaw, isLoading } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 100 });
+    ? [Query.equal("company_id", companyId), Query.equal("category", category), Query.equal("user_id", user?.$id || "_none"), Query.orderDesc("updated_at"), Query.limit(25)]
+    : [Query.equal("company_id", companyId), Query.equal("category", category), Query.orderDesc("updated_at"), Query.limit(25)];
+  const { data: goalsRaw, isLoading } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 25 });
   const goals = (goalsRaw || []) as Goal[];
 
-  const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(500)], { ttlMs: 30_000, limit: 500 });
+  const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const keyResults = (krRaw || []) as KeyResult[];
   const keyResultsByGoal = (goalId: string) => keyResults.filter((kr) => kr.goal_id === goalId);
 

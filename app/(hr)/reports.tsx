@@ -46,14 +46,14 @@ export default function ReportsScreen() {
 
   const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
     "users",
-    [Query.equal("company_id", companyId), Query.limit(500)],
-    { ttlMs: 5 * 60_000, limit: 500 }
+    [Query.equal("company_id", companyId), Query.limit(25)],
+    { ttlMs: 5 * 60_000, limit: 25 }
   );
 
   const { data: departments } = useCachedQuery<DepartmentRow>(
     "departments",
-    [Query.equal("company_id", companyId), Query.limit(100)],
-    { ttlMs: 5 * 60_000, limit: 100 }
+    [Query.equal("company_id", companyId), Query.limit(25)],
+    { ttlMs: 5 * 60_000, limit: 25 }
   );
 
   const { data: attendance, isLoading: attendanceLoading } = useCachedQuery<AttendanceRecordRow>(
@@ -63,9 +63,9 @@ export default function ReportsScreen() {
       Query.greaterThanEqual("date", start.split("T")[0]),
       Query.lessThanEqual("date", end.split("T")[0]),
       Query.orderAsc("date"),
-      Query.limit(2000),
+      Query.limit(25),
     ],
-    { ttlMs: 5 * 60_000, limit: 2000 }
+    { ttlMs: 5 * 60_000, limit: 25 }
   );
 
   const { data: leaveRequests, isLoading: leaveLoading } = useCachedQuery<LeaveRequestRow>(
@@ -75,9 +75,9 @@ export default function ReportsScreen() {
       Query.greaterThanEqual("start_date", start.split("T")[0]),
       Query.lessThanEqual("start_date", end.split("T")[0]),
       Query.orderDesc("created_at"),
-      Query.limit(1000),
+      Query.limit(25),
     ],
-    { ttlMs: 5 * 60_000, limit: 1000 }
+    { ttlMs: 5 * 60_000, limit: 25 }
   );
 
   const { data: payrollRuns, isLoading: payrollLoading } = useCachedQuery<PayrollRunRow>(

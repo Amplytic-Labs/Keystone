@@ -55,9 +55,9 @@ export default function OnboardingScreen() {
       Query.equal("company_id", companyId),
       Query.equal("case_id", expandedCaseId || ""),
       Query.orderAsc("sort_order"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 200, enabled: !!expandedCaseId }
+    { ttlMs: 30_000, limit: 25, enabled: !!expandedCaseId }
   );
 
   const { data: templates, isLoading: templatesLoading } = useCachedQuery<OnboardingTemplateRow>(
@@ -66,9 +66,9 @@ export default function OnboardingScreen() {
       Query.equal("company_id", companyId),
       Query.equal("is_active", true),
       Query.orderDesc("created_at"),
-      Query.limit(100),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 100 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
@@ -76,9 +76,9 @@ export default function OnboardingScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 200 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {
@@ -110,7 +110,7 @@ export default function OnboardingScreen() {
         queries: [
           Query.equal("company_id", companyId),
           Query.equal("case_id", caseId),
-          Query.limit(500),
+          Query.limit(25),
         ],
       });
       const rows = allTasksResp.rows as any[];
@@ -209,7 +209,7 @@ export default function OnboardingScreen() {
         queries: [
           Query.equal("template_id", payload.templateId),
           Query.orderAsc("sort_order"),
-          Query.limit(500),
+          Query.limit(25),
         ],
       });
       const templateTasks = templateTasksResp.rows as any[];

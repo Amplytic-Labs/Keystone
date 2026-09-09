@@ -54,11 +54,11 @@ export default function SalaryChangesScreen() {
   const canApprove = isOwner; // per docs — owner-only approval
 
   // Fetch salary_changes (all for the company — HR/admin/owner RLS)
-  const salaryQueries: any[] = [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)];
+  const salaryQueries: any[] = [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   if (activeFilter !== "all") salaryQueries.push(Query.equal("status", activeFilter));
   const { data: salaryChangesRaw, isLoading } = useCachedQuery("salary_changes", salaryQueries, {
     ttlMs: 30_000,
-    limit: 100,
+    limit: 25,
   });
   const salaryChanges = (salaryChangesRaw || []) as any[];
 
@@ -67,8 +67,8 @@ export default function SalaryChangesScreen() {
     Query.equal("company_id", companyId),
     Query.equal("employment_status", "active"),
     Query.orderAsc("full_name"),
-    Query.limit(500),
-  ], { ttlMs: 60_000, limit: 500 });
+    Query.limit(25),
+  ], { ttlMs: 60_000, limit: 25 });
   const employees = (employeesRaw || []) as any[];
   const employeeById = (id: string) => employees.find((e) => e.$id === id);
 

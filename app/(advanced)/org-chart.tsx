@@ -46,9 +46,9 @@ export default function OrgChartScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 200 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const { data: departments, isLoading: departmentsLoading } = useCachedQuery<DepartmentRow>(

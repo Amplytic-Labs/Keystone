@@ -27,7 +27,7 @@ export default function AdminDashboardScreen() {
   const today = new Date().toISOString().split("T")[0];
 
   // ─── Queries ───────────────────────────────────────────────
-  const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(500)], { ttlMs: 5 * 60_000, limit: 500 });
+  const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingExpenses } = useCachedQuery("expense_claims", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingDocs } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("status", "pending_verification"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });

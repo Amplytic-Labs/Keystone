@@ -15,7 +15,7 @@ export default function TeamDetailScreen() {
   const userId = user?.$id || "";
   const today = new Date().toISOString();
 
-  const { data: membersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("reports_to", userId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(100)], { ttlMs: 60_000, limit: 100 });
+  const { data: membersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("reports_to", userId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const members = (membersRaw || []) as any[];
 
   const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(10)], { ttlMs: 5 * 60_000, limit: 10 });

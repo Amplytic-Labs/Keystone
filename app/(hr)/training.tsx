@@ -47,14 +47,14 @@ export default function TrainingScreen() {
 
   const { data: courses, isLoading: coursesLoading } = useCachedQuery<CourseRow>(
     "courses",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)],
-    { ttlMs: 60 * 60_000, limit: 100 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const { data: assignments, isLoading: assignmentsLoading } = useCachedQuery<CourseAssignmentRow>(
     "course_assignments",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(500)],
-    { ttlMs: 30_000, limit: 500 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: sessions, isLoading: sessionsLoading } = useCachedQuery<TrainingSessionRow>(
@@ -72,9 +72,9 @@ export default function TrainingScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 200 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {

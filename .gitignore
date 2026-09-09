@@ -43,4 +43,6 @@ yarn-error.*
 /ios
 /android
 /example
-worklog.md
+worklog.md# Appwrite schema introspection artifacts (contains no secrets, but regeneratable)
+scripts-appwrite-schema.json
+/home/z/my-project/scripts/appwrite-schema.json

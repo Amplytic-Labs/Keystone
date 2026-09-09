@@ -26,10 +26,10 @@ export default function TravelManagementScreen() {
   const [showNew, setShowNew] = React.useState(false);
 
   const queries = activeTab === "my-trips"
-    ? [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(100)]
+    ? [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)]
     : activeTab === "pending"
-    ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(100)]
-    : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(200)];
+    ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)]
+    : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   const { data: tripsRaw, isLoading } = useCachedQuery("travel_trips", queries, { ttlMs: 30_000, limit: activeTab === "all" ? 200 : 100 });
   const trips = (tripsRaw || []) as TravelTripRow[];
 

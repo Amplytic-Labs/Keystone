@@ -179,18 +179,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // rows (notifications, payslips, documents, leave_requests, etc.).
       setMembershipId(userMembership?.$id || null);
 
-      // ─── BATCH STEPS 4-7 into a single round-trip ─────────────────────
+      // ─── BATCH STEPS 4-6 into a single round-trip ─────────────────────
       // Previously these were 4 sequential listRows calls (profile → company →
       // prefs → direct reports). Each call is ~150-300ms latency to Appwrite
       // Cloud = ~1s of pure latency on every app launch. Running them in
-      // parallel cuts this to ~300ms and saves nothing on quota (still 4
-      // reads) but dramatically improves perceived load time.
+      // parallel cuts this to ~300ms.
       //
-      // Direct reports query is conditional on role — only managers/HR/admin/
-      // owner need it. We build the promise array dynamically.
-      const isManagerial = userRoles.some((r) =>
-        ["manager", "hr", "administrator", "owner"].includes(r)
-      );
+      // NOTE: direct_reports is NOT fetched on login anymore — it's lazy-fetched
+      // by the dashboard screen when needed (useCachedQuery("users", [...reports_to...]))
+      // This saves 1 read per login for every manager/HR/admin/owner.
       const batchPromises: Promise<any>[] = [
         // Step 4: user profile
         tablesDB.listRows({
@@ -215,22 +212,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           queries: [Query.equal("company_id", teamId), Query.limit(1)],
         }),
       ];
-      // Step 7: direct reports — only if managerial role
-      if (isManagerial) {
-        batchPromises.push(
-          tablesDB.listRows({
-            databaseId: DATABASE_ID,
-            tableId: "users",
-            queries: [
-              Query.equal("company_id", teamId),
-              Query.equal("reports_to", currentUser.$id),
-              Query.equal("employment_status", "active"),
-              Query.limit(100),
-            ],
-          })
-        );
-      }
-      const [profileResult, companyResult, prefsResult, reportsResult] =
+      const [profileResult, companyResult, prefsResult] =
         await Promise.all(batchPromises);
 
       if (profileResult.rows.length > 0) {
@@ -283,9 +265,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
-      if (reportsResult && reportsResult.rows.length > 0) {
-        setDirectReports(reportsResult.rows.map((d: any) => d.$id));
-      }
+      // direct_reports is now lazy-fetched by screens that need it
+      // (dashboard, team-detail) via useCachedQuery. Not fetched on login.
+      // setDirectReports stays as [] until a screen populates it.
 
       // Step 8: Register for push notifications (OS-level) — async, don't block
       try {

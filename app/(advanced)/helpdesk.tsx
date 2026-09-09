@@ -53,8 +53,8 @@ const HelpDeskScreen = () => {
 
   const { data: tickets, isLoading: ticketsLoading } = useCachedQuery<TicketRow>(
     "tickets",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(200)],
-    { ttlMs: 30_000, limit: 200 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: users } = useCachedQuery<OrgUserRow>(
@@ -62,9 +62,9 @@ const HelpDeskScreen = () => {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 200 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {

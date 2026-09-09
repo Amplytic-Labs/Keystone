@@ -56,14 +56,14 @@ export default function OnboardingBuilderScreen() {
 
   const { data: templates, isLoading } = useCachedQuery(
     "onboarding_templates",
-    [Query.equal("company_id", companyId), Query.orderDesc("updated_at"), Query.limit(100)],
-    { ttlMs: 60 * 60_000, limit: 100 }
+    [Query.equal("company_id", companyId), Query.orderDesc("updated_at"), Query.limit(25)],
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const { data: templateTasks } = useCachedQuery(
     "onboarding_template_tasks",
-    [Query.equal("template_id", selectedTemplate?.$id || ""), Query.orderAsc("sort_order"), Query.limit(200)],
-    { ttlMs: 60 * 60_000, limit: 200, enabled: !!selectedTemplate?.$id }
+    [Query.equal("template_id", selectedTemplate?.$id || ""), Query.orderAsc("sort_order"), Query.limit(25)],
+    { ttlMs: 60 * 60_000, limit: 25, enabled: !!selectedTemplate?.$id }
   );
 
   const filteredTemplates = filterCategory === "all" ? templates : (templates || []).filter((t: any) => t.target_role_category === filterCategory);

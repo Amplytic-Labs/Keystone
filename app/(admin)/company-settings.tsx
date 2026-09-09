@@ -40,8 +40,8 @@ export default function CompanySettingsScreen() {
 
   // ─── Queries ───────────────────────────────────────────────
   const { data: companyData } = useCachedQuery("companies", [Query.equal("$id", companyId), Query.limit(1)], { ttlMs: 60 * 60_000, limit: 1 });
-  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(100)], { ttlMs: 60 * 60_000, limit: 100 });
-  const { data: locations } = useCachedQuery("locations", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(100)], { ttlMs: 60 * 60_000, limit: 100 });
+  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
+  const { data: locations } = useCachedQuery("locations", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.orderAsc("date"), Query.greaterThanEqual("date", new Date().toISOString()), Query.limit(50)], { ttlMs: 24 * 60 * 60_000, limit: 50 });
   const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(50)], { ttlMs: 60 * 60_000, limit: 50 });
   const { data: companyPrefs } = useCachedQuery("company_preferences", [Query.equal("company_id", companyId), Query.limit(1)], { ttlMs: 60 * 60_000, limit: 1 });

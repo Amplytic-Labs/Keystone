@@ -26,15 +26,15 @@ export default function OffboardingScreen() {
   const [showInitiate, setShowInitiate] = React.useState(false);
   const [busyAssetId, setBusyAssetId] = React.useState<string | null>(null);
 
-  const { data: casesRaw, isLoading } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const { data: casesRaw, isLoading } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const cases = (casesRaw || []) as OffboardingCase[];
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.limit(500)], { ttlMs: 60_000, limit: 500 });
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as Array<{ $id: string; full_name: string; job_title?: string | null; employment_status: string }>;
   const usersById = (id: string) => users.find((u) => u.$id === id) || null;
   const terminatedUsers = users.filter((u) => u.employment_status === "terminated");
 
-  const { data: assetsRaw } = useCachedQuery("offboarding_assets", [Query.equal("company_id", companyId), ...(selectedCase ? [Query.equal("case_id", selectedCase.$id)] : []), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100, enabled: !!selectedCase });
+  const { data: assetsRaw } = useCachedQuery("offboarding_assets", [Query.equal("company_id", companyId), ...(selectedCase ? [Query.equal("case_id", selectedCase.$id)] : []), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25, enabled: !!selectedCase });
   const assets = (assetsRaw || []) as OffboardingAsset[];
 
   const handleMarkReturned = async (a: OffboardingAsset) => {

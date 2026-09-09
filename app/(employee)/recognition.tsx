@@ -29,10 +29,10 @@ export default function RecognitionScreen() {
   const [activeTab, setActiveTab] = React.useState("feed");
   const [showGive, setShowGive] = React.useState(false);
 
-  const { data: recsRaw } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const { data: recsRaw } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const recognitions = (recsRaw || []) as any[];
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(500)], { ttlMs: 60_000, limit: 500 });
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as any[];
   const userById = (id: string) => users.find((u) => u.$id === id) || null;
 

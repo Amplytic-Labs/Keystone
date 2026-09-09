@@ -75,9 +75,9 @@ export default function PerformanceScreen() {
       Query.equal("company_id", companyId),
       ...(cycleIdFilter ? [Query.equal("cycle_id", cycleIdFilter)] : []),
       Query.orderDesc("created_at"),
-      Query.limit(100),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 100 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: keyResults } = useCachedQuery<KeyResultRow>(
@@ -85,9 +85,9 @@ export default function PerformanceScreen() {
     [
       Query.equal("company_id", companyId),
       Query.orderAsc("sort_order"),
-      Query.limit(500),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 500 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: reviews, isLoading: reviewsLoading } = useCachedQuery<ReviewRow>(
@@ -96,9 +96,9 @@ export default function PerformanceScreen() {
       Query.equal("company_id", companyId),
       ...(cycleIdFilter ? [Query.equal("cycle_id", cycleIdFilter)] : []),
       Query.orderDesc("created_at"),
-      Query.limit(100),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 100 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
@@ -106,9 +106,9 @@ export default function PerformanceScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(200),
+      Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 200 }
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {

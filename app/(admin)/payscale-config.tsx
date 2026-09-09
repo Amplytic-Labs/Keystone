@@ -37,7 +37,7 @@ export default function PayscaleConfigScreen() {
 
   const companyId = profile?.company_id || "";
 
-  const { data: payGrades } = useCachedQuery("pay_grades", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(100)], { ttlMs: 60 * 60_000, limit: 100 });
+  const { data: payGrades } = useCachedQuery("pay_grades", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
   const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { ttlMs: 60 * 60_000, limit: 50 });
   const { data: deductions } = useCachedQuery("pay_components", [Query.equal("company_id", companyId), Query.limit(50)], { ttlMs: 60 * 60_000, limit: 50 });
 

@@ -47,9 +47,9 @@ const BenefitsScreen = () => {
       Query.equal("company_id", companyId),
       Query.equal("user_id", userId),
       Query.orderDesc("created_at"),
-      Query.limit(100),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 100 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: beneficiaries, isLoading: beneficiariesLoading } = useCachedQuery<BeneficiaryRow>(
