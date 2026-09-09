@@ -97,7 +97,7 @@ export default function CalendarScreen() {
     ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)]
     : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   const { data: pendingApprovals } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25, enabled: canApprove });
-  const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 60 * 60_000, limit: 20 });
+  const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.greaterThanEqual("date", today), Query.orderAsc("date"), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 20 });
 
   const handleSubmitLeave = async () => {

@@ -55,7 +55,7 @@ export default function PerformanceScreen() {
   const { data: cycles, isLoading: cyclesLoading } = useCachedQuery<PerformanceCycleRow>(
     "performance_cycles",
     [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)],
-    { ttlMs: 60 * 60_000, limit: 50 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const activeCycle = useMemo(() => {
@@ -108,7 +108,7 @@ export default function PerformanceScreen() {
       Query.equal("employment_status", "active"),
       Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {

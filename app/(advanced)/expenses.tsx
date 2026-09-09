@@ -59,7 +59,7 @@ const ExpenseManagementScreen = () => {
       Query.equal("employment_status", "active"),
       Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const { data: prefs } = useCachedQuery<CompanyPreferencesRow>(

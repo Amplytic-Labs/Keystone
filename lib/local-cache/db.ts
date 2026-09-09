@@ -303,8 +303,26 @@ export async function queryLocalCache(
     sql += ` LIMIT ${limit + 1}`; // +1 to detect hasMore
     if (offset > 0) sql += ` OFFSET ${offset}`;
 
-    const rows = await db.getAllAsync<any>(sql, params);
-    return rows;
+    const rawRows = await db.getAllAsync<any>(sql, params);
+    // Normalize rows: strip internal _cached_at column, parse JSON strings
+    // that were stored from Appwrite objects/arrays back to their original type.
+    return rawRows.map(row => {
+      const normalized: any = {};
+      for (const [key, value] of Object.entries(row)) {
+        if (key === "_cached_at") continue;
+        // Try to parse JSON strings (for relationship arrays / JSON-stored fields)
+        if (typeof value === "string" && (value.startsWith("[") || value.startsWith("{"))) {
+          try {
+            normalized[key] = JSON.parse(value);
+            continue;
+          } catch {
+            // Not JSON — keep as string
+          }
+        }
+        normalized[key] = value;
+      }
+      return normalized;
+    });
   } catch (err) {
     return [];
   }

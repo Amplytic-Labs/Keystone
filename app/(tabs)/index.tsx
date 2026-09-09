@@ -47,7 +47,7 @@ export default function DashboardScreen() {
     : (isHR || isAdministrator || isOwner)
     ? [Query.equal("company_id", companyId), Query.limit(50)]
     : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(50)];
-  const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 50 });
+  const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25 });
 
   // ─── Recent activity ────────────────────────────────────────
   const { data: recentActivity } = useCachedQuery(

@@ -28,7 +28,7 @@ export default function EmployeesScreen() {
   const { data: departments } = useCachedQuery(
     "departments",
     [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   // ─── Employee list (paginated via loadMore button) ─────────

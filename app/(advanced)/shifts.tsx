@@ -79,19 +79,19 @@ const ShiftSchedulingScreen = () => {
       Query.equal("employment_status", "active"),
       Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const { data: departments } = useCachedQuery<DepartmentRow>(
     "departments",
     [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)],
-    { ttlMs: 60 * 60_000, limit: 50 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const { data: locations } = useCachedQuery<LocationRow>(
     "locations",
     [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)],
-    { ttlMs: 60 * 60_000, limit: 50 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {

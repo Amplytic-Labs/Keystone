@@ -68,7 +68,7 @@ export default function OnboardingScreen() {
       Query.orderDesc("created_at"),
       Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
@@ -78,7 +78,7 @@ export default function OnboardingScreen() {
       Query.equal("employment_status", "active"),
       Query.limit(25),
     ],
-    { ttlMs: 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
   const userMap = useMemo(() => {
