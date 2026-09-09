@@ -216,8 +216,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           queries: [Query.equal("company_id", teamId), Query.limit(1)],
         }),
       ];
-      const [profileResult, companyResult, prefsResult] =
-        await Promise.all(batchPromises);
+      // Use allSettled so a single failure (e.g. company_preferences not yet
+      // created during initial setup) doesn't reject the entire batch.
+      const [profileSettled, companySettled, prefsSettled] =
+        await Promise.allSettled(batchPromises);
+
+      const profileResult = profileSettled.status === "fulfilled" ? profileSettled.value : { rows: [] };
+      const companyResult = companySettled.status === "fulfilled" ? companySettled.value : { rows: [] };
+      const prefsResult = prefsSettled.status === "fulfilled" ? prefsSettled.value : { rows: [] };
 
       if (profileResult.rows.length > 0) {
         const p = profileResult.rows[0];

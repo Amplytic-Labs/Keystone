@@ -128,12 +128,17 @@ export default function AcceptInviteScreen() {
     setError(null);
     setLoading(true);
     try {
+      // Validate that invite URL params are present
+      if (!teamId || !membershipId || !secret) {
+        setError("Invalid invite link. Please ask your HR to resend the invitation.");
+        setLoading(false);
+        return;
+      }
+
       const currentUser = await account.get();
 
       // Accept the team membership
-      if (teamId && membershipId && secret) {
-        await teams.updateMembershipStatus({ teamId, membershipId, userId: currentUser.$id, secret });
-      }
+      await teams.updateMembershipStatus({ teamId, membershipId, userId: currentUser.$id, secret });
 
       // Sync labels (server-side — call API route at /api/auth/sync-labels)
       try {

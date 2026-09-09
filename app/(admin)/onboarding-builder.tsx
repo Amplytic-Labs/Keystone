@@ -56,7 +56,7 @@ export default function OnboardingBuilderScreen() {
 
   const { data: templates, isLoading } = useCachedQuery(
     "onboarding_templates",
-    [Query.equal("company_id", companyId), Query.orderDesc("updated_at"), Query.limit(25)],
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
     { ttlMs: 24 * 60 * 60_000, limit: 25 }
   );
 
