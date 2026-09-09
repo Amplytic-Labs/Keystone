@@ -167,7 +167,7 @@ const ExpenseManagementScreen = () => {
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
-      await invalidateCacheForTable("expense_claims");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to submit claim.");
       throw err;
@@ -197,7 +197,7 @@ const ExpenseManagementScreen = () => {
           approved_by: userId,
         },
       });
-      await invalidateCacheForTable("expense_claims");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to approve claim.");
     }
@@ -217,7 +217,7 @@ const ExpenseManagementScreen = () => {
           approved_at: new Date().toISOString(),
         },
       });
-      await invalidateCacheForTable("expense_claims");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to reject claim.");
       throw err;
@@ -243,7 +243,7 @@ const ExpenseManagementScreen = () => {
                     tableId: "expense_claims",
                     rowId: claim.$id,
                   });
-                  await invalidateCacheForTable("expense_claims");
+                  await refetch();
                 } catch (err: any) {
                   Alert.alert("Error", err.message || "Failed to delete claim.");
                 }

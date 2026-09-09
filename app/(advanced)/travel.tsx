@@ -16,7 +16,7 @@ import {
 export default function TravelManagementScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isHR, isAdministrator, isOwner, isManager, enabledFeatures } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, isManager, enabledFeatures, directReports } = useSession();
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
@@ -25,23 +25,31 @@ export default function TravelManagementScreen() {
   const [activeTab, setActiveTab] = React.useState<TravelTabId>("my-trips");
   const [showNew, setShowNew] = React.useState(false);
 
+  // For the pending tab, managers should only see their direct reports'
+  // trips. HR/admin/owner see all pending trips.
   const queries = activeTab === "my-trips"
     ? [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(25)]
     : activeTab === "pending"
-    ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)]
+    ? (isManager && !isHR && !isAdministrator && !isOwner
+      ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)]
+      : [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)])
     : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
   const { data: tripsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("travel_trips", queries, { ttlMs: 30_000, limit: 25 });
-  const trips = (tripsRaw || []) as TravelTripRow[];
+  const allTrips = (tripsRaw || []) as TravelTripRow[];
+  // Client-side filter: for managers on pending tab, only show direct reports' trips
+  const trips = (activeTab === "pending" && isManager && !isHR && !isAdministrator && !isOwner)
+    ? allTrips.filter((t) => directReports.includes(t.user_id))
+    : allTrips;
 
   const totalEst = trips.reduce((s, t) => s + (t.estimated_cost || 0), 0);
   const totalAct = trips.filter((t) => t.actual_cost).reduce((s, t) => s + (t.actual_cost || 0), 0);
   const curr = trips[0]?.currency || "USD";
 
   const handleApprove = async (trip: TravelTripRow) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "approved", approved_at: new Date().toISOString(), approved_by: userId } }); await invalidateCacheForTable("travel_trips"); } catch (err: any) { Alert.alert("Error", err.message); }
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "approved", approved_at: new Date().toISOString(), approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
   };
   const handleReject = async (trip: TravelTripRow) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "rejected", approved_by: userId } }); await invalidateCacheForTable("travel_trips"); } catch (err: any) { Alert.alert("Error", err.message); }
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "rejected", approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
   };
 
   if (!travelEnabled) {
