@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -49,20 +49,20 @@ export default function RecruitmentScreen() {
   const candidateQueries: any[] = [
     Query.equal("company_id", companyId),
     Query.orderDesc("applied_at"),
-    Query.limit(50),
+    Query.limit(25),
   ];
   if (stageQueryValue) candidateQueries.push(Query.equal("current_stage", stageQueryValue));
 
-  const { data: candidates, isLoading: candidatesLoading } = useCachedQuery<CandidateRow>(
+  const { data: candidates, isLoading: candidatesLoading, hasMore, loadMore, refetch } = useCachedQuery<CandidateRow>(
     "candidates",
     candidateQueries,
-    { ttlMs: 30_000, limit: 50 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: positions, isLoading: positionsLoading } = useCachedQuery<PositionRow>(
     "positions",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)],
-    { ttlMs: 60 * 60_000, limit: 50 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
+    { ttlMs: 60 * 60_000, limit: 25 }
   );
 
   const { data: stageHistory } = useCachedQuery<StageHistoryRow>(
@@ -402,13 +402,22 @@ export default function RecruitmentScreen() {
             ) : null
           }
           ListFooterComponent={
-            <OpenPositions
-              positions={positions || []}
-              onAddPosition={handleAddPosition}
-              canManage={canManage}
-              isLoading={positionsLoading}
-            />
+            <>
+              {hasMore ? (
+                <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+                </Pressable>
+              ) : null}
+              <OpenPositions
+                positions={positions || []}
+                onAddPosition={handleAddPosition}
+                canManage={canManage}
+                isLoading={positionsLoading}
+              />
+            </>
           }
+          onRefresh={refetch}
+          refreshing={candidatesLoading}
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />

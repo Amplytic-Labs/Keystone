@@ -14,7 +14,7 @@ export default function PayrollScreen() {
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
 
-  const { data: payslipsRaw } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(50)], { ttlMs: 60_000, limit: 50 });
+  const { data: payslipsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const payslips = (payslipsRaw || []) as any[];
   const latest = payslips[0] || null;
 
@@ -68,7 +68,7 @@ export default function PayrollScreen() {
             </View>
             <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground }}>Previous Payslips</Text></View>
           </View>
-        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted }}>No payslips yet.</Text></View>} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted }}>No payslips yet.</Text></View>} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

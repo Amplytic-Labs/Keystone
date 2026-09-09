@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -45,7 +45,7 @@ export default function TrainingScreen() {
   const [detailCourse, setDetailCourse] = useState<CourseRow | null>(null);
   const [assignForCourse, setAssignForCourse] = useState<CourseRow | null>(null);
 
-  const { data: courses, isLoading: coursesLoading } = useCachedQuery<CourseRow>(
+  const { data: courses, isLoading: coursesLoading, hasMore, loadMore, refetch } = useCachedQuery<CourseRow>(
     "courses",
     [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
     { ttlMs: 60 * 60_000, limit: 25 }
@@ -346,10 +346,19 @@ export default function TrainingScreen() {
             !coursesLoading ? <EmptyTrainingState /> : null
           }
           ListFooterComponent={
-            <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-              <BrowseLibraryButton onPress={() => canManage && setAddOpen(true)} />
-            </View>
+            <>
+              {hasMore ? (
+                <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+                </Pressable>
+              ) : null}
+              <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+                <BrowseLibraryButton onPress={() => canManage && setAddOpen(true)} />
+              </View>
+            </>
           }
+          onRefresh={refetch}
+          refreshing={coursesLoading}
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />

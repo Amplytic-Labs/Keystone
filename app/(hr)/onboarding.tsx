@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -39,14 +39,14 @@ export default function OnboardingScreen() {
   const [expandedCaseId, setExpandedCaseId] = useState<string | null>(null);
   const [assignOpen, setAssignOpen] = useState(false);
 
-  const { data: cases, isLoading: casesLoading } = useCachedQuery<OnboardingCaseRow>(
+  const { data: cases, isLoading: casesLoading, hasMore, loadMore, refetch } = useCachedQuery<OnboardingCaseRow>(
     "onboarding_cases",
     [
       Query.equal("company_id", companyId),
       Query.orderDesc("created_at"),
-      Query.limit(50),
+      Query.limit(25),
     ],
-    { ttlMs: 30_000, limit: 50 }
+    { ttlMs: 30_000, limit: 25 }
   );
 
   const { data: caseTasks } = useCachedQuery<OnboardingTaskRow>(
@@ -382,6 +382,15 @@ export default function OnboardingScreen() {
               <EmptyOnboardingState />
             )
           }
+          ListFooterComponent={
+            hasMore ? (
+              <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+              </Pressable>
+            ) : null
+          }
+          onRefresh={refetch}
+          refreshing={casesLoading}
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />

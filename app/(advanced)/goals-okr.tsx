@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import { AdvancedHeader, AddFab } from "@/components/screens/advanced/_shared";
@@ -28,7 +28,7 @@ export default function GoalsOKRScreen() {
   const queries = activeTab === "personal"
     ? [Query.equal("company_id", companyId), Query.equal("category", category), Query.equal("user_id", user?.$id || "_none"), Query.orderDesc("updated_at"), Query.limit(25)]
     : [Query.equal("company_id", companyId), Query.equal("category", category), Query.orderDesc("updated_at"), Query.limit(25)];
-  const { data: goalsRaw, isLoading } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 25 });
+  const { data: goalsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 25 });
   const goals = (goalsRaw || []) as Goal[];
 
   const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
@@ -71,7 +71,7 @@ export default function GoalsOKRScreen() {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => <GoalsList goals={goals} keyResultsByGoal={keyResultsByGoal} activeTab={activeTab} isManagerView={isManagerView && canManageTeam} onRateKr={handleRateKr} />} ListHeaderComponent={Header} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false} />
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => <GoalsList goals={goals} keyResultsByGoal={keyResultsByGoal} activeTab={activeTab} isManagerView={isManagerView && canManageTeam} onRateKr={handleRateKr} />} ListHeaderComponent={Header} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

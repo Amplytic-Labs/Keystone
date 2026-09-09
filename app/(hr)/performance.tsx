@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -69,7 +69,7 @@ export default function PerformanceScreen() {
 
   const cycleIdFilter = activeCycle?.$id || "";
 
-  const { data: goals, isLoading: goalsLoading } = useCachedQuery<GoalRow>(
+  const { data: goals, isLoading: goalsLoading, hasMore, loadMore, refetch } = useCachedQuery<GoalRow>(
     "goals",
     [
       Query.equal("company_id", companyId),
@@ -497,6 +497,11 @@ export default function PerformanceScreen() {
               )}
             </>
           )}
+          {hasMore ? (
+            <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       </View>
 

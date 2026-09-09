@@ -41,7 +41,7 @@ export default function AssetsScreen() {
   const [showAssign, setShowAssign] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
-  const { data: assetsRaw, isLoading } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
+  const { data: assetsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const assets = ((assetsRaw || []) as AssetRow[]).filter((a) => activeCategory === "All" || a.category === activeCategory);
 
   const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
@@ -119,6 +119,9 @@ export default function AssetsScreen() {
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           ListHeaderComponent={Header}
           ListEmptyComponent={isLoading ? null : <View style={{ paddingVertical: 40, paddingHorizontal: 32, alignItems: "center" }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: foreground, marginBottom: 6 }}>No assets</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, textAlign: "center" }}>{canManage ? "Tap Add to register your first asset." : "Ask HR to register assets."}</Text></View>}
+          ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null}
+          onRefresh={refetch}
+          refreshing={isLoading}
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
