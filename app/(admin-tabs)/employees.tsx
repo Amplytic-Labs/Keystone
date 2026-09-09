@@ -22,8 +22,6 @@ export default function EmployeeManagementScreen() {
   const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [allEmployees, setAllEmployees] = useState<any[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showInvite, setShowInvite] = useState(action === "invite");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -41,14 +39,9 @@ export default function EmployeeManagementScreen() {
   if (searchQuery.trim()) queries.push(Query.search("full_name", searchQuery.trim()));
   queries.push(Query.orderDesc("created_at"));
 
-  const { data: pageData, isLoading, hasMore } = useCachedQuery("users", queries, { ttlMs: 30_000, limit: 25, cursor });
-
-  React.useEffect(() => {
-    if (pageData) {
-      if (cursor) setAllEmployees(prev => [...prev, ...pageData]);
-      else setAllEmployees(pageData);
-    }
-  }, [pageData, cursor]);
+  // New pattern: the hook manages pagination internally via loadMore().
+  // No external cursor state needed — the hook returns all loaded pages in `data`.
+  const { data: allEmployees, isLoading, hasMore, loadMore } = useCachedQuery("users", queries, { ttlMs: 30_000, limit: 25 });
 
   const handleInvite = async () => {
     if (!inviteEmail.trim() || !inviteName.trim()) return;
@@ -182,7 +175,7 @@ export default function EmployeeManagementScreen() {
         <View className="px-6 mb-3">
           <View style={{ backgroundColor: surface, borderRadius: 12, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, height: 44, borderWidth: 1.5, borderColor: border }}>
             <StyledFeather name="search" size={16} className="text-muted-foreground" />
-            <TextInput value={searchQuery} onChangeText={(v) => { setSearchQuery(v); setCursor(undefined); setAllEmployees([]); }} placeholder="Search employees..." style={{ flex: 1, marginLeft: 10, fontFamily: "Inter-Regular", fontSize: 14, color: foreground }} placeholderTextColor="#C4C4BE" autoCapitalize="none" autoCorrect={false} />
+            <TextInput value={searchQuery} onChangeText={(v) => { setSearchQuery(v); }} placeholder="Search employees..." style={{ flex: 1, marginLeft: 10, fontFamily: "Inter-Regular", fontSize: 14, color: foreground }} placeholderTextColor="#C4C4BE" autoCapitalize="none" autoCorrect={false} />
           </View>
         </View>
 
@@ -194,7 +187,7 @@ export default function EmployeeManagementScreen() {
             keyExtractor={(item) => item.id}
             showsHorizontalScrollIndicator={false}
             renderItem={({ item: filter }) => (
-              <Pressable key={filter.id} onPress={() => { setActiveFilter(filter.id); setCursor(undefined); setAllEmployees([]); }} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: activeFilter === filter.id ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: activeFilter === filter.id ? "#FF5A1F" : border, marginRight: 8 }}>
+              <Pressable key={filter.id} onPress={() => { setActiveFilter(filter.id); }} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: activeFilter === filter.id ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: activeFilter === filter.id ? "#FF5A1F" : border, marginRight: 8 }}>
                 <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: activeFilter === filter.id ? "#FFFFFF" : foreground }}>{filter.label}</Text>
               </Pressable>
             )}
@@ -210,7 +203,7 @@ export default function EmployeeManagementScreen() {
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 120 }}
           removeClippedSubviews={true}
           ListEmptyComponent={isLoading ? <View className="items-center py-12"><ActivityIndicator color="#FF5A1F" size="large" /></View> : <View className="items-center py-12"><StyledFeather name="users" size={40} className="text-muted-foreground" /><Text className="text-[14px] text-muted-foreground mt-3" style={{ fontFamily: "Inter-Regular" }}>No employees found.</Text></View>}
-          ListFooterComponent={hasMore && allEmployees.length > 0 ? <Pressable onPress={() => { if (allEmployees.length > 0) setCursor(allEmployees[allEmployees.length - 1].$id); }} style={{ alignItems: "center", paddingVertical: 16 }}><Text className="text-[14px] text-accent" style={{ fontFamily: "Inter-SemiBold" }}>Load More</Text></Pressable> : null}
+          ListFooterComponent={hasMore && allEmployees.length > 0 ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text className="text-[14px] text-accent" style={{ fontFamily: "Inter-SemiBold" }}>Load More</Text></Pressable> : null}
         />
       </View>
 

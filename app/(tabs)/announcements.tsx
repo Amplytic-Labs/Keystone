@@ -28,9 +28,6 @@ export default function AnnouncementsScreen() {
   const [accent, background, foreground, muted, surface, border] = useThemeColor(["accent", "background", "foreground", "muted", "surface", "border"]);
   const [activeCategory, setActiveCategory] = useState("all");
   const [localPinnedIds, setLocalPinnedIds] = useState<string[]>([]);
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [allAnnouncements, setAllAnnouncements] = useState<any[]>([]);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   const companyId = profile?.company_id || "";
   const canPinGlobally = isHR || isAdministrator || isOwner;
@@ -44,24 +41,15 @@ export default function AnnouncementsScreen() {
   ];
   const { data: pinnedAnnouncements } = useCachedQuery("announcements", pinnedQueries, { ttlMs: 5 * 60_000, limit: 10 });
 
-  // ─── Regular announcements (paginated, cursor) ────────────
+  // ─── Regular announcements (paginated via loadMore button) ──
+  // The hook manages pagination internally — no external cursor state needed.
   const listQueries: any[] = [
     Query.equal("company_id", companyId),
     Query.equal("is_pinned", false),
     ...(activeCategory !== "all" ? [Query.equal("category", activeCategory)] : []),
     Query.orderDesc("created_at"),
   ];
-  const { data: pageData, isLoading, hasMore, loadMore } = useCachedQuery("announcements", listQueries, { ttlMs: 5 * 60_000, limit: 25, cursor });
-
-  React.useEffect(() => {
-    if (pageData && pageData.length > 0) {
-      if (cursor) {
-        setAllAnnouncements((prev) => [...prev, ...pageData]);
-      } else {
-        setAllAnnouncements(pageData);
-      }
-    }
-  }, [pageData, cursor]);
+  const { data: allAnnouncements, isLoading, hasMore, loadMore } = useCachedQuery("announcements", listQueries, { ttlMs: 5 * 60_000, limit: 25 });
 
   // ─── Load local pinned IDs ────────────────────────────────
   React.useEffect(() => {
@@ -195,7 +183,7 @@ export default function AnnouncementsScreen() {
                   {CATEGORIES.map((cat) => (
                     <Pressable
                       key={cat.id}
-                      onPress={() => { setActiveCategory(cat.id); setCursor(undefined); setAllAnnouncements([]); }}
+                      onPress={() => { setActiveCategory(cat.id); }}
                       style={{
                         paddingHorizontal: 14,
                         paddingVertical: 8,
@@ -231,7 +219,7 @@ export default function AnnouncementsScreen() {
           ListFooterComponent={
             hasMore ? (
               <Pressable
-                onPress={() => { if (allAnnouncements.length > 0) setCursor(allAnnouncements[allAnnouncements.length - 1].$id); }}
+                onPress={loadMore}
                 style={{ alignItems: "center", paddingVertical: 16 }}
               >
                 <Text className="text-[14px] text-accent" style={{ fontFamily: "Inter-SemiBold" }}>Load More</Text>

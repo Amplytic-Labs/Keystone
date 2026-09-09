@@ -20,8 +20,6 @@ export default function EmployeesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeDepartment, setActiveDepartment] = useState("all");
   const [filterMode, setFilterMode] = useState<"all" | "reports">("all");
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [allEmployees, setAllEmployees] = useState<any[]>([]);
 
   const companyId = profile?.company_id || "";
   const userId = profile?.$id || "";
@@ -33,7 +31,7 @@ export default function EmployeesScreen() {
     { ttlMs: 60 * 60_000, limit: 25 }
   );
 
-  // ─── Employee list (cursor pagination) ────────────────────
+  // ─── Employee list (paginated via loadMore button) ─────────
   const queries: any[] = [
     Query.equal("company_id", companyId),
     Query.equal("employment_status", "active"),
@@ -43,28 +41,14 @@ export default function EmployeesScreen() {
     Query.orderAsc("full_name"),
   ];
 
-  const { data: pageData, isLoading, hasMore } = useCachedQuery("users", queries, { ttlMs: 5 * 60_000, limit: 25, cursor });
-
-  React.useEffect(() => {
-    if (pageData) {
-      if (cursor) {
-        setAllEmployees((prev) => [...prev, ...pageData]);
-      } else {
-        setAllEmployees(pageData);
-      }
-    }
-  }, [pageData, cursor]);
+  const { data: allEmployees, isLoading, hasMore, loadMore } = useCachedQuery("users", queries, { ttlMs: 5 * 60_000, limit: 25 });
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
-    setCursor(undefined);
-    setAllEmployees([]);
   };
 
   const handleDeptFilter = (deptId: string) => {
     setActiveDepartment(deptId);
-    setCursor(undefined);
-    setAllEmployees([]);
   };
 
   const handleEmployeePress = (employeeId: string) => {
@@ -164,13 +148,13 @@ export default function EmployeesScreen() {
           <View className="px-6 mb-2">
             <View style={{ backgroundColor: surface, borderRadius: 10, padding: 4, flexDirection: "row" }}>
               <Pressable
-                onPress={() => { setFilterMode("all"); setCursor(undefined); setAllEmployees([]); }}
+                onPress={() => { setFilterMode("all"); }}
                 style={{ flex: 1, paddingVertical: 6, borderRadius: 8, alignItems: "center", backgroundColor: filterMode === "all" ? "#FF5A1F" : "transparent" }}
               >
                 <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: filterMode === "all" ? "#FFFFFF" : muted }}>All</Text>
               </Pressable>
               <Pressable
-                onPress={() => { setFilterMode("reports"); setCursor(undefined); setAllEmployees([]); }}
+                onPress={() => { setFilterMode("reports"); }}
                 style={{ flex: 1, paddingVertical: 6, borderRadius: 8, alignItems: "center", backgroundColor: filterMode === "reports" ? "#FF5A1F" : "transparent" }}
               >
                 <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: filterMode === "reports" ? "#FFFFFF" : muted }}>My Reports</Text>
@@ -226,7 +210,7 @@ export default function EmployeesScreen() {
           ListFooterComponent={
             hasMore && allEmployees.length > 0 ? (
               <Pressable
-                onPress={() => { if (allEmployees.length > 0) setCursor(allEmployees[allEmployees.length - 1].$id); }}
+                onPress={loadMore}
                 style={{ alignItems: "center", paddingVertical: 16 }}
               >
                 <Text className="text-[14px] text-accent" style={{ fontFamily: "Inter-SemiBold" }}>Load More</Text>

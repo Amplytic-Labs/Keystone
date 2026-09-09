@@ -127,9 +127,18 @@ export async function upsertRows(tableName: string, rows: any[]): Promise<void> 
 
 /**
  * Query the local SQLite cache with the same query array used for Appwrite.
- * Supports: Query.equal, Query.notEqual, Query.greaterThan, Query.lessThan,
- *           Query.greaterThanEqual, Query.lessThanEqual, Query.orderAsc,
- *           Query.orderDesc, Query.limit, Query.cursorAfter, Query.search.
+ *
+ * Appwrite Query methods (Query.equal, Query.limit, etc.) return JSON STRINGS
+ * with this shape:
+ *   {"method":"equal","attribute":"company_id","values":["abc123"]}
+ *   {"method":"limit","attribute":null,"values":[25]}
+ *   {"method":"orderDesc","attribute":"created_at","values":null}
+ *   {"method":"cursorAfter","attribute":null,"values":["abc123"]}
+ *
+ * We parse these JSON strings and build an equivalent SQLite query. Supports:
+ *   equal, notEqual, greaterThan, lessThan, greaterThanEqual, lessThanEqual,
+ *   isNull, isNotNull, orderAsc, orderDesc, limit, cursorAfter, search,
+ *   between, startsWith, endsWith, contains.
  *
  * Returns rows as plain objects (same shape as Appwrite rows).
  */
@@ -141,25 +150,38 @@ export async function queryLocalCache(
     const db = await getDb();
     let where: string[] = [];
     let orderBy = "";
+    let orderCol = "";
+    let orderDir = "ASC";
     let limit = 25;
+    let offset = 0;
     let cursorAfter: string | null = null;
     const params: any[] = [];
 
     for (const q of queries) {
-      // Appwrite Query methods return strings like 'equal("field","value")'
-      // We parse them back out. This is a simplified parser — handles the
-      // common cases used in Keystone.
       if (typeof q !== "string") continue;
-      const match = q.match(/^(\w+)\("([^"]*)"(?:,\s*(.+))?\)$/);
-      if (!match) continue;
-      const [, method, field, rest] = match;
+
+      // Parse the JSON query string
+      let parsed: { method: string; attribute?: string | string[]; values?: any[] };
+      try {
+        parsed = JSON.parse(q);
+      } catch {
+        continue; // Not a valid Appwrite query string — skip
+      }
+
+      const { method, attribute, values } = parsed;
+      const field = typeof attribute === "string" ? attribute : "";
       const quotedField = field.startsWith("$") ? `"${field}"` : field;
+      const val = values && values.length > 0 ? values[0] : null;
 
       switch (method) {
         case "equal": {
-          const val = parseQueryValue(rest);
           if (val === null) {
             where.push(`${quotedField} IS NULL`);
+          } else if (Array.isArray(val)) {
+            // equal("status", ["pending", "approved"]) → IN (?,?,...)
+            const placeholders = val.map(() => "?").join(",");
+            where.push(`${quotedField} IN (${placeholders})`);
+            params.push(...val);
           } else {
             where.push(`${quotedField} = ?`);
             params.push(val);
@@ -167,7 +189,6 @@ export async function queryLocalCache(
           break;
         }
         case "notEqual": {
-          const val = parseQueryValue(rest);
           if (val === null) {
             where.push(`${quotedField} IS NOT NULL`);
           } else {
@@ -176,90 +197,117 @@ export async function queryLocalCache(
           }
           break;
         }
-        case "greaterThan": {
+        case "greaterThan":
           where.push(`${quotedField} > ?`);
-          params.push(parseQueryValue(rest));
+          params.push(val);
           break;
-        }
-        case "lessThan": {
+        case "lessThan":
           where.push(`${quotedField} < ?`);
-          params.push(parseQueryValue(rest));
+          params.push(val);
           break;
-        }
-        case "greaterThanEqual": {
+        case "greaterThanEqual":
           where.push(`${quotedField} >= ?`);
-          params.push(parseQueryValue(rest));
+          params.push(val);
           break;
-        }
-        case "lessThanEqual": {
+        case "lessThanEqual":
           where.push(`${quotedField} <= ?`);
-          params.push(parseQueryValue(rest));
+          params.push(val);
+          break;
+        case "isNull":
+          where.push(`${quotedField} IS NULL`);
+          break;
+        case "isNotNull":
+          where.push(`${quotedField} IS NOT NULL`);
+          break;
+        case "between": {
+          // values = [start, end]
+          if (values && values.length === 2) {
+            where.push(`${quotedField} BETWEEN ? AND ?`);
+            params.push(values[0], values[1]);
+          }
           break;
         }
-        case "orderAsc":
-          orderBy = `ORDER BY ${quotedField} ASC`;
+        case "startsWith":
+          where.push(`${quotedField} LIKE ?`);
+          params.push(`${val}%`);
           break;
-        case "orderDesc":
-          orderBy = `ORDER BY ${quotedField} DESC`;
+        case "endsWith":
+          where.push(`${quotedField} LIKE ?`);
+          params.push(`%${val}`);
           break;
-        case "limit":
-          limit = parseInt(rest, 10) || 25;
-          break;
-        case "cursorAfter":
-          cursorAfter = parseQueryValue(rest);
-          break;
-        case "search": {
-          const val = parseQueryValue(rest);
+        case "contains":
           where.push(`${quotedField} LIKE ?`);
           params.push(`%${val}%`);
           break;
-        }
-        // Ignore queries we don't support locally (they'll be handled by the
-        // cloud fetch path)
+        case "orderAsc":
+          orderBy = `ORDER BY ${quotedField} ASC`;
+          orderCol = quotedField;
+          orderDir = "ASC";
+          break;
+        case "orderDesc":
+          orderBy = `ORDER BY ${quotedField} DESC`;
+          orderCol = quotedField;
+          orderDir = "DESC";
+          break;
+        case "limit":
+          limit = val || 25;
+          break;
+        case "offset":
+          offset = val || 0;
+          break;
+        case "cursorAfter":
+          cursorAfter = val;
+          break;
+        case "search":
+          where.push(`${quotedField} LIKE ?`);
+          params.push(`%${val}%`);
+          break;
+        // Ignore: select, containsAny, containsAll, regex, orderRandom,
+        // cursorBefore — these are handled by the cloud fetch path.
       }
     }
 
+    // Build the SQL query
     let sql = `SELECT * FROM ${tableName}`;
     if (where.length > 0) sql += ` WHERE ${where.join(" AND ")}`;
-    if (orderBy) sql += ` ${orderBy}`;
-    if (cursorAfter && orderBy) {
-      // Cursor pagination — need the order column to compare.
-      // Appwrite's cursorAfter uses the $id by default.
-      sql = sql.replace(
-        orderBy,
-        `${orderBy.replace("ORDER BY ", "ORDER BY ")}`
-      );
-      // We'll add a cursor filter — but cursor pagination with arbitrary sort
-      // is complex. For simplicity, we use OFFSET-based local pagination
-      // when cursorAfter is present (the cloud uses cursor, we use offset).
+
+    // Cursor pagination: Appwrite's cursorAfter uses the $id. We find the
+    // row with that $id, then return all rows AFTER it in the current sort
+    // order. If no sort order, default to $id DESC (Appwrite default).
+    if (cursorAfter) {
+      if (!orderCol) {
+        orderBy = `ORDER BY "$id" DESC`;
+        orderCol = `"$id"`;
+        orderDir = "DESC";
+      }
+      // We use a subquery to find the cursor row's position, then return
+      // rows after it. SQLite doesn't support FETCH AFTER, so we use
+      // a row_number() window function or just OFFSET.
+      // Simpler: if cursorAfter is set, we use OFFSET-based pagination locally
+      // (the cloud uses cursor, we use offset — same result, different mechanism).
+      // Find the offset of the cursor row.
+      try {
+        const countResult = await db.getFirstAsync<{ cnt: number }>(
+          `SELECT COUNT(*) as cnt FROM ${tableName} WHERE ${where.length > 0 ? where.join(" AND ") + " AND " : ""} ${orderCol} ${orderDir === "DESC" ? ">" : "<"} (SELECT ${orderCol} FROM ${tableName} WHERE "$id" = ?)`,
+          [...params, cursorAfter]
+        );
+        if (countResult) {
+          offset = countResult.cnt;
+        }
+      } catch {
+        // Cursor row not found — start from 0
+      }
     }
+
+    if (orderBy) sql += ` ${orderBy}`;
     sql += ` LIMIT ${limit + 1}`; // +1 to detect hasMore
+    if (offset > 0) sql += ` OFFSET ${offset}`;
 
     const rows = await db.getAllAsync<any>(sql, params);
     return rows;
   } catch (err) {
     return [];
   }
-}
-
-function parseQueryValue(raw: string | undefined): any {
-  if (!raw) return null;
-  raw = raw.trim();
-  // String value: "value" or 'value'
-  if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
-    return raw.slice(1, -1);
-  }
-  // Boolean
-  if (raw === "true") return true;
-  if (raw === "false") return false;
-  // Number
-  if (/^-?\d+$/.test(raw)) return parseInt(raw, 10);
-  if (/^-?\d+\.\d+$/.test(raw)) return parseFloat(raw);
-  // Array: ["a","b"] or [1,2,3]
-  if (raw.startsWith("[") && raw.endsWith("]")) {
-    try { return JSON.parse(raw); } catch { return raw; }
-  }
-  return raw;
 }
 
 // ─── Cache invalidation ───────────────────────────────────────────────────

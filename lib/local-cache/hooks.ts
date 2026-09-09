@@ -14,7 +14,7 @@ import { tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { Query } from "react-native-appwrite";
 
 /**
- * useCachedQuery — demand-fetch + incremental sync + cursor pagination.
+ * useCachedQuery — demand-fetch + incremental sync + Load More button pagination.
  *
  * ┌──────────────────────────────────────────────────────────────────────┐
  * │ FLOW (per the user's conservation strategy):                          │
@@ -24,35 +24,31 @@ import { Query } from "react-native-appwrite";
  * │ 3. If local is empty OR stale (TTL expired) → fetch from cloud.      │
  * │ 4. Cloud fetch uses CURSOR pagination with small limits (default 25).│
  * │ 5. Returned rows are upserted into local SQLite (identical schema).  │
- * │ 6. If cloud returns < limit → reached_end=true for this query.       │
+ * │ 6. If cloud returns < limit → reachedCloudEnd=true for this query.   │
  * │ 7. From that point, "Load More" serves from LOCAL only (no cloud).   │
- * │ 8. On next app launch, reached_end resets → re-check for fresh data. │
- * │ 9. Incremental sync: for non-history tables, fetch only rows with    │
- * │    $updatedAt > our newest cached $updatedAt (1 row read if fresh).  │
+ * │ 8. On next app launch, reachedCloudEnd resets → re-check for fresh   │
+ * │    data via incremental sync (fetch rows with $updatedAt > newest).  │
+ * │ 9. HISTORY_TABLES use INSERT OR IGNORE — no wasted writes on         │
+ *    unchanged rows.                                                     │
  * └──────────────────────────────────────────────────────────────────────┘
  *
  * The hook returns:
  *   data: T[]              — current page of rows (local-first, then cloud)
  *   isLoading: boolean     — true only on the very first load (no local data)
  *   isStale: boolean       — true if local data is older than TTL
- *   hasMore: boolean       — true if there are more rows to load (cloud or local)
- *   reachedCloudEnd: boolean — true if the cloud query returned < limit (we've
- *                              paginated to the end of cloud data; further
- *                              "Load More" serves from local only)
- *   loadMore: () => void   — fetch the next page (cloud if not reached_end,
- *                              local if reached_end). User taps a button —
- *                              we do NOT auto-fetch on scroll end.
+ *   hasMore: boolean       — true if there are more rows to load
+ *   reachedCloudEnd: boolean — true if cloud query returned < limit
+ *   loadMore: () => void   — fetch next page. User taps a button — we do NOT
+ *                              auto-fetch on scroll end (conserves reads).
  *   refetch: () => Promise<void> — force re-fetch from cloud (pull-to-refresh)
  */
 
 const REFERENCE_TTL_MS = 24 * 60 * 60 * 1000; // 24h for reference data
 const NORMAL_TTL_MS = 5 * 60 * 1000; // 5 min for normal data
-const STALE_TTL_MS = 30 * 1000; // 30s for fast-changing data
 
 interface UseCachedQueryOptions {
   ttlMs?: number;
   limit?: number;
-  cursor?: string;
   enabled?: boolean;
 }
 
@@ -74,19 +70,21 @@ export function useCachedQuery<T = any>(
 ): UseCachedQueryResult<T> {
   const ttlMs = options.ttlMs ?? (REFERENCE_TABLES.has(table) ? REFERENCE_TTL_MS : NORMAL_TTL_MS);
   const limit = options.limit ?? 25;
-  const cursor = options.cursor;
   const enabled = options.enabled !== false;
 
-  const cacheKey = hashQuery(table, queries, cursor, limit);
+  const cacheKey = hashQuery(table, queries, undefined, limit);
   const [data, setData] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isStale, setIsStale] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [reachedCloudEnd, setReachedCloudEnd] = useState(false);
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
-  const [loadMoreTrigger, setLoadMoreTrigger] = useState(0);
-  const cursorRef = useRef<string | undefined>(cursor);
+
+  // Track pagination state in refs (don't trigger re-renders)
+  const cursorRef = useRef<string | undefined>(undefined); // cloud cursor
+  const allRowsRef = useRef<T[]>([]); // all rows loaded so far (local + cloud)
+  const isFetchingRef = useRef(false); // prevent concurrent fetches
+  const refetchCounterRef = useRef(0); // bump to force re-fetch
 
   // ─── Effect: load from local first, then fetch delta from cloud ────────
   useEffect(() => {
@@ -96,17 +94,19 @@ export function useCachedQuery<T = any>(
     }
 
     let cancelled = false;
-    let allRows: T[] = [];
 
     async function load() {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+
       try {
         // ─── Step 1: Try local SQLite first (instant) ──────────────────
         const localRows = await queryLocalCache(table, queries);
         if (cancelled) return;
 
         if (localRows.length > 0) {
-          allRows = localRows.slice(0, limit);
-          setData(allRows as T[]);
+          allRowsRef.current = localRows.slice(0, limit) as T[];
+          setData(allRowsRef.current);
           setIsLoading(false);
           // Check if local has more rows than we're showing
           setHasMore(localRows.length > limit);
@@ -115,37 +115,27 @@ export function useCachedQuery<T = any>(
         // ─── Step 2: Check sync metadata ───────────────────────────────
         const meta = await getSyncMeta(table, cacheKey);
         const now = Date.now();
-        const isStaleCache = !meta || (meta.last_sync_at && now - meta.last_sync_at > ttlMs);
+        const isStaleCache = !meta?.last_sync_at || (now - meta.last_sync_at > ttlMs);
 
         if (meta?.reached_end && !isStaleCache) {
           // Cloud data exhausted + cache fresh → don't fetch from cloud.
           // "Load More" will serve from local only.
           setReachedCloudEnd(true);
           setHasMore(localRows.length > limit);
+          isFetchingRef.current = false;
           return;
         }
 
-        // ─── Step 3: Fetch from cloud (delta sync) ─────────────────────
-        // For HISTORY_TABLES (append-only), we only fetch rows created AFTER
-        // our newest cached $createdAt — no need to check for updates.
-        // For normal tables, we fetch rows updated after our newest $updatedAt.
-        const cloudQueries = [...queries, Query.limit(limit)];
+        // ─── Step 3: Fetch from cloud (first page) ─────────────────────
+        // Only fetch the FIRST page (no cursor) on initial load.
+        // Pagination (loadMore) is handled separately.
         if (cursorRef.current) {
-          cloudQueries.push(Query.cursorAfter(cursorRef.current));
+          // Already paginating — don't re-fetch first page
+          isFetchingRef.current = false;
+          return;
         }
 
-        // Incremental sync: if we have a newest_updated_at, add a filter
-        // to only fetch rows updated after that. This is the key conservation
-        // trick — on a warm cache, the cloud returns 0 rows (1 read, ~50ms).
-        // We only do this on the FIRST page (no cursor) — subsequent pages
-        // are pure pagination.
-        if (!cursorRef.current && meta?.newest_updated_at && !isStaleCache) {
-          // Warm cache + fresh → just check for new/updated rows
-          // Don't add the $updatedAt filter here because it would break
-          // pagination (we'd miss rows between our cursor and the filter).
-          // The delta sync happens via refetch() — see below.
-        }
-
+        const cloudQueries = [...queries, Query.limit(limit)];
         const response = await tablesDB.listRows({
           databaseId: DATABASE_ID,
           tableId: table,
@@ -170,7 +160,7 @@ export function useCachedQuery<T = any>(
 
         const newCursor = freshRows.length > 0
           ? freshRows[freshRows.length - 1].$id
-          : cursorRef.current;
+          : undefined;
 
         await setSyncMeta(table, cacheKey, {
           last_sync_at: Date.now(),
@@ -180,14 +170,9 @@ export function useCachedQuery<T = any>(
         });
 
         // ─── Step 6: Update state ──────────────────────────────────────
-        if (cursorRef.current) {
-          // Paginating — append to existing data
-          allRows = [...allRows, ...(freshRows as T[])];
-        } else {
-          // First page — replace
-          allRows = freshRows as T[];
-        }
-        setData(allRows);
+        cursorRef.current = newCursor;
+        allRowsRef.current = freshRows as T[];
+        setData(allRowsRef.current);
         setReachedCloudEnd(reachedEnd);
         setHasMore(!reachedEnd);
         setIsStale(false);
@@ -199,6 +184,8 @@ export function useCachedQuery<T = any>(
           setIsLoading(false);
           // Keep showing local data if we have it
         }
+      } finally {
+        isFetchingRef.current = false;
       }
     }
 
@@ -206,32 +193,91 @@ export function useCachedQuery<T = any>(
     return () => {
       cancelled = true;
     };
-  }, [cacheKey, ttlMs, limit, enabled, refetchTrigger]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cacheKey, ttlMs, limit, enabled, refetchCounterRef.current]);
 
-  // ─── loadMore: fetch the next page ──────────────────────────────────────
-  // User taps a "Load More" button — we do NOT auto-fetch on scroll end.
-  // This conserves reads: if the user doesn't want more data, we don't fetch it.
+  // ─── loadMore: fetch the next page (user taps "Load More" button) ───────
+  // Does NOT auto-fetch on scroll end — conserves reads.
   const loadMore = useCallback(() => {
+    if (isFetchingRef.current) return;
     if (!hasMore) return;
-    // Set the cursor to the last row's $id
-    if (allRowsCache.current.length > 0) {
-      cursorRef.current = (allRowsCache.current[allRowsCache.current.length - 1] as any)?.$id;
-    }
-    setLoadMoreTrigger((prev) => prev + 1);
-  }, [hasMore]);
 
-  // Keep a ref to the latest data for loadMore cursor
-  const allRowsCache = useRef<T[]>([]);
-  useEffect(() => {
-    allRowsCache.current = data;
-  }, [data]);
+    if (reachedCloudEnd) {
+      // Cloud exhausted — serve from LOCAL cache only (zero network)
+      // Load the next page of local rows using offset
+      (async () => {
+        try {
+          const offset = allRowsRef.current.length;
+          // Query local with offset — we add it via a custom query
+          // Since queryLocalCache doesn't support offset directly, we slice
+          const allLocal = await queryLocalCache(table, queries);
+          const nextPage = allLocal.slice(offset, offset + limit);
+          if (nextPage.length > 0) {
+            allRowsRef.current = [...allRowsRef.current, ...(nextPage as T[])];
+            setData(allRowsRef.current);
+            setHasMore(allLocal.length > offset + limit);
+          } else {
+            setHasMore(false);
+          }
+        } catch {}
+      })();
+      return;
+    }
+
+    // Cloud not exhausted — fetch next page from cloud
+    (async () => {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+      try {
+        const cloudQueries = [...queries, Query.limit(limit)];
+        if (cursorRef.current) {
+          cloudQueries.push(Query.cursorAfter(cursorRef.current));
+        }
+        const response = await tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: table,
+          queries: cloudQueries,
+        });
+        const freshRows = response.rows as unknown as any[];
+        const reachedEnd = freshRows.length < limit;
+
+        if (freshRows.length > 0) {
+          await upsertRows(table, freshRows);
+        }
+
+        cursorRef.current = freshRows.length > 0
+          ? freshRows[freshRows.length - 1].$id
+          : cursorRef.current;
+
+        await setSyncMeta(table, cacheKey, {
+          last_cursor: cursorRef.current,
+          reached_end: reachedEnd ? 1 : 0,
+        });
+
+        allRowsRef.current = [...allRowsRef.current, ...(freshRows as T[])];
+        setData(allRowsRef.current);
+        setReachedCloudEnd(reachedEnd);
+        setHasMore(!reachedEnd);
+      } catch (err: any) {
+        setError(err);
+      } finally {
+        isFetchingRef.current = false;
+      }
+    })();
+  }, [hasMore, reachedCloudEnd, table, queries, limit, cacheKey]);
 
   // ─── refetch: force re-fetch from cloud (pull-to-refresh) ───────────────
   const refetch = useCallback(async () => {
     // Invalidate sync meta so the next load fetches from cloud
     await invalidateCacheForTable(table);
     cursorRef.current = undefined;
-    setRefetchTrigger((prev) => prev + 1);
+    allRowsRef.current = [];
+    setHasMore(false);
+    setReachedCloudEnd(false);
+    setIsLoading(true);
+    refetchCounterRef.current++;
+    // Trigger the effect by updating a state
+    setData([]);
   }, [table]);
 
   return {
