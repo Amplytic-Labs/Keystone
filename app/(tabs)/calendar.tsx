@@ -85,7 +85,9 @@ export default function CalendarScreen() {
   const companyId = profile?.company_id || "";
   const canApprove = isManager || isHR || isAdministrator || isOwner;
   const currentYear = new Date().getFullYear();
-  const today = new Date().toISOString().split("T")[0];
+  // Use LOCAL date (not UTC) for today
+  const _calNow = new Date();
+  const today = `${_calNow.getFullYear()}-${String(_calNow.getMonth() + 1).padStart(2, "0")}-${String(_calNow.getDate()).padStart(2, "0")}`;
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
   // Use the FIRST day of NEXT month as the end boundary (exclusive upper bound).
   // Previously used day 0 of next month (= last day of current month at 00:00:00),

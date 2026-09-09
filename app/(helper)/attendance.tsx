@@ -13,8 +13,12 @@ export default function AttendanceScreen() {
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
-  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-  const today = new Date().toISOString().split("T")[0];
+  // Use LOCAL date (not UTC) for today — previously used toISOString()
+  // which converts to UTC, causing the date to be off by 1 day in
+  // timezones behind UTC (e.g. US Pacific: 10pm local → next day in UTC).
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
   const { data: recordsRaw } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.orderDesc("date"), Query.limit(31)], { ttlMs: 30_000, limit: 31 });
   const records = (recordsRaw || []) as any[];

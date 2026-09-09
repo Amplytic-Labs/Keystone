@@ -24,7 +24,9 @@ export default function DashboardScreen() {
   const { user, profile, company, isOwner, isAdministrator, isHR, isManager, isEmployee, planTier, enabledFeatures, directReports } = useSession();
   const [accent, background, foreground, muted, surface, border] = useThemeColor(["accent", "background", "foreground", "muted", "surface", "border"]);
 
-  const today = new Date().toISOString().split("T")[0];
+  // Use LOCAL date (not UTC) for today — avoids off-by-1 in timezones behind UTC
+  const _now = new Date();
+  const today = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, "0")}-${String(_now.getDate()).padStart(2, "0")}`;
   const companyId = profile?.company_id || "";
 
   // ─── Today's attendance ────────────────────────────────────

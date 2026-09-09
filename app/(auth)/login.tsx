@@ -64,7 +64,7 @@ export default function LoginScreen() {
     setError(null);
     try {
       const oauthProvider = provider === "google" ? OAuthProvider.Google : OAuthProvider.Microsoft;
-      await account.createOAuth2Session({ provider: oauthProvider, success: "keystone://(tabs)", failure: "keystone://(auth)/login" });
+      await account.createOAuth2Session({ provider: oauthProvider, success: "keystone://oauth-callback", failure: "keystone://login" });
       // After OAuth redirect, the session will be created
       // The app will reload and SessionProvider will pick it up
     } catch (err: any) {

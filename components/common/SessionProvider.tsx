@@ -176,7 +176,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       const userMembership = membershipList.memberships.find(
         (m: any) => m.userId === currentUser.$id
       );
-      const userRoles = userMembership?.roles || ["employee"];
+      // If the user is not a member of this team, redirect to terminated.
+      // Previously defaulted to ["employee"] which granted unauthorized
+      // access to a team the user doesn't belong to.
+      if (!userMembership) {
+        router.replace("/(auth)/terminated");
+        return;
+      }
+      const userRoles: string[] = userMembership.roles || ["employee"];
       setRoles(userRoles);
       // Capture the membership ID — used for Role.member(membershipId) so
       // deleting this team membership auto-revokes access to all self-only

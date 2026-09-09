@@ -34,10 +34,27 @@ const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded }: Props) => {
     setSaving(true);
     try {
       // Step 1: Create the response row (always succeeds — employee has create permission)
+      // For anonymous surveys, do NOT store user_id — HR can't de-anonymize.
+      const isAnonymous = survey.is_anonymous === true;
       await tablesDB.createRow({
         databaseId: DATABASE_ID, tableId: "survey_responses", rowId: ID.unique(),
-        data: { company_id: companyId, survey_id: survey.$id, user_id: user?.$id || "", answers_json: JSON.stringify(answers), submitted_at: new Date().toISOString() },
-        permissions: [Permission.read(Role.user(user?.$id || "")), ...teamPermission("read", companyId, teamAllRoles()), Permission.update(Role.user(user?.$id || "")), Permission.delete(Role.user(user?.$id || ""))],
+        data: {
+          company_id: companyId,
+          survey_id: survey.$id,
+          user_id: isAnonymous ? "" : (user?.$id || ""),
+          answers_json: JSON.stringify(answers),
+          submitted_at: new Date().toISOString(),
+        },
+        permissions: [
+          // Self can read/update/delete (if not anonymous)
+          ...(isAnonymous ? [] : [
+            Permission.read(Role.user(user?.$id || "")),
+            Permission.update(Role.user(user?.$id || "")),
+            Permission.delete(Role.user(user?.$id || "")),
+          ]),
+          // HR/admin/owner can read for aggregate analytics
+          ...teamPermission("read", companyId, teamAllRoles()),
+        ],
       });
 
       // Step 2: Best-effort increment the survey's response_count.
