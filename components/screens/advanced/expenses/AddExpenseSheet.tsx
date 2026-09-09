@@ -90,7 +90,7 @@ const AddExpenseSheet = ({ isOpen, onOpenChange, onSubmit }: AddExpenseSheetProp
     setError(null);
     try {
       await onSubmit({
-        amount: num,
+        amount: Math.round(num * 100), // Convert dollars → cents for storage
         currency,
         category,
         merchant: merchant.trim(),

@@ -33,12 +33,23 @@ const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded }: Props) => {
     if (questions.some((_, i) => !answers[`q${i}`])) { Alert.alert("Incomplete", "Please answer all questions."); return; }
     setSaving(true);
     try {
+      // Step 1: Create the response row (always succeeds — employee has create permission)
       await tablesDB.createRow({
         databaseId: DATABASE_ID, tableId: "survey_responses", rowId: ID.unique(),
         data: { company_id: companyId, survey_id: survey.$id, user_id: user?.$id || "", answers_json: JSON.stringify(answers), submitted_at: new Date().toISOString() },
         permissions: [Permission.read(Role.user(user?.$id || "")), ...teamPermission("read", companyId, teamAllRoles()), Permission.update(Role.user(user?.$id || "")), Permission.delete(Role.user(user?.$id || ""))],
       });
-      await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "surveys", rowId: survey.$id, data: { response_count: (survey.response_count || 0) + 1 } });
+
+      // Step 2: Best-effort increment the survey's response_count.
+      // This fails for regular employees because surveys table only allows
+      // HR+ to update. The response itself is already saved (step 1).
+      // The count will be corrected by a scheduled CF or when HR views the survey.
+      try {
+        await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "surveys", rowId: survey.$id, data: { response_count: (survey.response_count || 0) + 1 } });
+      } catch {
+        // Expected for non-HR users — response is saved, count will be synced later
+      }
+
       await invalidateCacheForTable("survey_responses");
       await invalidateCacheForTable("surveys");
       onOpenChange(false);

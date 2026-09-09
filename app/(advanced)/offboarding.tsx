@@ -1,4 +1,5 @@
 import React from "react";
+import { apiUrl } from "@/lib/api-url";
 import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -61,7 +62,7 @@ export default function OffboardingScreen() {
     // work the client can't: delete target user's sessions + rewrite RLS.
     try {
       const jwtRes = await account.createJWT();
-      const response = await fetch(`/api/offboarding/${selectedCase.$id}/finalize`, {
+      const response = await fetch(apiUrl(`/api/offboarding/${selectedCase.$id}/finalize`), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${jwtRes.jwt}`,

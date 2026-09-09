@@ -148,6 +148,9 @@ const HelpDeskScreen = () => {
       return;
     }
     try {
+      // Update the ticket AND rewrite permissions to include the assignee.
+      // Without this, the assignee can't read or update the ticket (RLS blocks).
+      const creatorId = assignTicket.created_by || userId;
       await tablesDB.updateRow({
         databaseId: DATABASE_ID,
         tableId: "tickets",
@@ -156,6 +159,18 @@ const HelpDeskScreen = () => {
           assigned_to: assigneeId,
           status: assignTicket.status === "open" ? "in_progress" : assignTicket.status,
         },
+        permissions: [
+          // Creator can read + update
+          Permission.read(Role.user(creatorId)),
+          Permission.update(Role.user(creatorId)),
+          // Assignee can read + update (so they can resolve it)
+          Permission.read(Role.user(assigneeId)),
+          Permission.update(Role.user(assigneeId)),
+          // HR/admin/owner can read + update + delete
+          ...teamPermission("read", companyId, teamAllRoles()),
+          ...teamPermission("update", companyId, teamAllRoles()),
+          ...teamPermission("delete", companyId, teamAdminRoles()),
+        ],
       });
       await invalidateCacheForTable("tickets");
     } catch (err: any) {

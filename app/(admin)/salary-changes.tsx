@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "@/lib/api-url";
 import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Modal } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -88,7 +89,7 @@ export default function SalaryChangesScreen() {
     setSubmitting(true);
     try {
       const jwtRes = await account.createJWT();
-      const response = await fetch("/api/salary-changes", {
+      const response = await fetch(apiUrl("/api/salary-changes"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${jwtRes.jwt}`,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiUrl } from "@/lib/api-url";
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, Linking } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -102,7 +103,7 @@ export default function AcceptInviteScreen() {
       // Reuse newUser.$id instead of calling account.get() again (saves 1 read).
       try {
         const jwt = await account.createJWT();
-        await fetch("/api/auth/sync-labels", {
+        await fetch(apiUrl("/api/auth/sync-labels"), {
           method: "POST",
           headers: { Authorization: `Bearer ${jwt.jwt}`, "Content-Type": "application/json" },
           body: JSON.stringify({ userId: newUser.$id }),
@@ -143,7 +144,7 @@ export default function AcceptInviteScreen() {
       // Sync labels (server-side — call API route at /api/auth/sync-labels)
       try {
         const jwt = await account.createJWT();
-        await fetch("/api/auth/sync-labels", {
+        await fetch(apiUrl("/api/auth/sync-labels"), {
           method: "POST",
           headers: { Authorization: `Bearer ${jwt.jwt}`, "Content-Type": "application/json" },
           body: JSON.stringify({ userId: currentUser.$id }),

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "@/lib/api-url";
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -77,7 +78,7 @@ export default function CompanyRegistrationScreen() {
 
       // Step 4: Call the server-side API route to create the company
       // The API route handles: team creation, company row, label sync, owner invite
-      const response = await fetch("/api/auth/register-company", {
+      const response = await fetch(apiUrl("/api/auth/register-company"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

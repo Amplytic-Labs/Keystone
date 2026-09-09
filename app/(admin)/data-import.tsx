@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "@/lib/api-url";
 import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -111,7 +112,7 @@ export default function DataImportScreen() {
     try {
       // Get a JWT to authenticate the API call
       const jwtRes = await account.createJWT();
-      const response = await fetch("/api/employees/bulk-import", {
+      const response = await fetch(apiUrl("/api/employees/bulk-import"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${jwtRes.jwt}`,

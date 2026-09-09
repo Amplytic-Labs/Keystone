@@ -89,13 +89,14 @@ export function getCategoryStyle(category: string): { bg: string; color: string;
   return { bg: "#EBE8E0", color: "#0E0F0C", icon: "more-horizontal", label: category || "Other" };
 }
 
-export function formatAmount(amount: number, currency: string): string {
+export function formatAmount(amountInCents: number, currency: string): string {
   const sym = CURRENCY_OPTIONS.find((c) => c.value === currency)?.symbol || "";
-  const num = Number(amount || 0).toLocaleString(undefined, {
+  // Amount is stored in cents — convert to dollars for display
+  const dollars = (Number(amountInCents || 0) / 100).toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  return `${sym}${num}`;
+  return `${sym}${dollars}`;
 }
 
 export function formatDate(date: string): string {
