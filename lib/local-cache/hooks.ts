@@ -95,10 +95,19 @@ export function useCachedQuery<T = any>(
       return;
     }
 
+    // CRITICAL: Reset pagination state when the query changes (filter/search/
+    // category tab switch). Without this, cursorRef stays set from the old
+    // query and step 3 below bails out at "if (cursorRef.current) return",
+    // so the new query never fetches from cloud — user sees stale data.
+    cursorRef.current = undefined;
+    allRowsRef.current = [];
+
     let cancelled = false;
 
     async function load() {
-      if (isFetchingRef.current) return;
+      // Don't bail on isFetchingRef here — the effect may have been triggered
+      // by a query change while a previous fetch is in flight. We need the
+      // new fetch to proceed. The `cancelled` flag handles cleanup.
       isFetchingRef.current = true;
 
       try {
@@ -129,14 +138,8 @@ export function useCachedQuery<T = any>(
         }
 
         // ─── Step 3: Fetch from cloud (first page) ─────────────────────
-        // Only fetch the FIRST page (no cursor) on initial load.
-        // Pagination (loadMore) is handled separately.
-        if (cursorRef.current) {
-          // Already paginating — don't re-fetch first page
-          isFetchingRef.current = false;
-          return;
-        }
-
+        // cursorRef was reset at the top of the effect, so this is always
+        // a first-page fetch. Pagination (loadMore) is handled separately.
         const cloudQueries = [...queries, Query.limit(limit)];
         const response = await tablesDB.listRows({
           databaseId: DATABASE_ID,
@@ -206,20 +209,25 @@ export function useCachedQuery<T = any>(
 
     if (reachedCloudEnd) {
       // Cloud exhausted — serve from LOCAL cache only (zero network)
-      // Use OFFSET-based pagination on the local SQLite table.
-      // We add a Query.offset to the queries so queryLocalCache handles it.
+      // Use a large limit to fetch ALL local rows, then slice for the next page.
+      // We can't use the normal `queries` array directly because it contains
+      // Query.limit(25) which caps the local query at 26 rows.
+      // Instead, we strip the limit from queries and use our own large limit.
       (async () => {
         try {
           const offset = allRowsRef.current.length;
-          // Build local queries with offset — queryLocalCache supports offset
-          const localQueriesWithOffset = [...queries, { method: "offset", attribute: undefined, values: [offset] } as any];
-          // queryLocalCache expects strings, but we can pass a raw object
-          // that the parser will handle. Actually, the parser only handles
-          // strings. So we use the lower-level approach: call queryLocalCache
-          // with the original queries (which includes limit) and slice.
-          // For efficiency, we could add offset support to queryLocalCache,
-          // but for now slicing is fine — the local query is fast (indexed).
-          const allLocal = await queryLocalCache(table, queries);
+          // Strip any existing Query.limit from the queries, then add a large one
+          const queriesWithoutLimit = queries.filter((q: any) => {
+            if (typeof q !== "string") return true;
+            try {
+              const parsed = JSON.parse(q);
+              return parsed.method !== "limit";
+            } catch {
+              return true;
+            }
+          });
+          // Use a generous limit — local SQLite is fast even with 10k rows
+          const allLocal = await queryLocalCache(table, [...queriesWithoutLimit, Query.limit(10000)]);
           const nextPage = allLocal.slice(offset, offset + limit);
           if (nextPage.length > 0) {
             allRowsRef.current = [...allRowsRef.current, ...(nextPage as T[])];

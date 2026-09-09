@@ -326,14 +326,31 @@ export async function queryLocalCache(
     if (offset > 0) sql += ` OFFSET ${offset}`;
 
     const rawRows = await db.getAllAsync<any>(sql, params);
-    // Normalize rows: strip internal _cached_at column, parse JSON strings
-    // that were stored from Appwrite objects/arrays back to their original type.
+    // Normalize rows: strip internal _cached_at column.
+    // NOTE: Do NOT naively JSON.parse strings starting with [ or { — that
+    // corrupts legitimate text data (e.g. a note that starts with "[urgent]")
+    // and breaks downstream JSON.parse calls on actual JSON columns.
+    // Only parse known JSON-storing columns (breakdown_json, enabled_features,
+    // enabled_levels, level_labels, questions_json, bookings, etc.).
+    const JSON_COLUMNS = new Set([
+      "breakdown_json",
+      "enabled_features",
+      "enabled_levels",
+      "level_labels",
+      "questions_json",
+      "bookings",
+      "working_days",
+      "previous_value",
+      "new_value",
+      "payload",
+      "custom_permissions",
+    ]);
     return rawRows.map(row => {
       const normalized: any = {};
       for (const [key, value] of Object.entries(row)) {
         if (key === "_cached_at") continue;
-        // Try to parse JSON strings (for relationship arrays / JSON-stored fields)
-        if (typeof value === "string" && (value.startsWith("[") || value.startsWith("{"))) {
+        // Only parse known JSON columns
+        if (JSON_COLUMNS.has(key) && typeof value === "string") {
           try {
             normalized[key] = JSON.parse(value);
             continue;

@@ -155,11 +155,12 @@ export default function CalendarScreen() {
     finally { setSubmitting(false); }
   };
 
-  // ─── Approve / Reject flows (two-table split per docs §3.0 + Table 16/17) ──
+  // ─── Approve / Reject flows ──────────────────────────────────────────
   // `leave_requests` table has NO status field and NO update permission.
-  // Approve = create `approved_leaves` row + delete `leave_requests` row +
-  //           update `leave_balances.used_days` + send notification + audit log.
-  // Reject  = delete `leave_requests` row + send notification + audit log.
+  // Approve = create `calendar_events` row (visible on calendar) +
+  //           delete `leave_requests` row +
+  //           update `leave_balances.used_days` + send notification.
+  // Reject  = delete `leave_requests` row + send notification.
   // All client-SDK writes — Appwrite per-row RLS enforces manager/HR scope.
   const handleApprove = async (request: LeaveRequestItem) => {
     try {
@@ -167,23 +168,28 @@ export default function CalendarScreen() {
       const targetUserId = request.user_id || userId;
       // Use cached membership lookup — no extra SDK call
       const targetMembershipId = lookupMembership(targetUserId);
+      // Look up the target user's name for the calendar_events row.
+      // We don't have a full users list cached here, so we use the profile
+      // name as fallback. The calendar_events.user_name is denormalized for
+      // display — it can be updated later if needed.
+      const targetUserName = profile?.full_name || "Employee";
+      // Look up the leave type name
+      const leaveTypeName = (leaveTypes || []).find((lt: any) => lt.$id === request.leave_type_id)?.name || "Leave";
 
-      const approvedRow: any = {
+      // Create a calendar_events row (this is what the Calendar tab queries)
+      const eventRow: any = {
         company_id: companyId,
         user_id: targetUserId,
-        leave_type_id: request.leave_type_id,
+        user_name: targetUserName,
+        leave_type: leaveTypeName,
         start_date: request.start_date,
         end_date: request.end_date,
-        is_half_day: !!request.is_half_day,
-        total_days: request.total_days,
-        reason: request.reason || null,
-        approved_by: userId,
-        approved_at: now,
+        leave_request_id: request.$id,
         created_at: now,
       };
       await tablesDB.createRow({
-        databaseId: DATABASE_ID, tableId: "approved_leaves", rowId: ID.unique(),
-        data: approvedRow,
+        databaseId: DATABASE_ID, tableId: "calendar_events", rowId: ID.unique(),
+        data: eventRow,
         permissions: [
           // Self read via Role.member — auto-revoked when target's team
           // membership is deleted.

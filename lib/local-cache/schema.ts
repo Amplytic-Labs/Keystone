@@ -1453,7 +1453,7 @@ export const REFERENCE_TABLES = new Set([
 export const HISTORY_TABLES = new Set([
   "payslips", "payroll_runs", "attendance_records", "mood_checkins",
   "recognitions", "audit_logs", "employment_history", "candidate_stage_history",
-  "document_activity", "salary_changes", "leave_requests", "approved_leaves",
+  "document_activity", "salary_changes", "leave_requests",
   "expense_claims", "travel_trips", "tickets", "survey_responses",
   "termination_records", "offboarding_cases", "offboarding_assets",
 ]);
