@@ -116,7 +116,9 @@ export default function RecruitmentScreen() {
         data: { notes },
       });
       await invalidateCacheForTable("candidates");
-    } catch {}
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to save notes.");
+    }
   };
 
   const handleNotesChange = (candidate: CandidateRow, notes: string) => {

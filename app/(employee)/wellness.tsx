@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, FlatList, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -39,7 +39,7 @@ export default function WellnessScreen() {
       await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "mood_checkins", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, mood_score: selectedMood, mood_label: moodOpt?.label || "—", note: null, created_at: new Date().toISOString() }, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
       await refetchCheckins();
       setSelectedMood(null);
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err.message || "Failed to save mood check-in."); }
     setSubmitting(false);
   };
 

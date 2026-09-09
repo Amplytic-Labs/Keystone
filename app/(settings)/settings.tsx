@@ -13,8 +13,6 @@ import {
   SignOutButton,
   VersionText,
   ROLE_CONFIG,
-  PROFILE_DATA,
-  ACCOUNT_ITEMS,
   PREFERENCES_ITEMS,
   ORGANIZATION_ITEMS,
   SUPPORT_ITEMS,
@@ -25,10 +23,9 @@ import {
 
 const SettingsScreen = () => {
   const background = useThemeColor("background");
-
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { isOwner, isAdministrator, isHR, signOut } = useSession();
+  const { isOwner, isAdministrator, isHR, signOut, user, profile } = useSession();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const foreground = useThemeColor("foreground");
 
@@ -36,15 +33,25 @@ const SettingsScreen = () => {
   const currentRole = ROLE_CONFIG[userRole];
   const canViewOrganizationSettings = isOwner || isAdministrator || isHR;
 
+  const ACCOUNT_ITEMS: any[] = [
+    { id: "notifications", iconName: "bell", label: "Notifications", subtitle: "Manage push notifications", hasToggle: true },
+    { id: "billing", iconName: "credit-card", label: "Billing", subtitle: "Plan and payment", hasToggle: false },
+  ];
+
   const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/");
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  };
+
+  const handleItemPress = (item: any) => {
+    if (item.id === "notifications") {
+      router.push("/(settings)/notifications");
+    } else if (item.id === "billing") {
+      router.push("/(settings)/billing");
     }
   };
 
-  const renderItem = (item: SettingsItem, isLast: boolean) => (
+  const renderItem = (item: any, isLast: boolean) => (
     <SettingsMenuItem
       key={item.id}
       iconName={item.iconName}
@@ -52,10 +59,8 @@ const SettingsScreen = () => {
       subtitle={item.subtitle}
       hasToggle={item.hasToggle}
       toggleValue={item.hasToggle ? notificationsEnabled : undefined}
-      onToggle={
-        item.hasToggle ? setNotificationsEnabled : undefined
-      }
-      onPress={() => {}}
+      onToggle={item.hasToggle ? setNotificationsEnabled : undefined}
+      onPress={() => handleItemPress(item)}
       isLast={isLast}
     />
   );
@@ -63,43 +68,18 @@ const SettingsScreen = () => {
   return (
     <View className="flex-1 bg-background">
       <StatusBar />
-      <View
-        style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}
-      >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 32 }}
-        >
-          <View
-            style={{
-              paddingHorizontal: 24,
-              paddingTop: 12,
-              paddingBottom: 20,
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+          <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20, flexDirection: "row", alignItems: "center" }}>
             <BackButton onPress={handleBack} />
-            <Text
-              style={{
-                marginLeft: 12,
-                fontFamily: "SpaceGrotesk-Bold",
-                fontSize: 30,
-                fontWeight: "700",
-                lineHeight: 38,
-                color: foreground,
-                letterSpacing: -0.5,
-              }}
-            >
-              Settings
-            </Text>
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 22, color: foreground, marginLeft: 8, letterSpacing: -0.5 }}>Settings</Text>
           </View>
 
           <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
             <ProfileCard
-              initials={PROFILE_DATA.initials}
-              name={PROFILE_DATA.name}
-              email={PROFILE_DATA.email}
+              initials={(profile?.full_name || user?.name || "U").charAt(0).toUpperCase()}
+              name={profile?.full_name || user?.name || "Unknown"}
+              email={profile?.email || user?.email || ""}
               roleLabel={currentRole.label}
               roleColor={currentRole.color}
             />
@@ -107,29 +87,21 @@ const SettingsScreen = () => {
 
           <View style={{ paddingHorizontal: 24 }}>
             <SettingsCard title="ACCOUNT">
-              {ACCOUNT_ITEMS.map((item, index) =>
-                renderItem(item, index === ACCOUNT_ITEMS.length - 1)
-              )}
+              {ACCOUNT_ITEMS.map((item, index) => renderItem(item, index === ACCOUNT_ITEMS.length - 1))}
             </SettingsCard>
 
             <SettingsCard title="PREFERENCES">
-              {PREFERENCES_ITEMS.map((item, index) =>
-                renderItem(item, index === PREFERENCES_ITEMS.length - 1)
-              )}
+              {PREFERENCES_ITEMS.map((item, index) => renderItem(item, index === PREFERENCES_ITEMS.length - 1))}
             </SettingsCard>
 
             {canViewOrganizationSettings && (
               <SettingsCard title="ORGANIZATION">
-                {ORGANIZATION_ITEMS.map((item, index) =>
-                  renderItem(item, index === ORGANIZATION_ITEMS.length - 1)
-                )}
+                {ORGANIZATION_ITEMS.map((item, index) => renderItem(item, index === ORGANIZATION_ITEMS.length - 1))}
               </SettingsCard>
             )}
 
             <SettingsCard title="SUPPORT">
-              {SUPPORT_ITEMS.map((item, index) =>
-                renderItem(item, index === SUPPORT_ITEMS.length - 1)
-              )}
+              {SUPPORT_ITEMS.map((item, index) => renderItem(item, index === SUPPORT_ITEMS.length - 1))}
             </SettingsCard>
           </View>
 
