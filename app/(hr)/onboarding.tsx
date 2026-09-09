@@ -186,12 +186,11 @@ export default function OnboardingScreen() {
           template_id: payload.templateId,
           start_date: new Date().toISOString(),
           current_day: 0,
-          current_step: "preboarding",
           total_days: 30,
+          completed_tasks_count: 0,
           total_tasks_count: 0,
           progress_percent: 0,
           status: "in_progress",
-          initiated_by: user?.$id || "",
           completed_at: null,
           created_at: new Date().toISOString(),
         },
@@ -233,7 +232,8 @@ export default function OnboardingScreen() {
               description: task.description || "",
               is_required: task.is_required ?? false,
               status: "pending",
-              task_type: task.task_type || "manual",
+              // task_type doesn't exist on onboarding_tasks table — only on
+              // onboarding_template_tasks. Removed.
               assigned_to: payload.userId,
               assigned_to_role: "employee",
               sort_order: task.sort_order || 0,
