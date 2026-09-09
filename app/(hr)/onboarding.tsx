@@ -214,39 +214,44 @@ export default function OnboardingScreen() {
       });
       const templateTasks = templateTasksResp.rows as any[];
       const startDate = new Date();
-      for (const task of templateTasks) {
-        await tablesDB.createRow({
-          databaseId: DATABASE_ID,
-          tableId: "onboarding_tasks",
-          rowId: ID.unique(),
-          data: {
-            company_id: companyId,
-            case_id: newCase.$id,
-            user_id: payload.userId,
-            template_task_id: task.$id,
-            phase: task.phase,
-            title: task.title,
-            description: task.description || "",
-            is_required: task.is_required ?? false,
-            status: "pending",
-            task_type: task.task_type || "manual",
-            assigned_to: payload.userId,
-            assigned_to_role: "employee",
-            sort_order: task.sort_order || 0,
-            due_date: computeDueDate(task.phase, startDate),
-            completed_at: null,
-            completed_by: null,
-            timing_label: task.timing_label || null,
-            created_at: new Date().toISOString(),
-          },
-          permissions: [
-            Permission.read(Role.user(payload.userId)),
-            ...teamPermission("read", companyId, teamAllRoles()),
-            Permission.update(Role.user(payload.userId)),
-            ...teamPermission("update", companyId, teamAllRoles()),
-          ],
-        });
-      }
+      // Create all onboarding tasks in PARALLEL.
+      // react-native-appwrite doesn't have createRows batch — use Promise.all
+      // for N× speedup vs sequential loop. Same write quota cost.
+      await Promise.all(
+        templateTasks.map((task) =>
+          tablesDB.createRow({
+            databaseId: DATABASE_ID,
+            tableId: "onboarding_tasks",
+            rowId: ID.unique(),
+            data: {
+              company_id: companyId,
+              case_id: newCase.$id,
+              user_id: payload.userId,
+              template_task_id: task.$id,
+              phase: task.phase,
+              title: task.title,
+              description: task.description || "",
+              is_required: task.is_required ?? false,
+              status: "pending",
+              task_type: task.task_type || "manual",
+              assigned_to: payload.userId,
+              assigned_to_role: "employee",
+              sort_order: task.sort_order || 0,
+              due_date: computeDueDate(task.phase, startDate),
+              completed_at: null,
+              completed_by: null,
+              timing_label: task.timing_label || null,
+              created_at: new Date().toISOString(),
+            },
+            permissions: [
+              Permission.read(Role.user(payload.userId)),
+              ...teamPermission("read", companyId, teamAllRoles()),
+              Permission.update(Role.user(payload.userId)),
+              ...teamPermission("update", companyId, teamAllRoles()),
+            ],
+          })
+        )
+      );
 
       await tablesDB.updateRow({
         databaseId: DATABASE_ID,

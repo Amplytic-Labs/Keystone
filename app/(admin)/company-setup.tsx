@@ -153,23 +153,28 @@ export default function CompanySetupScreen() {
     if (departments.length === 0) return;
     setSaving(true);
     try {
-      for (const dept of departments) {
-        await tablesDB.createRow({
-          databaseId: DATABASE_ID, tableId: "departments", rowId: ID.unique(),
-          data: {
-            company_id: companyId,
-            name: dept.name,
-            color: dept.color,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          permissions: [
-            Permission.read(Role.team(companyId)),
-            ...teamPermission("update", companyId, teamAdminRoles()),
-            ...teamPermission("delete", companyId, teamOwnerOnly()),
-          ],
-        });
-      }
+      // Create all departments in PARALLEL.
+      // react-native-appwrite doesn't have createRows batch — use Promise.all
+      // for N× speedup vs sequential loop. Same write quota cost.
+      await Promise.all(
+        departments.map((dept) =>
+          tablesDB.createRow({
+            databaseId: DATABASE_ID, tableId: "departments", rowId: ID.unique(),
+            data: {
+              company_id: companyId,
+              name: dept.name,
+              color: dept.color,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            permissions: [
+              Permission.read(Role.team(companyId)),
+              ...teamPermission("update", companyId, teamAdminRoles()),
+              ...teamPermission("delete", companyId, teamOwnerOnly()),
+            ],
+          })
+        )
+      );
       await invalidateCacheForTable("departments");
     } catch (err: any) {
       setError(err.message);

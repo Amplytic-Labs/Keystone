@@ -93,18 +93,33 @@ export function useCachedQuery<T = any>(
         const freshRows = response.rows as unknown as T[];
         const freshRowIds = (response.rows as any[]).map((r) => r.$id);
 
-        // Step 4: write rows to cache
-        for (const row of response.rows) {
-          await db.runAsync(
-            "INSERT OR REPLACE INTO cached_rows (table_name, row_id, data, cached_at) VALUES (?, ?, ?, ?)",
-            [table, (row as any).$id, JSON.stringify(row), Date.now()]
-          );
+        // Step 4: write rows to cache — batch in a SINGLE SQLite transaction.
+        // Previously this was N sequential db.runAsync calls (one per row),
+        // each with its own implicit transaction. For a 25-row page that was
+        // 25 disk syncs. Wrapping in db.withTransactionAsync (or a manual
+        // BEGIN/COMMIT) makes it 1 sync — 10-50× faster on cold cache.
+        // Note: this is local SQLite, not Appwrite quota — but the speedup
+        // matters for perceived load time.
+        const nowMs = Date.now();
+        try {
+          await db.execAsync("BEGIN TRANSACTION");
+          for (const row of response.rows) {
+            await db.runAsync(
+              "INSERT OR REPLACE INTO cached_rows (table_name, row_id, data, cached_at) VALUES (?, ?, ?, ?)",
+              [table, (row as any).$id, JSON.stringify(row), nowMs]
+            );
+          }
+          await db.execAsync("COMMIT");
+        } catch (txErr) {
+          // Rollback on failure — non-critical, the query cache write below
+          // still happens independently.
+          try { await db.execAsync("ROLLBACK"); } catch {}
         }
 
         // Step 5: write query result to cache
         await db.runAsync(
           "INSERT OR REPLACE INTO cached_queries (cache_key, table_name, query_json, row_ids, total_count, cached_at) VALUES (?, ?, ?, ?, ?, ?)",
-          [cacheKey, table, JSON.stringify(queries), JSON.stringify(freshRowIds), response.total, Date.now()]
+          [cacheKey, table, JSON.stringify(queries), JSON.stringify(freshRowIds), response.total, nowMs]
         );
 
         // Step 6: update React state

@@ -50,6 +50,37 @@ export default function CalendarScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ─── Membership cache ───────────────────────────────────────────────
+  // Maps userId → membershipId for the current company. Loaded ONCE when the
+  // screen mounts (or when companyId changes). Previously we called
+  // teams.listMemberships on EVERY approve/reject/submit — for a manager
+  // approving 10 requests in a row that was 10x the same ~200ms call.
+  // Cache invalidates when the user signs out / switches company.
+  const [membershipByUserId, setMembershipByUserId] = useState<Record<string, string>>({});
+  const companyIdForCache = profile?.company_id || "";
+  React.useEffect(() => {
+    if (!companyIdForCache) {
+      setMembershipByUserId({});
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await teams.listMemberships({ teamId: companyIdForCache });
+        if (cancelled) return;
+        const map: Record<string, string> = {};
+        for (const m of res.memberships as any[]) {
+          if (m.userId) map[m.userId] = m.$id;
+        }
+        setMembershipByUserId(map);
+      } catch {
+        // Non-fatal — selfPermission falls back to Role.user
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [companyIdForCache]);
+  const lookupMembership = (userId: string): string | null => membershipByUserId[userId] || null;
+
   const userId = user?.$id || "";
   const companyId = profile?.company_id || "";
   const canApprove = isManager || isHR || isAdministrator || isOwner;
@@ -100,13 +131,8 @@ export default function CalendarScreen() {
         ],
       });
       if (managerUserId) {
-        // Look up the manager's membership ID for Role.member permissions
-        let managerMembershipId: string | null = null;
-        try {
-          const memberships = await teams.listMemberships({ teamId: companyId });
-          const m = memberships.memberships.find((mem: any) => mem.userId === managerUserId);
-          managerMembershipId = m?.$id || null;
-        } catch {}
+        // Use cached membership lookup — no extra SDK call
+        const managerMembershipId = lookupMembership(managerUserId);
         await tablesDB.createRow({
           databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
           data: {
@@ -139,18 +165,8 @@ export default function CalendarScreen() {
     try {
       const now = new Date().toISOString();
       const targetUserId = request.user_id || userId;
-
-      // Look up the target user's team membership ID so we can use
-      // Role.member(membershipId) for the approved_leaves row + notification.
-      // Role.member auto-revokes when the team membership is deleted
-      // (offboarding) — no row permission rewriting needed for the
-      // employee's historical approved_leaves records.
-      let targetMembershipId: string | null = null;
-      try {
-        const memberships = await teams.listMemberships({ teamId: companyId });
-        const m = memberships.memberships.find((mem: any) => mem.userId === targetUserId);
-        targetMembershipId = m?.$id || null;
-      } catch {}
+      // Use cached membership lookup — no extra SDK call
+      const targetMembershipId = lookupMembership(targetUserId);
 
       const approvedRow: any = {
         company_id: companyId,
@@ -231,13 +247,8 @@ export default function CalendarScreen() {
     try {
       const now = new Date().toISOString();
       const targetUserId = request.user_id || userId;
-      // Look up the target's membership ID for Role.member permissions
-      let targetMembershipId: string | null = null;
-      try {
-        const memberships = await teams.listMemberships({ teamId: companyId });
-        const m = memberships.memberships.find((mem: any) => mem.userId === targetUserId);
-        targetMembershipId = m?.$id || null;
-      } catch {}
+      // Use cached membership lookup — no extra SDK call
+      const targetMembershipId = lookupMembership(targetUserId);
       // Notify the requester with rejection
       try {
         await tablesDB.createRow({

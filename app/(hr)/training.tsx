@@ -200,31 +200,38 @@ export default function TrainingScreen() {
       return;
     }
     try {
-      for (const userId of userIds) {
-        await tablesDB.createRow({
-          databaseId: DATABASE_ID,
-          tableId: "course_assignments",
-          rowId: ID.unique(),
-          data: {
-            company_id: companyId,
-            course_id: assignForCourse.$id,
-            user_id: userId,
-            assigned_by: user?.$id || "",
-            status: "not_started",
-            progress: 0,
-            assigned_at: new Date().toISOString(),
-            completed_at: null,
-            created_at: new Date().toISOString(),
-          },
-          permissions: [
-            Permission.read(Role.user(userId)),
-            ...teamPermission("read", companyId, teamAllRoles()),
-            Permission.update(Role.user(userId)),
-            ...teamPermission("update", companyId, teamAllRoles()),
-            Permission.delete(Role.user(userId)),
-          ],
-        });
-      }
+      // Assign the course to all selected users in PARALLEL.
+      // react-native-appwrite (client SDK) doesn't have createRows batch
+      // method — only node-appwrite does. So we fire N createRow calls in
+      // parallel via Promise.all. Same write quota cost as sequential, but
+      // N× faster (200ms total vs 200ms × N).
+      await Promise.all(
+        userIds.map((userId) =>
+          tablesDB.createRow({
+            databaseId: DATABASE_ID,
+            tableId: "course_assignments",
+            rowId: ID.unique(),
+            data: {
+              company_id: companyId,
+              course_id: assignForCourse.$id,
+              user_id: userId,
+              assigned_by: user?.$id || "",
+              status: "not_started",
+              progress: 0,
+              assigned_at: new Date().toISOString(),
+              completed_at: null,
+              created_at: new Date().toISOString(),
+            },
+            permissions: [
+              Permission.read(Role.user(userId)),
+              ...teamPermission("read", companyId, teamAllRoles()),
+              Permission.update(Role.user(userId)),
+              ...teamPermission("update", companyId, teamAllRoles()),
+              Permission.delete(Role.user(userId)),
+            ],
+          })
+        )
+      );
       await tablesDB.updateRow({
         databaseId: DATABASE_ID,
         tableId: "courses",

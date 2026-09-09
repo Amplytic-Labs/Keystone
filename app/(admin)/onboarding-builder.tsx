@@ -142,13 +142,27 @@ export default function OnboardingBuilderScreen() {
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: async () => {
         try {
-          // Delete tasks first
+          // Delete tasks first. NOTE: react-native-appwrite (client SDK)
+          // doesn't have a batch deleteRows method — only node-appwrite
+          // (server SDK) does. So we loop here. For templates with many
+          // tasks (50+), consider adding a /api/onboarding-templates/:id
+          // DELETE endpoint that uses node-appwrite.deleteRows server-side.
+          // For typical templates (10-20 tasks) the loop is acceptable.
           if (templateTasks) {
-            for (const task of templateTasks) {
-              if ((task as any).template_id === templateId) {
-                await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "onboarding_template_tasks", rowId: (task as any).$id });
-              }
-            }
+            const tasksToDelete = templateTasks.filter(
+              (t) => (t as any).template_id === templateId
+            );
+            // Fire all deletes in parallel — faster than sequential,
+            // same write quota cost.
+            await Promise.all(
+              tasksToDelete.map((task) =>
+                tablesDB.deleteRow({
+                  databaseId: DATABASE_ID,
+                  tableId: "onboarding_template_tasks",
+                  rowId: (task as any).$id,
+                })
+              )
+            );
           }
           await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "onboarding_templates", rowId: templateId });
           await invalidateCacheForTable("onboarding_templates");

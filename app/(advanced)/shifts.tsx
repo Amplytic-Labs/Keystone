@@ -316,35 +316,40 @@ const ShiftSchedulingScreen = () => {
                 Alert.alert("No shifts", "No shifts were found in the previous week to copy.");
                 return;
               }
-              for (const s of prevShifts) {
-                const oldDate = new Date(shiftDateKey(s));
-                const newDate = new Date(oldDate);
-                newDate.setDate(oldDate.getDate() + 7);
-                const newDateStr = newDate.toISOString().slice(0, 10);
-                await tablesDB.createRow({
-                  databaseId: DATABASE_ID,
-                  tableId: "shifts",
-                  rowId: ID.unique(),
-                  data: {
-                    company_id: companyId,
-                    user_id: s.user_id,
-                    date: newDateStr,
-                    start_time: s.start_time,
-                    end_time: s.end_time,
-                    shift_type: s.shift_type,
-                    department_id: s.department_id,
-                    location_id: s.location_id,
-                    notes: s.notes,
-                    created_at: new Date().toISOString(),
-                  },
-                  permissions: [
-                    Permission.read(Role.user(s.user_id)),
-                    ...teamPermission("read", companyId, teamAllRoles()),
-                    ...teamPermission("update", companyId, teamAllRoles()),
-                    ...teamPermission("delete", companyId, teamAdminRoles()),
-                  ],
-                });
-              }
+              // Create all copied shifts in PARALLEL.
+              // react-native-appwrite doesn't have createRows batch — use
+              // Promise.all for N× speedup vs sequential loop.
+              await Promise.all(
+                prevShifts.map((s) => {
+                  const oldDate = new Date(shiftDateKey(s));
+                  const newDate = new Date(oldDate);
+                  newDate.setDate(oldDate.getDate() + 7);
+                  const newDateStr = newDate.toISOString().slice(0, 10);
+                  return tablesDB.createRow({
+                    databaseId: DATABASE_ID,
+                    tableId: "shifts",
+                    rowId: ID.unique(),
+                    data: {
+                      company_id: companyId,
+                      user_id: s.user_id,
+                      date: newDateStr,
+                      start_time: s.start_time,
+                      end_time: s.end_time,
+                      shift_type: s.shift_type,
+                      department_id: s.department_id,
+                      location_id: s.location_id,
+                      notes: s.notes,
+                      created_at: new Date().toISOString(),
+                    },
+                    permissions: [
+                      Permission.read(Role.user(s.user_id)),
+                      ...teamPermission("read", companyId, teamAllRoles()),
+                      ...teamPermission("update", companyId, teamAllRoles()),
+                      ...teamPermission("delete", companyId, teamAdminRoles()),
+                    ],
+                  });
+                })
+              );
               await invalidateCacheForTable("shifts");
               Alert.alert("Week copied", `${prevShifts.length} shifts copied to this week.`);
             } catch (err: any) {

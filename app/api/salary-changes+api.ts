@@ -136,17 +136,24 @@ export async function POST(request: Request) {
       throw new StatusError(422, "Cannot change salary of a terminated employee");
     }
 
-    // ─── 2. Verify caller's role in this company ─────────────────────────
-    // Caller must be HR/admin/owner in the same company. The Teams SDK is the
-    // source of truth — we read the caller's membership + roles and check.
+    // ─── 2 + 3. IN PARALLEL: verify caller role + fetch current salary ────
+    // These two calls are independent — caller role check via Teams SDK and
+    // sensitive row fetch via TablesDB. Running them in parallel saves
+    // ~200ms latency. Same read quota (2 reads).
     const { Teams } = await import("node-appwrite");
     const teams = new Teams(client);
-    let membershipList;
-    try {
-      membershipList = await teams.listMemberships({ teamId: companyId });
-    } catch {
+    const [membershipListTry, sensitiveResult] = await Promise.all([
+      teams.listMemberships({ teamId: companyId }).catch(() => null),
+      tablesDB.listRows({
+        databaseId: DB_ID,
+        tableId: "users_sensitive",
+        queries: [Query.equal("user_id", userId), Query.limit(1)],
+      }),
+    ]);
+    if (!membershipListTry) {
       throw new StatusError(403, "Caller is not a member of the target company");
     }
+    const membershipList = membershipListTry;
     const callerMembership = membershipList.memberships.find(
       (m: any) => m.userId === session.userId
     );
@@ -161,14 +168,9 @@ export async function POST(request: Request) {
       throw new StatusError(403, "Only HR, administrator, or owner can request salary changes");
     }
 
-    // ─── 3. Fetch REAL current salary from users_sensitive ───────────────
+    // ─── 3. (continued) Parse current salary from the parallel fetch ─────
     // The previous bug hardcoded currentSalary = 0. The actual current salary
     // lives in `users_sensitive.salary` (integer, cents). NULL for owners.
-    const sensitiveResult = await tablesDB.listRows({
-      databaseId: DB_ID,
-      tableId: "users_sensitive",
-      queries: [Query.equal("user_id", userId), Query.limit(1)],
-    });
     let currentSalary = 0;
     let salaryCurrency = "USD";
     let salaryGrade: string | null = null;

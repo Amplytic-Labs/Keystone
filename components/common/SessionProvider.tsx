@@ -179,16 +179,60 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // rows (notifications, payslips, documents, leave_requests, etc.).
       setMembershipId(userMembership?.$id || null);
 
-      // Step 4: Fetch the user's profile from the users table
-      const profileResult = await tablesDB.listRows({
-        databaseId: DATABASE_ID,
-        tableId: "users",
-        queries: [
-          Query.equal("$id", currentUser.$id),
-          Query.equal("company_id", teamId),
-          Query.limit(1),
-        ],
-      });
+      // ─── BATCH STEPS 4-7 into a single round-trip ─────────────────────
+      // Previously these were 4 sequential listRows calls (profile → company →
+      // prefs → direct reports). Each call is ~150-300ms latency to Appwrite
+      // Cloud = ~1s of pure latency on every app launch. Running them in
+      // parallel cuts this to ~300ms and saves nothing on quota (still 4
+      // reads) but dramatically improves perceived load time.
+      //
+      // Direct reports query is conditional on role — only managers/HR/admin/
+      // owner need it. We build the promise array dynamically.
+      const isManagerial = userRoles.some((r) =>
+        ["manager", "hr", "administrator", "owner"].includes(r)
+      );
+      const batchPromises: Promise<any>[] = [
+        // Step 4: user profile
+        tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: "users",
+          queries: [
+            Query.equal("$id", currentUser.$id),
+            Query.equal("company_id", teamId),
+            Query.limit(1),
+          ],
+        }),
+        // Step 5: company info
+        tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: "companies",
+          queries: [Query.equal("$id", teamId), Query.limit(1)],
+        }),
+        // Step 6: company preferences (features + levels)
+        tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: "company_preferences",
+          queries: [Query.equal("company_id", teamId), Query.limit(1)],
+        }),
+      ];
+      // Step 7: direct reports — only if managerial role
+      if (isManagerial) {
+        batchPromises.push(
+          tablesDB.listRows({
+            databaseId: DATABASE_ID,
+            tableId: "users",
+            queries: [
+              Query.equal("company_id", teamId),
+              Query.equal("reports_to", currentUser.$id),
+              Query.equal("employment_status", "active"),
+              Query.limit(100),
+            ],
+          })
+        );
+      }
+      const [profileResult, companyResult, prefsResult, reportsResult] =
+        await Promise.all(batchPromises);
+
       if (profileResult.rows.length > 0) {
         const p = profileResult.rows[0];
         setProfile({
@@ -209,12 +253,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         });
       }
 
-      // Step 5: Fetch company info
-      const companyResult = await tablesDB.listRows({
-        databaseId: DATABASE_ID, tableId: "companies", queries: [
-          Query.equal("$id", teamId),
-          Query.limit(1),
-        ] });
       if (companyResult.rows.length > 0) {
         const c = companyResult.rows[0];
         setCompany({
@@ -231,12 +269,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         });
       }
 
-      // Step 6: Fetch company preferences (features + levels)
-      const prefsResult = await tablesDB.listRows({
-        databaseId: DATABASE_ID, tableId: "company_preferences", queries: [
-          Query.equal("company_id", teamId),
-          Query.limit(1),
-        ] });
       if (prefsResult.rows.length > 0) {
         const prefs = prefsResult.rows[0];
         setEnabledFeatures(
@@ -251,22 +283,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
-      // Step 7: Fetch direct reports (for managers)
-      if (userRoles.includes("manager") || userRoles.includes("hr") || userRoles.includes("administrator") || userRoles.includes("owner")) {
-        const reportsResult = await tablesDB.listRows({
-          databaseId: DATABASE_ID, tableId: "users", queries: [
-            Query.equal("company_id", teamId),
-            Query.equal("reports_to", currentUser.$id),
-            Query.equal("employment_status", "active"),
-            Query.limit(100),
-          ] });
+      if (reportsResult && reportsResult.rows.length > 0) {
         setDirectReports(reportsResult.rows.map((d: any) => d.$id));
       }
 
-      // Step 8: Register for push notifications (OS-level)
+      // Step 8: Register for push notifications (OS-level) — async, don't block
       try {
         const { registerForPushNotifications } = await import("@/lib/notifications/push");
-        await registerForPushNotifications();
+        // Fire and forget — pass user + companyId so push.ts doesn't have to
+        // re-fetch them (saves 2 reads: account.get + listRows(users))
+        registerForPushNotifications({
+          userId: currentUser.$id,
+          companyId: teamId,
+          membershipId: userMembership?.$id || null,
+        }).catch(() => {});
       } catch {
         // Push registration failed — non-critical
       }
@@ -291,10 +321,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [loadSession]);
 
   const signOut = useCallback(async () => {
-    // Deactivate device token (stop push notifications for this device)
+    // Deactivate device token (stop push notifications for this device).
+    // Pass ctx so deactivateDeviceToken can use updateRows (batch) and skip
+    // the account.get + listRows(users) reads — we already have them.
     try {
       const { deactivateDeviceToken } = await import("@/lib/notifications/push");
-      await deactivateDeviceToken();
+      await deactivateDeviceToken(
+        user?.$id
+          ? {
+              userId: user.$id,
+              companyId: activeTenantId || "",
+              membershipId: membershipId,
+            }
+          : undefined
+      );
     } catch {
       // Non-critical
     }
@@ -317,7 +357,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setRoles([]);
     setCompany(null);
     router.replace("/(auth)/login");
-  }, [router]);
+  }, [router, user, activeTenantId, membershipId]);
 
   useEffect(() => {
     loadSession();

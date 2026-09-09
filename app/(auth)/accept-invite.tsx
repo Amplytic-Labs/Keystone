@@ -87,24 +87,25 @@ export default function AcceptInviteScreen() {
       }
 
       // Step 1: Create the Appwrite account
-      await account.create({ userId: ID.unique(), email, password, name: fullName });
+      const newUser = await account.create({ userId: ID.unique(), email, password, name: fullName });
 
       // Step 2: Create the session
       await account.createEmailPasswordSession({ email, password });
 
-      // Step 3: Accept the team membership
+      // Step 3: Accept the team membership — use newUser.$id (already in hand)
+      // instead of calling account.get() again (saves 1 read).
       if (teamId && membershipId && secret) {
-        await teams.updateMembershipStatus({ teamId, membershipId, userId: (await account.get()).$id, secret });
+        await teams.updateMembershipStatus({ teamId, membershipId, userId: newUser.$id, secret });
       }
 
       // Step 4: Sync labels (server-side — call API route at /api/auth/sync-labels)
+      // Reuse newUser.$id instead of calling account.get() again (saves 1 read).
       try {
         const jwt = await account.createJWT();
-        const currentUser = await account.get();
         await fetch("/api/auth/sync-labels", {
           method: "POST",
           headers: { Authorization: `Bearer ${jwt.jwt}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: currentUser.$id }),
+          body: JSON.stringify({ userId: newUser.$id }),
         });
       } catch {
         // Label sync can fail gracefully — it'll be retried on next app open
