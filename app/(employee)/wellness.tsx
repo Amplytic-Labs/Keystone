@@ -25,7 +25,7 @@ export default function WellnessScreen() {
   const [selectedMood, setSelectedMood] = React.useState<number | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
 
-  const { data: checkinsRaw } = useCachedQuery("mood_checkins", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(30)], { ttlMs: 30_000, limit: 30 });
+  const { data: checkinsRaw, refetch: refetchCheckins } = useCachedQuery("mood_checkins", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(30)], { ttlMs: 30_000, limit: 30 });
   const checkins = (checkinsRaw || []) as any[];
   const weekCheckins = checkins.filter((c) => new Date(c.created_at) >= new Date(Date.now() - 7 * 86400000));
   const avgScore = weekCheckins.length > 0 ? Math.round((weekCheckins.reduce((s, c) => s + c.mood_score, 0) / weekCheckins.length) * 10) / 10 : 0;
@@ -37,7 +37,7 @@ export default function WellnessScreen() {
     try {
       const moodOpt = MOOD_OPTIONS.find((m) => m.score === selectedMood);
       await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "mood_checkins", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, mood_score: selectedMood, mood_label: moodOpt?.label || "—", note: null, created_at: new Date().toISOString() }, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
-      await invalidateCacheForTable("mood_checkins");
+      await refetchCheckins();
       setSelectedMood(null);
     } catch {}
     setSubmitting(false);

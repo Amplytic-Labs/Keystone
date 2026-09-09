@@ -38,8 +38,10 @@ export default function ProfileScreen() {
     { ttlMs: 5 * 60_000, limit: 1, enabled: canSeeSensitive }
   );
 
-  // ─── Department ───────────────────────────────────────────
-  const targetUser = (targetProfile?.[0] as any) || profile;
+  // ─── Target user's profile ───────────────────────────────
+  // Do NOT fall back to session profile — that would show YOUR OWN data
+  // when viewing another user whose profile query failed.
+  const targetUser = (targetProfile?.[0] as any) || null;
   const deptId = targetUser?.department_id;
   const { data: department } = useCachedQuery(
     "departments",

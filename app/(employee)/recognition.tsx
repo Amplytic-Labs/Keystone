@@ -29,7 +29,7 @@ export default function RecognitionScreen() {
   const [activeTab, setActiveTab] = React.useState("feed");
   const [showGive, setShowGive] = React.useState(false);
 
-  const { data: recsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: recsRaw, isLoading, hasMore, loadMore, refetch: refetchRecs } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const recognitions = (recsRaw || []) as any[];
 
   const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
@@ -93,7 +93,7 @@ export default function RecognitionScreen() {
               </View>
             </View>
           </View>
-        } ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false} />
+        } ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetchRecs} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false} />
         <View style={{ position: "absolute", bottom: insets.bottom + 20, right: 20 }}>
           <Pressable onPress={() => setShowGive(true)} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1, width: 56, height: 56, borderRadius: 28, backgroundColor: "#FF5A1F", alignItems: "center", justifyContent: "center" })}>
             <Text style={{ fontSize: 24, color: "#FFFFFF" }}>+</Text>

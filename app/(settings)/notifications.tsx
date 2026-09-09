@@ -21,12 +21,12 @@ export default function NotificationsScreen() {
   if (activeFilter === "unread") queries.push(Query.equal("is_read", false));
   else if (activeFilter === "read") queries.push(Query.equal("is_read", true));
 
-  const { data: notifsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("notifications", queries, { ttlMs: 15_000, limit: 25 });
+  const { data: notifsRaw, isLoading, hasMore, loadMore, refetch: refetchNotifs } = useCachedQuery("notifications", queries, { ttlMs: 15_000, limit: 25 });
   const notifications = (notifsRaw || []) as any[];
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  const handleMarkRead = (notifId: string) => { tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "notifications", rowId: notifId, data: { is_read: true } }).then(() => invalidateCacheForTable("notifications")).catch(() => {}); };
-  const handleMarkAllRead = () => { notifications.filter((n) => !n.is_read).forEach((n) => tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "notifications", rowId: n.$id, data: { is_read: true } }).catch(() => {})); invalidateCacheForTable("notifications"); };
+  const handleMarkRead = (notifId: string) => { tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "notifications", rowId: notifId, data: { is_read: true } }).then(() => refetchNotifs()).catch(() => {}); };
+  const handleMarkAllRead = () => { notifications.filter((n) => !n.is_read).forEach((n) => tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "notifications", rowId: n.$id, data: { is_read: true } }).catch(() => {})); refetchNotifs(); };
 
   const handleBack = () => { if (router.canGoBack()) router.back(); else router.replace("/"); };
 
@@ -66,7 +66,7 @@ export default function NotificationsScreen() {
               <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
             </Pressable>
           ) : null
-        } onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } onRefresh={refetchNotifs} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );
