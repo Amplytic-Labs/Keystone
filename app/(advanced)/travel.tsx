@@ -30,7 +30,7 @@ export default function TravelManagementScreen() {
     : activeTab === "pending"
     ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(25)]
     : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
-  const { data: tripsRaw, isLoading } = useCachedQuery("travel_trips", queries, { ttlMs: 30_000, limit: activeTab === "all" ? 200 : 100 });
+  const { data: tripsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("travel_trips", queries, { ttlMs: 30_000, limit: 25 });
   const trips = (tripsRaw || []) as TravelTripRow[];
 
   const totalEst = trips.reduce((s, t) => s + (t.estimated_cost || 0), 0);

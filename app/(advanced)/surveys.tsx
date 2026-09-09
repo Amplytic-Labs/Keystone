@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -25,10 +25,10 @@ export default function SurveysScreen() {
   const [respondSurvey, setRespondSurvey] = React.useState<SurveyRow | null>(null);
   const [showCreate, setShowCreate] = React.useState(false);
 
-  const { data: surveysRaw, isLoading } = useCachedQuery("surveys", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)], { ttlMs: 30_000, limit: 50 });
+  const { data: surveysRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("surveys", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const surveys = (surveysRaw || []) as SurveyRow[];
 
-  const { data: responsesRaw } = useCachedQuery("survey_responses", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.limit(50)], { ttlMs: 30_000, limit: 50 });
+  const { data: responsesRaw } = useCachedQuery("survey_responses", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const responses = (responsesRaw || []) as SurveyResponseRow[];
   const hasResponded = (surveyId: string) => responses.some((r) => r.survey_id === surveyId);
 
@@ -45,7 +45,7 @@ export default function SurveysScreen() {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<AdvancedHeader title="Surveys" subtitle="Pulse surveys & feedback" onBack={() => router.back()} />} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<AdvancedHeader title="Surveys" subtitle="Pulse surveys & feedback" onBack={() => router.back()} />} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
       <RespondSheet isOpen={!!respondSurvey} onOpenChange={(o) => { if (!o) setRespondSurvey(null); }} survey={respondSurvey} />
       <CreateSurveySheet isOpen={showCreate} onOpenChange={setShowCreate} />

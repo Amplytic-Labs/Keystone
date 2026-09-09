@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -51,7 +51,7 @@ const HelpDeskScreen = () => {
   const [assignTicket, setAssignTicket] = useState<TicketRow | null>(null);
   const [resolveTicket, setResolveTicket] = useState<TicketRow | null>(null);
 
-  const { data: tickets, isLoading: ticketsLoading } = useCachedQuery<TicketRow>(
+  const { data: tickets, isLoading: ticketsLoading, hasMore, loadMore, refetch } = useCachedQuery<TicketRow>(
     "tickets",
     [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
     { ttlMs: 30_000, limit: 25 }
@@ -322,6 +322,15 @@ const HelpDeskScreen = () => {
           }
           contentContainerStyle={{ paddingBottom: 96 }}
           showsVerticalScrollIndicator={false}
+          onRefresh={refetch}
+          refreshing={ticketsLoading}
+          ListFooterComponent={
+            hasMore ? (
+              <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text>
+              </Pressable>
+            ) : null
+          }
         />
 
         <AddFab onPress={() => setIsAddOpen(true)} color="#FF5A1F" iconColor="#FFFFFF" />
