@@ -134,7 +134,7 @@ const HelpDeskScreen = () => {
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
-      await invalidateCacheForTable("tickets");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to create ticket.");
       throw err;
@@ -172,7 +172,7 @@ const HelpDeskScreen = () => {
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
-      await invalidateCacheForTable("tickets");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to assign ticket.");
       throw err;
@@ -197,7 +197,7 @@ const HelpDeskScreen = () => {
           resolved_at: new Date().toISOString(),
         },
       });
-      await invalidateCacheForTable("tickets");
+      await refetch();
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to resolve ticket.");
       throw err;
@@ -220,7 +220,7 @@ const HelpDeskScreen = () => {
             resolved_at: null,
           },
         });
-        await invalidateCacheForTable("tickets");
+        await refetch();
       } catch (err: any) {
         Alert.alert("Error", err.message || "Failed to reopen ticket.");
       }
@@ -247,7 +247,7 @@ const HelpDeskScreen = () => {
                     tableId: "tickets",
                     rowId: ticket.$id,
                   });
-                  await invalidateCacheForTable("tickets");
+                  await refetch();
                 } catch (err: any) {
                   Alert.alert("Error", err.message || "Failed to delete ticket.");
                 }

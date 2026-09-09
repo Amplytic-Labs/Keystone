@@ -45,14 +45,19 @@ export default function OffboardingScreen() {
 
   const handleMarkReturned = async (a: OffboardingAsset) => {
     setBusyAssetId(a.$id);
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_assets", rowId: a.$id, data: { is_returned: true, returned_at: new Date().toISOString() } }); await invalidateCacheForTable("offboarding_assets"); if (selectedCase && assets.every((x) => x.$id === a.$id || x.is_returned)) { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { current_step: "exit_interview" } }); await invalidateCacheForTable("offboarding_cases"); } } catch (err: any) { Alert.alert("Error", err.message); }
+    try {
+      await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_assets", rowId: a.$id, data: { is_returned: true, returned_at: new Date().toISOString() } });
+      if (selectedCase && assets.every((x) => x.$id === a.$id || x.is_returned)) {
+        await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { current_step: "exit_interview" } });
+      }
+    } catch (err: any) { Alert.alert("Error", err.message); }
     setBusyAssetId(null);
   };
 
   const handleScheduleExit = async () => {
     if (!selectedCase) return;
     const date = new Date(); date.setDate(date.getDate() + 3);
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { exit_interview_at: date.toISOString(), exit_interview_with: user?.$id || "" } }); await invalidateCacheForTable("offboarding_cases"); } catch (err: any) { Alert.alert("Error", err.message); }
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "offboarding_cases", rowId: selectedCase.$id, data: { exit_interview_at: date.toISOString(), exit_interview_with: user?.$id || "" } }); } catch (err: any) { Alert.alert("Error", err.message); }
   };
 
   const handleComplete = async () => {
@@ -73,6 +78,7 @@ export default function OffboardingScreen() {
         const errData = await response.json().catch(() => ({}));
         throw new Error(errData.message || errData.error || `Finalize failed (${response.status})`);
       }
+      // Invalidate cache so the cases list refreshes
       await invalidateCacheForTable("offboarding_cases");
       setSelectedCase(null);
       Alert.alert("Done", "Offboarding finalized — access revoked.");

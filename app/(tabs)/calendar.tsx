@@ -93,13 +93,13 @@ export default function CalendarScreen() {
   const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString();
 
   // ─── Queries ───────────────────────────────────────────────
-  const { data: leaveBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
-  const { data: myRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: calendarEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
+  const { data: leaveBalances, refetch: refetchBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
+  const { data: myRequests, refetch: refetchMyRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: calendarEvents, refetch: refetchEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
     ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)]
     : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
-  const { data: pendingApprovals } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25, enabled: canApprove });
+  const { data: pendingApprovals, refetch: refetchPending } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25, enabled: canApprove });
   const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.greaterThanEqual("date", today), Query.orderAsc("date"), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 20 });
 
@@ -159,8 +159,8 @@ export default function CalendarScreen() {
           ],
         });
       }
-      await invalidateCacheForTable("leave_requests");
-      await invalidateCacheForTable("notifications");
+      await refetchMyRequests(); await refetchPending();
+      // notifications refetch not needed — they are ephemeral
       setShowApplyForm(false);
       setSelectedLeaveType(""); setStartDate(""); setEndDate(""); setIsHalfDay(false); setReason("");
     } catch (err: any) { setError(err.message || "Failed to submit leave request."); }
@@ -231,7 +231,7 @@ export default function CalendarScreen() {
               databaseId: DATABASE_ID, tableId: "leave_balances", rowId: bal.$id,
               data: { used_days: newUsed },
             });
-            await invalidateCacheForTable("leave_balances");
+            await refetchBalances();
           }
         } catch {}
       }
@@ -250,12 +250,12 @@ export default function CalendarScreen() {
             ...teamPermission("delete", companyId, teamOwnerOnly()),
           ],
         });
-        await invalidateCacheForTable("notifications");
+        // notifications refetch not needed — they are ephemeral
       } catch {}
       // Delete the pending request row (no longer needed)
       await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
-      await invalidateCacheForTable("leave_requests");
-      await invalidateCacheForTable("approved_leaves");
+      await refetchMyRequests(); await refetchPending();
+      await refetchEvents();
     } catch (err: any) {
       // Surface to user — partial state is acceptable per docs (audit log covers it)
       console.warn("approveLeave failed:", err?.message || err);
@@ -282,11 +282,11 @@ export default function CalendarScreen() {
             ...teamPermission("delete", companyId, teamOwnerOnly()),
           ],
         });
-        await invalidateCacheForTable("notifications");
+        // notifications refetch not needed — they are ephemeral
       } catch {}
       // Delete the pending request row
       await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
-      await invalidateCacheForTable("leave_requests");
+      await refetchMyRequests(); await refetchPending();
     } catch (err: any) {
       console.warn("rejectLeave failed:", err?.message || err);
     }
