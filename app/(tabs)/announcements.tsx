@@ -57,7 +57,7 @@ export default function AnnouncementsScreen() {
       try {
         const db = await getDb();
         const result = await db.getAllAsync<{ announcement_id: string }>(
-          "SELECT announcement_id FROM local_pinned_announcements WHERE user_id = ?",
+          "SELECT announcement_id FROM _local_pinned_announcements WHERE user_id = ?",
           [user?.$id || ""]
         );
         setLocalPinnedIds(result.map((r) => r.announcement_id));
@@ -70,10 +70,10 @@ export default function AnnouncementsScreen() {
     const db = await getDb();
     const isPinned = localPinnedIds.includes(announcementId);
     if (isPinned) {
-      await db.runAsync("DELETE FROM local_pinned_announcements WHERE user_id = ? AND announcement_id = ?", [user?.$id || "", announcementId]);
+      await db.runAsync("DELETE FROM _local_pinned_announcements WHERE user_id = ? AND announcement_id = ?", [user?.$id || "", announcementId]);
       setLocalPinnedIds((prev) => prev.filter((id) => id !== announcementId));
     } else {
-      await db.runAsync("INSERT OR IGNORE INTO local_pinned_announcements (user_id, announcement_id, pinned_at) VALUES (?, ?, ?)", [user?.$id || "", announcementId, Date.now()]);
+      await db.runAsync("INSERT OR IGNORE INTO _local_pinned_announcements (user_id, announcement_id, pinned_at) VALUES (?, ?, ?)", [user?.$id || "", announcementId, Date.now()]);
       setLocalPinnedIds((prev) => [...prev, announcementId]);
     }
   };

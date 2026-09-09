@@ -10,6 +10,22 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
     dbInstance = await SQLite.openDatabaseAsync(DB_NAME);
     // Enable WAL mode for better concurrent read performance
     await dbInstance.execAsync("PRAGMA journal_mode = WAL;");
+
+    // ─── Migration: drop old-schema tables if they exist ───────────────
+    // The old cache used generic JSON-blob tables (cached_rows, cached_queries).
+    // The new cache uses identical-per-Appwrite-table SQLite tables.
+    // If the old tables exist, DROP them — the new SCHEMA_SQL will recreate
+    // the _sync_meta and _local_pinned_announcements tables, and the 61
+    // Appwrite-mirror tables. Old cached data is lost (acceptable — it's
+    // just a cache, will be re-fetched on demand).
+    try {
+      await dbInstance.execAsync(`
+        DROP TABLE IF EXISTS cached_rows;
+        DROP TABLE IF EXISTS cached_queries;
+        DROP TABLE IF EXISTS cache_meta;
+      `);
+    } catch {}
+
     await dbInstance.execAsync(SCHEMA_SQL);
   }
   return dbInstance;
@@ -271,31 +287,37 @@ export async function queryLocalCache(
     let sql = `SELECT * FROM ${tableName}`;
     if (where.length > 0) sql += ` WHERE ${where.join(" AND ")}`;
 
-    // Cursor pagination: Appwrite's cursorAfter uses the $id. We find the
-    // row with that $id, then return all rows AFTER it in the current sort
-    // order. If no sort order, default to $id DESC (Appwrite default).
+    // Cursor pagination: Appwrite's cursorAfter uses the $id. For LOCAL
+    // pagination we use OFFSET (simpler + faster in SQLite). The offset
+    // is passed explicitly via the "offset" method, OR computed from
+    // cursorAfter by finding the cursor row's position.
+    // NOTE: cursorAfter in local queries is rare — the hook manages
+    // pagination via allRowsRef.current.length, not by passing cursorAfter
+    // to queryLocalCache. So this path is mostly unused.
     if (cursorAfter) {
       if (!orderCol) {
         orderBy = `ORDER BY "$id" DESC`;
         orderCol = `"$id"`;
         orderDir = "DESC";
       }
-      // We use a subquery to find the cursor row's position, then return
-      // rows after it. SQLite doesn't support FETCH AFTER, so we use
-      // a row_number() window function or just OFFSET.
-      // Simpler: if cursorAfter is set, we use OFFSET-based pagination locally
-      // (the cloud uses cursor, we use offset — same result, different mechanism).
-      // Find the offset of the cursor row.
+      // Find the position of the cursor row in the current sort order.
+      // If the cursor row doesn't exist locally, offset stays 0 (start fresh).
       try {
-        const countResult = await db.getFirstAsync<{ cnt: number }>(
-          `SELECT COUNT(*) as cnt FROM ${tableName} WHERE ${where.length > 0 ? where.join(" AND ") + " AND " : ""} ${orderCol} ${orderDir === "DESC" ? ">" : "<"} (SELECT ${orderCol} FROM ${tableName} WHERE "$id" = ?)`,
-          [...params, cursorAfter]
+        const cursorRow = await db.getFirstAsync<any>(
+          `SELECT ${orderCol} as cursor_val FROM ${tableName} WHERE "$id" = ?`,
+          [cursorAfter]
         );
-        if (countResult) {
-          offset = countResult.cnt;
+        if (cursorRow?.cursor_val !== null && cursorRow?.cursor_val !== undefined) {
+          const countResult = await db.getFirstAsync<{ cnt: number }>(
+            `SELECT COUNT(*) as cnt FROM ${tableName}${where.length > 0 ? " WHERE " + where.join(" AND ") + ` AND ${orderCol} ${orderDir === "DESC" ? ">" : "<"} ?` : ` WHERE ${orderCol} ${orderDir === "DESC" ? ">" : "<"} ?`}`,
+            [...params, cursorRow.cursor_val]
+          );
+          if (countResult) {
+            offset = countResult.cnt;
+          }
         }
       } catch {
-        // Cursor row not found — start from 0
+        // Cursor row not found — start from offset 0
       }
     }
 

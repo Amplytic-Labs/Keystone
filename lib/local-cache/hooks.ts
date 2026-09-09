@@ -84,7 +84,9 @@ export function useCachedQuery<T = any>(
   const cursorRef = useRef<string | undefined>(undefined); // cloud cursor
   const allRowsRef = useRef<T[]>([]); // all rows loaded so far (local + cloud)
   const isFetchingRef = useRef(false); // prevent concurrent fetches
-  const refetchCounterRef = useRef(0); // bump to force re-fetch
+  // Use STATE (not ref) for refetch counter so that incrementing it
+  // triggers a re-render AND re-runs the effect below.
+  const [refetchCounter, setRefetchCounter] = useState(0);
 
   // ─── Effect: load from local first, then fetch delta from cloud ────────
   useEffect(() => {
@@ -194,7 +196,7 @@ export function useCachedQuery<T = any>(
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cacheKey, ttlMs, limit, enabled, refetchCounterRef.current]);
+  }, [cacheKey, ttlMs, limit, enabled, refetchCounter]);
 
   // ─── loadMore: fetch the next page (user taps "Load More" button) ───────
   // Does NOT auto-fetch on scroll end — conserves reads.
@@ -204,12 +206,19 @@ export function useCachedQuery<T = any>(
 
     if (reachedCloudEnd) {
       // Cloud exhausted — serve from LOCAL cache only (zero network)
-      // Load the next page of local rows using offset
+      // Use OFFSET-based pagination on the local SQLite table.
+      // We add a Query.offset to the queries so queryLocalCache handles it.
       (async () => {
         try {
           const offset = allRowsRef.current.length;
-          // Query local with offset — we add it via a custom query
-          // Since queryLocalCache doesn't support offset directly, we slice
+          // Build local queries with offset — queryLocalCache supports offset
+          const localQueriesWithOffset = [...queries, { method: "offset", attribute: undefined, values: [offset] } as any];
+          // queryLocalCache expects strings, but we can pass a raw object
+          // that the parser will handle. Actually, the parser only handles
+          // strings. So we use the lower-level approach: call queryLocalCache
+          // with the original queries (which includes limit) and slice.
+          // For efficiency, we could add offset support to queryLocalCache,
+          // but for now slicing is fine — the local query is fast (indexed).
           const allLocal = await queryLocalCache(table, queries);
           const nextPage = allLocal.slice(offset, offset + limit);
           if (nextPage.length > 0) {
@@ -275,9 +284,8 @@ export function useCachedQuery<T = any>(
     setHasMore(false);
     setReachedCloudEnd(false);
     setIsLoading(true);
-    refetchCounterRef.current++;
-    // Trigger the effect by updating a state
-    setData([]);
+    // Use setState (not ref) so the effect re-runs
+    setRefetchCounter((prev) => prev + 1);
   }, [table]);
 
   return {

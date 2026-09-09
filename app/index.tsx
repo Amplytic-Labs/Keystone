@@ -7,7 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import { useThemeColor } from "heroui-native";
-import { useSession, account } from "@/components/common/SessionProvider";
+import { useSession } from "@/components/common/SessionProvider";
 import { SignInButton, HeroMark } from "@/components/screens/welcome";
 
 const StyledFeather = withUniwind(Feather);
@@ -22,27 +22,20 @@ export default function WelcomeScreen() {
   const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { loading } = useSession();
+  const { user, loading } = useSession();
 
-  // Session check: if user is already authenticated, redirect to main screens
+  // Redirect to main screens if user is already authenticated.
+  // Uses useSession().user — NO extra account.get() call (saves 1 read).
+  // SessionProvider.loadSession() already fetched the user; we just read
+  // from the context.
   useEffect(() => {
     if (loading) return;
-
-    async function checkSession() {
-      try {
-        const currentUser = await account.get();
-        if (currentUser) {
-          // User is logged in — redirect based on role
-          // The SessionProvider will handle the full redirect,
-          // but we also redirect here to avoid showing the welcome screen
-          // to authenticated users
-        }
-      } catch {
-        // Not authenticated — stay on welcome screen
-      }
+    if (user) {
+      // User is authenticated — redirect to tabs
+      router.replace("/(tabs)");
     }
-    checkSession();
-  }, [loading]);
+    // If not authenticated, stay on welcome screen
+  }, [user, loading, router]);
 
   const goToLogin = () => router.push("/(auth)/login");
   const goToRegister = () => router.push("/(auth)/company-register");

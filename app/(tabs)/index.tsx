@@ -42,11 +42,13 @@ export default function DashboardScreen() {
   );
 
   // ─── Pending items ──────────────────────────────────────────
+  // NOTE: limit must match the useCachedQuery options.limit (25).
+  // Mismatch causes reachedEnd detection to break.
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
-    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(50)]
+    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(25)]
     : (isHR || isAdministrator || isOwner)
-    ? [Query.equal("company_id", companyId), Query.limit(50)]
-    : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(50)];
+    ? [Query.equal("company_id", companyId), Query.limit(25)]
+    : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(25)];
   const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25 });
 
   // ─── Recent activity ────────────────────────────────────────
