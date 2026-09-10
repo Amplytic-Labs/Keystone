@@ -58,6 +58,47 @@ export default function CompanyRegistrationScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ─── Resumable flow detection ───────────────────────────────────────
+  // If the user already has an active Appwrite session (because they
+  // completed Step 1 of registration on a previous attempt but the
+  // company-setup API call failed), we DON'T need to create a new
+  // account or log them in again. We skip Steps 1-3 of handleCreateCompany
+  // and go straight to the API call.
+  //
+  // We detect this by calling account.get() on mount. If it succeeds,
+  // there's an active session — we pre-fill adminEmail + adminFullName
+  // from the existing account, hide the password field, and remember
+  // the user's $id for the API call. If it fails (401), this is a
+  // fresh registration — the user must fill in everything.
+  //
+  // The SessionProvider routes orphaned users (logged in + no team)
+  // to this screen. So this is the "Complete company setup" wizard
+  // entry point for them.
+  const [existingUserId, setExistingUserId] = useState<string | null>(null);
+  const [existingSessionChecked, setExistingSessionChecked] = useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const existingUser = await account.get();
+        if (cancelled) return;
+        setExistingUserId(existingUser.$id);
+        // Pre-fill email + name from the existing account so the user
+        // doesn't have to re-type them. They CAN still edit if they want.
+        setAdminEmail(existingUser.email || "");
+        setAdminFullName(existingUser.name || "");
+      } catch {
+        // No active session — fresh registration. Fields stay empty.
+      } finally {
+        if (!cancelled) setExistingSessionChecked(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const isResumable = existingUserId !== null;
+
   const canProceedStep1 = companyName.trim() && industry && size;
   const canProceedStep1_5 = !!planTier;
   // Password validation: min 8 chars + at least one uppercase, lowercase, number
@@ -65,31 +106,51 @@ export default function CompanyRegistrationScreen() {
   const hasLowercase = /[a-z]/.test(adminPassword);
   const hasNumber = /[0-9]/.test(adminPassword);
   const passwordValid = adminPassword.length >= 8 && hasUppercase && hasLowercase && hasNumber;
-  const canProceedStep2 = adminEmail.trim() && passwordValid && adminFullName.trim() &&
+  const canProceedStep2 = adminEmail.trim() &&
+    (isResumable || passwordValid) && // skip password check if resumable
+    adminFullName.trim() &&
     (ownershipMode === "myself" || ownerEmail.trim());
 
   const handleCreateCompany = async () => {
     setError(null);
     setLoading(true);
-    let accountCreated = false;
-    let newUser: any = null;
+    // In resumable flow, no account to create — just call the API.
+    // We don't set accountCreated because there's nothing to roll back
+    // or warn about if the API fails.
     try {
-      // Step 1: Create the Appwrite account (client SDK)
-      newUser = await account.create({ userId: ID.unique(), email: adminEmail, password: adminPassword, name: adminFullName });
-      accountCreated = true;
+      let userIdForApi: string;
+      let jwt: string;
 
-      // Step 2: Create the session (auto-login)
-      await account.createEmailPasswordSession({ email: adminEmail, password: adminPassword });
+      if (isResumable) {
+        // ─── RESUMABLE FLOW: skip Steps 1-3 ───────────────────────
+        // Account already exists, session already active. Just fetch
+        // a fresh JWT for the API call. (The existing session JWT we
+        // have in storage may be close to expiry.)
+        userIdForApi = existingUserId!;
+        const jwtResponse = await account.createJWT();
+        jwt = jwtResponse.jwt;
+      } else {
+        // ─── FRESH FLOW: original Steps 1-3 ──────────────────────
+        // Create the Appwrite account, log in, get a JWT.
+        const newUser = await account.create({
+          userId: ID.unique(),
+          email: adminEmail,
+          password: adminPassword,
+          name: adminFullName,
+        });
+        userIdForApi = newUser.$id;
+        await account.createEmailPasswordSession({ email: adminEmail, password: adminPassword });
+        const jwtResponse = await account.createJWT();
+        jwt = jwtResponse.jwt;
+      }
 
-      // Step 3: Get JWT for the API call
-      const jwtResponse = await account.createJWT();
-
-      // Step 4: Call the server-side API route to create the company
+      // Step 4: Call the server-side API route to create the company.
+      // This is the SAME call in both flows.
       const response = await fetch(apiUrl("/api/auth/register-company"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${jwtResponse.jwt}`,
+          Authorization: `Bearer ${jwt}`,
         },
         body: JSON.stringify({
           companyName,
@@ -102,7 +163,7 @@ export default function CompanyRegistrationScreen() {
           myRole: ownershipMode === "behalf_of" ? myRole : "owner",
           adminEmail,
           adminFullName,
-          adminUserId: newUser.$id,
+          adminUserId: userIdForApi,
         }),
       });
 
@@ -120,21 +181,12 @@ export default function CompanyRegistrationScreen() {
       // Step 6: Navigate to the company-setup wizard (Steps 3-6)
       router.replace("/(admin)/company-setup");
     } catch (err: any) {
-      if (err.code === 409) {
+      if (err.code === 409 && !isResumable) {
+        // 409 only matters in fresh flow — in resumable flow, the account
+        // already existing is the expected state.
         setError("An account with this email already exists. Please sign in instead.");
       } else {
-        // If account was created but company setup failed, inform the user
-        // that their account exists — they can log in and retry setup.
-        if (accountCreated) {
-          setError(
-            (err.message || "Company creation failed.") +
-            " Your account was created — please try logging in with your email and password, then retry company setup from Settings."
-          );
-          // Navigate to login after a delay so the user can read the message
-          setTimeout(() => router.replace("/(auth)/login"), 4000);
-        } else {
-          setError(err.message || "Registration failed. Please try again.");
-        }
+        setError(err.message || "Registration failed. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -161,11 +213,11 @@ export default function CompanyRegistrationScreen() {
             </Text>
 
             <Text className="text-[30px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.75, lineHeight: 36 }}>
-              {currentStep === 1 ? "Company basics" : currentStep === 1.5 ? "Choose your plan" : "Your account"}
+              {currentStep === 1 ? "Company basics" : currentStep === 1.5 ? "Choose your plan" : isResumable ? "Complete setup" : "Your account"}
             </Text>
 
             <Text className="text-sm text-muted-foreground mt-1" style={{ lineHeight: 20 }}>
-              {currentStep === 1 ? "Tell us about your organization" : currentStep === 1.5 ? "Pick the plan that fits your team" : "Create your admin account"}
+              {currentStep === 1 ? "Tell us about your organization" : currentStep === 1.5 ? "Pick the plan that fits your team" : isResumable ? "Create your company — your account is ready" : "Create your admin account"}
             </Text>
           </View>
 
@@ -293,6 +345,36 @@ export default function CompanyRegistrationScreen() {
           {/* ─── Step 2: Account + Owner Designation ────────────── */}
           {currentStep === 2 && (
             <View className="flex-1 px-6 gap-[18px]">
+              {/* Resumable banner — shown when we detected an existing session */}
+              {isResumable && (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                    paddingHorizontal: 14,
+                    paddingVertical: 12,
+                    borderRadius: 14,
+                    backgroundColor: "rgba(34, 197, 94, 0.10)",
+                    borderWidth: 1,
+                    borderColor: "rgba(34, 197, 94, 0.30)",
+                  }}
+                >
+                  <StyledFeather name="check-circle" size={18} color="#22C55E" />
+                  <Text
+                    style={{
+                      fontFamily: "Inter-Regular",
+                      fontSize: 13,
+                      color: foreground,
+                      flex: 1,
+                      lineHeight: 18,
+                    }}
+                  >
+                    You're already signed in as <Text style={{ fontFamily: "Inter-SemiBold" }}>{adminEmail}</Text>. We'll just create your company — no need to re-enter your password.
+                  </Text>
+                </View>
+              )}
+
               <View className="flex-col gap-2">
                 <Text className={LABEL_CLASS}>Full Name</Text>
                 <View className={FIELD_WRAPPER_CLASS} style={{ borderWidth: adminFullName ? 2 : 1.5, borderColor: adminFullName ? "#FF5A1F" : border }}>
@@ -324,26 +406,31 @@ export default function CompanyRegistrationScreen() {
                 </View>
               </View>
 
-              <View className="flex-col gap-2">
-                <Text className={LABEL_CLASS}>Password</Text>
-                <View className={FIELD_WRAPPER_CLASS} style={{ borderWidth: adminPassword ? 2 : 1.5, borderColor: adminPassword ? "#FF5A1F" : border }}>
-                  <StyledFeather name="lock" size={18} className="text-muted-foreground" />
-                  <TextInput
-                    value={adminPassword}
-                    onChangeText={setAdminPassword}
-                    placeholder="••••••••"
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    className="flex-1 text-[15px] text-foreground"
-                    placeholderTextColor="#C4C4BE"
-                  />
-                  <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={8}>
-                    <StyledFeather name={showPassword ? "eye-off" : "eye"} size={18} className="text-muted-foreground" />
-                  </Pressable>
+              {/* Password field — HIDDEN in resumable flow because the
+                  account already exists and the password is already set.
+                  We only show it for fresh registrations. */}
+              {!isResumable && (
+                <View className="flex-col gap-2">
+                  <Text className={LABEL_CLASS}>Password</Text>
+                  <View className={FIELD_WRAPPER_CLASS} style={{ borderWidth: adminPassword ? 2 : 1.5, borderColor: adminPassword ? "#FF5A1F" : border }}>
+                    <StyledFeather name="lock" size={18} className="text-muted-foreground" />
+                    <TextInput
+                      value={adminPassword}
+                      onChangeText={setAdminPassword}
+                      placeholder="••••••••"
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      className="flex-1 text-[15px] text-foreground"
+                      placeholderTextColor="#C4C4BE"
+                    />
+                    <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={8}>
+                      <StyledFeather name={showPassword ? "eye-off" : "eye"} size={18} className="text-muted-foreground" />
+                    </Pressable>
+                  </View>
+                  <Text className="text-[11px] text-muted-foreground pl-1">Min 8 chars, with uppercase, lowercase, number, and special character.</Text>
                 </View>
-                <Text className="text-[11px] text-muted-foreground pl-1">Min 8 chars, with uppercase, lowercase, number, and special character.</Text>
-              </View>
+              )}
 
               {/* Owner designation */}
               <View className="mt-2 gap-3">
@@ -467,7 +554,7 @@ export default function CompanyRegistrationScreen() {
                   ) : (
                     <>
                       <Text className="text-[15px] font-semibold text-background tracking-[0.3px]" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Create Account
+                        {isResumable ? "Create Company" : "Create Account"}
                       </Text>
                       <StyledFeather name="arrow-right" size={18} className="text-background" />
                     </>

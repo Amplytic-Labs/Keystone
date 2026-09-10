@@ -9,12 +9,12 @@
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
-| HIGH | 69 | 66 | 3 |
+| HIGH | 69 | 67 | 2 |
 | MEDIUM | 81 | 43 | 38 |
 | LOW | 60 | 35 | 25 |
-| **Total** | **235** | **169** | **66** |
+| **Total** | **235** | **170** | **65** |
 
-## Fixed Bugs (169)
+## Fixed Bugs (170)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -87,13 +87,12 @@ the source on 2026-09-10. 7 were already fixed by earlier commits; the
 8th (offboarding users query cap) is now fixed too. The bug tracker was
 stale — these items have been moved to the Fixed section.
 
-### HIGH (3 remaining)
+### HIGH (2 remaining)
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
 | 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
-| 2 | company-register.tsx | Partial-failure rollback: orphaned Appwrite account if company-setup API fails (MITIGATED — shows user-facing error + redirects to login after 4s, but does NOT delete the account) | PARTIAL |
-| 3 | (auth)/company-register.tsx | No "resumable setup" flow: a user who is logged in but has no team membership lands on /terminated with no path to complete setup | TODO |
+| 2 | company-register.tsx | ~~Partial-failure rollback~~ FIXED via resumable flow (2026-09-10) | DONE |
 
 ### MEDIUM (38 remaining) — Key themes
 - Stats computed from partial page data
@@ -126,6 +125,8 @@ stale — these items have been moved to the Fixed section.
 | 12 | components/screens/advanced/org-chart/OrgNode.tsx + MemberNode.tsx | OrgNode and MemberNode didn't pass user $id to OrgAvatar | Both now pass userId + name to OrgAvatar (null coalesced to undefined for type safety) |
 | 13 | app/(tabs)/profile.tsx | Profile screen avatar was hardcoded text initials | Replaced with AppAvatar; uses targetUserId for the photo source |
 | 14 | package.json | react-native-appwrite@^0.34.0 lacks Avatars.getPhotoURL/getPhoto | Bumped to ^0.35.0 (released 2025-08-30) — adds getPhoto + getPhotoURL + Documents DB + Vectors DB + Organization APIs |
+| 15 | components/common/SessionProvider.tsx | "Logged in + no team" was indistinguishable from "terminated" — both routed to /terminated, leaving orphaned accounts with no recovery path | Query termination_records table to differentiate. Real terminations -> /terminated. Orphaned registrations -> /(auth)/company-register (resumable flow). |
+| 16 | app/(auth)/company-register.tsx | Orphaned account bug: if account.create succeeded but the company-setup API failed, the user was told to "try logging in" but landed on /terminated with no path to complete setup | Resumable flow: on mount, call account.get(). If session exists, pre-fill email + name from the existing account, hide the password field, skip Steps 1-3 (account.create / createEmailPasswordSession / createJWT) and call the API directly with the existing user's id. UI shows a green "You're already signed in as X" banner + CTA reads "Create Company" instead of "Create Account". |
 
 ## Audit Agents
 

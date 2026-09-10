@@ -151,10 +151,55 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // Step 2: List teams (must be exactly 1 — no multi-team)
       const teamList = await teams.list({});
       if (teamList.total === 0) {
-        // No team membership — user is terminated or orphaned.
-        // Redirect BEFORE setUser() so index.tsx doesn't see a user and
-        // redirect to /(tabs) (which would crash for terminated users).
-        router.replace("/(auth)/terminated");
+        // User has no team membership. Two possible causes:
+        //
+        //  (a) Orphaned registration — they completed Step 1 of
+        //      company-register.tsx (account.create) but Step 4 (the
+        //      /api/auth/register-company call) failed. Their Appwrite
+        //      account exists with no team. They should be routed back
+        //      to the "Complete company setup" wizard (skip Step 1,
+        //      go straight to the company form).
+        //
+        //  (b) Real termination — they were previously in a team and
+        //      were removed via offboarding. The offboarding flow writes
+        //      a row to termination_records with target_user_id = their $id.
+        //      They should land on /terminated which shows the termination
+        //      details + contact info.
+        //
+        // Differentiate by querying termination_records. If a record exists
+        // for this user, it's case (b). Otherwise, it's case (a) — resumable.
+        //
+        // NOTE: this query runs as the user (their JWT). The termination_records
+        // table has per-row RLS Role.user(targetUserId) so they can read their
+        // own record. If the query fails for any reason (e.g. table missing,
+        // RLS misconfig), default to RESUMABLE — better to send an orphaned
+        // user back to setup than to wrongly tell a real orphan they're
+        // "terminated" with no record to show.
+        let isTerminated = false;
+        try {
+          const termResult = await tablesDB.listRows({
+            databaseId: DATABASE_ID,
+            tableId: "termination_records",
+            queries: [
+              Query.equal("target_user_id", currentUser.$id),
+              Query.orderDesc("terminated_at"),
+              Query.limit(1),
+            ],
+          });
+          isTerminated = termResult.rows.length > 0;
+        } catch {
+          // Couldn't query termination_records — assume resumable.
+          isTerminated = false;
+        }
+
+        if (isTerminated) {
+          router.replace("/(auth)/terminated");
+        } else {
+          // Resumable flow: send them back to company-register. The
+          // screen detects the existing session and skips account
+          // creation (Steps 1-3) — goes straight to the company form.
+          router.replace("/(auth)/company-register");
+        }
         return;
       }
 
