@@ -26,9 +26,10 @@ const CreateSurveySheet = ({ isOpen, onOpenChange, onCreated }: Props) => {
   const [startDate, setStartDate] = React.useState("");
   const [endDate, setEndDate] = React.useState("");
   const [question, setQuestion] = React.useState("");
+  const [isAnonymous, setIsAnonymous] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
-  React.useEffect(() => { if (!isOpen) { setTitle(""); setDescription(""); setCategory("engagement"); setStartDate(""); setEndDate(""); setQuestion(""); } }, [isOpen]);
+  React.useEffect(() => { if (!isOpen) { setTitle(""); setDescription(""); setCategory("engagement"); setStartDate(""); setEndDate(""); setQuestion(""); setIsAnonymous(true); } }, [isOpen]);
 
   const handleSubmit = async () => {
     if (!title.trim() || !startDate || !endDate || !question.trim()) { Alert.alert("Missing fields", "Title, dates, and at least one question are required."); return; }
@@ -37,7 +38,7 @@ const CreateSurveySheet = ({ isOpen, onOpenChange, onCreated }: Props) => {
       const questions = [{ text: question.trim(), type: "text" }];
       await tablesDB.createRow({
         databaseId: DATABASE_ID, tableId: "surveys", rowId: ID.unique(),
-        data: { company_id: companyId, title: title.trim(), description: description.trim() || null, category, status: "active", start_date: new Date(startDate).toISOString(), end_date: new Date(endDate).toISOString(), is_anonymous: true, questions_json: JSON.stringify(questions), response_count: 0, created_by: user?.$id || "", created_at: new Date().toISOString() },
+        data: { company_id: companyId, title: title.trim(), description: description.trim() || null, category, status: "active", start_date: new Date(startDate).toISOString(), end_date: new Date(endDate).toISOString(), is_anonymous: isAnonymous, questions_json: JSON.stringify(questions), response_count: 0, created_by: user?.$id || "", created_at: new Date().toISOString() },
         permissions: [Permission.read(Role.team(companyId)), ...teamPermission("update", companyId, teamAllRoles()), ...teamPermission("delete", companyId, teamAdminRoles())],
       });
       await invalidateCacheForTable("surveys");
@@ -66,6 +67,12 @@ const CreateSurveySheet = ({ isOpen, onOpenChange, onCreated }: Props) => {
             <View style={{ flex: 1 }}><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>End *</Text><TextInput value={endDate} onChangeText={setEndDate} placeholder="2026-01-31" placeholderTextColor="#C4C4BE" style={inputStyle} /></View>
           </View>
           <View><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Question *</Text><TextInput value={question} onChangeText={setQuestion} placeholder="How satisfied are you with your role?" placeholderTextColor="#C4C4BE" multiline style={[inputStyle, { minHeight: 60, textAlignVertical: "top" }]} /></View>
+          <Pressable onPress={() => setIsAnonymous((v) => !v)} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 2, borderColor: isAnonymous ? "#FF5A1F" : surfaceSecondary, alignItems: "center", justifyContent: "center" }}>
+              {isAnonymous && <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: "#FF5A1F" }} />}
+            </View>
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: foreground }}>Anonymous responses</Text>
+          </Pressable>
         </View>
         <Pressable onPress={handleSubmit} disabled={saving} style={({ pressed }) => ({ marginTop: 22, paddingVertical: 14, borderRadius: 16, backgroundColor: "#FF5A1F", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
           {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Create Survey</Text>}

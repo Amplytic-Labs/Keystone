@@ -9,7 +9,7 @@ import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionPr
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query } from "react-native-appwrite";
 import {
-  Header, ActiveSurveysSection, RespondSheet, CreateSurveySheet,
+  ActiveSurveysSection, RespondSheet, CreateSurveySheet,
   type SurveyRow, type SurveyResponseRow,
 } from "@/components/screens/advanced/surveys";
 

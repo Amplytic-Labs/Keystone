@@ -95,7 +95,7 @@ export default function CompanySetupScreen() {
   const [documentVerifiers, setDocumentVerifiers] = useState("owner");
 
   const companyId = company?.$id || profile?.company_id || "";
-  const companySize = company?.name ? (company as any).size || "1-10" : "1-10";
+  const companySize = (company as any)?.size || "1-10";
 
   // ─── Load saved step from local storage ──────────────────
   useEffect(() => {
