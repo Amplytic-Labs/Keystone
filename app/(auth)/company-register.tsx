@@ -60,7 +60,12 @@ export default function CompanyRegistrationScreen() {
 
   const canProceedStep1 = companyName.trim() && industry && size;
   const canProceedStep1_5 = !!planTier;
-  const canProceedStep2 = adminEmail.trim() && adminPassword.length >= 8 && adminFullName.trim() &&
+  // Password validation: min 8 chars + at least one uppercase, lowercase, number
+  const hasUppercase = /[A-Z]/.test(adminPassword);
+  const hasLowercase = /[a-z]/.test(adminPassword);
+  const hasNumber = /[0-9]/.test(adminPassword);
+  const passwordValid = adminPassword.length >= 8 && hasUppercase && hasLowercase && hasNumber;
+  const canProceedStep2 = adminEmail.trim() && passwordValid && adminFullName.trim() &&
     (ownershipMode === "myself" || ownerEmail.trim());
 
   const handleCreateCompany = async () => {

@@ -36,6 +36,9 @@ export default function RecognitionScreen() {
   const users = (usersRaw || []) as any[];
   const userById = (id: string) => users.find((u) => u.$id === id) || null;
 
+  // NOTE: these stats are computed from the first 25 recognition rows
+  // (the current page). They are approximate, not exact totals. For exact
+  // totals, a server-side aggregation endpoint would be needed.
   const myPoints = recognitions.filter((r) => r.to_user_id === userId).reduce((s, r) => s + (r.points || 0), 0);
   const myReceived = recognitions.filter((r) => r.to_user_id === userId).length;
   const myGiven = recognitions.filter((r) => r.from_user_id === userId).length;

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "expo-router";
 import { Client, Account, Teams, TablesDB, Storage, Query, ID } from "react-native-appwrite";
 
@@ -270,16 +270,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
       if (prefsResult.rows.length > 0) {
         const prefs = prefsResult.rows[0];
-        setEnabledFeatures(
-          typeof prefs.enabled_features === "string"
-            ? JSON.parse(prefs.enabled_features)
-            : prefs.enabled_features || []
-        );
-        setEnabledLevels(
-          typeof prefs.enabled_levels === "string"
-            ? JSON.parse(prefs.enabled_levels)
-            : prefs.enabled_levels || [0, 3, 5, 11]
-        );
+        try {
+          setEnabledFeatures(
+            typeof prefs.enabled_features === "string"
+              ? JSON.parse(prefs.enabled_features)
+              : prefs.enabled_features || []
+          );
+        } catch { setEnabledFeatures([]); }
+        try {
+          setEnabledLevels(
+            typeof prefs.enabled_levels === "string"
+              ? JSON.parse(prefs.enabled_levels)
+              : prefs.enabled_levels || [0, 3, 5, 11]
+          );
+        } catch { setEnabledLevels([0, 3, 5, 11]); }
       }
 
       // ─── Fetch direct reports for managerial roles ────────────────────
@@ -333,9 +337,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   }, [router]);
 
+  const refreshInProgress = useRef(false);
   const refresh = useCallback(async () => {
+    // Prevent concurrent refresh calls — if a refresh is already in
+    // progress, wait for it instead of starting another one.
+    if (refreshInProgress.current) return;
+    refreshInProgress.current = true;
     setLoading(true);
     await loadSession();
+    refreshInProgress.current = false;
   }, [loadSession]);
 
   const signOut = useCallback(async () => {

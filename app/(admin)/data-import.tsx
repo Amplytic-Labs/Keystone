@@ -109,6 +109,9 @@ export default function DataImportScreen() {
       });
       return mapped;
     }).filter((r) => r.email && r.full_name);
+    // Note: rows without email or full_name are silently filtered out.
+    // The bulk-import API endpoint also validates and returns skipped count
+    // with error messages, so the user will see how many were skipped.
 
     try {
       // Get a JWT to authenticate the API call

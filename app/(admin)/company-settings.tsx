@@ -25,6 +25,10 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "approval", label: "Approval Policy", icon: "check-square" },
 ];
 
+function safeJsonParse(str: string, fallback: any) {
+  try { return JSON.parse(str); } catch { return fallback; }
+}
+
 export default function CompanySettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -51,8 +55,8 @@ export default function CompanySettingsScreen() {
   const prefs = companyPrefs?.[0] as any;
   const policy = approvalPolicy?.[0] as any;
 
-  const enabledFeatures = prefs ? (typeof prefs.enabled_features === "string" ? JSON.parse(prefs.enabled_features) : prefs.enabled_features || []) : [];
-  const enabledLevels = prefs ? (typeof prefs.enabled_levels === "string" ? JSON.parse(prefs.enabled_levels) : prefs.enabled_levels || []) : [];
+  const enabledFeatures = prefs ? (typeof prefs.enabled_features === "string" ? safeJsonParse(prefs.enabled_features, []) : prefs.enabled_features || []) : [];
+  const enabledLevels = prefs ? (typeof prefs.enabled_levels === "string" ? safeJsonParse(prefs.enabled_levels, [0, 3, 5, 11]) : prefs.enabled_levels || [0, 3, 5, 11]) : [];
 
   // ─── Save handlers ────────────────────────────────────────
   const saveCompany = async (data: any) => {

@@ -69,7 +69,8 @@ export default function ResetPasswordScreen() {
 
       router.replace("/(auth)/login");
     } catch (err: any) {
-      if (err.code === 400 || err.message.includes("invalid") || err.message.includes("expired")) {
+      const msg = err?.message || "";
+      if (err.code === 400 || msg.includes("invalid") || msg.includes("expired")) {
         setExpired(true);
       } else {
         setError(err.message || "Failed to reset password. Please try again.");

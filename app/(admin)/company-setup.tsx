@@ -333,9 +333,9 @@ export default function CompanySetupScreen() {
 
   const canSkip = currentStep >= 3 && currentStep <= 5.6;
   const canProceed = (() => {
-    if (currentStep === 3) return departments.length >= 1 || true; // Can skip — defaults applied
-    if (currentStep === 4) return !!payFrequency || true; // Can skip
-    if (currentStep === 5) return importMethod !== null || true; // Can skip
+    if (currentStep === 3) return true; // Optional — defaults applied
+    if (currentStep === 4) return true; // Optional — can skip
+    if (currentStep === 5) return true; // Optional — can skip
     return true;
   })();
 
