@@ -7,6 +7,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
+import { selfPermission } from "@/lib/appwrite-helpers";
 
 const MOOD_OPTIONS = [
   { score: 5, emoji: "😄", label: "Great", color: "#22C55E" },
@@ -18,7 +19,7 @@ const MOOD_OPTIONS = [
 
 export default function WellnessScreen() {
   const insets = useSafeAreaInsets();
-  const { user, profile } = useSession();
+  const { user, profile, membershipId } = useSession();
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
@@ -36,7 +37,7 @@ export default function WellnessScreen() {
     setSubmitting(true);
     try {
       const moodOpt = MOOD_OPTIONS.find((m) => m.score === selectedMood);
-      await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "mood_checkins", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, mood_score: selectedMood, mood_label: moodOpt?.label || "—", note: null, created_at: new Date().toISOString() }, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "mood_checkins", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, mood_score: selectedMood, mood_label: moodOpt?.label || "—", note: null, created_at: new Date().toISOString() }, permissions: [...selfPermission("read", membershipId, userId), ...selfPermission("update", membershipId, userId), ...selfPermission("delete", membershipId, userId)] });
       await refetchCheckins();
       setSelectedMood(null);
     } catch (err: any) { Alert.alert("Error", err.message || "Failed to save mood check-in."); }

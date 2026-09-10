@@ -6,12 +6,12 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, storage, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
 import { File, Paths } from "expo-file-system";
 
 export default function DocumentsScreen() {
   const insets = useSafeAreaInsets();
-  const { user, profile, company } = useSession();
+  const { user, profile, company, membershipId } = useSession();
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
@@ -24,8 +24,8 @@ export default function DocumentsScreen() {
       const result = await File.pickFileAsync({ mimeTypes: ["application/pdf", "image/*"] });
       if (result.canceled || !result.result) return;
       const f = result.result;
-      const uploaded = await storage.createFile({ bucketId: "employee-documents", fileId: ID.unique(), file: { name: f.name, type: "application/octet-stream", size: 0, uri: f.uri }, permissions: [Permission.read(Role.user(userId)), ...teamPermission("read", companyId, teamAllRoles())] });
-      await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "documents", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, name: f.name, document_type: "other", file_id: uploaded.$id, mime_type: f.type || "application/octet-stream", size_bytes: f.size || 0, status: "pending_verification", uploaded_by: userId, created_at: new Date().toISOString() }, permissions: [Permission.read(Role.user(userId)), ...teamPermission("read", companyId, teamAllRoles()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId)), ...teamPermission("delete", companyId, teamAdminRoles())] });
+      const uploaded = await storage.createFile({ bucketId: "employee-documents", fileId: ID.unique(), file: { name: f.name, type: "application/octet-stream", size: 0, uri: f.uri }, permissions: [...selfPermission("read", membershipId, userId), ...teamPermission("read", companyId, teamAllRoles())] });
+      await tablesDB.createRow({ databaseId: DATABASE_ID, tableId: "documents", rowId: ID.unique(), data: { company_id: companyId, user_id: userId, name: f.name, document_type: "other", file_id: uploaded.$id, mime_type: f.type || "application/octet-stream", size_bytes: f.size || 0, status: "pending_verification", uploaded_by: userId, created_at: new Date().toISOString() }, permissions: [...selfPermission("read", membershipId, userId), ...teamPermission("read", companyId, teamAllRoles()), ...selfPermission("update", membershipId, userId), ...selfPermission("delete", membershipId, userId), ...teamPermission("delete", companyId, teamAdminRoles())] });
       await refetch();
     } catch (err: any) { Alert.alert("Upload failed", err.message); }
   };
