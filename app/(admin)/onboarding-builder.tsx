@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Modal, Alert } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
@@ -335,44 +336,41 @@ export default function OnboardingBuilderScreen() {
           </View>
         )}
 
-        {/* New template modal */}
-        <Modal visible={showNewTemplate} animationType="slide" transparent={true} onRequestClose={() => setShowNewTemplate(false)}>
-          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" }}>
-            <View style={{ backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20 }}>
-              <View className="flex-row justify-between items-center mb-4">
-                <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>New Template</Text>
-                <Pressable onPress={() => setShowNewTemplate(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
-              </View>
-              <View className="gap-3">
-                <View>
-                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Template Name</Text>
-                  <TextInput value={editingName} onChangeText={setEditingName} placeholder="Engineering Onboarding" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
-                </View>
-                <View>
-                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Description</Text>
-                  <TextInput value={editingDesc} onChangeText={setEditingDesc} placeholder="Onboarding flow for engineering hires" multiline style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }} placeholderTextColor="#C4C4BE" />
-                </View>
-                <View>
-                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Role Category</Text>
-                  <FlatList
-                    horizontal
-                    data={ROLE_CATEGORIES.slice(1)}
-                    keyExtractor={(item) => item.id}
-                    showsHorizontalScrollIndicator={false}
-                    renderItem={({ item: cat }) => (
-                      <Pressable key={cat.id} onPress={() => setEditingCategory(cat.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: editingCategory === cat.id ? "#FF5A1F" : background, borderWidth: 1.5, borderColor: editingCategory === cat.id ? "#FF5A1F" : border, marginRight: 8 }}>
-                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: editingCategory === cat.id ? "#FFFFFF" : foreground }}>{cat.label}</Text>
-                      </Pressable>
-                    )}
-                  />
-                </View>
-                <Pressable onPress={handleCreateTemplate} disabled={saving} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
-                  {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Create Template</Text>}
-                </Pressable>
-              </View>
+        {/* New template sheet */}
+        <DetachedBottomSheet isOpen={showNewTemplate} onOpenChange={setShowNewTemplate}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>New Template</Text>
             </View>
-          </View>
-        </Modal>
+            <View style={{ gap: 14 }}>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Template Name</Text>
+                <TextInput value={editingName} onChangeText={setEditingName} placeholder="Engineering Onboarding" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              </View>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Description</Text>
+                <TextInput value={editingDesc} onChangeText={setEditingDesc} placeholder="Onboarding flow for engineering hires" multiline style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }} placeholderTextColor="#C4C4BE" />
+              </View>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Role Category</Text>
+                <FlatList
+                  horizontal
+                  data={ROLE_CATEGORIES.slice(1)}
+                  keyExtractor={(item) => item.id}
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item: cat }) => (
+                    <Pressable key={cat.id} onPress={() => setEditingCategory(cat.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: editingCategory === cat.id ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: editingCategory === cat.id ? "#FF5A1F" : border, marginRight: 8 }}>
+                      <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: editingCategory === cat.id ? "#FFFFFF" : foreground }}>{cat.label}</Text>
+                    </Pressable>
+                  )}
+                />
+              </View>
+              <Pressable onPress={handleCreateTemplate} disabled={saving} style={({ pressed }) => ({ marginTop: 8, backgroundColor: "#FF5A1F", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
+                {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Create Template</Text>}
+              </Pressable>
+            </View>
+          </ScrollView>
+        </DetachedBottomSheet>
       </View>
     </View>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Share } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Share, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -8,6 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, teams, account, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useMembershipCache } from "@/lib/membership-cache";
 import { getMembershipId, invalidateMembershipCache } from "@/lib/membership-cache";
@@ -227,38 +228,37 @@ export default function EmployeeManagementScreen() {
         />
       </View>
 
-      {/* Invite bottom sheet */}
-      {showInvite && (
-        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20, borderWidth: 1, borderColor: border }}>
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>Invite Employee</Text>
-            <Pressable onPress={() => setShowInvite(false)} hitSlop={8}><StyledFeather name="x" size={22} className="text-muted-foreground" /></Pressable>
+      {/* Invite sheet */}
+      <DetachedBottomSheet isOpen={showInvite} onOpenChange={setShowInvite}>
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Invite Employee</Text>
           </View>
-          <View className="gap-3">
+          <View style={{ gap: 14 }}>
             <View>
-              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Full Name</Text>
-              <TextInput value={inviteName} onChangeText={setInviteName} placeholder="John Doe" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Full Name</Text>
+              <TextInput value={inviteName} onChangeText={setInviteName} placeholder="John Doe" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
             </View>
             <View>
-              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Email</Text>
-              <TextInput value={inviteEmail} onChangeText={setInviteEmail} placeholder="john@company.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Email</Text>
+              <TextInput value={inviteEmail} onChangeText={setInviteEmail} placeholder="john@company.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
             </View>
             <View>
-              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Role</Text>
-              <View className="flex-row gap-2">
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Role</Text>
+              <View style={{ flexDirection: "row", gap: 8 }}>
                 {["employee", "manager", "hr"].map(role => (
-                  <Pressable key={role} onPress={() => setInviteRole(role)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: inviteRole === role ? "#FF5A1F" : background, borderWidth: 1.5, borderColor: inviteRole === role ? "#FF5A1F" : border, marginRight: 8 }}>
+                  <Pressable key={role} onPress={() => setInviteRole(role)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: inviteRole === role ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: inviteRole === role ? "#FF5A1F" : border, marginRight: 8 }}>
                     <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: inviteRole === role ? "#FFFFFF" : foreground, textTransform: "capitalize" }}>{role}</Text>
                   </Pressable>
                 ))}
               </View>
             </View>
-            <Pressable onPress={handleInvite} disabled={inviting} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : inviting ? 0.5 : 1 })}>
-              {inviting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Send Invitation</Text>}
+            <Pressable onPress={handleInvite} disabled={inviting} style={({ pressed }) => ({ marginTop: 8, backgroundColor: "#FF5A1F", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : inviting ? 0.5 : 1 })}>
+              {inviting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Send Invitation</Text>}
             </Pressable>
           </View>
-        </View>
-      )}
+        </ScrollView>
+      </DetachedBottomSheet>
     </View>
   );
 }

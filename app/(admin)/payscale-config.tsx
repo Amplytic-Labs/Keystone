@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -10,6 +10,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 import { formatCurrency } from "@/lib/currency";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
@@ -253,52 +254,50 @@ export default function PayscaleConfigScreen() {
           )}
         </View>
 
-        {/* Add grade bottom sheet */}
-        {showAddGrade && (
-          <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20, borderWidth: 1, borderColor: border }}>
-            <View className="flex-row justify-between items-center mb-4">
-              <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>Add Pay Grade</Text>
-              <Pressable onPress={() => setShowAddGrade(false)} hitSlop={8}><StyledFeather name="x" size={22} className="text-muted-foreground" /></Pressable>
+        <DetachedBottomSheet isOpen={showAddGrade} onOpenChange={setShowAddGrade}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Add Pay Grade</Text>
             </View>
-            <View className="gap-3">
+            <View style={{ gap: 14 }}>
               <View>
-                <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Grade Name</Text>
-                <TextInput value={gradeName} onChangeText={setGradeName} placeholder="Senior Engineer" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Grade Name</Text>
+                <TextInput value={gradeName} onChangeText={setGradeName} placeholder="Senior Engineer" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
               </View>
               <View>
-                <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Currency</Text>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Currency</Text>
                 <FlatList
                   horizontal
                   data={CURRENCIES}
                   keyExtractor={(item) => item}
                   showsHorizontalScrollIndicator={false}
                   renderItem={({ item }) => (
-                    <Pressable key={item} onPress={() => setGradeCurrency(item)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: gradeCurrency === item ? "#FF5A1F" : background, borderWidth: 1.5, borderColor: gradeCurrency === item ? "#FF5A1F" : border, marginRight: 8 }}>
+                    <Pressable key={item} onPress={() => setGradeCurrency(item)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: gradeCurrency === item ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: gradeCurrency === item ? "#FF5A1F" : border, marginRight: 8 }}>
                       <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: gradeCurrency === item ? "#FFFFFF" : foreground }}>{item}</Text>
                     </Pressable>
                   )}
                 />
               </View>
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Min Salary (whole)</Text>
-                  <TextInput value={gradeMin} onChangeText={setGradeMin} placeholder="80000" keyboardType="numeric" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              <View style={{ flexDirection: "row", gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Min Salary (whole)</Text>
+                  <TextInput value={gradeMin} onChangeText={setGradeMin} placeholder="80000" keyboardType="numeric" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
                 </View>
-                <View className="flex-1">
-                  <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Max Salary (whole)</Text>
-                  <TextInput value={gradeMax} onChangeText={setGradeMax} placeholder="120000" keyboardType="numeric" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Max Salary (whole)</Text>
+                  <TextInput value={gradeMax} onChangeText={setGradeMax} placeholder="120000" keyboardType="numeric" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
                 </View>
               </View>
               <View>
-                <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Role (optional)</Text>
-                <TextInput value={gradeRole} onChangeText={setGradeRole} placeholder="Senior Engineer" style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Role (optional)</Text>
+                <TextInput value={gradeRole} onChangeText={setGradeRole} placeholder="Senior Engineer" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
               </View>
-              <Pressable onPress={handleAddGrade} disabled={saving} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
-                {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Add Grade</Text>}
+              <Pressable onPress={handleAddGrade} disabled={saving} style={({ pressed }) => ({ marginTop: 8, backgroundColor: "#FF5A1F", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : saving ? 0.5 : 1 })}>
+                {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Add Grade</Text>}
               </Pressable>
             </View>
-          </View>
-        )}
+          </ScrollView>
+        </DetachedBottomSheet>
       </View>
     </View>
   );

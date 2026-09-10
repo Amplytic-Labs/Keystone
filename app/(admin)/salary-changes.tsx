@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { apiUrl } from "@/lib/api-url";
 import { formatCurrency } from "@/lib/currency";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Modal } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -11,6 +11,7 @@ import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID, account } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 import { Query } from "react-native-appwrite";
 
 const StyledFeather = withUniwind(Feather);
@@ -316,154 +317,59 @@ export default function SalaryChangesScreen() {
           </Pressable>
         )}
 
-        {/* Create modal */}
-        <Modal visible={showCreate} animationType="slide" transparent={true} onRequestClose={() => setShowCreate(false)}>
-          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" }}>
-            <Pressable style={{ flex: 1 }} onPress={() => setShowCreate(false)} />
-            <View style={{ backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20, maxHeight: "90%" }}>
-              <View className="flex-row justify-between items-center mb-4">
-                <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>
-                  Request Salary Change
-                </Text>
-                <Pressable onPress={() => setShowCreate(false)} hitSlop={8}>
-                  <StyledFeather name="x" size={22} className="text-muted-foreground" />
-                </Pressable>
+        {/* Create sheet */}
+        <DetachedBottomSheet isOpen={showCreate} onOpenChange={setShowCreate}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Request Salary Change</Text>
+            </View>
+            <View style={{ gap: 14 }}>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Employee</Text>
+                <View style={{ backgroundColor: surface, borderRadius: 12, borderWidth: 1.5, borderColor: border, maxHeight: 200 }}>
+                  <FlatList
+                    data={employees}
+                    keyExtractor={(item) => item.$id}
+                    renderItem={({ item }) => (
+                      <Pressable
+                        onPress={() => setSelectedEmployeeId(item.$id)}
+                        style={({ pressed }) => ({ padding: 12, backgroundColor: selectedEmployeeId === item.$id ? "rgba(255, 90, 31, 0.08)" : "transparent", opacity: pressed ? 0.7 : 1 })}
+                      >
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: selectedEmployeeId === item.$id ? "#FF5A1F" : foreground }}>{item.full_name}</Text>
+                        <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted }}>{item.job_title || "Employee"} · {item.email}</Text>
+                      </Pressable>
+                    )}
+                  />
+                </View>
               </View>
-
-              <FlatList
-                data={[1]}
-                keyExtractor={() => "form"}
-                renderItem={() => (
-                  <View className="gap-3">
-                    {/* Employee picker */}
-                    <View>
-                      <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Employee
-                      </Text>
-                      <View style={{ backgroundColor: background, borderRadius: 12, borderWidth: 1.5, borderColor: border, maxHeight: 200 }}>
-                        <FlatList
-                          data={employees}
-                          keyExtractor={(item) => item.$id}
-                          renderItem={({ item }) => (
-                            <Pressable
-                              onPress={() => setSelectedEmployeeId(item.$id)}
-                              style={({ pressed }) => ({
-                                padding: 12,
-                                backgroundColor: selectedEmployeeId === item.$id ? "rgba(255, 90, 31, 0.08)" : "transparent",
-                                opacity: pressed ? 0.7 : 1,
-                              })}
-                            >
-                              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: selectedEmployeeId === item.$id ? "#FF5A1F" : foreground }}>
-                                {item.full_name}
-                              </Text>
-                              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted }}>
-                                {item.job_title || "Employee"} · {item.email}
-                              </Text>
-                            </Pressable>
-                          )}
-                        />
-                      </View>
-                    </View>
-
-                    {/* New salary */}
-                    <View>
-                      <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        New Annual Salary ({payCurrency}, whole dollars)
-                      </Text>
-                      <TextInput
-                        value={newSalaryDollars}
-                        onChangeText={setNewSalaryDollars}
-                        placeholder="95000"
-                        keyboardType="numeric"
-                        style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }}
-                        placeholderTextColor="#C4C4BE"
-                      />
-                    </View>
-
-                    {/* Effective date */}
-                    <View>
-                      <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Effective Date (YYYY-MM-DD)
-                      </Text>
-                      <TextInput
-                        value={effectiveDate}
-                        onChangeText={setEffectiveDate}
-                        placeholder="2026-10-01"
-                        style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }}
-                        placeholderTextColor="#C4C4BE"
-                      />
-                    </View>
-
-                    {/* Reason */}
-                    <View>
-                      <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Reason
-                      </Text>
-                      <View className="flex-row flex-wrap gap-2">
-                        {REASONS.map((r) => (
-                          <Pressable
-                            key={r.id}
-                            onPress={() => setReason(r.id)}
-                            style={{
-                              paddingHorizontal: 12,
-                              paddingVertical: 8,
-                              borderRadius: 10,
-                              backgroundColor: reason === r.id ? "#FF5A1F" : background,
-                              borderWidth: 1.5,
-                              borderColor: reason === r.id ? "#FF5A1F" : border,
-                              marginRight: 6,
-                              marginBottom: 6,
-                            }}
-                          >
-                            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: reason === r.id ? "#FFFFFF" : foreground }}>
-                              {r.label}
-                            </Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    </View>
-
-                    {/* Notes */}
-                    <View>
-                      <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        Notes (optional)
-                      </Text>
-                      <TextInput
-                        value={notes}
-                        onChangeText={setNotes}
-                        placeholder="Justification for this change..."
-                        multiline
-                        style={{ backgroundColor: background, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }}
-                        placeholderTextColor="#C4C4BE"
-                      />
-                    </View>
-                  </View>
-                )}
-              />
-
-              <Pressable
-                onPress={handleSubmit}
-                disabled={submitting}
-                style={({ pressed }) => ({
-                  backgroundColor: "#0E0F0C",
-                  borderRadius: 14,
-                  paddingVertical: 14,
-                  alignItems: "center",
-                  marginTop: 16,
-                  opacity: pressed ? 0.92 : submitting ? 0.5 : 1,
-                })}
-              >
-                {submitting ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                ) : (
-                  <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>
-                    Submit Request
-                  </Text>
-                )}
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>New Annual Salary ({payCurrency}, whole dollars)</Text>
+                <TextInput value={newSalaryDollars} onChangeText={setNewSalaryDollars} placeholder="95000" keyboardType="numeric" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              </View>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Effective Date (YYYY-MM-DD)</Text>
+                <TextInput value={effectiveDate} onChangeText={setEffectiveDate} placeholder="2026-10-01" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
+              </View>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Reason</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {REASONS.map((r) => (
+                    <Pressable key={r.id} onPress={() => setReason(r.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: reason === r.id ? "#FF5A1F" : surface, borderWidth: 1.5, borderColor: reason === r.id ? "#FF5A1F" : border, marginRight: 6, marginBottom: 6 }}>
+                      <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: reason === r.id ? "#FFFFFF" : foreground }}>{r.label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+              <View>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Notes (optional)</Text>
+                <TextInput value={notes} onChangeText={setNotes} placeholder="Justification for this change..." multiline style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }} placeholderTextColor="#C4C4BE" />
+              </View>
+              <Pressable onPress={handleSubmit} disabled={submitting} style={({ pressed }) => ({ marginTop: 8, backgroundColor: "#FF5A1F", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : submitting ? 0.5 : 1 })}>
+                {submitting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Submit Request</Text>}
               </Pressable>
             </View>
-          </View>
-        </Modal>
+          </ScrollView>
+        </DetachedBottomSheet>
       </View>
     </View>
   );

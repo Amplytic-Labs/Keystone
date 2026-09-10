@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, Text, Pressable, FlatList, ActivityIndicator, TextInput } from "react-native";
+import { View, Text, Pressable, FlatList, ActivityIndicator, TextInput, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -8,6 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID, teams } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { DetachedBottomSheet } from "@/components/ui/DetachedBottomSheet";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamOwnerOnly, teamPermission, selfPermission } from "@/lib/appwrite-helpers";
 
@@ -480,16 +481,15 @@ export default function CalendarScreen() {
         />
       </View>
 
-      {/* ─── Apply Leave bottom sheet ─────────────────────── */}
-      {showApplyForm && (
-        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 20, borderWidth: 1, borderColor: border }}>
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-[18px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold" }}>Apply Leave</Text>
-            <Pressable onPress={() => setShowApplyForm(false)} hitSlop={8}><StyledFeather name="x" size={22} className="text-muted-foreground" /></Pressable>
+      {/* ─── Apply Leave sheet ──────────────────────────── */}
+      <DetachedBottomSheet isOpen={showApplyForm} onOpenChange={setShowApplyForm}>
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+            <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Apply Leave</Text>
           </View>
-          <View className="gap-3">
+          <View style={{ gap: 14 }}>
             <View>
-              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Leave Type</Text>
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Leave Type</Text>
               <FlatList
                 horizontal
                 data={leaveTypes || []}
@@ -502,13 +502,13 @@ export default function CalendarScreen() {
                 )}
               />
             </View>
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Start Date</Text>
+            <View style={{ flexDirection: "row", gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Start Date</Text>
                 <TextInput value={startDate} onChangeText={setStartDate} placeholder="YYYY-MM-DD" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
               </View>
-              <View className="flex-1">
-                <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>End Date</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>End Date</Text>
                 <TextInput value={endDate} onChangeText={setEndDate} placeholder="YYYY-MM-DD" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
               </View>
             </View>
@@ -516,19 +516,19 @@ export default function CalendarScreen() {
               <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 2, borderColor: isHalfDay ? "#FF5A1F" : border, alignItems: "center", justifyContent: "center" }}>
                 {isHalfDay && <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: "#FF5A1F" }} />}
               </View>
-              <Text className="text-[14px] text-foreground" style={{ fontFamily: "Inter-Regular" }}>Half day</Text>
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: foreground }}>Half day</Text>
             </Pressable>
             <View>
-              <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>Reason (optional)</Text>
+              <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Reason (optional)</Text>
               <TextInput value={reason} onChangeText={setReason} placeholder="Vacation, medical, etc." multiline style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border, minHeight: 60 }} placeholderTextColor="#C4C4BE" />
             </View>
-            {error && <Text className="text-[13px] text-red-500" style={{ fontFamily: "Inter-Regular" }}>{error}</Text>}
-            <Pressable onPress={handleSubmitLeave} disabled={submitting} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : submitting ? 0.5 : 1 })}>
-              {submitting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text className="text-[15px] font-semibold text-white" style={{ fontFamily: "Inter-SemiBold" }}>Submit Request</Text>}
+            {error && <Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: "#EF4444" }}>{error}</Text>}
+            <Pressable onPress={handleSubmitLeave} disabled={submitting} style={({ pressed }) => ({ marginTop: 8, backgroundColor: "#FF5A1F", borderRadius: 14, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.92 : submitting ? 0.5 : 1 })}>
+              {submitting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#FFFFFF" }}>Submit Request</Text>}
             </Pressable>
           </View>
-        </View>
-      )}
+        </ScrollView>
+      </DetachedBottomSheet>
     </View>
   );
 }
