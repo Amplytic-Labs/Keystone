@@ -22,20 +22,18 @@ export default function WelcomeScreen() {
   const [accent, background, foreground, muted] = useThemeColor(["accent", "background", "foreground", "muted"]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, loading } = useSession();
+  const { user, loading, isOwner, isAdministrator } = useSession();
 
-  // Redirect to main screens if user is already authenticated.
-  // Uses useSession().user — NO extra account.get() call (saves 1 read).
-  // SessionProvider.loadSession() already fetched the user; we just read
-  // from the context.
   useEffect(() => {
     if (loading) return;
     if (user) {
-      // User is authenticated — redirect to tabs
-      router.replace("/(tabs)");
+      if (isOwner || isAdministrator) {
+        router.replace("/(admin-tabs)");
+      } else {
+        router.replace("/(tabs)");
+      }
     }
-    // If not authenticated, stay on welcome screen
-  }, [user, loading, router]);
+  }, [user, loading, isOwner, isAdministrator, router]);
 
   const goToLogin = () => router.push("/(auth)/login");
   const goToRegister = () => router.push("/(auth)/company-register");

@@ -5,15 +5,17 @@ import { useSession } from "@/components/common/SessionProvider";
 
 const AuthLayout = () => {
   const router = useRouter();
-  const { user, loading } = useSession();
+  const { user, loading, isOwner, isAdministrator } = useSession();
 
-  // Auth guard: if user is already authenticated, redirect away from
-  // auth screens (login, register, etc.) to the main app.
   React.useEffect(() => {
     if (!loading && user) {
-      router.replace("/(tabs)");
+      if (isOwner || isAdministrator) {
+        router.replace("/(admin-tabs)");
+      } else {
+        router.replace("/(tabs)");
+      }
     }
-  }, [user, loading, router]);
+  }, [user, loading, isOwner, isAdministrator, router]);
 
   return (
     <Stack screenOptions={{ headerShown: false }} />
