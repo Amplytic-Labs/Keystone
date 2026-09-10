@@ -9,12 +9,12 @@
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
-| HIGH | 69 | 62 | 7 |
-| MEDIUM | 81 | 5 | 76 |
+| HIGH | 69 | 63 | 6 |
+| MEDIUM | 81 | 20 | 61 |
 | LOW | 60 | 0 | 60 |
-| **Total** | **235** | **92** | **143** |
+| **Total** | **235** | **108** | **127** |
 
-## Fixed Bugs (92)
+## Fixed Bugs (108)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
