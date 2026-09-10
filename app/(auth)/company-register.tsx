@@ -66,9 +66,12 @@ export default function CompanyRegistrationScreen() {
   const handleCreateCompany = async () => {
     setError(null);
     setLoading(true);
+    let accountCreated = false;
+    let newUser: any = null;
     try {
       // Step 1: Create the Appwrite account (client SDK)
-      const newUser = await account.create({ userId: ID.unique(), email: adminEmail, password: adminPassword, name: adminFullName });
+      newUser = await account.create({ userId: ID.unique(), email: adminEmail, password: adminPassword, name: adminFullName });
+      accountCreated = true;
 
       // Step 2: Create the session (auto-login)
       await account.createEmailPasswordSession({ email: adminEmail, password: adminPassword });
@@ -77,7 +80,6 @@ export default function CompanyRegistrationScreen() {
       const jwtResponse = await account.createJWT();
 
       // Step 4: Call the server-side API route to create the company
-      // The API route handles: team creation, company row, label sync, owner invite
       const response = await fetch(apiUrl("/api/auth/register-company"), {
         method: "POST",
         headers: {
@@ -108,8 +110,6 @@ export default function CompanyRegistrationScreen() {
 
       // Step 5: Refresh the session context so that profile.company_id is
       // populated (the API route created the users table row + team membership).
-      // Without this, company-setup.tsx derives companyId="" and creates
-      // orphan rows with Role.team("") permissions.
       await refresh();
 
       // Step 6: Navigate to the company-setup wizard (Steps 3-6)
@@ -118,7 +118,18 @@ export default function CompanyRegistrationScreen() {
       if (err.code === 409) {
         setError("An account with this email already exists. Please sign in instead.");
       } else {
-        setError(err.message || "Registration failed. Please try again.");
+        // If account was created but company setup failed, inform the user
+        // that their account exists — they can log in and retry setup.
+        if (accountCreated) {
+          setError(
+            (err.message || "Company creation failed.") +
+            " Your account was created — please try logging in with your email and password, then retry company setup from Settings."
+          );
+          // Navigate to login after a delay so the user can read the message
+          setTimeout(() => router.replace("/(auth)/login"), 4000);
+        } else {
+          setError(err.message || "Registration failed. Please try again.");
+        }
       }
     } finally {
       setLoading(false);

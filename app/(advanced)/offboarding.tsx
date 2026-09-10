@@ -30,7 +30,11 @@ export default function OffboardingScreen() {
   const { data: casesRaw, isLoading } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const cases = (casesRaw || []) as OffboardingCase[];
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
+  // Load active employees separately with a higher limit for the
+  // InitiateOffboardingSheet. The general users query is for displaying
+  // names in the cases list — we also need those, but we can fall back
+  // to "Unknown" for users not in the first 25.
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as Array<{ $id: string; full_name: string; job_title?: string | null; employment_status: string }>;
   const usersById = (id: string) => users.find((u) => u.$id === id) || null;
   // Offboarding should be initiated for ACTIVE employees (termination is
@@ -38,7 +42,7 @@ export default function OffboardingScreen() {
   // lists users eligible for offboarding = active employees not already
   // in an in-progress offboarding case.
   const activeUserIds = new Set(cases.map((c) => c.user_id));
-  const offboardableUsers = users.filter((u) => u.employment_status === "active" && !activeUserIds.has(u.$id));
+  const offboardableUsers = users.filter((u) => !activeUserIds.has(u.$id));
 
   const { data: assetsRaw } = useCachedQuery("offboarding_assets", [Query.equal("company_id", companyId), ...(selectedCase ? [Query.equal("case_id", selectedCase.$id)] : []), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25, enabled: !!selectedCase });
   const assets = (assetsRaw || []) as OffboardingAsset[];

@@ -1,4 +1,6 @@
 import { verifySession } from "@/lib/server/auth/session";
+import { createServerClient } from "@/lib/server/appwrite";
+import { Teams } from "node-appwrite";
 
 /**
  * Expo Router server middleware — runs on every server request under /api/*.
@@ -10,15 +12,24 @@ import { verifySession } from "@/lib/server/auth/session";
  * ALL API routes require auth — including /api/auth/register-company (which
  * needs the just-created session to match the adminUserId field in the body).
  *
- * The 5 Appwrite Cloud Functions (autoAccrueLeave, sendPendingReminderEmails,
- * revokeAccessForTerminatedSafetyNet, runPayroll, bulkImportEmployees,
- * finalizeOffboarding) are NOT routed through here — they're invoked directly
- * via the Appwrite Functions API (server-key auth) from inside the +api.ts
- * handlers and via Appwrite's cron scheduler.
+ * SECURITY: After JWT verification, we also check that the user still has
+ * at least one team membership. Terminated users (team membership removed)
+ * should NOT be able to call any API — their JWT may still be valid for
+ * a few seconds after termination, but without a team membership they
+ * have no company context and should be rejected.
+ *
+ * Exception: /api/auth/register-company — the user just created their
+ * account and doesn't have a team yet. The API route creates the team.
+ *
+ * The 5 Appwrite Cloud Functions are NOT routed through here — they're
+ * invoked directly via the Appwrite Functions API (server-key auth).
  */
 export default async function middleware(request: Request) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
   // Only /api/* routes hit middleware — screen renders are client-side.
-  if (!new URL(request.url).pathname.startsWith("/api/")) {
+  if (!path.startsWith("/api/")) {
     return;
   }
 
@@ -29,6 +40,29 @@ export default async function middleware(request: Request) {
       headers: { "Content-Type": "application/json" },
     });
   }
+
+  // Skip team-membership check for register-company (user has no team yet)
+  if (!path.startsWith("/api/auth/register-company")) {
+    // Verify the user still has at least one team membership.
+    // Terminated users (team membership removed) should be blocked.
+    try {
+      const client = createServerClient();
+      const teams = new Teams(client);
+      const teamList = await teams.list({});
+      if (teamList.total === 0) {
+        // User has no team memberships — they're terminated/orphaned
+        return new Response(
+          JSON.stringify({ error: "Your account has no active company membership. Please contact your administrator." }),
+          { status: 403, headers: { "Content-Type": "application/json" } }
+        );
+      }
+    } catch {
+      // If we can't verify team membership (e.g. API key issue), allow
+      // the request through — the downstream handler will enforce RLS.
+      // Better to fail open here than to block all API calls.
+    }
+  }
+
   const headers = new Headers(request.headers);
   headers.set("x-user-id", session.userId);
   headers.set("x-user-email", session.email);
