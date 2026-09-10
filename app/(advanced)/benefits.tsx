@@ -60,7 +60,7 @@ const BenefitsScreen = () => {
       Query.orderDesc("created_at"),
       Query.limit(50),
     ],
-    { ttlMs: 30_000, limit: 25 }
+    { ttlMs: 30_000, limit: 50 }
   );
 
   const avatarText = useMemo(() => initialsFromName(profile?.full_name || "ME"), [profile?.full_name]);

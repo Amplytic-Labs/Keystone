@@ -59,7 +59,7 @@ const AdvancedAnalyticsScreen = () => {
   const { data: departments } = useCachedQuery<DepartmentRow>(
     "departments",
     [Query.equal("company_id", companyId), Query.limit(50)],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 50 }
   );
 
   const { data: reviews } = useCachedQuery<ReviewRow>(
@@ -86,6 +86,19 @@ const AdvancedAnalyticsScreen = () => {
   const sections = useMemo(() => {
     return [
       { id: "time", node: <TimePeriodSelect key="time" value={period} onChange={setPeriod} /> },
+      // Partial-data disclaimer: all sections below are computed from the
+      // first 25 users + 25 reviews + 25 events + 50 departments (per the
+      // Query.limit calls above). For companies with > 25 employees, the
+      // metrics, diversity breakdown, at-risk list, and engagement scores
+      // reflect only the loaded page. A proper server-side aggregation
+      // endpoint would give exact totals; for now we surface a disclaimer.
+      { id: "disclaimer", node: (
+        <View key="disclaimer" style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", lineHeight: 16 }}>
+            Stats reflect the first {(users?.length || 0)} loaded employees. For companies with more, totals are approximate.
+          </Text>
+        </View>
+      ) },
       { id: "metrics", node: <KeyMetricsSection key="metrics" metrics={bundle.metrics} /> },
       { id: "heatmap", node: <HeatmapSection key="heatmap" cells={bundle.heatmap} /> },
       { id: "diversity", node: <DiversitySection key="diversity" data={bundle.diversity} /> },
@@ -93,7 +106,7 @@ const AdvancedAnalyticsScreen = () => {
       { id: "atrisk", node: <AtRiskEmployeesSection key="atrisk" employees={bundle.atRisk} onViewReport={handleDownload} /> },
       { id: "engagement", node: <EngagementSection key="engagement" departments={bundle.engagement} /> },
     ];
-  }, [period, bundle]);
+  }, [period, bundle, users]);
 
   if (!featureEnabled) {
     return (

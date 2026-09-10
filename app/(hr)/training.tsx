@@ -64,7 +64,7 @@ export default function TrainingScreen() {
       Query.orderAsc("scheduled_at"),
       Query.limit(50),
     ],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 50 }
   );
 
   const { data: users, isLoading: usersLoading } = useCachedQuery<UserProfileRow>(
@@ -72,9 +72,10 @@ export default function TrainingScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(25),
+      Query.orderAsc("full_name"),
+      Query.limit(100),
     ],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    { limit: 100 }
   );
 
   const userMap = useMemo(() => {

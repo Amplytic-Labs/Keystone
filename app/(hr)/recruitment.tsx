@@ -73,7 +73,7 @@ export default function RecruitmentScreen() {
       Query.orderDesc("created_at"),
       Query.limit(50),
     ],
-    { ttlMs: 30_000, limit: 25, enabled: !!advanceCandidate?.$id }
+    { ttlMs: 30_000, limit: 50, enabled: !!advanceCandidate?.$id }
   );
 
   const pipelineCounts = useMemo(() => {

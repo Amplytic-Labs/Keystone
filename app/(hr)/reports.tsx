@@ -293,6 +293,13 @@ export default function ReportsScreen() {
                 <MetricCard key={metric.id} metric={metric} />
               ))}
             </View>
+            {/* Partial-data disclaimer: headcount, attrition, attendance, and
+                cost-per-employee stats are computed from the first 25 rows of
+                each table (users, attendance_records, leave_requests, payroll_runs).
+                For companies with > 25 employees, these are approximate. */}
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 8, lineHeight: 16 }}>
+              Stats reflect the first 25 rows of each table. For companies with more, totals are approximate.
+            </Text>
           </View>
 
           <View style={{ paddingHorizontal: 20, marginTop: 20 }}>

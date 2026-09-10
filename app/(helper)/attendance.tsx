@@ -20,7 +20,8 @@ export default function AttendanceScreen() {
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const { data: recordsRaw, refetch } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.orderDesc("date"), Query.limit(31)], { ttlMs: 30_000, limit: 31 });
+  // Attendance records are append-only; TTL bumped from 30s to 5min
+  const { data: recordsRaw, refetch } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.orderDesc("date"), Query.limit(31)], { ttlMs: 5 * 60_000, limit: 31 });
   const records = (recordsRaw || []) as any[];
   const todayRecord = records.find((r) => r.date.split("T")[0] === today);
   const rate = records.length > 0 ? Math.round(records.filter((r) => r.status === "present" || r.status === "late").length / records.length * 100) : 0;

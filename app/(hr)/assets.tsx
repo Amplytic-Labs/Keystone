@@ -44,7 +44,12 @@ export default function AssetsScreen() {
   const { data: assetsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const assets = ((assetsRaw || []) as AssetRow[]).filter((a) => activeCategory === "all" || a.category === activeCategory);
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
+  // Picker list: active employees for AssignAssetSheet.
+  // Raised from limit 25 -> 100 so HR can assign assets to employees
+  // whose last name falls alphabetically beyond row 25. Matches the
+  // pattern used in offboarding.tsx for InitiateOffboardingSheet.
+  // (Since `users` is now in REFERENCE_TABLES, ttlMs defaults to 24h.)
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(100)], { limit: 100 });
   const users = (usersRaw || []) as UserProfileRow[];
   const userById = (id: string) => users.find((u) => u.$id === id) || null;
 

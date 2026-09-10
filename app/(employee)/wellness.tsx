@@ -26,7 +26,8 @@ export default function WellnessScreen() {
   const [selectedMood, setSelectedMood] = React.useState<number | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
 
-  const { data: checkinsRaw, refetch: refetchCheckins } = useCachedQuery("mood_checkins", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(30)], { ttlMs: 30_000, limit: 30 });
+  // Mood check-ins are append-only; TTL bumped from 30s to 1h
+  const { data: checkinsRaw, refetch: refetchCheckins } = useCachedQuery("mood_checkins", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("created_at"), Query.limit(30)], { ttlMs: 60 * 60_000, limit: 30 });
   const checkins = (checkinsRaw || []) as any[];
   const weekCheckins = checkins.filter((c) => new Date(c.created_at) >= new Date(Date.now() - 7 * 86400000));
   const avgScore = weekCheckins.length > 0 ? Math.round((weekCheckins.reduce((s, c) => s + c.mood_score, 0) / weekCheckins.length) * 10) / 10 : 0;

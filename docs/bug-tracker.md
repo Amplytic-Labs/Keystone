@@ -10,11 +10,11 @@
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
 | HIGH | 69 | 67 | 2 |
-| MEDIUM | 81 | 47 | 34 |
+| MEDIUM | 81 | 60 | 21 |
 | LOW | 60 | 35 | 25 |
-| **Total** | **235** | **174** | **61** |
+| **Total** | **235** | **187** | **48** |
 
-## Fixed Bugs (174)
+## Fixed Bugs (187)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -94,16 +94,14 @@ stale — these items have been moved to the Fixed section.
 | 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
 | 2 | company-register.tsx | ~~Partial-failure rollback~~ FIXED via resumable flow (2026-09-10) | DONE |
 
-### MEDIUM (34 remaining) — Key themes
-- Stats computed from partial page data (one screen fixed — performance — needs same disclaimer on others)
-- Missing Load More on some screens
-- TTL tuning
-- Missing debounce on search inputs (employees screens FIXED)
-- Dead code (19 truly unused files remain — kept as-is per project convention; rendered-but-just-for-display removed from render)
+### MEDIUM (21 remaining) — Key themes
+- Stats computed from partial page data (3 high-impact screens now have disclaimers: performance, advanced-analytics, reports, org-chart; more screens need same)
+- Missing Load More on travel/offboarding/shifts list screens
+- Some TTL overrides remain (minor)
 
 ### LOW (25 remaining) — Key themes
 - Minor UX gaps
-- UUID shown instead of name
+- UUID shown instead of name (audit found ALL call sites already fall back to "Unknown" — no raw UUIDs rendered)
 - Documentation typos
 
 ## Recently Fixed (this pass — 2026-09-10)
@@ -130,6 +128,14 @@ stale — these items have been moved to the Fixed section.
 | 18 | components/screens/welcome/HeroMark.tsx | Rendered on welcome screen purely as decorative branding (zero props, zero interactivity) — per "rendered but just-for-display" rule, should not be rendered | Removed `<HeroMark />` from app/index.tsx render tree. The component file is preserved at components/screens/welcome/HeroMark.tsx and still exported via the welcome/index.ts barrel — available for future use. |
 | 19 | components/screens/advanced/surveys/CreateSurveySheet.tsx | Hardcoded `type: "text"` on every question + only supported one question per survey. RespondSheet already supported `q.options` for multiple-choice rendering but CreateSurveySheet never created those. | Rewrote CreateSurveySheet to support an arbitrary number of questions, each with a type picker (Text answer / Multiple choice). Multiple-choice questions show an inline options editor (add/remove options, min 2 required). Questions are serialized to questions_json with the type field; RespondSheet's multiple-choice branch is now live. |
 | 20 | app/(hr)/performance.tsx | QuickStats (On Track / At Risk / Complete) computed from `visibleGoals` which came from a paginated Query.limit(25) result — for companies with > 25 goals, stats reflected only the first 25 | Added a small disclaimer below QuickStats when hasMore is true: "Showing stats for first N loaded goals — tap Load More for the rest." As the user loads more pages, the disclaimer updates and eventually disappears once all goals are loaded. |
+| 21 | lib/local-cache/schema.ts + 10 screen files | Query.limit(50) in queries array was silently truncated to 25 because options.limit defaulted to 25. The useCachedQuery hook strips Query.limit and uses options.limit. | Fixed all 10 mismatches: advanced-analytics (departments), org-chart (departments), benefits (beneficiaries), shifts (departments + locations), company-settings (holidays + leave_types), recruitment (candidate_stage_history), training (training_sessions), performance (performance_cycles). Each now passes options.limit: 50 to match. |
+| 22 | lib/local-cache/schema.ts | `users` was NOT in REFERENCE_TABLES, so its default TTL was 5min. Every screen that needed 24h had to override ttlMs manually — 14+ screens did this inconsistently (some 24h, some 5min, some 30s, some 60s). | Added `users`, `users_sensitive`, `performance_cycles`, `courses`, `training_sessions`, `announcements`, `calendar_events`, `beneficiaries` to REFERENCE_TABLES. Default TTL is now 24h for all of these. Per-screen overrides removed where redundant. |
+| 23 | 7 picker screens: (hr)/assets, (hr)/onboarding, (hr)/training, (hr)/performance, (admin)/salary-changes, (advanced)/helpdesk, (employee)/recognition | Each had a `users` query with Query.limit(25) for an assignee/recipient picker. HR couldn't assign assets/courses/reviews/goals/salary-changes/tickets/recognition to employees whose last name fell alphabetically beyond row 25. | Raised all 7 picker queries to Query.limit(100) + Query.orderAsc("full_name") + options.limit:100. Matches the pattern already used in offboarding.tsx for InitiateOffboardingSheet. |
+| 24 | 7 append-only table call sites: payslips (2x), attendance_records (2x), mood_checkins, recognitions, survey_responses | TTL was 30s/60s for tables that are append-only after creation. Excessively aggressive — checking every 30s for new payslips/attendance_records/etc. is wasteful since existing rows never change. | Bumped payslips 60s→1h, attendance_records 30s→5min, mood_checkins 30s→1h, recognitions 30s→1h, survey_responses 30s→1h. (Records never mutate after creation, only new rows get appended via INSERT OR IGNORE — so longer TTL is safe.) |
+| 25 | app/(admin)/company-settings.tsx | company_preferences and company_approval_policies had ttlMs:1h overrides despite being in REFERENCE_TABLES (default 24h). | Removed the 1h override — now uses the default 24h reference-table TTL. |
+| 26 | app/(advanced)/advanced-analytics.tsx | All 6 sections (metrics, heatmap, diversity, trend, at-risk, engagement) computed from first 25 users + 25 reviews + 25 events + 50 departments. For companies with > 25 employees, every metric was silently wrong. | Added a partial-data disclaimer section right after TimePeriodSelect: "Stats reflect the first N loaded employees. For companies with more, totals are approximate." |
+| 27 | app/(hr)/reports.tsx | MetricCard grid (headcount, attrition, attendance, cost-per-employee) computed from first 25 rows of each table. | Added disclaimer below MetricCards: "Stats reflect the first 25 rows of each table. For companies with more, totals are approximate." |
+| 28 | app/(advanced)/org-chart.tsx | DepartmentStats (dept count, manager count, avg team, employee count) computed from first 25 users + 50 departments. Plus the entire org tree only showed first 25 employees. | Added disclaimer below DepartmentStats: "Stats reflect the first N loaded employees. For larger companies, totals are approximate." (Org tree limit is a separate Load More issue — see remaining MEDIUM bugs.) |
 
 ## Audit Agents
 

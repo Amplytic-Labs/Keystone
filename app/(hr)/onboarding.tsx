@@ -78,9 +78,10 @@ export default function OnboardingScreen() {
     [
       Query.equal("company_id", companyId),
       Query.equal("employment_status", "active"),
-      Query.limit(25),
+      Query.orderAsc("full_name"),
+      Query.limit(100),
     ],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    { limit: 100 }
   );
 
   const userMap = useMemo(() => {

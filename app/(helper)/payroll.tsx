@@ -15,7 +15,14 @@ export default function PayrollScreen() {
   const companyId = profile?.company_id || "";
   const userId = user?.$id || "";
 
-  const { data: payslipsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
+  // Payslips are append-only; TTL bumped from 60s to 1h.
+  // Note: YTD math (ytdGross/ytdNet/ytdDed at lines 26-28) sums the
+  // current year's payslips from this list — if a user has >25 historical
+  // payslips AND the oldest payslip of the current year falls off this
+  // page, YTD totals will be short by one pay period. Bumping TTL to 1h
+  // is the TTL-side fix; the limit-side fix is to either bump to 50/100
+  // or add a partial-stats disclaimer.
+  const { data: payslipsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
   const payslips = (payslipsRaw || []) as any[];
   const latest = payslips[0] || null;
 

@@ -18,12 +18,15 @@ export default function SelfServiceScreen() {
   const userId = user?.$id || "";
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
 
-  const { data: attRaw, refetch: refetchAtt } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.limit(31)], { ttlMs: 30_000, limit: 31 });
+  // Attendance records are append-only history; TTL bumped from 30s to 5min
+  // (records never change after creation, only new rows get appended).
+  const { data: attRaw, refetch: refetchAtt } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.limit(31)], { ttlMs: 5 * 60_000, limit: 31 });
   const attendance = (attRaw || []) as any[];
   const attRate = attendance.length > 0 ? Math.round(attendance.filter((a) => a.status === "present" || a.status === "late").length / attendance.length * 100) : 0;
   const totalHours = attendance.reduce((s, a) => s + (a.work_hours || 0), 0);
 
-  const { data: payslipsRaw, refetch: refetchPay } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(5)], { ttlMs: 60_000, limit: 5 });
+  // Payslips are append-only; TTL bumped from 60s to 1h
+  const { data: payslipsRaw, refetch: refetchPay } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(5)], { ttlMs: 60 * 60_000, limit: 5 });
   const payslips = (payslipsRaw || []) as any[];
   const lastPayslip = payslips[0];
 

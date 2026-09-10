@@ -29,10 +29,15 @@ export default function RecognitionScreen() {
   const [activeTab, setActiveTab] = React.useState("feed");
   const [showGive, setShowGive] = React.useState(false);
 
-  const { data: recsRaw, isLoading, hasMore, loadMore, refetch: refetchRecs } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  // Recognitions are append-only; TTL bumped from 30s to 1h
+  const { data: recsRaw, isLoading, hasMore, loadMore, refetch: refetchRecs } = useCachedQuery("recognitions", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
   const recognitions = (recsRaw || []) as any[];
 
-  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
+  // Picker list: active employees for GiveRecognitionSheet.
+  // Raised from limit 25 -> 100 so users can give recognition to
+  // employees beyond row 25 alphabetically. Matches offboarding pattern.
+  // (Since `users` is now in REFERENCE_TABLES, ttlMs defaults to 24h.)
+  const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(100)], { limit: 100 });
   const users = (usersRaw || []) as any[];
   const userById = (id: string) => users.find((u) => u.$id === id) || null;
 

@@ -54,7 +54,7 @@ export default function OrgChartScreen() {
   const { data: departments, isLoading: departmentsLoading } = useCachedQuery<DepartmentRow>(
     "departments",
     [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    { ttlMs: 24 * 60 * 60_000, limit: 50 }
   );
 
   const ceoId = useMemo(() => findCeoId(users || []), [users]);
@@ -150,6 +150,13 @@ export default function OrgChartScreen() {
                 )}
               </View>
               <DepartmentStats stats={stats} />
+              {/* Partial-data disclaimer: department count, manager count,
+                  avg team size, and total employee count are computed from
+                  the first 25 users + 50 departments loaded above. For
+                  companies with more, these are approximate. */}
+              <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: "#8A8A82", textAlign: "center", marginTop: 6, paddingHorizontal: 16 }}>
+                Stats reflect the first {(users?.length || 0)} loaded employees. For larger companies, totals are approximate.
+              </Text>
             </View>
           )}
           ListHeaderComponent={

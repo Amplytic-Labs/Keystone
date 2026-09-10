@@ -1443,6 +1443,18 @@ export const REFERENCE_TABLES = new Set([
   "company_preferences", "company_approval_policies", "feature_flags",
   "onboarding_templates", "onboarding_template_tasks", "onboarding_template_documents",
   "positions",
+  // Added 2026-09-10: these tables change rarely and were previously
+  // given inconsistent per-screen ttlMs overrides (5min/30s/1min/24h
+  // depending on the screen). Adding them here makes the default 24h
+  // apply everywhere, and removes the need for screen-level overrides.
+  "users",          // profiles: status flips occasionally, job_title changes rare
+  "users_sensitive", // salary/SSN: changes only on compensation updates
+  "performance_cycles", // cycle metadata; created at start, status flips at end
+  "courses",         // course catalog; created once, edited rarely
+  "training_sessions", // session definitions; created once, rarely mutated
+  "announcements",  // created/deleted occasionally; rows are immutable after creation
+  "calendar_events", // leave/event entries; immutable after creation, new rows added on approval
+  "beneficiaries",   // per-user dependent records; rarely change
 ]);
 
 /**

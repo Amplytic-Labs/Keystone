@@ -64,13 +64,15 @@ export default function SalaryChangesScreen() {
   });
   const salaryChanges = (salaryChangesRaw || []) as any[];
 
-  // Fetch employees for the picker
+  // Fetch employees for the picker. Raised from limit 25 -> 100 so HR
+  // can request salary changes for employees beyond row 25 alphabetically.
+  // (Since `users` is now in REFERENCE_TABLES, ttlMs defaults to 24h.)
   const { data: employeesRaw } = useCachedQuery("users", [
     Query.equal("company_id", companyId),
     Query.equal("employment_status", "active"),
     Query.orderAsc("full_name"),
-    Query.limit(25),
-  ], { ttlMs: 60_000, limit: 25 });
+    Query.limit(100),
+  ], { limit: 100 });
   const employees = (employeesRaw || []) as any[];
   const employeeById = (id: string) => employees.find((e) => e.$id === id);
 
