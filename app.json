@@ -31,7 +31,7 @@
         "expo-router",
         {
           "unstable_useServerMiddleware": true,
-          "origin": "keystone.amplytic.dev"
+          "origin": "https://keystone.amplytic.dev"
         }
       ],
       "@react-native-vector-icons/material-design-icons",

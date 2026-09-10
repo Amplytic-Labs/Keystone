@@ -40,7 +40,7 @@ function pruneExpired() {
   }
 }
 
-export async function verifySession(request: Request): Promise<SessionPayload | null> {
+export async function verifySession(request: Pick<Request, "headers">): Promise<SessionPayload | null> {
   const auth = request.headers.get("authorization") || "";
   const match = auth.match(/^Bearer\s+(.+)$/i);
   if (!match) return null;

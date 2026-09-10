@@ -2,7 +2,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { account, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { ID, Permission, Role, Query } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamOwnerOnly, selfPermission } from "@/lib/appwrite-helpers";
+import { selfPermission } from "@/lib/appwrite-helpers";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -125,8 +125,6 @@ async function storeDeviceToken(token: string, ctx?: PushContext): Promise<void>
           ...selfPermission("read", membershipId, userId),
           ...selfPermission("update", membershipId, userId),
           ...selfPermission("delete", membershipId, userId),
-          ...teamPermission("read", companyId, teamAllRoles()),
-          ...teamPermission("delete", companyId, teamOwnerOnly()),
         ],
       });
     }
