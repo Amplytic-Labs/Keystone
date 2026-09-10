@@ -8,7 +8,8 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
+import { useMembershipCache } from "@/lib/membership-cache";
 
 import {
   WeekNavigator,
@@ -39,6 +40,7 @@ const ShiftSchedulingScreen = () => {
   const muted = useThemeColor("muted");
 
   const companyId = profile?.company_id || "";
+  const { lookupMembership } = useMembershipCache(companyId);
   const userId = user?.$id || "";
   const canManage = isHR || isAdministrator || isOwner;
   const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
@@ -240,7 +242,7 @@ const ShiftSchedulingScreen = () => {
         permissions: [
           // All company members can read shifts — needed for schedule coordination
           Permission.read(Role.team(companyId)),
-          Permission.read(Role.user(payload.userId)),
+          ...selfPermission("read", lookupMembership(payload.userId), payload.userId),
           ...teamPermission("update", companyId, teamAllRoles()),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
@@ -347,7 +349,7 @@ const ShiftSchedulingScreen = () => {
                       // schedule coordination. Previously only granted to
                       // assigned user + hr/admin/owner.
                       Permission.read(Role.team(companyId)),
-                      Permission.read(Role.user(s.user_id)),
+                      ...selfPermission("read", lookupMembership(s.user_id), s.user_id),
                       ...teamPermission("update", companyId, teamAllRoles()),
                       ...teamPermission("delete", companyId, teamAdminRoles()),
                     ],

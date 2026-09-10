@@ -6,7 +6,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
 
 import {
   Header,
@@ -27,7 +27,7 @@ const FEATURE_KEY = "benefits";
 
 const BenefitsScreen = () => {
   const insets = useSafeAreaInsets();
-  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures, membershipId } = useSession();
   const foreground = useThemeColor("foreground");
   const muted = useThemeColor("muted");
   const surface = useThemeColor("surface");
@@ -94,11 +94,11 @@ const BenefitsScreen = () => {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(userId)),
+          ...selfPermission("read", membershipId, userId),
           ...teamPermission("read", companyId, canManage ? teamAllRoles() : []),
-          Permission.update(Role.user(userId)),
+          ...selfPermission("update", membershipId, userId),
           ...teamPermission("update", companyId, canManage ? teamAllRoles() : []),
-          Permission.delete(Role.user(userId)),
+          ...selfPermission("delete", membershipId, userId),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
@@ -178,11 +178,11 @@ const BenefitsScreen = () => {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(userId)),
+          ...selfPermission("read", membershipId, userId),
           ...teamPermission("read", companyId, canManage ? teamAllRoles() : []),
-          Permission.update(Role.user(userId)),
+          ...selfPermission("update", membershipId, userId),
           ...teamPermission("update", companyId, canManage ? teamAllRoles() : []),
-          Permission.delete(Role.user(userId)),
+          ...selfPermission("delete", membershipId, userId),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });

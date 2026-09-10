@@ -8,7 +8,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
 
 import {
   ExpenseSummary,
@@ -31,7 +31,7 @@ const FEATURE_KEY = "expenses";
 const ExpenseManagementScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isHR, isAdministrator, isOwner, isManager, enabledFeatures, directReports } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, isManager, enabledFeatures, directReports, membershipId } = useSession();
   const foreground = useThemeColor("foreground");
   const muted = useThemeColor("muted");
   const surface = useThemeColor("surface");
@@ -159,9 +159,9 @@ const ExpenseManagementScreen = () => {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(userId)),
-          Permission.update(Role.user(userId)),
-          Permission.delete(Role.user(userId)),
+          ...selfPermission("read", membershipId, userId),
+          ...selfPermission("update", membershipId, userId),
+          ...selfPermission("delete", membershipId, userId),
           // All company members can read expense claims — managers need
           // to see their direct reports' claims for approval. Previously
           // only granted read to hr/admin/owner, blocking managers.

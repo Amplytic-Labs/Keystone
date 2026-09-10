@@ -273,9 +273,9 @@ export default function PerformanceScreen() {
         },
         permissions: [
           ...selfPermission("read", lookupMembership(payload.revieweeId), payload.revieweeId),
-          Permission.read(Role.user(reviewerIdForCreate)),
+          ...selfPermission("read", lookupMembership(reviewerIdForCreate), reviewerIdForCreate),
           ...teamPermission("read", companyId, teamAllRoles()),
-          Permission.update(Role.user(reviewerIdForCreate)),
+          ...selfPermission("update", lookupMembership(reviewerIdForCreate), reviewerIdForCreate),
           ...teamPermission("update", companyId, teamAllRoles()),
         ],
       });
