@@ -46,7 +46,7 @@
 
 **Migration cost**: low. Each `route.ts` file becomes a `+api.ts` file with the same body. The biggest delta is in `lib/` (the server-side utilities — `verifySession`, `checkRoleInCompany`, `auditLog`, `rateLimit`, `withTransaction`, `sendEmail`, `sendPushNotification`) which move into a `lib/server/` folder inside this repo and gain an `expo-server` import where useful (e.g. `runTask` instead of `ctx.waitUntil`). See §12 (Implementation order) for the rewrite plan.
 
-**Full pivot rationale and historical Next.js context**: see [`09-pivot-to-expo-api-routes.md`](./09-pivot-to-expo-api-routes.md).
+**Full pivot rationale and historical Next.js context**: see the Pivot Notice at the top of this file.
 
 ---
 
@@ -2781,7 +2781,7 @@ After Phase A: you can create a company, log in, invite employees, accept invite
 | 9 | 2026-08-23 | Architecture model | **Hybrid: client SDK + ~5–15 API endpoints** | Client SDK handles ~80% of operations (RLS-protected). API endpoints only for server-side logic. See §2.0. |
 | 10 | 2026-08-23 | Domain | **`keystone.amplytic.dev`** | Add to Appwrite Console → Platforms → Web App. Use for OAuth redirect URIs. |
 | 11 | 2026-08-23 | Appwrite Cloud plan | **Pro** | 1.75M reads/mo, 750K writes/mo, daily backups (7-day retention), 500 realtime connections (Phase 2). |
-| **12** | **2026-09-05** | **Server framework** | **Expo Router API Routes (`+api.ts`) inside this repo, deployed to Cloudflare Workers via `expo-server/adapter/workerd` (or zero-config EAS Hosting).** Prior plan to spin up a separate `keystone-web/` Next.js project is dropped. | See the Pivot Notice at the top of this file + [`09-pivot-to-expo-api-routes.md`](./09-pivot-to-expo-api-routes.md). Same Cloudflare Workers envelope, same `node-appwrite` v28 server SDK, same Upstash Redis + Gmail REST + Expo Push + `jose` + `zod` stack. Migration cost: ~1 day (mostly file renames `route.ts → +api.ts` + moving `lib/*` to `lib/server/*`). |
+| **12** | **2026-09-05** | **Server framework** | **Expo Router API Routes (`+api.ts`) inside this repo, deployed to Cloudflare Workers via `expo-server/adapter/workerd` (or zero-config EAS Hosting).** Prior plan to spin up a separate `keystone-web/` Next.js project is dropped. | See the Pivot Notice at the top of this file. Same Cloudflare Workers envelope, same `node-appwrite` v28 server SDK, same Upstash Redis + Gmail REST + Expo Push + `jose` + `zod` stack. Migration cost: ~1 day (mostly file renames `route.ts → +api.ts` + moving `lib/*` to `lib/server/*`). |
 
 ### Remaining open questions
 

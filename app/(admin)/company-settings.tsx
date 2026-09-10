@@ -9,6 +9,7 @@ import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
@@ -43,9 +44,9 @@ export default function CompanySettingsScreen() {
   const companyId = profile?.company_id || "";
 
   // ─── Queries ───────────────────────────────────────────────
-  const { data: companyData } = useCachedQuery("companies", [Query.equal("$id", companyId), Query.limit(1)], { ttlMs: 60 * 60_000, limit: 1 });
-  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
-  const { data: locations } = useCachedQuery("locations", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
+  const { data: companyData } = useCachedQuery("companies", [Query.equal("$id", companyId), Query.limit(1)], { limit: 1 });
+  const { data: departments, hasMore: deptsHasMore, loadMore: deptsLoadMore } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { limit: 50 });
+  const { data: locations, hasMore: locsHasMore, loadMore: locsLoadMore } = useCachedQuery("locations", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { limit: 50 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.orderAsc("date"), Query.greaterThanEqual("date", new Date().toISOString()), Query.limit(50)], { ttlMs: 24 * 60 * 60_000, limit: 50 });
   const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(50)], { ttlMs: 24 * 60 * 60_000, limit: 50 });
   const { data: companyPrefs } = useCachedQuery("company_preferences", [Query.equal("company_id", companyId), Query.limit(1)], { ttlMs: 24 * 60 * 60_000, limit: 1 });
@@ -222,7 +223,7 @@ export default function CompanySettingsScreen() {
 
           {activeTab === "departments" && (
             <View className="flex-1">
-              <FlatList data={departments || []} keyExtractor={(item: any) => item.$id} renderItem={renderDepartment} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }} />
+              <FlatList data={departments || []} keyExtractor={(item: any) => item.$id} renderItem={renderDepartment} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }} ListFooterComponent={<LoadMoreFooter hasMore={deptsHasMore} onLoadMore={deptsLoadMore} label="Load More Departments" />} />
               <View style={{ flexDirection: "row", gap: 8, paddingBottom: 16 }}>
                 <TextInput value={newDeptName} onChangeText={setNewDeptName} placeholder="New department name" style={{ flex: 1, backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
                 <Pressable onPress={addDepartment} style={({ pressed }) => ({ backgroundColor: "#0E0F0C", borderRadius: 12, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.92 : 1 })}>
@@ -234,7 +235,7 @@ export default function CompanySettingsScreen() {
 
           {activeTab === "locations" && (
             <View className="flex-1">
-              <FlatList data={locations || []} keyExtractor={(item: any) => item.$id} renderItem={renderLocation} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }} />
+              <FlatList data={locations || []} keyExtractor={(item: any) => item.$id} renderItem={renderLocation} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }} ListFooterComponent={<LoadMoreFooter hasMore={locsHasMore} onLoadMore={locsLoadMore} label="Load More Locations" />} />
               <View style={{ gap: 8, paddingBottom: 16 }}>
                 <TextInput value={newLocName} onChangeText={setNewLocName} placeholder="Location name" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />
                 <TextInput value={newLocAddress} onChangeText={setNewLocAddress} placeholder="Address" style={{ backgroundColor: surface, borderRadius: 12, padding: 12, fontFamily: "Inter-Regular", fontSize: 14, color: foreground, borderWidth: 1.5, borderColor: border }} placeholderTextColor="#C4C4BE" />

@@ -2,7 +2,7 @@
 
 > **Status**: Foundation for Phase 2 (user flows). All flows in `02-flows.md` reference roles defined here.
 > **Goal**: Design a flexible role model that scales from a 5-person startup to a 500+ enterprise, supports custom owner-invented roles, enforces Cloud Function execution isolation, and uses Appwrite Teams + Roles + TablesDB RLS + Storage permissions correctly.
-> **Sources**: Latest Appwrite docs (cached in `/home/z/my-project/research/extracted.txt`).
+> **Sources**: Latest Appwrite docs (cached in ``).
 
 ## Design principles (from your requirements)
 

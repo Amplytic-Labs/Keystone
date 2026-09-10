@@ -80,7 +80,7 @@ export default function PayrollScreen() {
             </View>
             <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground }}>Previous Payslips</Text></View>
           </View>
-        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted }}>No payslips yet.</Text></View>} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted }}>No payslips yet. Your first payslip will appear here after the next payroll run.</Text></View>} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

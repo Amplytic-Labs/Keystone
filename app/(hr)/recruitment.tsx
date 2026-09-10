@@ -59,10 +59,10 @@ export default function RecruitmentScreen() {
     { ttlMs: 30_000, limit: 25 }
   );
 
-  const { data: positions, isLoading: positionsLoading } = useCachedQuery<PositionRow>(
+  const { data: positions, isLoading: positionsLoading, hasMore: positionsHasMore, loadMore: positionsLoadMore } = useCachedQuery<PositionRow>(
     "positions",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)],
+    { limit: 100 }
   );
 
   const { data: stageHistory } = useCachedQuery<StageHistoryRow>(
@@ -425,6 +425,8 @@ export default function RecruitmentScreen() {
                 onAddPosition={handleAddPosition}
                 canManage={canManage}
                 isLoading={positionsLoading}
+                hasMore={positionsHasMore}
+                onLoadMore={positionsLoadMore}
               />
             </>
           }

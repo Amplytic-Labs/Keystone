@@ -9,6 +9,8 @@ import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
+import { formatCurrency } from "@/lib/currency";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
@@ -37,10 +39,10 @@ export default function PayscaleConfigScreen() {
 
   const companyId = profile?.company_id || "";
 
-  const { data: payGrades } = useCachedQuery("pay_grades", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
-  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
+  const { data: payGrades, hasMore: gradesHasMore, loadMore: gradesLoadMore } = useCachedQuery("pay_grades", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { limit: 50 });
+  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { limit: 50 });
   // Filter to only show deduction-type components on the Deductions tab
-  const { data: allComponents } = useCachedQuery("pay_components", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
+  const { data: allComponents, hasMore: componentsHasMore, loadMore: componentsLoadMore } = useCachedQuery("pay_components", [Query.equal("company_id", companyId), Query.limit(50)], { limit: 50 });
   const deductions = (allComponents || []).filter((c: any) => c.type === "deduction");
 
   const filteredGrades = selectedCurrency === "all" ? payGrades : (payGrades || []).filter((g: any) => g.currency === selectedCurrency);
@@ -113,7 +115,7 @@ export default function PayscaleConfigScreen() {
         <View>
           <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>Min</Text>
           <Text className="text-[15px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>
-            {item.currency || "USD"} {((item.min_salary || 0) / 100).toLocaleString()}
+            {formatCurrency(item.min_salary || 0, item.currency || "USD")}
           </Text>
         </View>
         <View style={{ flex: 1, height: 4, backgroundColor: border, borderRadius: 2, marginHorizontal: 12, position: "relative" }}>
@@ -124,7 +126,7 @@ export default function PayscaleConfigScreen() {
         <View>
           <Text className="text-[12px] text-muted-foreground text-right" style={{ fontFamily: "Inter-Regular" }}>Max</Text>
           <Text className="text-[15px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>
-            {item.currency || "USD"} {((item.max_salary || 0) / 100).toLocaleString()}
+            {formatCurrency(item.max_salary || 0, item.currency || "USD")}
           </Text>
         </View>
       </View>
@@ -196,6 +198,7 @@ export default function PayscaleConfigScreen() {
                 renderItem={renderGrade}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
+                ListFooterComponent={<LoadMoreFooter hasMore={gradesHasMore} onLoadMore={gradesLoadMore} label="Load More Grades" />}
                 ListEmptyComponent={
                   <View className="items-center py-12">
                     <StyledFeather name="dollar-sign" size={40} className="text-muted-foreground" />
@@ -239,6 +242,7 @@ export default function PayscaleConfigScreen() {
               renderItem={renderDeduction}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 100 }}
+              ListFooterComponent={<LoadMoreFooter hasMore={componentsHasMore} onLoadMore={componentsLoadMore} label="Load More Deductions" />}
               ListEmptyComponent={
                 <View className="items-center py-12">
                   <StyledFeather name="percent" size={40} className="text-muted-foreground" />

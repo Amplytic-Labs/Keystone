@@ -9,6 +9,7 @@ import { BackButton } from "@/components/common/BackButton";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 import { teamAllRoles, teamAdminRoles, teamOwnerOnly, teamPermission } from "@/lib/appwrite-helpers";
 
@@ -54,10 +55,10 @@ export default function OnboardingBuilderScreen() {
 
   const companyId = profile?.company_id || "";
 
-  const { data: templates, isLoading } = useCachedQuery(
+  const { data: templates, isLoading, hasMore: templatesHasMore, loadMore: templatesLoadMore } = useCachedQuery(
     "onboarding_templates",
-    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)],
-    { ttlMs: 24 * 60 * 60_000, limit: 25 }
+    [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(50)],
+    { limit: 50 }
   );
 
   const { data: templateTasks } = useCachedQuery(
@@ -261,6 +262,7 @@ export default function OnboardingBuilderScreen() {
                 renderItem={renderTemplate}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
+                ListFooterComponent={<LoadMoreFooter hasMore={templatesHasMore} onLoadMore={templatesLoadMore} label="Load More Templates" />}
                 ListEmptyComponent={
                   isLoading ? (
                     <View className="items-center py-12"><ActivityIndicator color="#FF5A1F" size="large" /></View>

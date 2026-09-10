@@ -21,7 +21,7 @@ export default function AttendanceScreen() {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
   // Attendance records are append-only; TTL bumped from 30s to 5min
-  const { data: recordsRaw, refetch } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.orderDesc("date"), Query.limit(31)], { ttlMs: 5 * 60_000, limit: 31 });
+  const { data: recordsRaw, refetch, isLoading } = useCachedQuery("attendance_records", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.greaterThanEqual("date", monthStart), Query.orderDesc("date"), Query.limit(31)], { ttlMs: 5 * 60_000, limit: 31 });
   const records = (recordsRaw || []) as any[];
   const todayRecord = records.find((r) => r.date.split("T")[0] === today);
   const rate = records.length > 0 ? Math.round(records.filter((r) => r.status === "present" || r.status === "late").length / records.length * 100) : 0;
@@ -61,7 +61,7 @@ export default function AttendanceScreen() {
             </View>
             <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground }}>History</Text></View>
           </View>
-        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>No records this month.</Text></View>} onRefresh={refetch} refreshing={false} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>No records this month.</Text></View>} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

@@ -1,7 +1,7 @@
 # Keystone HRMS — Complete Build Guide
 
 > **Status**: All 5 phases complete. This is the master index linking to all phase files.
-> **Repo**: `/home/z/my-project/keystone` · branch `feature/ui-screens`
+> **Repo**: `/home/z/my-project/Keystone` · branch `feature/ui-screens`
 > **Stack**: React Native (Expo Router) + heroui-native + Tailwind/uniwind + Feather icons
 > **Backend target**: Appwrite Cloud (multi-tenant) — using Teams, TablesDB, Cloud Functions, RLS, Storage (latest docs as of 2026-08, verified via web research).
 
@@ -62,7 +62,7 @@ Full document in [`02-flows.md`](./02-flows.md).
 
 ### Phase 3 — Appwrite multi-tenant architecture ✅
 
-Researched the latest Appwrite docs (cached in `/home/z/my-project/research/extracted.txt`) to verify the architecture against current capabilities, not memory:
+Researched the latest Appwrite docs (cached in ``) to verify the architecture against current capabilities, not memory:
 
 - **Teams**: 1 per company. Team ID = Company ID. Creator auto-granted `owner` role.
 - **Team Roles**: declared at Team creation time as `roles: ['owner','administrator','hr','manager','employee', ...custom]`. `Role.team(companyId, 'hr')` is the permission string for "any company member with the HR role".
@@ -201,7 +201,7 @@ These are the decisions you should review before implementation. Each was made t
 
 Owner can override — enable more or fewer levels as needed. Level L11 (CEO) is always required.
 
-**Why you asked for this**: "you wont think that a 5 persons team will have 12 roles do you. so we need to be flexible about that as well to be able to select and unselect roles."
+**Why you asked for this**: "you won't think that a 5 persons team will have 12 roles do you. so we need to be flexible about that as well to be able to select and unselect roles."
 
 ---
 

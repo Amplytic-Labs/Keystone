@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList } from "react-native";
+import { View, Text, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -21,7 +21,7 @@ export default function TimeOffScreen() {
   const { data: balancesRaw, refetch: refetchBal } = useCachedQuery("leave_balances", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 5 * 60_000, limit: 20 });
   const balances = (balancesRaw || []) as any[];
 
-  const { data: leaveTypesRaw } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
+  const { data: leaveTypesRaw } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   const leaveTypes = (leaveTypesRaw || []) as any[];
 
   const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(20)], { ttlMs: 5 * 60_000, limit: 20 });
@@ -119,5 +119,3 @@ export default function TimeOffScreen() {
     </View>
   );
 }
-
-import { Pressable } from "react-native";

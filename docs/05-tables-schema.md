@@ -1,18 +1,18 @@
 # Phase 3 (cont.) — Detailed Table Schemas
 
-> **⚠️ SCHEMA MIGRATED 2026-08-23** — All column types corrected to current Appwrite TablesDB types per live research (`/home/z/my-project/research/appwrite-column-types-reference.md`).
+> **⚠️ SCHEMA MIGRATED 2026-08-23** — All column types corrected to current Appwrite TablesDB types per live research (``).
 > Migrations applied:
 > - `string(N)` → `varchar(N)` (when N ≤ 768) or `text` (when N > 768) — `string` is deprecated Feb 2026.
 > - `json` → `longtext` — the `json` column type was REMOVED from TablesDB. Store JSON as a string in `longtext` (off-page, 20-byte pointer, ~1 GB max).
 > - Bare `string` (ID columns) → `varchar(36)` (UUID length).
 > - `Table Security` → `Row Security` (`rowSecurity: true` is the actual SDK parameter name).
 > - `payroll_runs.total_gross` and `total_net` → `bigint` (32-bit `integer` overflows at ~$21M cents).
-> - Next step before creating tables: read the canonical reference at `/home/z/my-project/research/appwrite-column-types-reference.md`.
+> - Next step before creating tables: read the canonical reference at ``.
 
 
 > **Scope**: Every one of the 56 TablesDB tables, documented with columns (name + type), table-level permissions, row-level permissions (per-row RLS), indexes, and the rules of who can read/update/delete which rows.
 > **Prerequisite**: Read [`03-appwrite-architecture.md`](./03-appwrite-architecture.md) first for the multi-tenant model + [`02a-role-architecture.md`](./02a-role-architecture.md) for the role definitions.
-> **Types** (corrected 2026-08-23 per live Appwrite docs — see `/home/z/my-project/research/appwrite-column-types-reference.md`):
+> **Types** (corrected 2026-08-23 per live Appwrite docs — see ``):
 > - All `string(N)` migrated to `varchar(N)` (if N <= 768, inline, indexable) or `text` (if N > 768, off-page, 20-byte pointer).
 > - All `json` migrated to `longtext` (the `json` column type was REMOVED from TablesDB; `longtext` is off-page 20-byte pointer, ~1 GB max, stores JSON as a string).
 > - Bare `string` (no size) used for ID columns migrated to `varchar(36)` (UUID length).

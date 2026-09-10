@@ -1,7 +1,7 @@
 # Phase 3 — Appwrite Multi-Tenant Architecture
 
 > **Status**: Foundation complete. This file is the architecture overview + table inventory + Storage + Cloud Functions catalog. Detailed per-table schemas with columns, types (latest Appwrite types), table-level + row-level permissions are in [`05-tables-schema.md`](./05-tables-schema.md).
-> **Sources**: Latest Appwrite docs (cached in `/home/z/my-project/research/extracted.txt`).
+> **Sources**: Latest Appwrite docs (cached in ``).
 > **Prerequisite**: Read [`02a-role-architecture.md`](./02a-role-architecture.md) + [`02-flows.md`](./02-flows.md) first.
 
 ## Architecture at a glance
@@ -303,7 +303,7 @@ The revised approach:
 **Critical**: When `changeEmploymentStatus` (or `processOffboarding`) flips a user's `employment_status` to `terminated` (or sets `last_working_date` in the past), access revocation happens **immediately inside that same Cloud Function call** — it is NOT deferred to a scheduled job. The function performs ALL three of the following atomically (or fails the whole operation):
 
 1. **`teams.deleteMembership(companyId, membershipId)`** — removes the user from the company Team. This kills every `Role.team(companyId, …)` RLS check immediately.
-2. **`account.deleteSessions(userId)`** — invalidates ALL active JWT sessions for the user. Appwrite does NOT auto-invalidate sessions when team membership changes (verified via Appwrite docs — see `/home/z/my-project/research/appwrite-security-research.md` HIGH-1), so this explicit call is mandatory. Without it, the ex-employee's existing JWT remains valid for up to 1 year (default mobile session TTL) and `Role.user(userId)` RLS continues to grant them reads on their own rows.
+2. **`account.deleteSessions(userId)`** — invalidates ALL active JWT sessions for the user. Appwrite does NOT auto-invalidate sessions when team membership changes (verified via Appwrite docs — see `` HIGH-1), so this explicit call is mandatory. Without it, the ex-employee's existing JWT remains valid for up to 1 year (default mobile session TTL) and `Role.user(userId)` RLS continues to grant them reads on their own rows.
 3. **Rewrite per-user RLS on sensitive rows** — for tables that use `Role.user(userId)` RLS (payslips, documents, attendance_records, leave_requests, leave_request_reasons, expense_claims, survey_responses, mood_checkins, wellness_challenges), the revocation CF must re-save each row with `Role.user(userId)` REMOVED from the read permission list, leaving only `Role.team(companyId, ['hr','administrator','owner'])`. This ensures the ex-employee can no longer read even their own historical data via a stale JWT or any future re-authentication.
 
 **Why all three**: step 1 alone is insufficient because `Role.user(userId)` RLS is independent of team membership. Step 1 + 2 is insufficient because any future session the ex-employee re-establishes (e.g. via password reset if their Appwrite account still exists) would re-grant `Role.user(userId)` access. Step 1 + 2 + 3 fully severs access.

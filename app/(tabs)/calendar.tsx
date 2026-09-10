@@ -250,7 +250,7 @@ export default function CalendarScreen() {
           databaseId: DATABASE_ID, tableId: "notifications", rowId: ID.unique(),
           data: {
             company_id: companyId, target_user_id: targetUserId, type: "leave_approved",
-            title: "Leave approved", body: `Your leave from ${request.start_date?.split("T")[0]} to ${request.end_date?.split("T")[0]} was approved.`,
+            title: "Leave approved", body: `Your leave from ${request.start_date ? new Date(request.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} to ${request.end_date ? new Date(request.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} was approved.`,
             is_read: false, created_at: now,
           },
           permissions: [
@@ -308,7 +308,7 @@ export default function CalendarScreen() {
     return (
     <View style={{ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8 }}>
       <View className="flex-row justify-between items-center mb-1">
-        <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.start_date?.split("T")[0]} → {item.end_date?.split("T")[0]}</Text>
+        <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.start_date ? new Date(item.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} → {item.end_date ? new Date(item.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}</Text>
         <View style={{ backgroundColor: statusColor + "20", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
           <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, color: statusColor, textTransform: "uppercase" }}>{statusKey}</Text>
         </View>
@@ -333,7 +333,7 @@ export default function CalendarScreen() {
   const renderPendingApproval = ({ item }: { item: LeaveRequestItem }) => (
     <View style={{ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8 }}>
       <View className="flex-row justify-between items-center mb-2">
-        <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.start_date?.split("T")[0]} → {item.end_date?.split("T")[0]}</Text>
+        <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{item.start_date ? new Date(item.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} → {item.end_date ? new Date(item.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}</Text>
         <Text className="text-[12px] text-muted-foreground" style={{ fontFamily: "Inter-Regular" }}>{item.total_days} day(s)</Text>
       </View>
       {item.reason ? <Text className="text-[12px] text-muted-foreground mb-2" style={{ fontFamily: "Inter-Regular" }}>Reason: {item.reason}</Text> : null}

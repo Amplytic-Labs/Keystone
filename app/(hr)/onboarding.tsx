@@ -107,13 +107,16 @@ export default function OnboardingScreen() {
 
   const recomputeCaseProgress = async (caseId: string) => {
     try {
+      // Fetch ALL tasks for this case — limit raised from 25 to 200 because
+      // long templates (e.g. 30-task exec onboarding) would silently
+      // compute wrong progress when tasks beyond row 25 fell off.
       const allTasksResp = await tablesDB.listRows({
         databaseId: DATABASE_ID,
         tableId: "onboarding_tasks",
         queries: [
           Query.equal("company_id", companyId),
           Query.equal("case_id", caseId),
-          Query.limit(25),
+          Query.limit(200),
         ],
       });
       const rows = allTasksResp.rows as any[];

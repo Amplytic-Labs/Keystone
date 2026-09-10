@@ -1,5 +1,10 @@
 export type ExpenseStatus = "pending" | "approved" | "rejected";
 
+// Import the canonical formatAmount (re-exported below) so computeSummary
+// can use it without circular reference. The re-export at the bottom of
+// this file is for backwards-compat with existing importers.
+import { formatCurrencyPrecise as formatAmount } from "@/lib/currency";
+
 export type ExpenseClaimRow = {
   $id: string;
   $createdAt: string;
@@ -89,15 +94,12 @@ export function getCategoryStyle(category: string): { bg: string; color: string;
   return { bg: "#EBE8E0", color: "#0E0F0C", icon: "more-horizontal", label: category || "Other" };
 }
 
-export function formatAmount(amountInCents: number, currency: string): string {
-  const sym = CURRENCY_OPTIONS.find((c) => c.value === currency)?.symbol || "";
-  // Amount is stored in cents — convert to dollars for display
-  const dollars = (Number(amountInCents || 0) / 100).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return `${sym}${dollars}`;
-}
+// formatAmount was previously reimplemented here as a near-duplicate of
+// lib/currency.ts's formatCurrencyPrecise. To avoid drift between the two
+// implementations, we re-export from the canonical source. Existing
+// importers (ExpenseClaimCard, RejectSheet, index.ts) that import
+// `formatAmount` from this module will continue to work.
+export { formatCurrencyPrecise as formatAmount } from "@/lib/currency";
 
 export function formatDate(date: string): string {
   if (!date) return "—";

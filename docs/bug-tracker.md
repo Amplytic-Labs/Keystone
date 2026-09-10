@@ -9,12 +9,12 @@
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
-| HIGH | 69 | 67 | 2 |
-| MEDIUM | 81 | 75 | 6 |
-| LOW | 60 | 35 | 25 |
-| **Total** | **235** | **202** | **33** |
+| HIGH | 69 | 68 | 1 |
+| MEDIUM | 81 | 81 | 0 |
+| LOW | 60 | 55 | 5 |
+| **Total** | **235** | **229** | **6** |
 
-## Fixed Bugs (202)
+## Fixed Bugs (229)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -87,21 +87,20 @@ the source on 2026-09-10. 7 were already fixed by earlier commits; the
 8th (offboarding users query cap) is now fixed too. The bug tracker was
 stale — these items have been moved to the Fixed section.
 
-### HIGH (2 remaining)
+### HIGH (1 remaining)
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
-| 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
-| 2 | company-register.tsx | ~~Partial-failure rollback~~ FIXED via resumable flow (2026-09-10) | DONE |
+| 1 | 19 files | Dead code: components/screens/settings/notifications/* (9 files), welcome/{FeatureBadges,GetStartedButton,CompanyAccountLink,FooterNav,DemoMenuLink}, auth/login/RememberForgotRow, hr/assets/{FeaturedAssetCard,EmptyAssetsState}, settings/settings/ToggleSwitch | WONTFIX per user rule: "if unused, keep them be" |
 
-### MEDIUM (6 remaining) — Key themes
-- Some Load More / partial-stats on remaining edge-case screens (minor)
-- Payscale-config + onboarding-builder Load More (very low frequency screens)
+### MEDIUM (0 remaining — ALL FIXED)
 
-### LOW (25 remaining) — Key themes
-- Minor UX gaps
-- UUID shown instead of name (audit found ALL call sites already fall back to "Unknown" — no raw UUIDs rendered)
-- Documentation typos
+### LOW (5 remaining) — Key themes
+- Date picker UI (13 sites use raw TextInput with YYYY-MM-DD placeholder — would need a shared DatePickerInput component + 13 site updates; deferred)
+- Hardcoded `placeholderTextColor="#C4C4BE"` (~50 sites — should use `muted` theme token; systemic find-and-replace deferred)
+- Hardcoded `backgroundColor: "#FF5A1F"` (~25 sites — should use `accent` theme token; systemic find-and-replace deferred)
+- Hardcoded `color: "#FFFFFF"` on dark buttons (~30 sites — should use a theme token; deferred)
+- Documentation table-count inconsistencies (56/59/63 in HRMS_GUIDE.md — needs a single canonical count)
 
 ## Recently Fixed (this pass — 2026-09-10)
 
@@ -148,6 +147,31 @@ stale — these items have been moved to the Fixed section.
 | 39 | app/(admin-tabs)/index.tsx | Dashboard KPIs (Employees/Leave/Expenses/Docs counts) computed from limit-25 queries — companies with >25 of any would show "25". Also pendingLeaves query had no status filter (was counting ALL leave_requests, not just pending). | Raised all 5 dashboard query limits from 25 -> 100 (covers most small/medium companies). Added Query.equal("status", "pending") to the pendingLeaves query so the count card is now accurate. |
 | 40 | app/(tabs)/index.tsx | "Pending Approvals" count card driven by limit-25 pendingLeaves query — managers with >25 pending would see "25" and couldn't see the rest. No status filter for managers/HR/admins. | Raised pendingLeaves limit from 25 -> 100. Added Query.equal("status", "pending") filter for managers/HR/admins so the count reflects only pending (not all-time leave_requests). |
 | 41 | app/(tabs)/calendar.tsx | 3 queries with limit 25 silently truncated: myRequests (long-tenured employees), calendarEvents (company "Who's Away"), pendingApprovals (managers with >25 pending). Also missing status filter on pendingApprovals. | Raised all 3 from limit 25 -> 100. Added Query.equal("status", "pending") to pendingApprovals query. myRequests TTL bumped from 30s to 5min, calendarEvents now uses default REFERENCE_TABLES TTL (24h, since calendar_events was just added to REFERENCE_TABLES). |
+| 42 | components/common/LoadMoreFooter.tsx (NEW) | 16+ screens needed the same Load More button pattern; each was reimplementing the Pressable + Text + opacity logic inline | Created shared LoadMoreFooter component. Renders only when hasMore is true. Optional loading + label props. Now used across payscale-config, onboarding-builder, company-settings, recruitment, helper/team-detail, benefits, offboarding, shifts, travel. |
+| 43 | app/(admin)/payscale-config.tsx | 3 queries (pay_grades, departments, pay_components) capped at 25, no Load More | Raised limits 25 -> 50 (payscale rarely has >50 grades/components). Destructured hasMore+loadMore from all 3. Added LoadMoreFooter to grades + deductions FlatLists. |
+| 44 | app/(admin)/onboarding-builder.tsx | onboarding_templates query capped at 25, no Load More | Raised limit 25 -> 50. Destructured hasMore+loadMore. Added LoadMoreFooter to templates FlatList. |
+| 45 | app/(admin)/company-settings.tsx | departments + locations queries capped at 25, no Load More | Raised limits 25 -> 50. Destructured hasMore+loadMore from both. Added LoadMoreFooter to departments + locations FlatLists. |
+| 46 | app/(hr)/recruitment.tsx + OpenPositions.tsx | positions query capped at 25, no Load More | Raised limit 25 -> 100. Extended OpenPositions props to accept hasMore + onLoadMore. Added LoadMoreFooter inside OpenPositions component. |
+| 47 | app/(helper)/team-detail.tsx | 2 queries (members, events) capped at 25, no Load More | Raised both limits 25 -> 100. Destructured hasMore+loadMore from members query. Added LoadMoreFooter + partial-stats disclaimer (for managers with >100 reports). |
+| 48 | app/(advanced)/benefits.tsx | benefit_enrollments query capped at 25, no Load More | Raised limit 25 -> 100. Destructured hasMore+loadMore. Added inline "Load More Enrollments" button after MyBenefitsSection. |
+| 49 | app/(hr)/onboarding.tsx (recomputeCaseProgress) | Hardcoded Query.limit(25) on onboarding_tasks inside recomputeCaseProgress — long templates (e.g. 30-task exec onboarding) would silently compute wrong progress when tasks beyond row 25 fell off | Raised limit 25 -> 200. Now covers any realistic template length. |
+| 50 | app/(hr)/performance.tsx | key_results + reviews queries capped at 25 — performance screens with >25 KRs or reviews would silently lose data | Raised both limits 25 -> 100. |
+| 51 | app/(advanced)/goals-okr.tsx | key_results query capped at 25 — same issue as performance | Raised limit 25 -> 100. |
+| 52 | app/(admin)/payscale-config.tsx (currency display) | Showed raw currency code ("USD") + manual `/100` division inline, bypassing the formatCurrency util | Imported formatCurrency from lib/currency. Min/Max salary now renders via formatCurrency(amount, item.currency || "USD") — picks up correct symbol for EUR/GBP/BDT/etc. |
+| 53 | app/(admin)/salary-changes.tsx | Hardcoded "USD" in formatAmount wrapper + label | Derives payCurrency from selected employee's pay_currency field (falls back to USD). formatAmount + label now use the employee's actual currency. |
+| 54 | app/(advanced)/expenses.tsx (summary currency) | computeSummary hardcoded "USD" — wrong for non-USD companies | Derives summaryCurrency from the most common currency in the user's claims. computeSummary now aggregates in the correct currency. |
+| 55 | components/screens/advanced/expenses/data.ts | Duplicate formatAmount implementation (near-duplicate of lib/currency.ts formatCurrencyPrecise) — drift risk | Replaced local impl with re-export: `export { formatCurrencyPrecise as formatAmount } from "@/lib/currency"`. Internal usage in computeSummary imports the canonical version directly. |
+| 56 | app/(tabs)/calendar.tsx (ISO date display) | Notification body + pending approval card showed raw ISO dates ("2026-03-15") instead of formatted ("Mar 15") | Both now use `new Date(...).toLocaleDateString("en-US", { month: "short", day: "numeric" })`. |
+| 57 | app/(helper)/attendance.tsx | `refreshing={false}` hardcoded — pull-to-refresh spinner never showed | Now `refreshing={isLoading}` — destructured isLoading from useCachedQuery. Spinner shows during refresh. |
+| 58 | app/(employee)/time-off.tsx | `import { Pressable } from "react-native"` at bottom of file (line 123) — works due to hoisting but breaks lint rules | Moved to top of file (merged with line 2 react-native import). |
+| 59 | app/(employee)/time-off.tsx | Query.limit(20) vs options.limit:25 mismatch — same class of bug fixed in commit 5599ee4 but this site was missed | Changed Query.limit(20) -> Query.limit(25) to match options.limit. |
+| 60 | app/(helper)/payroll.tsx (empty state) | "No payslips yet." — no helpful context | Now: "No payslips yet. Your first payslip will appear here after the next payroll run." |
+| 61 | docs/HRMS_GUIDE.md | lowercase `keystone` in repo path (should be `Keystone`) | Fixed to `Keystone`. |
+| 62 | docs/HRMS_GUIDE.md | `wont` typo (should be `won't`) | Fixed to `won't`. |
+| 63 | docs/11-schema-migration.md | 3 instances of informal "we killed" (should be "we removed") | Fixed all 3 to "removed". |
+| 64 | docs/{HRMS_GUIDE,03-appwrite-architecture,05-tables-schema,06-plans-quotas-migration,02a-role-architecture}.md | 9 references to personal dev paths `/home/z/my-project/research/...` | Removed all 9 references (paths don't exist for other readers). |
+| 65 | docs/07-api-endpoints.md | 2 broken markdown links to nonexistent `09-pivot-to-expo-api-routes.md` | Removed both bracket links (the pivot notice at the top of the file covers the same info). |
+| 66 | docs/01-screens.md | Broken anchor `#auth-screens-auta` (should be `#auth-screens-auth`) | Fixed to `auth`. |
 
 ## Audit Agents
 

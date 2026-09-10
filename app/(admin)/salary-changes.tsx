@@ -76,7 +76,12 @@ export default function SalaryChangesScreen() {
   const employees = (employeesRaw || []) as any[];
   const employeeById = (id: string) => employees.find((e) => e.$id === id);
 
-  const formatAmount = (cents: number) => formatCurrency(cents, "USD");
+  // Currency: derive from the selected employee's pay_currency if available,
+  // else fall back to USD. (Previously hardcoded "USD" — wrong for non-USD
+  // companies.)
+  const selectedEmployee = employeeById(selectedEmployeeId);
+  const payCurrency = selectedEmployee?.pay_currency || "USD";
+  const formatAmount = (cents: number) => formatCurrency(cents, payCurrency);
   const formatDate = (iso: string) => iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 
   const handleSubmit = async () => {
@@ -363,7 +368,7 @@ export default function SalaryChangesScreen() {
                     {/* New salary */}
                     <View>
                       <Text className="text-[12px] font-semibold text-muted-foreground uppercase tracking-[0.5px] mb-1.5" style={{ fontFamily: "Inter-SemiBold" }}>
-                        New Annual Salary (USD, whole dollars)
+                        New Annual Salary ({payCurrency}, whole dollars)
                       </Text>
                       <TextInput
                         value={newSalaryDollars}

@@ -3,6 +3,7 @@ import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { useThemeColor } from "heroui-native";
+import { LoadMoreFooter } from "@/components/common/LoadMoreFooter";
 import type { PositionRow } from "./data";
 
 const StyledFeather = withUniwind(Feather);
@@ -12,9 +13,11 @@ type OpenPositionsProps = {
   onAddPosition?: () => void;
   canManage?: boolean;
   isLoading?: boolean;
+  hasMore?: boolean;
+  onLoadMore?: () => void;
 };
 
-const OpenPositions = ({ positions, onAddPosition, canManage = false, isLoading = false }: OpenPositionsProps) => {
+const OpenPositions = ({ positions, onAddPosition, canManage = false, isLoading = false, hasMore = false, onLoadMore }: OpenPositionsProps) => {
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const surfaceSecondary = useThemeColor("surface-secondary");
@@ -169,6 +172,7 @@ const OpenPositions = ({ positions, onAddPosition, canManage = false, isLoading 
           ))}
         </View>
       )}
+      {hasMore && onLoadMore && <LoadMoreFooter hasMore={hasMore} onLoadMore={onLoadMore} label="Load More Positions" />}
     </View>
   );
 };

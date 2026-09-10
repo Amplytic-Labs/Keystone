@@ -53,7 +53,7 @@
 | `location` | Moved to `users_sensitive` (renamed `address`) |
 | `emergency_contact_name` | Moved to `users_sensitive` |
 | `emergency_contact_phone` | Moved to `users_sensitive` |
-| `custom_permissions` | Removed — we killed custom roles + permissions |
+| `custom_permissions` | Removed — we removed custom roles + permissions |
 | `recognition_points_given` | Denormalized — compute on demand from `recognitions` table |
 | `recognition_points_received` | Denormalized — compute on demand |
 | `wellness_score` | Denormalized — compute on demand from `mood_checkins` |
@@ -69,7 +69,7 @@
 
 | Column to remove | Reason |
 |---|---|
-| `custom_permissions` | Removed — we killed custom roles |
+| `custom_permissions` | Removed — we removed custom roles |
 | `recognition_points_given` | Denormalized — compute on demand |
 | `recognition_points_received` | Denormalized — compute on demand |
 | `wellness_score` | Denormalized — compute on demand |
@@ -124,7 +124,7 @@
 
 ### 7. `announcements` — REMOVE 3 columns, ADD 2 columns
 
-**REMOVE** (we killed bookmarks, likes, comments per Q14.1):
+**REMOVE** (we removed bookmarks, likes, comments per Q14.1):
 
 | Column to remove | Reason |
 |---|---|

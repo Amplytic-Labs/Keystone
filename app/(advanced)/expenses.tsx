@@ -105,7 +105,17 @@ const ExpenseManagementScreen = () => {
     return (allClaims || []).filter((c) => c.user_id === userId);
   }, [allClaims, userId]);
 
-  const summary = useMemo(() => computeSummary(summaryClaims, "USD"), [summaryClaims]);
+  // Currency: derive from the most common currency in the user's claims.
+  // (Previously hardcoded "USD" — wrong for non-USD companies.)
+  const summaryCurrency = useMemo(() => {
+    if (!summaryClaims || summaryClaims.length === 0) return "USD";
+    const counts: Record<string, number> = {};
+    summaryClaims.forEach((c) => { if (c.currency) counts[c.currency] = (counts[c.currency] || 0) + 1; });
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    return sorted[0]?.[0] || "USD";
+  }, [summaryClaims]);
+
+  const summary = useMemo(() => computeSummary(summaryClaims, summaryCurrency), [summaryClaims, summaryCurrency]);
 
   const canApproveClaim = useCallback(
     (claim: ExpenseClaimRow): boolean => {

@@ -33,7 +33,7 @@ export default function GoalsOKRScreen() {
   const { data: goalsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("goals", queries, { ttlMs: 30_000, limit: 25 });
   const goals = (goalsRaw || []) as Goal[];
 
-  const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: krRaw } = useCachedQuery("key_results", [Query.equal("company_id", companyId), Query.orderAsc("sort_order"), Query.limit(100)], { limit: 100 });
   const keyResults = (krRaw || []) as KeyResult[];
   const keyResultsByGoal = (goalId: string) => keyResults.filter((kr) => kr.goal_id === goalId);
 

@@ -4,7 +4,7 @@
 > 1. **Plans & quotas** — we are NOT giving unlimited resources to companies. Each plan tier has a max employee count + max storage. Track usage. Block over-quota. Show plan info to owner/administrator only.
 > 2. **Easy migration** — the "ditch your old HRMS, come to ours" pitch. Migration should be quick and easy as fuck — one CSV upload, ~5 minutes, done.
 > **Prerequisite**: Read [`03-appwrite-architecture.md`](./03-appwrite-architecture.md), [`05-tables-schema.md`](./05-tables-schema.md), [`04-owner-feature-selection.md`](./04-owner-feature-selection.md).
-> **Sources**: Latest Appwrite docs (CSV imports + Bulk API — see `/home/z/my-project/research/SUMMARY.md` §7).
+> **Sources**: Latest Appwrite docs (CSV imports + Bulk API — see `` §7).
 
 ## Part 1 — Plan tiers & quotas
 

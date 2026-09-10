@@ -8,7 +8,7 @@
 
 1. [App architecture & navigation map](#app-architecture--navigation-map)
 2. [Route groups](#route-groups)
-3. [Auth screens (`/(auth)/`)](#auth-screens-auta)
+3. [Auth screens (`/(auth)/`)](#auth-screens-auth)
 4. [Tab screens (`/(tabs)/`)](#tab-screens-tabs)
 5. [Admin screens (`/(admin)/`)](#admin-screens-admin)
 6. [Admin-tabs screens (`/(admin-tabs)/`)](#admin-tabs-screens-admin-tabs)

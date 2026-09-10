@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
@@ -41,15 +41,19 @@ const BenefitsScreen = () => {
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [isDependentOpen, setIsDependentOpen] = useState(false);
 
-  const { data: enrollments, isLoading: enrollmentsLoading } = useCachedQuery<BenefitEnrollmentRow>(
+  // Per-user enrollments + beneficiaries — limit raised 25 -> 100 for
+  // enrollments (some users have many benefit enrollments over time).
+  // 50 for beneficiaries is plenty. (Both tables are in REFERENCE_TABLES
+  // now, so default TTL is 24h.)
+  const { data: enrollments, isLoading: enrollmentsLoading, hasMore: enrollmentsHasMore, loadMore: enrollmentsLoadMore } = useCachedQuery<BenefitEnrollmentRow>(
     "benefit_enrollments",
     [
       Query.equal("company_id", companyId),
       Query.equal("user_id", userId),
       Query.orderDesc("created_at"),
-      Query.limit(25),
+      Query.limit(100),
     ],
-    { ttlMs: 30_000, limit: 25 }
+    { limit: 100 }
   );
 
   const { data: beneficiaries, isLoading: beneficiariesLoading } = useCachedQuery<BeneficiaryRow>(
@@ -229,13 +233,21 @@ const BenefitsScreen = () => {
         {
           id: "list",
           node: (
-            <MyBenefitsSection
-              key="list"
-              enrollments={enrollments || []}
-              isLoading={enrollmentsLoading}
-              onPressEnrollment={handleCancelEnrollment}
-              onToggleAutoRenew={handleToggleAutoRenew}
-            />
+            <View key="list-block">
+              <MyBenefitsSection
+                enrollments={enrollments || []}
+                isLoading={enrollmentsLoading}
+                onPressEnrollment={handleCancelEnrollment}
+                onToggleAutoRenew={handleToggleAutoRenew}
+              />
+              {enrollmentsHasMore && (
+                <View style={{ alignItems: "center", paddingVertical: 14 }}>
+                  <Pressable onPress={enrollmentsLoadMore} style={{ paddingVertical: 8, paddingHorizontal: 16 }}>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More Enrollments</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
           ),
         },
       ];
