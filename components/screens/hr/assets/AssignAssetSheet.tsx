@@ -100,11 +100,7 @@ const AssignAssetSheet = ({
             }}
           >
             Assign to Employee
-          </Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <View style={{ marginBottom: 12 }}>
           <TextInput

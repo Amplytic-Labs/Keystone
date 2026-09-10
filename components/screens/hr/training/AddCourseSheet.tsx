@@ -120,11 +120,7 @@ const AddCourseSheet = ({ isOpen, onOpenChange, onSubmit }: AddCourseSheetProps)
             }}
           >
             Add New Course
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
           <View style={{ gap: 16 }}>

@@ -64,9 +64,7 @@ const NewTripSheet = ({ isOpen, onOpenChange, onCreated }: NewTripSheetProps) =>
     <DetachedBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>New Travel Request</Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
-        </View>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>New Travel Request</Text></View>
         <View style={{ gap: 14 }}>
           <View><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Title *</Text><TextInput value={title} onChangeText={setTitle} placeholder="SF Client Presentation" placeholderTextColor="#C4C4BE" style={inputStyle} /></View>
           <View><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Destination *</Text><TextInput value={destination} onChangeText={setDestination} placeholder="San Francisco" placeholderTextColor="#C4C4BE" style={inputStyle} /></View>

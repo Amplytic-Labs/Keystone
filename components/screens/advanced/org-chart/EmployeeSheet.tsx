@@ -81,11 +81,7 @@ const EmployeeSheet = ({ isOpen, onOpenChange, user, canManage, onEditManager }:
         >
           <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
             Employee Profile
-          </Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <View style={{ alignItems: "center", marginBottom: 16 }}>
           <OrgAvatar

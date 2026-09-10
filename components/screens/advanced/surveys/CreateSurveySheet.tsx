@@ -135,9 +135,7 @@ const CreateSurveySheet = ({ isOpen, onOpenChange, onCreated }: Props) => {
     <DetachedBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Create Survey</Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
-        </View>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Create Survey</Text></View>
         <View style={{ gap: 14 }}>
           <View><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Title *</Text><TextInput value={title} onChangeText={setTitle} placeholder="Q1 Engagement Survey" placeholderTextColor="#C4C4BE" style={inputStyle} /></View>
           <View><Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Description</Text><TextInput value={description} onChangeText={setDescription} placeholder="Brief description" placeholderTextColor="#C4C4BE" multiline style={[inputStyle, { minHeight: 50, textAlignVertical: "top" }]} /></View>

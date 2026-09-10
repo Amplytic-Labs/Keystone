@@ -201,11 +201,7 @@ const AssetDetailSheet = ({
                 {statusLabel(asset.status)}
               </Text>
             </View>
-          </View>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </View></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 360 }}>
           <View

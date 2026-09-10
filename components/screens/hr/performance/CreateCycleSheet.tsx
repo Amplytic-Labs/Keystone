@@ -111,11 +111,7 @@ const CreateCycleSheet = ({ isOpen, onOpenChange, onSubmit }: CreateCycleSheetPr
             }}
           >
             New Review Cycle
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <View style={{ gap: 16 }}>
           <View>

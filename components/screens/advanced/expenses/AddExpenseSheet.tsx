@@ -118,11 +118,7 @@ const AddExpenseSheet = ({ isOpen, onOpenChange, onSubmit }: AddExpenseSheetProp
         >
           <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
             New Expense Claim
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={muted} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
           <View style={{ gap: 16 }}>

@@ -49,9 +49,7 @@ const InitiateOffboardingSheet = ({ isOpen, onOpenChange, terminatedUsers }: Pro
     <DetachedBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Initiate Offboarding</Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
-        </View>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>Initiate Offboarding</Text></View>
         <View style={{ gap: 14 }}>
           <View>
             <Text style={{ fontFamily: "Inter-Medium", fontSize: 13, color: foreground, marginBottom: 6 }}>Employee *</Text>

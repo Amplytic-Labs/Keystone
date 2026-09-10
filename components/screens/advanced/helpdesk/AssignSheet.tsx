@@ -70,11 +70,7 @@ const AssignSheet = ({ isOpen, onOpenChange, ticket, candidates, onSubmit }: Ass
         >
           <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
             Assign Ticket
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={muted} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         {ticket ? (
           <View style={{ marginBottom: 16, padding: 12, backgroundColor: surface, borderRadius: 12 }}>

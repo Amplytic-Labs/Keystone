@@ -64,11 +64,7 @@ const RejectSheet = ({ isOpen, onOpenChange, claim, onSubmit }: RejectSheetProps
         >
           <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
             Reject Claim
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={muted} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         {claim ? (
           <View style={{ marginBottom: 16, padding: 14, backgroundColor: surface, borderRadius: 12 }}>

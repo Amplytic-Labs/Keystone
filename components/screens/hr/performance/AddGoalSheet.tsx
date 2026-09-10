@@ -167,11 +167,7 @@ const AddGoalSheet = ({
             }}
           >
             Add New Goal
-          </Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 520 }}>
           <View style={{ gap: 14 }}>

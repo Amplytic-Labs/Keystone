@@ -100,11 +100,7 @@ const CourseDetailSheet = ({
             >
               {course.category || "General"} · {course.duration_hours || 0}h · {course.enrolled_count || 0} enrolled
             </Text>
-          </View>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </View></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 440 }}>
           <View style={{ gap: 14 }}>

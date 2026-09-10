@@ -122,11 +122,7 @@ const AdvanceCandidateSheet = ({
             >
               Current stage: {stageLabel(currentStage)}
             </Text>
-          </View>
-          <Pressable onPress={() => resetAndClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </View></View>
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 360 }}>
           <View style={{ gap: 14 }}>

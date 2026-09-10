@@ -83,9 +83,7 @@ const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded, hasResponded 
     <DetachedBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>{survey.title}</Text>
-          <Pressable onPress={() => onOpenChange(false)} hitSlop={8}><StyledFeather name="x" size={22} color={muted} /></Pressable>
-        </View>
+          <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>{survey.title}</Text></View>
         {survey.description ? <Text style={{ fontFamily: "Inter-Regular", fontSize: 14, color: muted, marginBottom: 16 }}>{survey.description}</Text> : null}
         <View style={{ gap: 16 }}>
           {questions.map((q, i) => (

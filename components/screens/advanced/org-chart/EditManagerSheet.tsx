@@ -85,11 +85,7 @@ const EditManagerSheet = ({ isOpen, onOpenChange, user, candidates, onSubmit }: 
         >
           <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 20, color: foreground }}>
             Edit Reporting Line
-          </Text>
-          <Pressable onPress={() => handleClose(false)} hitSlop={8}>
-            <StyledFeather name="x" size={22} color={mutedForeground} />
-          </Pressable>
-        </View>
+          </Text></View>
 
         <Text style={{ fontFamily: "Inter-Regular", fontSize: 12, color: mutedForeground, marginBottom: 12 }}>
           {user ? `Set new manager for ${user.full_name || "this employee"}` : ""}
