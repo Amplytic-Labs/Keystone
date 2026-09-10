@@ -205,7 +205,7 @@ export default function RecruitmentScreen() {
         ],
       });
       await invalidateCacheForTable("candidate_stage_history");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Failed to record stage change."); }
   };
 
   const handleAdvance = async (toStage: string, notes: string) => {

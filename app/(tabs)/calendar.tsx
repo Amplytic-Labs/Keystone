@@ -235,7 +235,7 @@ export default function CalendarScreen() {
             });
             await refetchBalances();
           }
-        } catch {}
+        } catch (err: any) { console.warn("Best-effort operation failed:", err?.message); }
       }
       // Notify the requester — use Role.member for self read/update
       try {
@@ -253,7 +253,7 @@ export default function CalendarScreen() {
           ],
         });
         // notifications refetch not needed — they are ephemeral
-      } catch {}
+      } catch (err: any) { console.warn("Best-effort operation failed:", err?.message); }
       // Delete the pending request row (no longer needed)
       await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
       await refetchMyRequests(); await refetchPending();
@@ -285,7 +285,7 @@ export default function CalendarScreen() {
           ],
         });
         // notifications refetch not needed — they are ephemeral
-      } catch {}
+      } catch (err: any) { console.warn("Best-effort operation failed:", err?.message); }
       // Delete the pending request row
       await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "leave_requests", rowId: request.$id });
       await refetchMyRequests(); await refetchPending();

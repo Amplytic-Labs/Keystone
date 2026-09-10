@@ -123,7 +123,7 @@ export default function DashboardScreen() {
         ],
       });
       await invalidateCacheForTable("attendance_records");
-    } catch {}
+    } catch (err: any) { console.warn("Operation failed:", err?.message); }
   };
 
   const handleCheckOut = async () => {
@@ -137,7 +137,7 @@ export default function DashboardScreen() {
         data: { check_out_time: new Date().toISOString(), work_hours: workHours },
       });
       await invalidateCacheForTable("attendance_records");
-    } catch {}
+    } catch (err: any) { console.warn("Operation failed:", err?.message); }
   };
 
   const hasCheckedIn = todayAttendance && todayAttendance.length > 0 && (todayAttendance[0] as any)?.check_in_time;

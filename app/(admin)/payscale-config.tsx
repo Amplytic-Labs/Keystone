@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -71,18 +71,18 @@ export default function PayscaleConfigScreen() {
       await invalidateCacheForTable("pay_grades");
       setShowAddGrade(false);
       setGradeName(""); setGradeMin(""); setGradeMax(""); setGradeRole("");
-    } catch {} finally { setSaving(false); }
+    } catch (err: any) { Alert.alert("Error", err.message || "Failed to save."); } finally { setSaving(false); }
   };
 
   const handleDeleteGrade = async (id: string) => {
-    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "pay_grades", rowId: id }); await invalidateCacheForTable("pay_grades"); } catch {}
+    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "pay_grades", rowId: id }); await invalidateCacheForTable("pay_grades"); } catch (err: any) { Alert.alert("Error", err.message || "Failed to delete grade."); }
   };
 
   const handleToggleDeduction = async (item: any) => {
     try {
       await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "pay_components", rowId: item.$id, data: { is_active: !item.is_active } });
       await invalidateCacheForTable("pay_components");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err.message || "Failed to update deduction."); }
   };
 
   const renderGrade = ({ item }: { item: any }) => (

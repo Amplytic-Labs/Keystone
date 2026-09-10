@@ -75,7 +75,7 @@ export default function DataImportScreen() {
       });
       setCsvData(rows);
       setStep("mapping");
-    } catch {}
+    } catch (err: any) { console.warn("Operation failed:", err?.message); }
   };
 
   const handleDownloadTemplate = () => {
@@ -84,7 +84,7 @@ export default function DataImportScreen() {
       const file = new File(Paths.cache, "keystone_import_template.csv");
       file.write(csv, { encoding: EncodingType.UTF8 });
       Linking.openURL(file.uri);
-    } catch {}
+    } catch (err: any) { console.warn("Operation failed:", err?.message); }
   };
 
   const handleStartImport = async () => {

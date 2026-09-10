@@ -61,7 +61,7 @@ export default function AnnouncementsScreen() {
           [user?.$id || ""]
         );
         setLocalPinnedIds(result.map((r) => r.announcement_id));
-      } catch {}
+      } catch (err: any) { console.warn("Pin operation failed:", err?.message); }
     }
     loadLocalPins();
   }, [user?.$id]);
@@ -89,7 +89,7 @@ export default function AnnouncementsScreen() {
         },
       });
       await invalidateCacheForTable("announcements");
-    } catch {}
+    } catch (err: any) { console.warn("Pin operation failed:", err?.message); }
   };
 
   const renderAnnouncement = (item: any, isPinned: boolean = false) => {

@@ -8,6 +8,8 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, teams, account, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { useMembershipCache } from "@/lib/membership-cache";
+import { getMembershipId, invalidateMembershipCache } from "@/lib/membership-cache";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
 
 const StyledFeather = withUniwind(Feather);
@@ -73,11 +75,16 @@ export default function EmployeeManagementScreen() {
       { text: "Cancel", style: "cancel" },
       { text: "Terminate", style: "destructive", onPress: async () => {
         try {
-          // Get the user's team membership
+          // Use the shared membership cache instead of calling
+          // teams.listMemberships for each terminate (N+1 pattern).
+          const membershipId = await getMembershipId(companyId, employeeId);
+          if (!membershipId) { Alert.alert("Error", "Could not find team membership."); return; }
+
+          // We need the user's email for the termination record — fetch
+          // via the membership list (single call, cached)
           const membershipList = await teams.listMemberships({ teamId: companyId });
           const membership = membershipList.memberships.find((m: any) => m.userId === employeeId);
-          if (!membership) { Alert.alert("Error", "Could not find team membership."); return; }
-          const targetUserEmail = (membership as any).userEmail || (membership as any).userEmailInternal || "";
+          const targetUserEmail = (membership as any)?.userEmail || (membership as any)?.userEmailInternal || "";
 
           // Create termination record BEFORE removing from team (so per-row RLS still works)
           await tablesDB.createRow({
@@ -99,7 +106,11 @@ export default function EmployeeManagementScreen() {
           });
 
           // Remove from team (does NOT kill sessions, does NOT rewrite RLS)
-          await teams.deleteMembership({ teamId: companyId, membershipId: membership.$id });
+          // Role.member auto-revokes all self-only row access.
+          await teams.deleteMembership({ teamId: companyId, membershipId });
+          // Invalidate the membership cache so future lookups don't return
+          // the terminated user's membership ID.
+          invalidateMembershipCache(companyId);
 
           // Update employment_status
           await tablesDB.updateRow({

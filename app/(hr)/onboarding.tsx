@@ -136,7 +136,7 @@ export default function OnboardingScreen() {
         },
       });
       await invalidateCacheForTable("onboarding_cases");
-    } catch {}
+    } catch (err: any) { console.warn("Progress recompute failed:", err?.message); }
   };
 
   const handleToggleTask = async (task: OnboardingTaskRow) => {

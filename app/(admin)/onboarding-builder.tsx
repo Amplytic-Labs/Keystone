@@ -134,7 +134,7 @@ export default function OnboardingBuilderScreen() {
     try {
       await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "onboarding_templates", rowId: templateId, data: { is_active: true } });
       await invalidateCacheForTable("onboarding_templates");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const handleDeleteTemplate = async (templateId: string) => {
@@ -168,7 +168,7 @@ export default function OnboardingBuilderScreen() {
           await invalidateCacheForTable("onboarding_templates");
           await invalidateCacheForTable("onboarding_template_tasks");
           setSelectedTemplate(null);
-        } catch {}
+        } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
       }},
     ]);
   };
