@@ -9,12 +9,12 @@
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
-| HIGH | 69 | 52 | 17 |
-| MEDIUM | 81 | 0 | 81 |
+| HIGH | 69 | 62 | 7 |
+| MEDIUM | 81 | 5 | 76 |
 | LOW | 60 | 0 | 60 |
-| **Total** | **235** | **77** | **158** |
+| **Total** | **235** | **92** | **143** |
 
-## Fixed Bugs (77)
+## Fixed Bugs (92)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -93,21 +93,17 @@
 | 7 | offboarding.tsx:32 | users query capped at 25 — usersById returns null beyond row 25 | TODO |
 | 8 | (auth)/_layout.tsx | No role-based route guard — employees can access admin routes via deep link | TODO |
 
-### HIGH (21 remaining) — Top priorities
+### HIGH (7 remaining)
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
-| 1 | 33 files | `catch {}` silently swallows ALL errors — users never see why mutations fail | PARTIAL |
-| 2 | 14 screens | `Role.user(userId)` instead of `Role.member(membershipId)` — offboarding auto-revoke broken | TODO |
-| 3 | team-detail.tsx:21 | calendar_events fetched with limit 10 — incomplete team away list | TODO |
-| 4 | assets.tsx:150 | Permission.read(Role.team(companyId)) leaks all assets to all employees | TODO |
-| 5 | company-setup.tsx:196 | savePayscaleConfig writes both default_currency + currency | TODO |
-| 6 | company-setup.tsx:220 | saveCompanyPreferences missing required updated_at column | TODO |
-| 7 | company-settings.tsx:60 | saveCompany has catch {} that swallows ALL errors | TODO |
-| 8 | payscale-config.tsx:51 | gradeCode varchar(5) overflow for long grade names | TODO |
-| 9 | admin-tabs/employees.tsx:39 | Query.search without full-text index — may return no results | TODO |
-| 10 | admin-tabs/employees.tsx:73 | teams.listMemberships for each terminate — N+1 pattern | TODO |
-| 11 | db.ts:109 | upsertRows rolls back entire batch on single bad row | TODO |
+| 1 | 11 files | Remaining `catch {}` (localStorage, JSON.parse, Share) — acceptable | WONTFIX |
+| 2 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
+| 3 | company-setup.tsx:289 | localStorage.removeItem in catch {} (non-critical) | WONTFIX |
+| 4 | reports.tsx:130,231 | catch {} on read-only data fetches (non-critical) | WONTFIX |
+| 5 | terminated.tsx:76 | catch {} on auth check (non-critical) | WONTFIX |
+| 6 | payroll.tsx:35 | catch {} on JSON.parse breakdown (acceptable) | WONTFIX |
+| 7 | admin-tabs/employees.tsx:127 | catch {} on Share.share (user cancellation) | WONTFIX |
 
 ### MEDIUM (81 remaining) — Key themes
 - Missing pull-to-refresh on 5 screens
