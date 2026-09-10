@@ -148,6 +148,8 @@ const EditManagerSheet = ({ isOpen, onOpenChange, user, candidates, onSubmit }: 
                 })}
               >
                 <OrgAvatar
+                  userId={item.$id ?? undefined}
+                  name={item.full_name ?? undefined}
                   initials={initialsFromName(item.full_name)}
                   bgColor={colorForUser(item.$id)}
                   size={32}

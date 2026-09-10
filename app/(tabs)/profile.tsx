@@ -7,6 +7,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID, account } from "@/components/common/SessionProvider";
+import { AppAvatar } from "@/components/common/AppAvatar";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query } from "react-native-appwrite";
 
@@ -85,14 +86,15 @@ export default function ProfileScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
           {/* ─── Avatar + Name + Status ─────────────────────── */}
           <View className="items-center pt-6 pb-4 px-6">
-            <View style={{
-              width: 80, height: 80, borderRadius: 40,
-              backgroundColor: "rgba(255, 90, 31, 0.1)",
-              alignItems: "center", justifyContent: "center", marginBottom: 12,
-            }}>
-              <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 28, color: "#FF5A1F" }}>
-                {(targetUser?.full_name || "?").charAt(0).toUpperCase()}
-              </Text>
+            <View style={{ marginBottom: 12 }}>
+              <AppAvatar
+                userId={targetUserId}
+                name={targetUser?.full_name ?? undefined}
+                initials={(targetUser?.full_name || "?").charAt(0).toUpperCase()}
+                bgColor="rgba(255, 90, 31, 0.1)"
+                textColor="#FF5A1F"
+                size={80}
+              />
             </View>
             <Text className="text-[20px] font-bold text-foreground" style={{ fontFamily: "SpaceGrotesk-Bold", letterSpacing: -0.3 }}>
               {targetUser?.full_name || "Unknown"}

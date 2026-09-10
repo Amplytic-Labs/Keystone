@@ -42,6 +42,8 @@ const OrgNode = ({ user, teamSize, isCEO = false, isCompact = false, onPress }: 
         }}
       >
         <OrgAvatar
+          userId={user.$id ?? undefined}
+          name={user.full_name ?? undefined}
           initials={initials}
           bgColor={avatarColor}
           size={avatarSize}

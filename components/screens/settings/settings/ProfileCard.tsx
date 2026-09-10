@@ -1,18 +1,23 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Avatar, useThemeColor } from "heroui-native";
+import { useThemeColor } from "heroui-native";
+import { AppAvatar } from "@/components/common/AppAvatar";
 
 type ProfileCardProps = {
-  initials: string;
+  /** Appwrite user $id for the avatar photo source. */
+  userId?: string;
+  /** Full name — used both for the initials fallback and for Avatars.getPhotoURL. */
   name: string;
+  initials: string;
   email: string;
   roleLabel: string;
   roleColor: string;
 };
 
 export function ProfileCard({
-  initials,
+  userId,
   name,
+  initials,
   email,
   roleLabel,
   roleColor,
@@ -33,26 +38,17 @@ export function ProfileCard({
         gap: 16,
       }}
     >
-      <Avatar
-        size="lg"
-        variant="default"
-        color="default"
-        style={{ backgroundColor: "#0E0F0C", borderRadius: 20 }}
-      >
-        <Avatar.Fallback>
-          <Text
-            style={{
-              fontFamily: "SpaceGrotesk-Bold",
-              fontSize: 20,
-              fontWeight: "700",
-              color: "#FFFFFF",
-              letterSpacing: -0.5,
-            }}
-          >
-            {initials}
-          </Text>
-        </Avatar.Fallback>
-      </Avatar>
+      {/* Avatars.getPhotoURL — resolves the user's best-available photo
+          (OAuth2 identity → Gravatar → Libravatar → Appwrite Initials).
+          Falls back to initials on network failure or if no photo exists. */}
+      <AppAvatar
+        userId={userId}
+        name={name}
+        initials={initials}
+        bgColor="#0E0F0C"
+        textColor="#FFFFFF"
+        size={64}
+      />
 
       <View style={{ flex: 1, gap: 4 }}>
         <Text

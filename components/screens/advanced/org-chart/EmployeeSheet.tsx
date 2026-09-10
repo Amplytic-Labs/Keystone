@@ -88,7 +88,13 @@ const EmployeeSheet = ({ isOpen, onOpenChange, user, canManage, onEditManager }:
         </View>
 
         <View style={{ alignItems: "center", marginBottom: 16 }}>
-          <OrgAvatar initials={initials} bgColor={avatarColor} size={64} />
+          <OrgAvatar
+            userId={user?.$id ?? undefined}
+            name={user?.full_name ?? undefined}
+            initials={initials}
+            bgColor={avatarColor}
+            size={64}
+          />
           <Text
             style={{
               fontFamily: "SpaceGrotesk-SemiBold",

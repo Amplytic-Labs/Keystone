@@ -29,7 +29,13 @@ const MemberNode = ({ member, onPress }: MemberNodeProps) => {
           borderRadius: 10,
         }}
       >
-        <OrgAvatar initials={initialsFromName(member.full_name)} bgColor={colorForUser(member.$id)} size={26} />
+        <OrgAvatar
+          userId={member.$id ?? undefined}
+          name={member.full_name ?? undefined}
+          initials={initialsFromName(member.full_name)}
+          bgColor={colorForUser(member.$id)}
+          size={26}
+        />
         <View>
           <Text
             style={{

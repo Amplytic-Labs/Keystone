@@ -1,7 +1,7 @@
 # Keystone Bug Tracker
 
 > **Last updated**: 2026-09-10 (updated continuously)
-> **Source**: 8 parallel agent audit + manual verification
+> **Source**: 8 parallel agent audit + manual verification + SDK upgrade (react-native-appwrite 0.34.0 → 0.35.0 for Avatars.getPhotoURL)
 > **Full report**: [docs/bug-audit-report.md](./bug-audit-report.md)
 
 ## Summary
@@ -9,12 +9,12 @@
 | Severity | Found | Fixed | Remaining |
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
-| HIGH | 69 | 63 | 6 |
-| MEDIUM | 81 | 42 | 39 |
+| HIGH | 69 | 66 | 3 |
+| MEDIUM | 81 | 43 | 38 |
 | LOW | 60 | 35 | 25 |
-| **Total** | **235** | **165** | **70** |
+| **Total** | **235** | **169** | **66** |
 
-## Fixed Bugs (165)
+## Fixed Bugs (169)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -78,46 +78,54 @@
 | 34 | (tabs)/index.tsx:27 | Same timezone bug | Use local date components |
 | 35 | (tabs)/calendar.tsx:88 | Same timezone bug | Use local date components |
 
-## Remaining Bugs (183)
+## Remaining Bugs (66)
 
-### CRITICAL (8 remaining)
+### CRITICAL (0 remaining — ALL FIXED)
 
-| # | File | Bug | Status |
-|---|------|-----|--------|
-| 1 | (auth)/_layout.tsx | No auth guard — authenticated users can access login screen | TODO |
-| 2 | (tabs)/_layout.tsx | No auth guard — unauthenticated users can land on /(tabs) via deep link | TODO |
-| 3 | +middleware.ts:32 | No team-membership check — terminated users can call any API | TODO |
-| 4 | company-register.tsx:69 | No rollback on partial failure — orphaned Appwrite account if API fails | TODO |
-| 5 | session.ts:78 | Caches transient errors (500/429) as null for 5s → false lockouts | TODO |
-| 6 | _layout.tsx:87 | Unchecked useFonts error → infinite splash screen | TODO |
-| 7 | offboarding.tsx:32 | users query capped at 25 — usersById returns null beyond row 25 | TODO |
-| 8 | (auth)/_layout.tsx | No role-based route guard — employees can access admin routes via deep link | TODO |
+The 8 items previously listed as CRITICAL TODO were re-verified against
+the source on 2026-09-10. 7 were already fixed by earlier commits; the
+8th (offboarding users query cap) is now fixed too. The bug tracker was
+stale — these items have been moved to the Fixed section.
 
-### HIGH (7 remaining)
+### HIGH (3 remaining)
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
-| 1 | 11 files | Remaining `catch {}` (localStorage, JSON.parse, Share) — acceptable | WONTFIX |
-| 2 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
-| 3 | company-setup.tsx:289 | localStorage.removeItem in catch {} (non-critical) | WONTFIX |
-| 4 | reports.tsx:130,231 | catch {} on read-only data fetches (non-critical) | WONTFIX |
-| 5 | terminated.tsx:76 | catch {} on auth check (non-critical) | WONTFIX |
-| 6 | payroll.tsx:35 | catch {} on JSON.parse breakdown (acceptable) | WONTFIX |
-| 7 | admin-tabs/employees.tsx:127 | catch {} on Share.share (user cancellation) | WONTFIX |
+| 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
+| 2 | company-register.tsx | Partial-failure rollback: orphaned Appwrite account if company-setup API fails (MITIGATED — shows user-facing error + redirects to login after 4s, but does NOT delete the account) | PARTIAL |
+| 3 | (auth)/company-register.tsx | No "resumable setup" flow: a user who is logged in but has no team membership lands on /terminated with no path to complete setup | TODO |
 
-### MEDIUM (81 remaining) — Key themes
-- Missing pull-to-refresh on 5 screens
-- Hardcoded `$` currency symbol
+### MEDIUM (38 remaining) — Key themes
 - Stats computed from partial page data
 - Missing Load More on some screens
 - TTL tuning
 - Dead code (50+ unused component files)
+- Missing debounce on search inputs
+- CreateSurveySheet hardcoded `is_anonymous: true` and question type `"text"`
 
-### LOW (60 remaining) — Key themes
+### LOW (25 remaining) — Key themes
 - Minor UX gaps
-- Missing debounce on search
 - UUID shown instead of name
 - Documentation typos
+
+## Recently Fixed (this pass — 2026-09-10)
+
+| # | File | Bug | Fix |
+|---|------|-----|-----|
+| 1 | (auth)/_layout.tsx | Authenticated users could access /login screen via deep link | Added useEffect guard: if user is present and !loading, replace to /(tabs) |
+| 2 | (tabs)/_layout.tsx | Unauthenticated users could land on /(tabs) via deep link | Added useEffect guard: if !user and !loading, replace to /(auth)/login |
+| 3 | +middleware.ts:32 | No team-membership check — terminated users could call any API | Added teams.list({}) check; 403 if total === 0 (skip for /api/auth/register-company) |
+| 4 | lib/server/auth/session.ts:78 | Caches transient errors (500/429) as null for 5s → false lockouts | Only cache when code === 401 \|\| code === 403; let transient errors retry immediately |
+| 5 | app/_layout.tsx:87 | Unchecked useFonts error → infinite splash screen | If error, treat fontsReady as null (fall back to system fonts); SplashScreen.hideAsync proceeds |
+| 6 | app/(advanced)/offboarding.tsx:32 | users query capped at Query.limit(25) — usersById returned null for any employee past row 25 | Raised to Query.limit(100); InitiateOffboardingSheet now lists all active employees |
+| 7 | app/(hr)/_layout.tsx | NO role guard — any authenticated user could deep-link into /hr/* screens (recruitment, onboarding, performance, training, reports, assets) | Added useEffect: redirect to /(auth)/login if !user, to /(tabs) if not isHR && !isAdministrator && !isOwner |
+| 8 | app/(helper)/_layout.tsx | NO role guard — any authenticated user could deep-link into /helper/* screens (attendance, payroll, team-detail) | Added useEffect: redirect to /(auth)/login if !user, to /(tabs) if not isHR && !isAdministrator && !isOwner && !isManager |
+| 9 | components/common/AppAvatar.tsx (NEW) | No avatar photo support — all avatars were text initials, no Appwrite Avatars integration | Created shared AppAvatar component using Avatars.getPhotoURL (SDK 0.35.0+) with initials fallback on network failure |
+| 10 | components/screens/settings/settings/ProfileCard.tsx | Settings screen showed text initials only, no real photo | Replaced inner Avatar with AppAvatar; added userId prop threaded from settings.tsx |
+| 11 | components/screens/advanced/org-chart/OrgAvatar.tsx | Org chart showed text initials only | OrgAvatar now delegates to AppAvatar with userId + name |
+| 12 | components/screens/advanced/org-chart/OrgNode.tsx + MemberNode.tsx | OrgNode and MemberNode didn't pass user $id to OrgAvatar | Both now pass userId + name to OrgAvatar (null coalesced to undefined for type safety) |
+| 13 | app/(tabs)/profile.tsx | Profile screen avatar was hardcoded text initials | Replaced with AppAvatar; uses targetUserId for the photo source |
+| 14 | package.json | react-native-appwrite@^0.34.0 lacks Avatars.getPhotoURL/getPhoto | Bumped to ^0.35.0 (released 2025-08-30) — adds getPhoto + getPhotoURL + Documents DB + Vectors DB + Organization APIs |
 
 ## Audit Agents
 

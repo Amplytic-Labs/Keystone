@@ -91,6 +91,7 @@ const SettingsScreen = () => {
 
           <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
             <ProfileCard
+              userId={user?.$id}
               initials={(profile?.full_name || user?.name || "U").charAt(0).toUpperCase()}
               name={profile?.full_name || user?.name || "Unknown"}
               email={profile?.email || user?.email || ""}
