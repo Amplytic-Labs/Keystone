@@ -36,7 +36,11 @@ export default function EmployeeManagementScreen() {
   else if (activeFilter === "probation") queries.push(Query.equal("employment_status", "probation"));
   else if (activeFilter === "on_leave") queries.push(Query.equal("employment_status", "on_leave"));
   else if (activeFilter === "terminated") queries.push(Query.equal("employment_status", "terminated"));
-  if (searchQuery.trim()) queries.push(Query.search("full_name", searchQuery.trim()));
+  // NOTE: Query.search requires a full-text index which may not be configured.
+  // Using Query.startsWith instead — works without an index, but only matches
+  // names that START with the search string. For better search, add a full-text
+  // index on the 'full_name' column in the Appwrite console.
+  if (searchQuery.trim()) queries.push(Query.startsWith("full_name", searchQuery.trim()));
   queries.push(Query.orderDesc("created_at"));
 
   // New pattern: the hook manages pagination internally via loadMore().

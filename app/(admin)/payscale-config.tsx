@@ -48,7 +48,7 @@ export default function PayscaleConfigScreen() {
     if (!gradeName.trim() || !gradeMin || !gradeMax) return;
     setSaving(true);
     try {
-      const gradeCode = gradeName.trim().toUpperCase().replace(/[^A-Z0-9]/g, "_").slice(0, 24) || "GRADE";
+      const gradeCode = gradeName.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "GRD";
       await tablesDB.createRow({
         databaseId: DATABASE_ID, tableId: "pay_grades", rowId: ID.unique(),
         data: {

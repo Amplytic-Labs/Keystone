@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -57,7 +57,7 @@ export default function CompanySettingsScreen() {
   // ─── Save handlers ────────────────────────────────────────
   const saveCompany = async (data: any) => {
     setSaving(true);
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "companies", rowId: companyId, data }); await invalidateCacheForTable("companies"); } catch {} finally { setSaving(false); }
+    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "companies", rowId: companyId, data }); await invalidateCacheForTable("companies"); } catch (err: any) { Alert.alert("Error", err.message || "Failed to save."); } finally { setSaving(false); }
   };
 
   const addDepartment = async () => {
@@ -70,11 +70,11 @@ export default function CompanySettingsScreen() {
       });
       await invalidateCacheForTable("departments");
       setNewDeptName("");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const deleteDepartment = async (id: string) => {
-    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "departments", rowId: id }); await invalidateCacheForTable("departments"); } catch {}
+    try { await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "departments", rowId: id }); await invalidateCacheForTable("departments"); } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const addLocation = async () => {
@@ -87,7 +87,7 @@ export default function CompanySettingsScreen() {
       });
       await invalidateCacheForTable("locations");
       setNewLocName(""); setNewLocAddress("");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const toggleFeature = async (featureId: string) => {
@@ -109,7 +109,7 @@ export default function CompanySettingsScreen() {
         });
       }
       await invalidateCacheForTable("company_preferences");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const saveApprovalPolicy = async (field: string, value: string) => {
@@ -124,7 +124,7 @@ export default function CompanySettingsScreen() {
         });
       }
       await invalidateCacheForTable("company_approval_policies");
-    } catch {}
+    } catch (err: any) { Alert.alert("Error", err?.message || "Operation failed."); }
   };
 
   const renderDepartment = ({ item }: { item: any }) => (

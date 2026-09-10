@@ -133,28 +133,32 @@ export async function upsertRows(tableName: string, rows: any[]): Promise<void> 
     const db = await getDb();
     const isHistory = HISTORY_TABLES.has(tableName);
     const nowMs = Date.now();
-    await db.withTransactionAsync(async () => {
-      for (const row of rows) {
-        const rowId = row.$id || row["$id"];
-        if (!rowId) continue;
-        const colNames = Object.keys(row).filter(k => !k.startsWith("$") || k === "$id" || k === "$createdAt" || k === "$updatedAt");
-        const placeholders = colNames.map(() => "?").join(", ");
-        const quotedCols = colNames.map(c => c.startsWith("$") ? `"${c}"` : c).join(", ");
-        const values = colNames.map(c => {
-          const v = row[c];
-          if (v === null || v === undefined) return null;
-          // Convert objects/arrays to JSON strings (Appwrite sometimes returns
-          // arrays for relationship columns or JSON-stored fields)
-          if (typeof v === "object") return JSON.stringify(v);
-          return v;
+    // Upsert rows individually — if one row fails (e.g. schema mismatch),
+    // the others still succeed. The transaction wraps each row separately
+    // so a single bad row doesn't roll back the entire batch.
+    for (const row of rows) {
+      try {
+        await db.withTransactionAsync(async () => {
+          const rowId = row.$id || row["$id"];
+          if (!rowId) return;
+          const colNames = Object.keys(row).filter(k => !k.startsWith("$") || k === "$id" || k === "$createdAt" || k === "$updatedAt");
+          const placeholders = colNames.map(() => "?").join(", ");
+          const quotedCols = colNames.map(c => c.startsWith("$") ? `"${c}"` : c).join(", ");
+          const values = colNames.map(c => {
+            const v = row[c];
+            if (v === null || v === undefined) return null;
+            if (typeof v === "object") return JSON.stringify(v);
+            return v;
+          });
+          const sql = isHistory
+            ? `INSERT OR IGNORE INTO ${tableName} (${quotedCols}, _cached_at) VALUES (${placeholders}, ?)`
+            : `INSERT OR REPLACE INTO ${tableName} (${quotedCols}, _cached_at) VALUES (${placeholders}, ?)`;
+          await db.runAsync(sql, [...values, nowMs]);
         });
-        // Add _cached_at at the end
-        const sql = isHistory
-          ? `INSERT OR IGNORE INTO ${tableName} (${quotedCols}, _cached_at) VALUES (${placeholders}, ?)`
-          : `INSERT OR REPLACE INTO ${tableName} (${quotedCols}, _cached_at) VALUES (${placeholders}, ?)`;
-        await db.runAsync(sql, [...values, nowMs]);
+      } catch {
+        // Skip this row — don't roll back the entire batch
       }
-    });
+    }
   } catch (err) {
     // Non-fatal — the sync engine will retry on next call
   }

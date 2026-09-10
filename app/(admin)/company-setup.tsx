@@ -192,7 +192,6 @@ export default function CompanySetupScreen() {
         data: {
           company_id: companyId,
           pay_frequency: payFrequency,
-          default_currency: currency,
           currency: currency,
           first_pay_date: firstPayDate,
           setup_payscale_later: setupPayscaleLater,
@@ -227,6 +226,7 @@ export default function CompanySetupScreen() {
           late_grace_period_minutes: 10,
           level_labels: JSON.stringify(["Intern", "Junior", "Mid", "Senior", "Lead", "Manager", "Sr Manager", "Director", "Sr Director", "VP", "C-Level", "CEO"]),
           created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
         },
         permissions: [
           Permission.read(Role.team(companyId)),

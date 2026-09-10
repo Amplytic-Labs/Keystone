@@ -93,30 +93,21 @@
 | 7 | offboarding.tsx:32 | users query capped at 25 — usersById returns null beyond row 25 | TODO |
 | 8 | (auth)/_layout.tsx | No role-based route guard — employees can access admin routes via deep link | TODO |
 
-### HIGH (34 remaining) — Top priorities
+### HIGH (21 remaining) — Top priorities
 
 | # | File | Bug | Status |
 |---|------|-----|--------|
-| 1 | 33 files | `catch {}` silently swallows ALL errors — users never see why mutations fail | TODO |
+| 1 | 33 files | `catch {}` silently swallows ALL errors — users never see why mutations fail | PARTIAL |
 | 2 | 14 screens | `Role.user(userId)` instead of `Role.member(membershipId)` — offboarding auto-revoke broken | TODO |
-| 3 | attendance.tsx:17 | Timezone bug — `today` computed in UTC, compared against local dates | TODO |
-| 4 | settings.tsx:99 | ProfileCard uses hardcoded mock data instead of session profile | TODO |
-| 5 | settings.tsx:58 | All SettingsMenuItem instances get onPress={() => {}} — non-functional | TODO |
-| 6 | team-detail.tsx:21 | calendar_events fetched with limit 10 — incomplete team away list | TODO |
-| 7 | recruitment.tsx:110 | Candidate notes silently wiped when user taps empty TextInput and blurs | TODO |
-| 8 | onboarding.tsx:117 | Skipped tasks permanently block case completion — progress capped at 80% | TODO |
-| 9 | onboarding.tsx:190 | total_days hardcoded 30 — should come from template's duration_days | TODO |
-| 10 | assets.tsx:38 | "All" vs "all" casing mismatch — category filter broken | TODO |
-| 11 | assets.tsx:150 | Permission.read(Role.team(companyId)) leaks all assets to all employees | TODO |
-| 12 | recruitment.tsx:278 | Invite deep link `keystone://(auth)/accept-invite` is malformed | TODO |
-| 13 | performance.tsx:326 | Key results created in sequential loop (not Promise.all) | TODO |
-| 14 | company-setup.tsx:196 | savePayscaleConfig writes both default_currency + currency | TODO |
-| 15 | company-setup.tsx:220 | saveCompanyPreferences missing required updated_at column | TODO |
-| 16 | company-settings.tsx:60 | saveCompany has catch {} that swallows ALL errors | TODO |
-| 17 | payscale-config.tsx:51 | gradeCode varchar(5) overflow for long grade names | TODO |
-| 18 | admin-tabs/employees.tsx:39 | Query.search without full-text index — may return no results | TODO |
-| 19 | admin-tabs/employees.tsx:73 | teams.listMemberships for each terminate — N+1 pattern | TODO |
-| 20 | db.ts:109 | upsertRows rolls back entire batch on single bad row | TODO |
+| 3 | team-detail.tsx:21 | calendar_events fetched with limit 10 — incomplete team away list | TODO |
+| 4 | assets.tsx:150 | Permission.read(Role.team(companyId)) leaks all assets to all employees | TODO |
+| 5 | company-setup.tsx:196 | savePayscaleConfig writes both default_currency + currency | TODO |
+| 6 | company-setup.tsx:220 | saveCompanyPreferences missing required updated_at column | TODO |
+| 7 | company-settings.tsx:60 | saveCompany has catch {} that swallows ALL errors | TODO |
+| 8 | payscale-config.tsx:51 | gradeCode varchar(5) overflow for long grade names | TODO |
+| 9 | admin-tabs/employees.tsx:39 | Query.search without full-text index — may return no results | TODO |
+| 10 | admin-tabs/employees.tsx:73 | teams.listMemberships for each terminate — N+1 pattern | TODO |
+| 11 | db.ts:109 | upsertRows rolls back entire batch on single bad row | TODO |
 
 ### MEDIUM (81 remaining) — Key themes
 - Missing pull-to-refresh on 5 screens

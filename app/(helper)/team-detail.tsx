@@ -18,7 +18,7 @@ export default function TeamDetailScreen() {
   const { data: membersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("reports_to", userId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const members = (membersRaw || []) as any[];
 
-  const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(10)], { ttlMs: 5 * 60_000, limit: 10 });
+  const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
   const events = ((eventsRaw || []) as any[]).filter((e) => members.some((m) => m.$id === e.user_id));
 
   const computeInitials = (name: string) => { const parts = name.trim().split(/\s+/); if (parts.length === 0) return "?"; if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase(); return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase(); };

@@ -37,7 +37,7 @@ export default function EmployeesScreen() {
     Query.equal("employment_status", "active"),
     ...(filterMode === "reports" ? [Query.equal("reports_to", userId)] : []),
     ...(activeDepartment !== "all" ? [Query.equal("department_id", activeDepartment)] : []),
-    ...(searchQuery.trim() ? [Query.search("full_name", searchQuery.trim())] : []),
+    ...(searchQuery.trim() ? [Query.startsWith("full_name", searchQuery.trim())] : []),
     Query.orderAsc("full_name"),
   ];
 
