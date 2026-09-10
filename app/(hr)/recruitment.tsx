@@ -277,7 +277,7 @@ export default function RecruitmentScreen() {
           email: advanceCandidate.email,
           roles: ["employee"],
           name: advanceCandidate.full_name,
-          url: "keystone://(auth)/accept-invite",
+          url: "keystone://accept-invite",
         });
       } catch (inviteErr: any) {
         Alert.alert(

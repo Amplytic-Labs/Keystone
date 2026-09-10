@@ -115,15 +115,20 @@ export default function OnboardingScreen() {
       });
       const rows = allTasksResp.rows as any[];
       const total = rows.length;
+      // Count both completed AND skipped tasks as "done" — skipped tasks
+      // should not permanently block case completion at <100%.
+      const doneCount = rows.filter((r) => r.status === "completed" || r.status === "skipped").length;
       const completedCount = rows.filter((r) => r.status === "completed").length;
-      const progressPercent = total === 0 ? 0 : Math.round((completedCount / total) * 100);
-      const isComplete = progressPercent === 100;
+      const progressPercent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      const isComplete = doneCount === total && total > 0;
       await tablesDB.updateRow({
         databaseId: DATABASE_ID,
         tableId: "onboarding_cases",
         rowId: caseId,
         data: {
           progress_percent: progressPercent,
+          completed_tasks_count: completedCount,
+          total_tasks_count: total,
           status: isComplete ? "completed" : "in_progress",
           completed_at: isComplete ? new Date().toISOString() : null,
         },
@@ -186,7 +191,7 @@ export default function OnboardingScreen() {
           template_id: payload.templateId,
           start_date: new Date().toISOString(),
           current_day: 0,
-          total_days: 30,
+          total_days: templates?.find((t) => t.$id === payload.templateId)?.duration_days || 30,
           completed_tasks_count: 0,
           total_tasks_count: 0,
           progress_percent: 0,

@@ -323,9 +323,9 @@ export default function PerformanceScreen() {
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
-      for (let i = 0; i < payload.keyResults.length; i++) {
-        const kr = payload.keyResults[i];
-        await tablesDB.createRow({
+      // Create key results in PARALLEL (not sequential loop)
+      await Promise.all(payload.keyResults.map((kr: any, i: number) =>
+        tablesDB.createRow({
           databaseId: DATABASE_ID,
           tableId: "key_results",
           rowId: ID.unique(),
@@ -350,8 +350,8 @@ export default function PerformanceScreen() {
             ...teamPermission("update", companyId, teamAllRoles()),
             ...teamPermission("delete", companyId, teamAdminRoles()),
           ],
-        });
-      }
+        })
+      ));
       await invalidateCacheForTable("goals");
       await invalidateCacheForTable("key_results");
     } catch (err: any) {

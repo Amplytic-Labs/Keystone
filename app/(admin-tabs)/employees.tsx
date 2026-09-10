@@ -52,7 +52,7 @@ export default function EmployeeManagementScreen() {
         email: inviteEmail.trim(),
         roles: [inviteRole],
         name: inviteName.trim(),
-        url: "keystone://(auth)/accept-invite",
+        url: "keystone://accept-invite",
       });
       setShowInvite(false);
       setInviteEmail(""); setInviteName(""); setInviteRole("employee");

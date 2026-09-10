@@ -35,14 +35,14 @@ export default function AssetsScreen() {
   const canDelete = isAdministrator || isOwner;
   const assetsEnabled = enabledFeatures.includes("assets");
 
-  const [activeCategory, setActiveCategory] = React.useState("All");
+  const [activeCategory, setActiveCategory] = React.useState("all");
   const [selectedAsset, setSelectedAsset] = React.useState<AssetRow | null>(null);
   const [showAdd, setShowAdd] = React.useState(false);
   const [showAssign, setShowAssign] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
   const { data: assetsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("assets", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
-  const assets = ((assetsRaw || []) as AssetRow[]).filter((a) => activeCategory === "All" || a.category === activeCategory);
+  const assets = ((assetsRaw || []) as AssetRow[]).filter((a) => activeCategory === "all" || a.category === activeCategory);
 
   const { data: usersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const users = (usersRaw || []) as UserProfileRow[];
