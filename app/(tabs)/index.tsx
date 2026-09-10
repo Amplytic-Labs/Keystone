@@ -9,7 +9,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamAllRoles, teamAdminRoles, teamPermission } from "@/lib/appwrite-helpers";
+import { teamAllRoles, teamAdminRoles, teamPermission, selfPermission } from "@/lib/appwrite-helpers";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -21,7 +21,7 @@ interface DashboardItem {
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, company, isOwner, isAdministrator, isHR, isManager, isEmployee, planTier, enabledFeatures, directReports } = useSession();
+  const { user, profile, company, isOwner, isAdministrator, isHR, isManager, isEmployee, planTier, enabledFeatures, directReports, membershipId } = useSession();
   const [accent, background, foreground, muted, surface, border] = useThemeColor(["accent", "background", "foreground", "muted", "surface", "border"]);
 
   // Use LOCAL date (not UTC) for today — avoids off-by-1 in timezones behind UTC
@@ -115,10 +115,10 @@ export default function DashboardScreen() {
           is_late: false, late_minutes: 0, created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(user.$id)),
+          ...selfPermission("read", membershipId, user.$id),
           Permission.read(Role.team(profile.company_id, "manager")),
           ...teamPermission("read", profile.company_id, teamAllRoles()),
-          Permission.update(Role.user(user.$id)),
+          ...selfPermission("update", membershipId, user.$id),
           ...teamPermission("update", profile.company_id, teamAllRoles()),
         ],
       });
