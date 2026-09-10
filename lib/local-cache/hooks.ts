@@ -137,10 +137,24 @@ export function useCachedQuery<T = any>(
           return;
         }
 
-        // ─── Step 3: Fetch from cloud (first page) ─────────────────────
-        // cursorRef was reset at the top of the effect, so this is always
-        // a first-page fetch. Pagination (loadMore) is handled separately.
+        // ─── Step 3: DELTA SYNC — fetch only rows updated after bookmark ─
+        // Per "The Art of Caching" blog: instead of re-fetching all rows
+        // when TTL expires, ask the cloud ONLY for rows where $updatedAt >
+        // our newest cached $updatedAt (the bookmark). If nothing comes
+        // back, we're fully caught up — render from local, zero wasted
+        // reads on unchanged rows.
+        //
+        // We only do delta sync on the FIRST page (no cursor). Pagination
+        // (loadMore) fetches the next page normally.
         const cloudQueries = [...queries, Query.limit(limit)];
+
+        // If we have a bookmark, add the delta filter to only fetch
+        // changed/new rows. This is the key conservation trick.
+        if (meta?.newest_updated_at && !cursorRef.current) {
+          const bookmarkIso = new Date(meta.newest_updated_at).toISOString();
+          cloudQueries.push(Query.greaterThan("$updatedAt", bookmarkIso));
+        }
+
         const response = await tablesDB.listRows({
           databaseId: DATABASE_ID,
           tableId: table,
@@ -150,7 +164,16 @@ export function useCachedQuery<T = any>(
         if (cancelled) return;
 
         const freshRows = response.rows as unknown as any[];
-        const reachedEnd = freshRows.length < limit;
+
+        // ─── Delta sync result: if we used a bookmark filter and got
+        // fewer rows than the limit, we're fully caught up. Mark
+        // reached_end so future loads serve from local only.
+        // If we DIDN'T use a bookmark (first ever sync), use the
+        // traditional reachedEnd check (rows < limit).
+        const usedBookmark = !!meta?.newest_updated_at && !cursorRef.current;
+        const reachedEnd = usedBookmark
+          ? freshRows.length < limit  // delta sync: < limit means caught up
+          : freshRows.length < limit; // first sync: < limit means no more pages
 
         // ─── Step 4: Upsert fresh rows into local SQLite ───────────────
         if (freshRows.length > 0) {
@@ -174,12 +197,19 @@ export function useCachedQuery<T = any>(
           newest_updated_at: newestUpdatedAt,
         });
 
-        // ─── Step 6: Update state ──────────────────────────────────────
+        // ─── Step 6: Render from LOCAL MIRROR (not from wire) ──────────
+        // Per "The Art of Caching" blog: after upserting fresh rows into
+        // the local mirror, re-query the local mirror to get the complete
+        // result set (existing rows + fresh rows). This ensures the UI
+        // always shows data from the local mirror, not from whatever just
+        // came off the wire. Delta sync may return only 1-2 changed rows,
+        // but the UI should show all 25 rows from local.
+        const updatedLocalRows = await queryLocalCache(table, queries);
         cursorRef.current = newCursor;
-        allRowsRef.current = freshRows as T[];
+        allRowsRef.current = (updatedLocalRows.slice(0, limit) || []) as T[];
         setData(allRowsRef.current);
         setReachedCloudEnd(reachedEnd);
-        setHasMore(!reachedEnd);
+        setHasMore(updatedLocalRows.length > limit || !reachedEnd);
         setIsStale(false);
         setError(null);
         setIsLoading(false);
