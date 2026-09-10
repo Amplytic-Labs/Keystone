@@ -46,6 +46,13 @@ export default function PayscaleConfigScreen() {
 
   const handleAddGrade = async () => {
     if (!gradeName.trim() || !gradeMin || !gradeMax) return;
+    // Validate that max > min
+    const minVal = parseInt(gradeMin) * 100;
+    const maxVal = parseInt(gradeMax) * 100;
+    if (maxVal <= minVal) {
+      Alert.alert("Invalid range", "Maximum salary must be greater than minimum salary.");
+      return;
+    }
     setSaving(true);
     try {
       const gradeCode = gradeName.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "GRD";

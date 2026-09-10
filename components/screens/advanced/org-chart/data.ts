@@ -117,9 +117,9 @@ export function computeStats(
   users: OrgUserRow[],
   departments: DepartmentRow[]
 ): OrgStat[] {
-  const managerCount = users.filter(
-    (u) => u.reports_to !== null && u.reports_to !== "" && u.$id !== findCeoId(users)
-  ).length;
+  // Count users who have at least one direct report (i.e., ARE managers)
+  const managerIds = new Set(users.filter(u => u.reports_to).map(u => u.reports_to));
+  const managerCount = users.filter(u => managerIds.has(u.$id)).length;
   const teamSizes = users.reduce<Record<string, number>>((acc, u) => {
     if (u.reports_to) acc[u.reports_to] = (acc[u.reports_to] || 0) + 1;
     return acc;

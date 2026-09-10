@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -98,6 +99,7 @@ export default function CompanySetupScreen() {
 
   // ─── Load saved step from local storage ──────────────────
   useEffect(() => {
+    async function loadSavedStep() {
     // Check if setup is already complete
     if (company?.setup_status === "complete") {
       router.replace("/(admin-tabs)");
@@ -106,7 +108,7 @@ export default function CompanySetupScreen() {
 
     // Load saved step
     try {
-      const saved = localStorage.getItem(WIZARD_STORAGE_KEY);
+      const saved = await AsyncStorage.getItem(WIZARD_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.step >= START_STEP && parsed.step <= TOTAL_STEPS) {
@@ -131,12 +133,14 @@ export default function CompanySetupScreen() {
         setDocumentVerifiers(defaultPolicy.document_verifiers);
       }
     } catch {}
+    }
+    loadSavedStep();
   }, [company, router]);
 
   // ─── Save step to local storage ──────────────────────────
-  const saveStep = (step: number) => {
+  const saveStep = async (step: number) => {
     try {
-      localStorage.setItem(WIZARD_STORAGE_KEY, JSON.stringify({
+      await AsyncStorage.setItem(WIZARD_STORAGE_KEY, JSON.stringify({
         step,
         departments,
         payFrequency,
@@ -286,7 +290,7 @@ export default function CompanySetupScreen() {
       await invalidateCacheForTable("companies");
 
       // Clear saved wizard state
-      try { localStorage.removeItem(WIZARD_STORAGE_KEY); } catch {}
+      try { await AsyncStorage.removeItem(WIZARD_STORAGE_KEY); } catch {}
 
       // Refresh session to pick up the new state
       await refresh();

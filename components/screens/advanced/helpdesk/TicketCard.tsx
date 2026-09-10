@@ -13,20 +13,22 @@ type TicketCardProps = {
   creator?: OrgUserRow | null;
   assignee?: OrgUserRow | null;
   canManage?: boolean;
+  currentUserId?: string;
   onPress?: (ticket: TicketRow) => void;
   onAssign?: (ticket: TicketRow) => void;
   onResolve?: (ticket: TicketRow) => void;
   onReopen?: (ticket: TicketRow) => void;
 };
 
-const TicketCard = ({ ticket, creator, assignee, canManage, onPress, onAssign, onResolve, onReopen }: TicketCardProps) => {
+const TicketCard = ({ ticket, creator, assignee, canManage, currentUserId, onPress, onAssign, onResolve, onReopen }: TicketCardProps) => {
   const background = useThemeColor("background");
   const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const priorityStyle_ = priorityStyle(ticket.priority);
   const statusStyle_ = statusStyle(ticket.status);
   const isResolved = ticket.status?.toLowerCase() === "resolved" || ticket.status?.toLowerCase() === "closed";
-  const canResolve = !!ticket.assigned_to || canManage;
+  const canResolve = (currentUserId && ticket.assigned_to === currentUserId) || canManage;
+  const canReopen = (currentUserId && ticket.created_by === currentUserId) || canManage;
   const assigneeId = ticket.assigned_to || "";
 
   return (
@@ -237,7 +239,7 @@ const TicketCard = ({ ticket, creator, assignee, canManage, onPress, onAssign, o
               </Pressable>
             ) : null}
           </View>
-        ) : (
+        ) : canReopen ? (
           <Pressable
             onPress={() => onReopen?.(ticket)}
             style={({ pressed }) => ({
@@ -258,7 +260,7 @@ const TicketCard = ({ ticket, creator, assignee, canManage, onPress, onAssign, o
               Reopen
             </Text>
           </Pressable>
-        )}
+        ) : null}
       </Card>
     </Pressable>
   );

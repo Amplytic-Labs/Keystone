@@ -45,7 +45,8 @@ export default function DataImportScreen() {
 
       // Read and parse CSV
       const content = await pickedFile.text();
-      const lines = content.split("\n").filter((l: string) => l.trim());
+      // Handle both Unix (\n) and Windows (\r\n) line endings
+      const lines = content.split(/\r?\n/).filter((l: string) => l.trim());
       if (lines.length === 0) return;
 
       const csvHeaders = lines[0].split(",").map((h: string) => h.trim().toLowerCase().replace(/"/g, ""));
@@ -67,7 +68,7 @@ export default function DataImportScreen() {
       setMapping(autoMapping);
 
       // Parse rows (simple CSV — doesn't handle quoted commas)
-      const rows = lines.slice(1, 51).map((line: string) => {
+      const rows = lines.slice(1, 501).map((line: string) => {
         const values = line.split(",").map((v: string) => v.trim().replace(/"/g, ""));
         const obj: any = {};
         csvHeaders.forEach((h: string, i: number) => { obj[h] = values[i] || ""; });

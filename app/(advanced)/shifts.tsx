@@ -64,11 +64,15 @@ const ShiftSchedulingScreen = () => {
     return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
   }, [weekStart]);
 
+  // Query shifts filtered by the selected week — prevents the 25-row cap
+  // from hiding the current week's shifts when there are >25 total shifts.
   const { data: shifts, isLoading: shiftsLoading } = useCachedQuery<ShiftRow>(
     "shifts",
     [
       Query.equal("company_id", companyId),
-      Query.orderDesc("created_at"),
+      Query.greaterThanEqual("date", weekRangeForQuery.start),
+      Query.lessThan("date", weekRangeForQuery.end),
+      Query.orderAsc("date"),
       Query.limit(25),
     ],
     { ttlMs: 30_000, limit: 25 }

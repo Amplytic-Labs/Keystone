@@ -293,6 +293,7 @@ const HelpDeskScreen = () => {
                 creator={userMap[item.created_by]}
                 assignee={item.assigned_to ? userMap[item.assigned_to] : null}
                 canManage={canManage}
+                currentUserId={userId}
                 onPress={handlePressTicket}
                 onAssign={(t) => setAssignTicket(t)}
                 onResolve={(t) => setResolveTicket(t)}

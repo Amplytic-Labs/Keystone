@@ -87,8 +87,8 @@ const BenefitsScreen = () => {
           benefit_name: payload.benefitName,
           plan_name: payload.planName,
           monthly_cost: payload.monthlyCost,
-          plan_year: payload.planYear,
-          auto_renew: payload.autoRenew,
+          plan_year: parseInt(payload.planYear) || new Date().getFullYear(),
+          auto_renew: payload.autoRenew ? 1 : 0,
           status: "active",
           enrolled_at: new Date().toISOString(),
           created_at: new Date().toISOString(),
@@ -116,7 +116,7 @@ const BenefitsScreen = () => {
           databaseId: DATABASE_ID,
           tableId: "benefit_enrollments",
           rowId: enrollment.$id,
-          data: { auto_renew: !enrollment.auto_renew },
+          data: { auto_renew: enrollment.auto_renew ? 0 : 1 },
         });
         await invalidateCacheForTable("benefit_enrollments");
       } catch (err: any) {
@@ -141,7 +141,7 @@ const BenefitsScreen = () => {
                 databaseId: DATABASE_ID,
                 tableId: "benefit_enrollments",
                 rowId: enrollment.$id,
-                data: { status: "cancelled", auto_renew: false },
+                data: { status: "cancelled", auto_renew: 0 },
               });
               await invalidateCacheForTable("benefit_enrollments");
             } catch (err: any) {
@@ -174,7 +174,7 @@ const BenefitsScreen = () => {
           name: payload.name,
           relationship: payload.relationship,
           date_of_birth: payload.dateOfBirth,
-          is_primary: payload.isPrimary,
+          is_primary: payload.isPrimary ? 1 : 0,
           created_at: new Date().toISOString(),
         },
         permissions: [
