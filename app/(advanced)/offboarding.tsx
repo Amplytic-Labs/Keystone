@@ -109,10 +109,10 @@ export default function OffboardingScreen() {
           <OffboardingPipeline currentStep={selectedCase.current_step} />
           <AssetChecklist assets={assets} onMarkReturned={handleMarkReturned} busyAssetId={busyAssetId} />
           <ExitInterviewCard caseRow={selectedCase} interviewerName={selectedCase.exit_interview_with ? usersById(selectedCase.exit_interview_with)?.full_name : null} onSchedule={handleScheduleExit} />
-          {canComplete && <ActionButtons canComplete={true} onComplete={handleComplete} onInitiate={() => {}} canInitiate={false} />}
+          {canComplete && <ActionButtons canComplete={true} onComplete={handleComplete} onInitiate={canManage ? () => setShowInitiate(true) : () => {}} canInitiate={canManage} />}
         </View>
       ) : <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted, textAlign: "center", paddingVertical: 24 }}>Select a case to view details.</Text></View>}
-      {canManage && <ActionButtons canComplete={false} onComplete={() => {}} onInitiate={() => setShowInitiate(true)} canInitiate={true} />}
+      {!selectedCase && canManage && <ActionButtons canComplete={false} onComplete={() => {}} onInitiate={() => setShowInitiate(true)} canInitiate={true} />}
     </View>
   );
 

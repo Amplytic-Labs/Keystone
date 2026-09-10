@@ -47,7 +47,7 @@ export default function SurveysScreen() {
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<AdvancedHeader title="Surveys" subtitle="Pulse surveys & feedback" onBack={() => router.back()} />} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} onRefresh={refetch} refreshing={isLoading} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
-      <RespondSheet isOpen={!!respondSurvey} onOpenChange={(o) => { if (!o) setRespondSurvey(null); }} survey={respondSurvey} />
+      <RespondSheet isOpen={!!respondSurvey} onOpenChange={(o) => { if (!o) setRespondSurvey(null); }} survey={respondSurvey} hasResponded={respondSurvey ? hasResponded(respondSurvey.$id) : false} />
       <CreateSurveySheet isOpen={showCreate} onOpenChange={setShowCreate} />
     </View>
   );

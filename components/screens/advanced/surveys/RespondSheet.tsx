@@ -12,9 +12,9 @@ import { parseQuestions, type SurveyRow } from "./data";
 
 const StyledFeather = withUniwind(Feather);
 
-type Props = { isOpen: boolean; onOpenChange: (open: boolean) => void; survey: SurveyRow | null; onResponded?: () => void };
+type Props = { isOpen: boolean; onOpenChange: (open: boolean) => void; survey: SurveyRow | null; onResponded?: () => void; hasResponded?: boolean };
 
-const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded }: Props) => {
+const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded, hasResponded }: Props) => {
   const foreground = useThemeColor("foreground");
   const muted = useThemeColor("muted");
   const surface = useThemeColor("surface");
@@ -30,6 +30,7 @@ const RespondSheet = ({ isOpen, onOpenChange, survey, onResponded }: Props) => {
 
   const handleSubmit = async () => {
     if (!survey) return;
+    if (hasResponded) { Alert.alert("Already responded", "You have already responded to this survey."); return; }
     if (questions.some((_, i) => !answers[`q${i}`])) { Alert.alert("Incomplete", "Please answer all questions."); return; }
     setSaving(true);
     try {

@@ -46,10 +46,20 @@ export default function TravelManagementScreen() {
   const curr = trips[0]?.currency || "USD";
 
   const handleApprove = async (trip: TravelTripRow) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "approved", approved_at: new Date().toISOString(), approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
+    Alert.alert("Approve Trip", `Approve "${trip.title}"?`, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Approve", style: "default", onPress: async () => {
+        try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "approved", approved_at: new Date().toISOString(), approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
+      }},
+    ]);
   };
   const handleReject = async (trip: TravelTripRow) => {
-    try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "rejected", approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
+    Alert.alert("Reject Trip", `Reject "${trip.title}"?`, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Reject", style: "destructive", onPress: async () => {
+        try { await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "travel_trips", rowId: trip.$id, data: { status: "rejected", approved_by: userId } }); await refetch(); } catch (err: any) { Alert.alert("Error", err.message); }
+      }},
+    ]);
   };
 
   if (!travelEnabled) {
