@@ -3,6 +3,7 @@ import { View, Text, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
+import { formatCurrency } from "@/lib/currency";
 import { useThemeColor } from "heroui-native";
 import { useSession } from "@/components/common/SessionProvider";
 import { useCachedQuery } from "@/lib/local-cache/hooks";
@@ -34,7 +35,7 @@ export default function SelfServiceScreen() {
     { label: "Attendance", value: `${attRate}%`, color: "#FF5A1F", icon: "calendar" },
     { label: "Hours", value: `${totalHours.toFixed(0)}h`, color: "#6366F1", icon: "clock" },
     { label: "Leave", value: `${totalLeave.toFixed(0)}d`, color: "#22C55E", icon: "send" },
-    { label: "Last Pay", value: lastPayslip ? `$${(lastPayslip.net_pay / 100).toFixed(0)}` : "—", color: "#F59E0B", icon: "dollar-sign" },
+    { label: "Last Pay", value: lastPayslip ? formatCurrency(lastPayslip.net_pay, lastPayslip.pay_currency || "USD") : "—", color: "#F59E0B", icon: "dollar-sign" },
   ];
 
   const quickActions = [
@@ -62,7 +63,7 @@ export default function SelfServiceScreen() {
             {payslips.map((p) => (
               <View key={p.$id} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#EBE8E0" }}>
                 <View><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: foreground }}>{new Date(p.pay_period_start).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – {new Date(p.pay_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</Text><Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted }}>{new Date(p.pay_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</Text></View>
-                <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 15, color: foreground }}>${(p.net_pay / 100).toFixed(0)}</Text>
+                <Text style={{ fontFamily: "SpaceGrotesk-Bold", fontSize: 15, color: foreground }}>{formatCurrency(p.net_pay, p.pay_currency || "USD")}</Text>
               </View>
             ))}
           </View>

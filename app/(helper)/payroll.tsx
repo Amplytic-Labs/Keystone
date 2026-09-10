@@ -1,4 +1,5 @@
 import React from "react";
+import { formatCurrency } from "@/lib/currency";
 import { View, Text, FlatList, Pressable, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -18,7 +19,7 @@ export default function PayrollScreen() {
   const payslips = (payslipsRaw || []) as any[];
   const latest = payslips[0] || null;
 
-  const formatAmount = (cents: number) => `$${(cents / 100).toFixed(0)}`;
+  const formatAmount = (cents: number) => formatCurrency(cents, latest?.pay_currency || "USD");
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const formatPeriod = (s: string, e: string) => `${new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${new Date(e).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 

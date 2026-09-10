@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { apiUrl } from "@/lib/api-url";
+import { formatCurrency } from "@/lib/currency";
 import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Alert, Modal } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -73,7 +74,7 @@ export default function SalaryChangesScreen() {
   const employees = (employeesRaw || []) as any[];
   const employeeById = (id: string) => employees.find((e) => e.$id === id);
 
-  const formatAmount = (cents: number) => `$${((cents || 0) / 100).toLocaleString("en-US")}`;
+  const formatAmount = (cents: number) => formatCurrency(cents, "USD");
   const formatDate = (iso: string) => iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 
   const handleSubmit = async () => {
