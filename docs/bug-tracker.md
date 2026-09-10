@@ -10,11 +10,11 @@
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
 | HIGH | 69 | 67 | 2 |
-| MEDIUM | 81 | 43 | 38 |
+| MEDIUM | 81 | 47 | 34 |
 | LOW | 60 | 35 | 25 |
-| **Total** | **235** | **170** | **65** |
+| **Total** | **235** | **174** | **61** |
 
-## Fixed Bugs (170)
+## Fixed Bugs (174)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -94,13 +94,12 @@ stale — these items have been moved to the Fixed section.
 | 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
 | 2 | company-register.tsx | ~~Partial-failure rollback~~ FIXED via resumable flow (2026-09-10) | DONE |
 
-### MEDIUM (38 remaining) — Key themes
-- Stats computed from partial page data
+### MEDIUM (34 remaining) — Key themes
+- Stats computed from partial page data (one screen fixed — performance — needs same disclaimer on others)
 - Missing Load More on some screens
 - TTL tuning
-- Dead code (50+ unused component files)
-- Missing debounce on search inputs
-- CreateSurveySheet hardcoded `is_anonymous: true` and question type `"text"`
+- Missing debounce on search inputs (employees screens FIXED)
+- Dead code (19 truly unused files remain — kept as-is per project convention; rendered-but-just-for-display removed from render)
 
 ### LOW (25 remaining) — Key themes
 - Minor UX gaps
@@ -127,6 +126,10 @@ stale — these items have been moved to the Fixed section.
 | 14 | package.json | react-native-appwrite@^0.34.0 lacks Avatars.getPhotoURL/getPhoto | Bumped to ^0.35.0 (released 2025-08-30) — adds getPhoto + getPhotoURL + Documents DB + Vectors DB + Organization APIs |
 | 15 | components/common/SessionProvider.tsx | "Logged in + no team" was indistinguishable from "terminated" — both routed to /terminated, leaving orphaned accounts with no recovery path | Query termination_records table to differentiate. Real terminations -> /terminated. Orphaned registrations -> /(auth)/company-register (resumable flow). |
 | 16 | app/(auth)/company-register.tsx | Orphaned account bug: if account.create succeeded but the company-setup API failed, the user was told to "try logging in" but landed on /terminated with no path to complete setup | Resumable flow: on mount, call account.get(). If session exists, pre-fill email + name from the existing account, hide the password field, skip Steps 1-3 (account.create / createEmailPasswordSession / createJWT) and call the API directly with the existing user's id. UI shows a green "You're already signed in as X" banner + CTA reads "Create Company" instead of "Create Account". |
+| 17 | app/(tabs)/employees.tsx + app/(admin-tabs)/employees.tsx | Every keystroke in the search field triggered a cloud sync via useCachedQuery (queries array changed on every char) | Created lib/use-debounced-value.ts; both screens now bind TextInput to `searchInput` (live) and pass `searchQuery = useDebouncedValue(searchInput, 300)` into the Appwrite Query.startsWith. UI feels instant, network only fires after 300ms pause. |
+| 18 | components/screens/welcome/HeroMark.tsx | Rendered on welcome screen purely as decorative branding (zero props, zero interactivity) — per "rendered but just-for-display" rule, should not be rendered | Removed `<HeroMark />` from app/index.tsx render tree. The component file is preserved at components/screens/welcome/HeroMark.tsx and still exported via the welcome/index.ts barrel — available for future use. |
+| 19 | components/screens/advanced/surveys/CreateSurveySheet.tsx | Hardcoded `type: "text"` on every question + only supported one question per survey. RespondSheet already supported `q.options` for multiple-choice rendering but CreateSurveySheet never created those. | Rewrote CreateSurveySheet to support an arbitrary number of questions, each with a type picker (Text answer / Multiple choice). Multiple-choice questions show an inline options editor (add/remove options, min 2 required). Questions are serialized to questions_json with the type field; RespondSheet's multiple-choice branch is now live. |
+| 20 | app/(hr)/performance.tsx | QuickStats (On Track / At Risk / Complete) computed from `visibleGoals` which came from a paginated Query.limit(25) result — for companies with > 25 goals, stats reflected only the first 25 | Added a small disclaimer below QuickStats when hasMore is true: "Showing stats for first N loaded goals — tap Load More for the rest." As the user loads more pages, the disclaimer updates and eventually disappears once all goals are loaded. |
 
 ## Audit Agents
 

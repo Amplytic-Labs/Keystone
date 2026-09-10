@@ -8,6 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession } from "@/components/common/SessionProvider";
 import { useCachedQuery } from "@/lib/local-cache/hooks";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { Query } from "react-native-appwrite";
 
 const StyledFeather = withUniwind(Feather);
@@ -17,7 +18,12 @@ export default function EmployeesScreen() {
   const router = useRouter();
   const { profile, isManager } = useSession();
   const [foreground, muted, surface, border, accent] = useThemeColor(["foreground", "muted", "surface", "border", "accent"]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  // Debounce the search query — without this, every keystroke triggered
+  // a cloud sync via useCachedQuery (because the queries array changed
+  // on every keystroke). 300ms debounce lets the user type a few chars
+  // before we hit the network.
+  const searchQuery = useDebouncedValue(searchInput, 300);
   const [activeDepartment, setActiveDepartment] = useState("all");
   const [filterMode, setFilterMode] = useState<"all" | "reports">("all");
 
@@ -44,7 +50,7 @@ export default function EmployeesScreen() {
   const { data: allEmployees, isLoading, hasMore, loadMore } = useCachedQuery("users", queries, { ttlMs: 5 * 60_000, limit: 25 });
 
   const handleSearch = (text: string) => {
-    setSearchQuery(text);
+    setSearchInput(text);
   };
 
   const handleDeptFilter = (deptId: string) => {
@@ -127,7 +133,7 @@ export default function EmployeesScreen() {
           }}>
             <StyledFeather name="search" size={16} className="text-muted-foreground" />
             <TextInput
-              value={searchQuery}
+              value={searchInput}
               onChangeText={handleSearch}
               placeholder="Search by name..."
               style={{ flex: 1, marginLeft: 10, fontFamily: "Inter-Regular", fontSize: 14, color: foreground }}
@@ -135,7 +141,7 @@ export default function EmployeesScreen() {
               autoCapitalize="none"
               autoCorrect={false}
             />
-            {searchQuery ? (
+            {searchInput ? (
               <Pressable onPress={() => handleSearch("")} hitSlop={8}>
                 <StyledFeather name="x-circle" size={16} className="text-muted-foreground" />
               </Pressable>

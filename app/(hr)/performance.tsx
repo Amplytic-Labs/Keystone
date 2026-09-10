@@ -430,6 +430,16 @@ export default function PerformanceScreen() {
                     { label: "Complete", value: stats.completeCount, color: foreground },
                   ]}
                 />
+                {/* Disclaimer: stats are computed from the loaded page of goals
+                    (Query.limit(25)). If the company has more goals than the
+                    page size, the numbers above reflect only the first 25 —
+                    tap "Load More" to bring in the rest, which updates the
+                    counts incrementally. */}
+                {hasMore && (goals?.length || 0) > 0 && (
+                  <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, marginTop: 6, textAlign: "center" }}>
+                    Showing stats for first {goals?.length || 0} loaded goals — tap Load More for the rest.
+                  </Text>
+                )}
               </View>
 
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>

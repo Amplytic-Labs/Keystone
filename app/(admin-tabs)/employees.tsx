@@ -8,6 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { useThemeColor } from "heroui-native";
 import { useSession, teams, account, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useMembershipCache } from "@/lib/membership-cache";
 import { getMembershipId, invalidateMembershipCache } from "@/lib/membership-cache";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
@@ -23,7 +24,11 @@ export default function EmployeeManagementScreen() {
   const { user, profile, company, isOwner, isAdministrator, isHR } = useSession();
   const [foreground, muted, surface, border, accent, background] = useThemeColor(["foreground", "muted", "surface", "border", "accent", "background"]);
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  // Debounce the search query — without this, every keystroke triggered
+  // a cloud sync via useCachedQuery. 300ms debounce lets the user type
+  // a few chars before we hit the network.
+  const searchQuery = useDebouncedValue(searchInput, 300);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showInvite, setShowInvite] = useState(action === "invite");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -190,7 +195,7 @@ export default function EmployeeManagementScreen() {
         <View className="px-6 mb-3">
           <View style={{ backgroundColor: surface, borderRadius: 12, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, height: 44, borderWidth: 1.5, borderColor: border }}>
             <StyledFeather name="search" size={16} className="text-muted-foreground" />
-            <TextInput value={searchQuery} onChangeText={(v) => { setSearchQuery(v); }} placeholder="Search employees..." style={{ flex: 1, marginLeft: 10, fontFamily: "Inter-Regular", fontSize: 14, color: foreground }} placeholderTextColor="#C4C4BE" autoCapitalize="none" autoCorrect={false} />
+            <TextInput value={searchInput} onChangeText={(v) => { setSearchInput(v); }} placeholder="Search employees..." style={{ flex: 1, marginLeft: 10, fontFamily: "Inter-Regular", fontSize: 14, color: foreground }} placeholderTextColor="#C4C4BE" autoCapitalize="none" autoCorrect={false} />
           </View>
         </View>
 

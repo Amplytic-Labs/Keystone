@@ -8,7 +8,7 @@ import { StatusBar } from "@/components/common/StatusBar";
 import { KeystoneLogo } from "@/components/common/KeystoneLogo";
 import { useThemeColor } from "heroui-native";
 import { useSession } from "@/components/common/SessionProvider";
-import { SignInButton, HeroMark } from "@/components/screens/welcome";
+import { SignInButton } from "@/components/screens/welcome";
 
 const StyledFeather = withUniwind(Feather);
 
@@ -100,7 +100,11 @@ export default function WelcomeScreen() {
               <StyledFeather name="arrow-right" size={18} className="text-background" />
             </View>
 
-            <HeroMark />
+            {/* HeroMark was here — purely decorative branding visual.
+                Removed from render per "if rendered but just-for-display,
+                remove from render; keep the component file" rule.
+                The component file is preserved at
+                components/screens/welcome/HeroMark.tsx for future use. */}
           </View>
         </View>
       </View>
