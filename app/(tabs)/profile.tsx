@@ -72,11 +72,11 @@ export default function ProfileScreen() {
     );
   }
 
-  const roleLabel = (() => {
-    if (!targetUser) return "Employee";
-    const roles = isOwnProfile ? (user ? ["employee"] : []) : [];
-    return roles.length > 0 ? roles.map((r: string) => r.charAt(0).toUpperCase() + r.slice(1)).join(", ") : "Employee";
-  })();
+  // Role label from session context — use useSession roles directly
+  const { isOwner: _isOwner, isAdministrator: _isAdmin, isHR: _isHR, isManager: _isMgr, roles: _roles } = useSession();
+  const roleLabel = isOwnProfile
+    ? (_isOwner ? "Owner" : _isAdmin ? "Administrator" : _isHR ? "HR" : _isMgr ? "Manager" : "Employee")
+    : (targetUser ? "Employee" : "—");
 
   return (
     <View className="flex-1 bg-background">

@@ -323,7 +323,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         // Push registration failed — non-critical
       }
     } catch (err: any) {
-      // If 401 (not authenticated), clear session
+      // 401 = not authenticated → clear session, let user see login screen
+      // 403 = forbidden (terminated) → redirect to terminated screen
+      // Other errors (network, 500, 429) → keep existing session, don't clear
       if (err.code === 401) {
         setUser(null);
         setActiveTenantId(null);
@@ -331,7 +333,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         setProfile(null);
         setRoles([]);
         setCompany(null);
+      } else if (err.code === 403) {
+        router.replace("/(auth)/terminated");
       }
+      // For other errors, keep showing whatever data we have — don't clear.
+      // The user may be on a flaky network; clearing their session would
+      // force them to re-login unnecessarily.
     } finally {
       setLoading(false);
     }

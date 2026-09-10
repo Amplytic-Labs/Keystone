@@ -38,7 +38,7 @@ export default function PayscaleConfigScreen() {
   const companyId = profile?.company_id || "";
 
   const { data: payGrades } = useCachedQuery("pay_grades", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
-  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(50)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
+  const { data: departments } = useCachedQuery("departments", [Query.equal("company_id", companyId), Query.orderAsc("name"), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   // Filter to only show deduction-type components on the Deductions tab
   const { data: allComponents } = useCachedQuery("pay_components", [Query.equal("company_id", companyId), Query.limit(25)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   const deductions = (allComponents || []).filter((c: any) => c.type === "deduction");

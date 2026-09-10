@@ -15,7 +15,7 @@ export default function TeamDetailScreen() {
   const userId = user?.$id || "";
   const today = new Date().toISOString();
 
-  const { data: membersRaw } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("reports_to", userId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
+  const { data: membersRaw, refetch: refetchMembers } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("reports_to", userId), Query.equal("employment_status", "active"), Query.orderAsc("full_name"), Query.limit(25)], { ttlMs: 60_000, limit: 25 });
   const members = (membersRaw || []) as any[];
 
   const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
@@ -46,7 +46,7 @@ export default function TeamDetailScreen() {
             </View>
             {events.length > 0 && <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}><Text style={{ fontFamily: "SpaceGrotesk-SemiBold", fontSize: 16, color: foreground }}>Upcoming Leave</Text></View>}
           </View>
-        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>No direct reports.</Text></View>} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        } ListEmptyComponent={<View style={{ paddingHorizontal: 20, paddingVertical: 24, alignItems: "center" }}><Text style={{ fontFamily: "Inter-Regular", fontSize: 13, color: muted }}>No direct reports.</Text></View>} onRefresh={refetchMembers} refreshing={false} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
     </View>
   );

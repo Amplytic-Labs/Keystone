@@ -15,6 +15,8 @@ type OrgNodeProps = {
 
 const OrgNode = ({ user, teamSize, isCEO = false, isCompact = false, onPress }: OrgNodeProps) => {
   const background = useThemeColor("background");
+  const surface = useThemeColor("surface");
+  const foreground = useThemeColor("foreground");
   const mutedForeground = useThemeColor("muted");
   const nodePaddingHorizontal = isCompact ? 10 : 14;
   const nodePaddingVertical = isCompact ? 8 : 12;
@@ -31,7 +33,7 @@ const OrgNode = ({ user, teamSize, isCEO = false, isCompact = false, onPress }: 
     >
       <View
         style={{
-          backgroundColor: isCEO ? "#0E0F0C" : "#FFFFFF",
+          backgroundColor: isCEO ? "#0E0F0C" : surface,
           borderRadius: isCEO ? 20 : 16,
           paddingHorizontal: nodePaddingHorizontal,
           paddingVertical: nodePaddingVertical,
@@ -48,7 +50,7 @@ const OrgNode = ({ user, teamSize, isCEO = false, isCompact = false, onPress }: 
           style={{
             fontFamily: "SpaceGrotesk-SemiBold",
             fontSize: nameSize,
-            color: isCEO ? "#FFFFFF" : "#0E0F0C",
+            color: isCEO ? "#FFFFFF" : foreground,
             textAlign: "center",
             lineHeight: nameSize + 4,
           }}

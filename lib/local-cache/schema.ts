@@ -13,7 +13,7 @@
  *   $updatedAt   TEXT                 (ISO 8601 — used for incremental sync)
  *   _cached_at   INTEGER              (epoch ms — when we cached this row)
  *
- * Regenerate with: node /home/z/my-project/Keystone/scripts-gen-schema.mjs
+ * Regenerate with: node /home/z/my-project/Keystone/scripts/gen-schema.mjs
  */
 export const SCHEMA_SQL = `
   -- ═══════════════════════════════════════════════════════════════════

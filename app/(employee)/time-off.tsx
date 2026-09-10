@@ -18,7 +18,7 @@ export default function TimeOffScreen() {
   const currentYear = new Date().getFullYear();
   const today = new Date().toISOString();
 
-  const { data: balancesRaw } = useCachedQuery("leave_balances", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
+  const { data: balancesRaw, refetch: refetchBal } = useCachedQuery("leave_balances", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 5 * 60_000, limit: 20 });
   const balances = (balancesRaw || []) as any[];
 
   const { data: leaveTypesRaw } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 25 });

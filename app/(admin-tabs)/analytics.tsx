@@ -25,7 +25,7 @@ export default function AnalyticsScreen() {
   // Per Q28.1: this screen adds a 4th "Analytics" tab on top
   // For now, just redirect to payscale-config
   React.useEffect(() => {
-    router.replace("/(admin)/payscale-config");
+    router.push("/(admin)/payscale-config");
   }, [router]);
 
   return (

@@ -73,7 +73,10 @@ export default function TerminatedScreen() {
   const handleSignOut = async () => {
     try {
       await account.deleteSession({ sessionId: "current" });
-    } catch {}
+    } catch {
+      // Session may already be invalid — proceed to login anyway
+    }
+    // Always navigate to login, even if deleteSession failed
     router.replace("/(auth)/login");
   };
 

@@ -21,8 +21,10 @@ export default function NotificationsScreen() {
   if (activeFilter === "unread") queries.push(Query.equal("is_read", false));
   else if (activeFilter === "read") queries.push(Query.equal("is_read", true));
 
-  const { data: notifsRaw, isLoading, hasMore, loadMore, refetch: refetchNotifs } = useCachedQuery("notifications", queries, { ttlMs: 15_000, limit: 25 });
+  const { data: notifsRaw, isLoading, hasMore, loadMore, refetch: refetchNotifs } = useCachedQuery("notifications", queries, { ttlMs: 30_000, limit: 25 });
   const notifications = (notifsRaw || []) as any[];
+  // NOTE: unreadCount is approximate — computed from the current page (25 rows).
+  // For exact count, a server-side aggregation would be needed.
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const handleMarkRead = (notifId: string) => { tablesDB.updateRow({ databaseId: DATABASE_ID, tableId: "notifications", rowId: notifId, data: { is_read: true } }).then(() => refetchNotifs()).catch(() => {}); };

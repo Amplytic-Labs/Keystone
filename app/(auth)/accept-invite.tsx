@@ -65,9 +65,15 @@ export default function AcceptInviteScreen() {
 
         // User is authenticated and not in any team — accept the membership directly
         setStep("existing_user");
-      } catch {
-        // Not authenticated — new user flow
-        setStep("new_user");
+      } catch (err: any) {
+        // 401 = not authenticated → new user flow
+        // Other errors (network, 500) → show error, don't assume new user
+        if (err?.code === 401) {
+          setStep("new_user");
+        } else {
+          setError("Network error. Please check your connection and try again.");
+          setStep("error");
+        }
       }
     }
     checkAuthState();

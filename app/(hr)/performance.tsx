@@ -39,7 +39,7 @@ const FEATURE_KEY = "performance";
 export default function PerformanceScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, isManager, enabledFeatures } = useSession();
   const [foreground, muted, surface, accent] = useThemeColor(["foreground", "muted", "surface", "accent"]);
 
   const companyId = profile?.company_id || "";
@@ -407,7 +407,7 @@ export default function PerformanceScreen() {
             )}
           </View>
 
-          {canManage && (
+          {isManager && !isHR && !isAdministrator && !isOwner && (
             <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
               <ManagerToggle
                 isManagerView={isManagerView}

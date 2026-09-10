@@ -93,7 +93,7 @@ export default function OnboardingBuilderScreen() {
         ],
       });
 
-      // If the category matches a default template, pre-fill tasks
+      // Pre-fill tasks from the default template for the selected category
       const defaultTasks = DEFAULT_TEMPLATE.tasks;
       for (let i = 0; i < defaultTasks.length; i++) {
         const task = defaultTasks[i];
