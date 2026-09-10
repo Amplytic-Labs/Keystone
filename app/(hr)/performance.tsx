@@ -7,7 +7,8 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
+import { useMembershipCache } from "@/lib/membership-cache";
 
 import {
   PerformanceHeader,
@@ -42,6 +43,7 @@ export default function PerformanceScreen() {
   const [foreground, muted, surface, accent] = useThemeColor(["foreground", "muted", "surface", "accent"]);
 
   const companyId = profile?.company_id || "";
+  const { lookupMembership } = useMembershipCache(companyId);
   const canManage = isHR || isAdministrator || isOwner;
   const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
 
@@ -270,7 +272,7 @@ export default function PerformanceScreen() {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(payload.revieweeId)),
+          ...selfPermission("read", lookupMembership(payload.revieweeId), payload.revieweeId),
           Permission.read(Role.user(reviewerIdForCreate)),
           ...teamPermission("read", companyId, teamAllRoles()),
           Permission.update(Role.user(reviewerIdForCreate)),
@@ -316,9 +318,9 @@ export default function PerformanceScreen() {
           updated_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(payload.userId)),
+          ...selfPermission("read", lookupMembership(payload.userId), payload.userId),
           ...teamPermission("read", companyId, teamAllRoles()),
-          Permission.update(Role.user(payload.userId)),
+          ...selfPermission("update", lookupMembership(payload.userId), payload.userId),
           ...teamPermission("update", companyId, teamAllRoles()),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
@@ -344,9 +346,9 @@ export default function PerformanceScreen() {
             created_at: new Date().toISOString(),
           },
           permissions: [
-            Permission.read(Role.user(payload.userId)),
+            ...selfPermission("read", lookupMembership(payload.userId), payload.userId),
             ...teamPermission("read", companyId, teamAllRoles()),
-            Permission.update(Role.user(payload.userId)),
+            ...selfPermission("update", lookupMembership(payload.userId), payload.userId),
             ...teamPermission("update", companyId, teamAllRoles()),
             ...teamPermission("delete", companyId, teamAdminRoles()),
           ],

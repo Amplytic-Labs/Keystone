@@ -7,7 +7,7 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
 
 import {
   TrainingHeader,
@@ -32,7 +32,7 @@ const FEATURE_KEY = "training";
 export default function TrainingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures, membershipId } = useSession();
   const [foreground, muted, surface] = useThemeColor(["foreground", "muted", "surface"]);
 
   const companyId = profile?.company_id || "";
@@ -223,11 +223,11 @@ export default function TrainingScreen() {
               created_at: new Date().toISOString(),
             },
             permissions: [
-              Permission.read(Role.user(userId)),
+              ...selfPermission("read", membershipId, userId),
               ...teamPermission("read", companyId, teamAllRoles()),
-              Permission.update(Role.user(userId)),
+              ...selfPermission("update", membershipId, userId),
               ...teamPermission("update", companyId, teamAllRoles()),
-              Permission.delete(Role.user(userId)),
+              ...selfPermission("delete", membershipId, userId),
             ],
           })
         )

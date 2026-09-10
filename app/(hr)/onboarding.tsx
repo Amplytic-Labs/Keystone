@@ -7,7 +7,8 @@ import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, selfPermission } from "@/lib/appwrite-helpers";
+import { useMembershipCache } from "@/lib/membership-cache";
 
 import {
   OnboardingHeader,
@@ -33,6 +34,7 @@ export default function OnboardingScreen() {
   const [foreground, muted, surface, background] = useThemeColor(["foreground", "muted", "surface", "background"]);
 
   const companyId = profile?.company_id || "";
+  const { lookupMembership } = useMembershipCache(companyId);
   const canManage = isHR || isAdministrator || isOwner;
   const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
 
@@ -200,9 +202,9 @@ export default function OnboardingScreen() {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(payload.userId)),
+          ...selfPermission("read", lookupMembership(payload.userId), payload.userId),
           ...teamPermission("read", companyId, teamAllRoles()),
-          Permission.update(Role.user(payload.userId)),
+          ...selfPermission("update", lookupMembership(payload.userId), payload.userId),
           ...teamPermission("update", companyId, teamAllRoles()),
         ],
       });
@@ -249,9 +251,9 @@ export default function OnboardingScreen() {
               created_at: new Date().toISOString(),
             },
             permissions: [
-              Permission.read(Role.user(payload.userId)),
+              ...selfPermission("read", lookupMembership(payload.userId), payload.userId),
               ...teamPermission("read", companyId, teamAllRoles()),
-              Permission.update(Role.user(payload.userId)),
+              ...selfPermission("update", lookupMembership(payload.userId), payload.userId),
               ...teamPermission("update", companyId, teamAllRoles()),
             ],
           })
