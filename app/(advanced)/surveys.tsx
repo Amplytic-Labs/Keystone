@@ -28,7 +28,8 @@ export default function SurveysScreen() {
   const { data: surveysRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("surveys", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const surveys = (surveysRaw || []) as SurveyRow[];
 
-  const { data: responsesRaw } = useCachedQuery("survey_responses", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  // Higher limit for self-responses — needed for accurate hasResponded check
+  const { data: responsesRaw } = useCachedQuery("survey_responses", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
   const responses = (responsesRaw || []) as SurveyResponseRow[];
   const hasResponded = (surveyId: string) => responses.some((r) => r.survey_id === surveyId);
 

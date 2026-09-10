@@ -65,7 +65,7 @@ export function currencySymbol(currency: string): string {
 
 export function formatAmount(cents: number, currency: string): string {
   const sym = currencySymbol(currency);
-  return `${sym}${(cents / 100).toFixed(0)}`;
+  return `${sym}${(cents / 100).toFixed(2)}`;
 }
 
 export function formatDate(iso: string): string {

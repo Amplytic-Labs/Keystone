@@ -159,8 +159,11 @@ export default function ReportsScreen() {
     const costPerEmployee =
       lastEmployees > 0 ? Math.round(lastPayrollNet / lastEmployees) : 0;
 
+    // Attrition rate = terminated / (active + terminated) * 100
+    // totalHeadcount includes active only, so denominator should be active+terminated
     const terminated = (users || []).filter((u) => u.employment_status === "terminated").length;
-    const attritionRate = totalHeadcount === 0 ? 0 : Number(((terminated / totalHeadcount) * 100).toFixed(1));
+    const totalIncludingTerminated = totalHeadcount + terminated;
+    const attritionRate = totalIncludingTerminated === 0 ? 0 : Number(((terminated / totalIncludingTerminated) * 100).toFixed(1));
 
     return [
       {

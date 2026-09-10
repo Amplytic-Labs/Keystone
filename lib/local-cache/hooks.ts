@@ -160,7 +160,7 @@ export function useCachedQuery<T = any>(
         //
         // We only do delta sync on the FIRST page (no cursor). Pagination
         // (loadMore) fetches the next page normally.
-        const cloudQueries = [...queries, Query.limit(limit)];
+        const cloudQueries = [...queries.filter((q: any) => { try { return JSON.parse(q).method !== "limit"; } catch { return true; } }), Query.limit(limit)];
 
         // If we have a bookmark, add the delta filter to only fetch
         // changed/new rows. This is the key conservation trick.
@@ -292,7 +292,7 @@ export function useCachedQuery<T = any>(
       if (isFetchingRef.current) return;
       isFetchingRef.current = true;
       try {
-        const cloudQueries = [...queries, Query.limit(limit)];
+        const cloudQueries = [...queries.filter((q: any) => { try { return JSON.parse(q).method !== "limit"; } catch { return true; } }), Query.limit(limit)];
         if (cursorRef.current) {
           cloudQueries.push(Query.cursorAfter(cursorRef.current));
         }

@@ -308,7 +308,7 @@ export function computeAnalytics(
         riskScore >= 70 ? "critical" : riskScore >= 50 ? "high" : "medium";
       const deptName = deptNameMap[u.department_id || ""] || "Unassigned";
       const lastReview = userReviews.length > 0
-        ? userReviews.sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))[0].last_review_date || userReviews[0].created_at
+        ? [...userReviews].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))[0].last_review_date || userReviews[0].created_at
         : new Date().toISOString();
       atRisk.push({
         id: atRisk.length + 1,
