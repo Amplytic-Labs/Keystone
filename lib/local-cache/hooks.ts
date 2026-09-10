@@ -63,6 +63,14 @@ interface UseCachedQueryResult<T> {
   refetch: () => Promise<void>;
 }
 
+// Module-level in-memory cache for instant screen transitions.
+// When a screen unmounts (user switches tabs), its data stays in memory.
+// When the screen re-mounts, useCachedQuery returns the cached data
+// SYNCHRONOUSLY on the first render — no spinner flash.
+// The SQLite + cloud fetch still happens in the background, but the UI
+// renders immediately with the in-memory cache.
+const memoryCache = new Map<string, { data: any[]; ts: number }>();
+
 export function useCachedQuery<T = any>(
   table: string,
   queries: any[] = [],
@@ -73,8 +81,12 @@ export function useCachedQuery<T = any>(
   const enabled = options.enabled !== false;
 
   const cacheKey = hashQuery(table, queries, undefined, limit);
-  const [data, setData] = useState<T[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // Initialize state from in-memory cache if available — this makes
+  // screen transitions instant (no spinner flash when switching tabs).
+  const memCached = memoryCache.get(cacheKey);
+  const [data, setData] = useState<T[]>(memCached ? memCached.data : []);
+  // Only show loading spinner if we have NO data (not even from memory cache)
+  const [isLoading, setIsLoading] = useState(!memCached);
   const [isStale, setIsStale] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -118,6 +130,8 @@ export function useCachedQuery<T = any>(
         if (localRows.length > 0) {
           allRowsRef.current = localRows.slice(0, limit) as T[];
           setData(allRowsRef.current);
+          // Update in-memory cache for instant screen transitions
+          memoryCache.set(cacheKey, { data: allRowsRef.current, ts: Date.now() });
           setIsLoading(false);
           // Check if local has more rows than we're showing
           setHasMore(localRows.length > limit);
@@ -208,6 +222,8 @@ export function useCachedQuery<T = any>(
         cursorRef.current = newCursor;
         allRowsRef.current = (updatedLocalRows.slice(0, limit) || []) as T[];
         setData(allRowsRef.current);
+        // Update in-memory cache for instant screen transitions
+        memoryCache.set(cacheKey, { data: allRowsRef.current, ts: Date.now() });
         setReachedCloudEnd(reachedEnd);
         setHasMore(updatedLocalRows.length > limit || !reachedEnd);
         setIsStale(false);
@@ -322,6 +338,8 @@ export function useCachedQuery<T = any>(
     setHasMore(false);
     setReachedCloudEnd(false);
     setIsLoading(true);
+    // Clear memory cache so we don't show stale data during refetch
+    memoryCache.delete(cacheKey);
     // Use setState (not ref) so the effect re-runs
     setRefetchCounter((prev) => prev + 1);
   }, [table]);

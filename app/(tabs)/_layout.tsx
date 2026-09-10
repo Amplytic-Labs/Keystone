@@ -22,8 +22,22 @@ const TabsLayout = () => {
     }
   }, [user, loading, router]);
 
-  // Show loading spinner while session is being checked
-  if (loading || !user) {
+  // Auth guard: if not authenticated, redirect to login.
+  // But DON'T block rendering with a spinner — show the tab bar immediately
+  // with whatever data is available. The SessionProvider's loading state
+  // is handled by individual screens (they show their own loading states).
+  // This makes tab switching feel instant instead of showing a full-screen
+  // spinner on every app launch.
+  React.useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/(auth)/login");
+    }
+  }, [user, loading, router]);
+
+  // If not authenticated AND loading is done, redirect will happen via effect.
+  // Show tab bar immediately even during loading — screens handle their own
+  // loading states via useCachedQuery (skeleton/spinner per screen).
+  if (!loading && !user) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#FF5A1F" />
