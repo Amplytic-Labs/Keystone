@@ -25,7 +25,7 @@ export default function TimeOffScreen() {
   const leaveTypes = (leaveTypesRaw || []) as any[];
 
   const { data: eventsRaw } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", today), Query.orderAsc("start_date"), Query.limit(20)], { ttlMs: 5 * 60_000, limit: 20 });
-  const events = (eventsRaw || []) as any[];
+  const events = ((eventsRaw || []) as any[]).filter((e) => e.user_id !== userId); // Exclude self from "Team Away"
 
   const { data: holidaysRaw } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.greaterThanEqual("date", today), Query.orderAsc("date"), Query.limit(10)], { ttlMs: 24 * 60 * 60_000, limit: 10 });
   const holidays = (holidaysRaw || []) as any[];

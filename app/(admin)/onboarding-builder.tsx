@@ -112,7 +112,7 @@ export default function OnboardingBuilderScreen() {
           permissions: [
             ...teamPermission("read", companyId, teamAllRoles()),
             ...teamPermission("update", companyId, teamAdminRoles()),
-            ...teamPermission("delete", companyId, teamAdminRoles()),
+            ...teamPermission("delete", companyId, teamOwnerOnly()),
           ],
         });
       }

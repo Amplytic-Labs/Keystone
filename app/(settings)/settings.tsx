@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View, Text, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -26,7 +27,20 @@ const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { isOwner, isAdministrator, isHR, signOut, user, profile } = useSession();
+  // Persist notifications toggle to AsyncStorage
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem("notifications_enabled");
+        if (saved !== null) setNotificationsEnabled(saved === "true");
+      } catch {}
+    })();
+  }, []);
+  const toggleNotifications = (value: boolean) => {
+    setNotificationsEnabled(value);
+    AsyncStorage.setItem("notifications_enabled", String(value)).catch(() => {});
+  };
   const foreground = useThemeColor("foreground");
 
   const userRole: SettingsRole = isOwner || isAdministrator ? "admin" : isHR ? "hr" : "employee";
@@ -59,7 +73,7 @@ const SettingsScreen = () => {
       subtitle={item.subtitle}
       hasToggle={item.hasToggle}
       toggleValue={item.hasToggle ? notificationsEnabled : undefined}
-      onToggle={item.hasToggle ? setNotificationsEnabled : undefined}
+      onToggle={item.hasToggle ? toggleNotifications : undefined}
       onPress={() => handleItemPress(item)}
       isLast={isLast}
     />

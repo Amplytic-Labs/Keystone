@@ -172,7 +172,9 @@ export default function RecruitmentScreen() {
             databaseId: DATABASE_ID,
             tableId: "positions",
             rowId: payload.positionId,
-            data: { candidate_count: (position.candidate_count || 0) + 1 },
+            // Best-effort count increment — may have race condition under
+            // concurrent adds. Count should be recomputed server-side.
+            data: { candidate_count: (position?.candidate_count || 0) + 1 },
           });
           await invalidateCacheForTable("positions");
         }

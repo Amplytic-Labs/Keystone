@@ -181,12 +181,22 @@ export default function TrainingScreen() {
       return;
     }
     try {
+      // Delete all course_assignments for this course first (best-effort)
+      const courseAssignments = (assignments || []).filter((a: CourseAssignmentRow) => a.course_id === course.$id);
+      await Promise.all(
+        courseAssignments.map((a: CourseAssignmentRow) =>
+          tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: "course_assignments", rowId: a.$id })
+            .catch(() => {})
+        )
+      );
+      // Then delete the course itself
       await tablesDB.deleteRow({
         databaseId: DATABASE_ID,
         tableId: "courses",
         rowId: course.$id,
       });
       await invalidateCacheForTable("courses");
+      await invalidateCacheForTable("course_assignments");
       setDetailCourse(null);
     } catch (err: any) {
       Alert.alert("Error", err.message || "Failed to delete course.");
