@@ -28,6 +28,7 @@ export default function AdminDashboardScreen() {
 
   // ─── Queries ───────────────────────────────────────────────
   const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
+  const employeesById = new Map((activeEmployees || []).map((e: any) => [e.$id, e]));
   const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingExpenses } = useCachedQuery("expense_claims", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const { data: pendingDocs } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("status", "pending_verification"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
@@ -196,7 +197,7 @@ export default function AdminDashboardScreen() {
               renderItem={({ item: oc }: { item: any }) => (
                 <Pressable key={oc.$id} onPress={() => router.push("/(hr)/onboarding")} style={({ pressed }) => ({ backgroundColor: surface, borderRadius: 12, padding: 14, marginBottom: 8, opacity: pressed ? 0.92 : 1 })}>
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{oc.user_id || "New hire"}</Text>
+                    <Text className="text-[14px] font-semibold text-foreground" style={{ fontFamily: "Inter-SemiBold" }}>{employeesById.get(oc.user_id)?.full_name || "New hire"}</Text>
                     <Text className="text-[14px] font-bold" style={{ fontFamily: "SpaceGrotesk-Bold", color: "#FF5A1F" }}>{oc.progress_percent || 0}%</Text>
                   </View>
                   <Text className="text-[12px] text-muted-foreground mt-1" style={{ fontFamily: "Inter-Regular" }}>{oc.completed_tasks_count || 0}/{oc.total_tasks_count || 0} tasks done</Text>

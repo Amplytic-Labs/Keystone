@@ -6,7 +6,7 @@ import { withUniwind } from "uniwind";
 import Feather from "@react-native-vector-icons/feather";
 import { StatusBar } from "@/components/common/StatusBar";
 import { BackButton } from "@/components/common/BackButton";
-import { account, teams } from "@/components/common/SessionProvider";
+import { account } from "@/components/common/SessionProvider";
 import { useThemeColor } from "heroui-native";
 
 const StyledFeather = withUniwind(Feather);
