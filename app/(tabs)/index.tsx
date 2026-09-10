@@ -44,14 +44,16 @@ export default function DashboardScreen() {
   );
 
   // ─── Pending items ──────────────────────────────────────────
-  // NOTE: limit must match the useCachedQuery options.limit (25).
-  // Mismatch causes reachedEnd detection to break.
+  // NOTE: limit raised from 25 to 100 because this drives the dashboard
+  // "Pending Approvals" count card — with limit 25, a manager with >25
+  // pending approvals would see "25" as the count, which is misleading.
+  // For managers/HR/admins, this is a stat-aggregation query, not a list.
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
-    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(25)]
+    ? [Query.equal("approver_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(100)]
     : (isHR || isAdministrator || isOwner)
-    ? [Query.equal("company_id", companyId), Query.limit(25)]
-    : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(25)];
-  const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25 });
+    ? [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(100)]
+    : [Query.equal("user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.limit(100)];
+  const { data: pendingLeaves } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 100 });
 
   // ─── Recent activity ────────────────────────────────────────
   const { data: recentActivity } = useCachedQuery(

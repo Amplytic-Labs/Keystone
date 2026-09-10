@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -64,18 +64,19 @@ const ShiftSchedulingScreen = () => {
     return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
   }, [weekStart]);
 
-  // Query shifts filtered by the selected week — prevents the 25-row cap
-  // from hiding the current week's shifts when there are >25 total shifts.
-  const { data: shifts, isLoading: shiftsLoading } = useCachedQuery<ShiftRow>(
+  // Query shifts filtered by the selected week. Per-week cap raised to 100
+  // because shifts are heavy: a 50-person company with 2 shifts/day for 7
+  // days = 700 shifts/week — limit 25 silently lost the rest of the week.
+  const { data: shifts, isLoading: shiftsLoading, hasMore: shiftsHasMore, loadMore: shiftsLoadMore } = useCachedQuery<ShiftRow>(
     "shifts",
     [
       Query.equal("company_id", companyId),
       Query.greaterThanEqual("date", weekRangeForQuery.start),
       Query.lessThan("date", weekRangeForQuery.end),
       Query.orderAsc("date"),
-      Query.limit(25),
+      Query.limit(100),
     ],
-    { ttlMs: 30_000, limit: 25 }
+    { ttlMs: 30_000, limit: 100 }
   );
 
   const { data: users } = useCachedQuery<OrgUserRow>(
@@ -455,6 +456,7 @@ const ShiftSchedulingScreen = () => {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => item.node}
           ListHeaderComponent={<AdvancedHeader title="Schedules" subtitle={subLabel} titleSize={17} onBack={() => router.back()} />}
+          ListFooterComponent={shiftsHasMore ? <Pressable onPress={shiftsLoadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More Shifts</Text></Pressable> : null}
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />

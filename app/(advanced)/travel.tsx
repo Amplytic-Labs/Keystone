@@ -69,7 +69,17 @@ export default function TravelManagementScreen() {
   const Header = (
     <View>
       <AdvancedHeader title="Travel" subtitle="Business trips" onBack={() => router.back()} />
-      <View style={{ marginTop: 8 }}><BudgetOverviewCard budgetLabel="Travel Total" budgetAmount={formatAmount(totalEst, curr)} spentLabel={`Actual: ${formatAmount(totalAct, curr)}`} progressPercent={totalEst > 0 ? Math.round((totalAct / totalEst) * 100) : 0} remainingAmount={formatAmount(totalEst - totalAct, curr)} tripsThisQuarter={`${trips.length} trips`} /></View>
+      <View style={{ marginTop: 8 }}>
+        <BudgetOverviewCard budgetLabel="Travel Total" budgetAmount={formatAmount(totalEst, curr)} spentLabel={`Actual: ${formatAmount(totalAct, curr)}`} progressPercent={totalEst > 0 ? Math.round((totalAct / totalEst) * 100) : 0} remainingAmount={formatAmount(totalEst - totalAct, curr)} tripsThisQuarter={`${trips.length} trips`} />
+        {/* Partial-data disclaimer: budget totals + trips count reflect
+            the first 25 trips (the loaded page). For users with more,
+            tap Load More to bring in the rest. */}
+        {hasMore && trips.length > 0 && (
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6 }}>
+            Showing first {trips.length} trips — tap Load More for the rest.
+          </Text>
+        )}
+      </View>
       <TravelTabs value={activeTab} onChange={setActiveTab} />
       {isLoading && trips.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}
     </View>
@@ -79,7 +89,7 @@ export default function TravelManagementScreen() {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => (<View><TripsList trips={trips} />{canApprove && activeTab === "pending" && trips.length > 0 && (<View style={{ paddingHorizontal: 24, gap: 10, paddingBottom: 20 }}>{trips.map((t) => (<View key={t.$id} style={{ flexDirection: "row", gap: 8 }}><Pressable onPress={() => handleApprove(t)} style={({ pressed }) => ({ flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: "#22C55E", alignItems: "center", opacity: pressed ? 0.9 : 1 })}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#FFFFFF" }}>Approve</Text></Pressable><Pressable onPress={() => handleReject(t)} style={({ pressed }) => ({ flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(239,68,68,0.1)", borderWidth: 1, borderColor: "rgba(239,68,68,0.3)", alignItems: "center", opacity: pressed ? 0.9 : 1 })}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#DC2626" }}>Reject</Text></Pressable></View>))}</View>)}<QuickActions onNewRequest={() => setShowNew(true)} /></View>)} ListHeaderComponent={Header} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => (<View><TripsList trips={trips} />{canApprove && activeTab === "pending" && trips.length > 0 && (<View style={{ paddingHorizontal: 24, gap: 10, paddingBottom: 20 }}>{trips.map((t) => (<View key={t.$id} style={{ flexDirection: "row", gap: 8 }}><Pressable onPress={() => handleApprove(t)} style={({ pressed }) => ({ flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: "#22C55E", alignItems: "center", opacity: pressed ? 0.9 : 1 })}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#FFFFFF" }}>Approve</Text></Pressable><Pressable onPress={() => handleReject(t)} style={({ pressed }) => ({ flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(239,68,68,0.1)", borderWidth: 1, borderColor: "rgba(239,68,68,0.3)", alignItems: "center", opacity: pressed ? 0.9 : 1 })}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#DC2626" }}>Reject</Text></Pressable></View>))}</View>)}<QuickActions onNewRequest={() => setShowNew(true)} /></View>)} ListHeaderComponent={Header} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
       <NewTripSheet isOpen={showNew} onOpenChange={setShowNew} />
     </View>

@@ -27,13 +27,19 @@ export default function AdminDashboardScreen() {
   const today = new Date().toISOString().split("T")[0];
 
   // ─── Queries ───────────────────────────────────────────────
-  const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
+  // NOTE: these limits are intentionally raised (25 -> 100) because the
+  // dashboard KPIs are stat-aggregation queries (counts of pending items,
+  // headcount, etc.) — NOT list-paginated views. With limit 25, a company
+  // with >25 of any item would show "25" as the count, which is misleading.
+  // 100 covers most small/medium companies. For larger orgs, a server-side
+  // aggregation endpoint would give exact totals.
+  const { data: activeEmployees } = useCachedQuery("users", [Query.equal("company_id", companyId), Query.equal("employment_status", "active"), Query.limit(100)], { limit: 100 });
   const employeesById = new Map((activeEmployees || []).map((e: any) => [e.$id, e]));
-  const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: pendingExpenses } = useCachedQuery("expense_claims", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: pendingDocs } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("status", "pending_verification"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: pendingLeaves } = useCachedQuery("leave_requests", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const { data: pendingExpenses } = useCachedQuery("expense_claims", [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
+  const { data: pendingDocs } = useCachedQuery("documents", [Query.equal("company_id", companyId), Query.equal("status", "pending_verification"), Query.limit(100)], { ttlMs: 30_000, limit: 100 });
   const { data: recentActivity } = useCachedQuery("notifications", [Query.equal("target_user_id", user?.$id || ""), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(5)], { ttlMs: 30_000, limit: 5 });
-  const { data: onboardingCases } = useCachedQuery("onboarding_cases", [Query.equal("company_id", companyId), Query.equal("status", "in_progress"), Query.limit(10)], { ttlMs: 5 * 60_000, limit: 10 });
+  const { data: onboardingCases } = useCachedQuery("onboarding_cases", [Query.equal("company_id", companyId), Query.equal("status", "in_progress"), Query.limit(50)], { ttlMs: 5 * 60_000, limit: 50 });
 
   // ─── Build sections ────────────────────────────────────────
   const sections: DashboardSection[] = [];

@@ -306,6 +306,14 @@ const HelpDeskScreen = () => {
             <View>
               <AdvancedHeader title="Help Desk" subtitle="Support & Tickets" onBack={() => router.back()} />
               <StatsRow stats={stats} />
+              {/* Partial-data disclaimer: ticket counts (open/in-progress/
+                  resolved-today) reflect the first 25 tickets (the loaded
+                  page). For companies with more, tap Load More. */}
+              {hasMore && (tickets?.length || 0) > 0 && (
+                <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6, paddingHorizontal: 20 }}>
+                  Showing first {tickets?.length || 0} tickets — tap Load More for the rest.
+                </Text>
+              )}
               <SearchAndFilter query={searchQuery} onQueryChange={setSearchQuery} />
               <TicketsTabStrip value={activeTab} onChange={setActiveTab} />
               <FilterPills activeCategory={activeCategory} onCategoryChange={setActiveCategory} />

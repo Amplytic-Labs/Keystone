@@ -1,6 +1,6 @@
 import React from "react";
 import { apiUrl } from "@/lib/api-url";
-import { View, Text, FlatList, ActivityIndicator, Alert } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { StatusBar } from "@/components/common/StatusBar";
@@ -27,7 +27,7 @@ export default function OffboardingScreen() {
   const [showInitiate, setShowInitiate] = React.useState(false);
   const [busyAssetId, setBusyAssetId] = React.useState<string | null>(null);
 
-  const { data: casesRaw, isLoading } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
+  const { data: casesRaw, isLoading, hasMore, loadMore } = useCachedQuery("offboarding_cases", [Query.equal("company_id", companyId), Query.notEqual("status", "completed"), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
   const cases = (casesRaw || []) as OffboardingCase[];
 
   // Load active employees with a higher limit so we don't miss users
@@ -122,7 +122,7 @@ export default function OffboardingScreen() {
     <View className="flex-1 bg-background">
       <StatusBar />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<Header onBack={() => router.back()} onBellPress={() => {}} />} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
+        <FlatList data={[1]} keyExtractor={() => "body"} renderItem={() => Body} ListHeaderComponent={<Header onBack={() => router.back()} onBellPress={() => {}} />} ListFooterComponent={hasMore ? <Pressable onPress={loadMore} style={{ alignItems: "center", paddingVertical: 16 }}><Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: "#FF5A1F" }}>Load More</Text></Pressable> : null} contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false} />
       </View>
       <InitiateOffboardingSheet isOpen={showInitiate} onOpenChange={setShowInitiate} terminatedUsers={offboardableUsers} />
     </View>

@@ -95,13 +95,20 @@ export default function CalendarScreen() {
   const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString();
 
   // ─── Queries ───────────────────────────────────────────────
+  // Limits raised from 25 -> 100 because:
+  // - myRequests: a long-tenured employee can have >25 historical requests
+  // - calendarEvents: a company-wide "Who's Away" with >25 events/truncates
+  // - pendingApprovals: managers with >25 pending approvals would silently
+  //   lose the rest (and the count card would show "25")
+  // leaveTypes + holidays are reference data (capped at 20 is intentional
+  // — they don't grow much).
   const { data: leaveBalances, refetch: refetchBalances } = useCachedQuery("leave_balances", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.equal("year", currentYear), Query.limit(20)], { ttlMs: 30_000, limit: 20 });
-  const { data: myRequests, refetch: refetchMyRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)], { ttlMs: 30_000, limit: 25 });
-  const { data: calendarEvents, refetch: refetchEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(25)], { ttlMs: 5 * 60_000, limit: 25 });
+  const { data: myRequests, refetch: refetchMyRequests } = useCachedQuery("leave_requests", [Query.equal("user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(100)], { ttlMs: 5 * 60_000, limit: 100 });
+  const { data: calendarEvents, refetch: refetchEvents } = useCachedQuery("calendar_events", [Query.equal("company_id", companyId), Query.greaterThanEqual("end_date", monthStart), Query.lessThanEqual("start_date", monthEnd), Query.orderAsc("start_date"), Query.limit(100)], { limit: 100 });
   const pendingQueries = isManager && !isHR && !isAdministrator && !isOwner
-    ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)]
-    : [Query.equal("company_id", companyId), Query.orderDesc("created_at"), Query.limit(25)];
-  const { data: pendingApprovals, refetch: refetchPending } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 30_000, limit: 25, enabled: canApprove });
+    ? [Query.equal("approver_user_id", userId), Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(100)]
+    : [Query.equal("company_id", companyId), Query.equal("status", "pending"), Query.orderDesc("created_at"), Query.limit(100)];
+  const { data: pendingApprovals, refetch: refetchPending } = useCachedQuery("leave_requests", pendingQueries, { ttlMs: 5 * 60_000, limit: 100, enabled: canApprove });
   const { data: leaveTypes } = useCachedQuery("leave_types", [Query.equal("company_id", companyId), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 25 });
   const { data: holidays } = useCachedQuery("holidays", [Query.equal("company_id", companyId), Query.greaterThanEqual("date", today), Query.orderAsc("date"), Query.limit(20)], { ttlMs: 24 * 60 * 60_000, limit: 20 });
 

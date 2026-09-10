@@ -314,6 +314,14 @@ export default function TrainingScreen() {
                   avgCompletion={stats.avgCompletion}
                   inProgress={stats.inProgress}
                 />
+                {/* Partial-data disclaimer: training stats reflect the first
+                    25 courses + 25 assignments. For companies with more,
+                    tap Load More. */}
+                {((hasMore) || (courses?.length || 0) >= 25) && (
+                  <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6 }}>
+                    Stats reflect the first {courses?.length || 0} courses — tap Load More for the rest.
+                  </Text>
+                )}
               </View>
               <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
                 <UpcomingSessions sessions={sessions || []} isLoading={sessionsLoading} />

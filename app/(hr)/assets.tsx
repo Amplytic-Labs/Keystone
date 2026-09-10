@@ -103,7 +103,17 @@ export default function AssetsScreen() {
   const Header = (
     <View>
       <AssetHeader onBack={() => router.back()} onAddAsset={() => setShowAdd(true)} showAddButton={canManage} />
-      <View style={{ marginTop: 8, paddingBottom: 24 }}><AssetStats {...stats} /></View>
+      <View style={{ marginTop: 8, paddingBottom: 24 }}>
+        <AssetStats {...stats} />
+        {/* Partial-data disclaimer: asset stats (total/assigned/available/
+            damaged) reflect the first 25 assets (the loaded page). For
+            companies with more, tap Load More. */}
+        {hasMore && (assets?.length || 0) > 0 && (
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6 }}>
+            Showing first {assets?.length || 0} assets — tap Load More for the rest.
+          </Text>
+        )}
+      </View>
       <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
       {isLoading && assets.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}
     </View>

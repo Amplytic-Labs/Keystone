@@ -374,6 +374,14 @@ export default function RecruitmentScreen() {
                 showAddButton={canManage}
               />
               <PipelineStats counts={pipelineCounts} />
+              {/* Partial-data disclaimer: pipeline counts reflect the first
+                  25 candidates (the loaded page). For companies with more,
+                  tap Load More. */}
+              {hasMore && (candidates?.length || 0) > 0 && (
+                <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6, paddingHorizontal: 20 }}>
+                  Showing first {candidates?.length || 0} candidates — tap Load More for the rest.
+                </Text>
+              )}
               <StageFilter activeStage={activeStage} onChange={setActiveStage} />
               {candidatesLoading && (
                 <View style={{ alignItems: "center", paddingVertical: 20 }}>

@@ -62,7 +62,17 @@ export default function GoalsOKRScreen() {
   const Header = (
     <View>
       <AdvancedHeader title="Goals & OKR" subtitle="Track objectives" onBack={() => router.back()} />
-      <View style={{ marginTop: 8 }}><ProgressOverviewCard progress={avgProgress} onTrackCount={`${onTrack} of ${goals.length}`} onTrackLabel="goals on track" quarterLabel={`Q${Math.floor(new Date().getMonth() / 3) + 1} ${new Date().getFullYear()}`} /></View>
+      <View style={{ marginTop: 8 }}>
+        <ProgressOverviewCard progress={avgProgress} onTrackCount={`${onTrack} of ${goals.length}`} onTrackLabel="goals on track" quarterLabel={`Q${Math.floor(new Date().getMonth() / 3) + 1} ${new Date().getFullYear()}`} />
+        {/* Partial-data disclaimer: avgProgress + onTrack count reflect
+            the first 25 goals (the loaded page). For users/teams with
+            more, tap Load More to bring in the rest. */}
+        {hasMore && goals.length > 0 && (
+          <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6 }}>
+            Showing first {goals.length} goals — tap Load More for the rest.
+          </Text>
+        )}
+      </View>
       <View style={{ marginTop: 16 }}><GoalsTabBar value={activeTab} onChange={setActiveTab} /></View>
       {canManageTeam && activeTab !== "personal" && (<View><ManagerModeToggle enabled={isManagerView} onToggle={() => setIsManagerView((v) => !v)} /><ManagerInfoBanner visible={isManagerView} /></View>)}
       {isLoading && goals.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center" }}><ActivityIndicator color="#FF5A1F" size="large" /></View> : null}

@@ -16,13 +16,12 @@ export default function PayrollScreen() {
   const userId = user?.$id || "";
 
   // Payslips are append-only; TTL bumped from 60s to 1h.
-  // Note: YTD math (ytdGross/ytdNet/ytdDed at lines 26-28) sums the
-  // current year's payslips from this list — if a user has >25 historical
-  // payslips AND the oldest payslip of the current year falls off this
-  // page, YTD totals will be short by one pay period. Bumping TTL to 1h
-  // is the TTL-side fix; the limit-side fix is to either bump to 50/100
-  // or add a partial-stats disclaimer.
-  const { data: payslipsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(25)], { ttlMs: 60 * 60_000, limit: 25 });
+  // LIMIT FIX: bumped from 25 to 100 to ensure YTD math captures a full
+  // year of payslips (26 bi-weekly + buffer). Previously, a user with
+  // >25 historical payslips could have the oldest payslip of the current
+  // year fall off page 1, silently shorting YTD totals by one pay period.
+  // Now ~2 years of bi-weekly payslips fit on the first page.
+  const { data: payslipsRaw, isLoading, hasMore, loadMore, refetch } = useCachedQuery("payslips", [Query.equal("company_id", companyId), Query.equal("user_id", userId), Query.orderDesc("pay_date"), Query.limit(100)], { ttlMs: 60 * 60_000, limit: 100 });
   const payslips = (payslipsRaw || []) as any[];
   const latest = payslips[0] || null;
 
@@ -30,9 +29,14 @@ export default function PayrollScreen() {
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const formatPeriod = (s: string, e: string) => `${new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${new Date(e).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 
-  const ytdGross = payslips.filter((p) => new Date(p.pay_date).getFullYear() === new Date().getFullYear()).reduce((s, p) => s + (p.gross_pay || 0), 0);
-  const ytdNet = payslips.filter((p) => new Date(p.pay_date).getFullYear() === new Date().getFullYear()).reduce((s, p) => s + (p.net_pay || 0), 0);
-  const ytdDed = payslips.filter((p) => new Date(p.pay_date).getFullYear() === new Date().getFullYear()).reduce((s, p) => s + (p.total_deductions || 0), 0);
+  // YTD math: filter to current-year payslips, then sum. With limit:100
+  // above, a full year of bi-weekly payslips (26) + the prior year's
+  // final payslip will all be loaded — YTD totals are now accurate.
+  const currentYear = new Date().getFullYear();
+  const ytdPayslips = payslips.filter((p) => new Date(p.pay_date).getFullYear() === currentYear);
+  const ytdGross = ytdPayslips.reduce((s, p) => s + (p.gross_pay || 0), 0);
+  const ytdNet = ytdPayslips.reduce((s, p) => s + (p.net_pay || 0), 0);
+  const ytdDed = ytdPayslips.reduce((s, p) => s + (p.total_deductions || 0), 0);
 
   const handleDownload = (p: any) => {
     if (!p.pdf_file_id) { Alert.alert("No PDF", "This payslip has no PDF."); return; }

@@ -259,7 +259,19 @@ const ExpenseManagementScreen = () => {
 
   const sections = useMemo(() => {
     return [
-      { id: "summary", node: <ExpenseSummary key="summary" summary={summary} /> },
+      { id: "summary", node: (
+        <View key="summary-block">
+          <ExpenseSummary summary={summary} />
+          {/* Partial-data disclaimer: summary totals reflect the first 25
+              claims (the loaded page). For users with more, tap Load More
+              to bring in the rest. */}
+          {hasMore && (allClaims?.length || 0) > 0 && (
+            <Text style={{ fontFamily: "Inter-Regular", fontSize: 11, color: muted, textAlign: "center", marginTop: 6, paddingHorizontal: 20 }}>
+              Showing first {allClaims?.length || 0} claims — tap Load More for the rest.
+            </Text>
+          )}
+        </View>
+      ) },
       { id: "tabs", node: (
         <View key="tabs" style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
           <ExpenseTabStrip value={activeTab} onChange={setActiveTab} />

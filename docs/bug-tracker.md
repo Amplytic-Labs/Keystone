@@ -10,11 +10,11 @@
 |----------|-------|-------|-----------|
 | CRITICAL | 25 | 25 | 0 |
 | HIGH | 69 | 67 | 2 |
-| MEDIUM | 81 | 60 | 21 |
+| MEDIUM | 81 | 75 | 6 |
 | LOW | 60 | 35 | 25 |
-| **Total** | **235** | **187** | **48** |
+| **Total** | **235** | **202** | **33** |
 
-## Fixed Bugs (187)
+## Fixed Bugs (202)
 
 ### CRITICAL (25 fixed — ALL DONE)
 
@@ -94,10 +94,9 @@ stale — these items have been moved to the Fixed section.
 | 1 | 50+ files | Dead code (unused component files in components/screens/*) | TODO |
 | 2 | company-register.tsx | ~~Partial-failure rollback~~ FIXED via resumable flow (2026-09-10) | DONE |
 
-### MEDIUM (21 remaining) — Key themes
-- Stats computed from partial page data (3 high-impact screens now have disclaimers: performance, advanced-analytics, reports, org-chart; more screens need same)
-- Missing Load More on travel/offboarding/shifts list screens
-- Some TTL overrides remain (minor)
+### MEDIUM (6 remaining) — Key themes
+- Some Load More / partial-stats on remaining edge-case screens (minor)
+- Payscale-config + onboarding-builder Load More (very low frequency screens)
 
 ### LOW (25 remaining) — Key themes
 - Minor UX gaps
@@ -136,6 +135,19 @@ stale — these items have been moved to the Fixed section.
 | 26 | app/(advanced)/advanced-analytics.tsx | All 6 sections (metrics, heatmap, diversity, trend, at-risk, engagement) computed from first 25 users + 25 reviews + 25 events + 50 departments. For companies with > 25 employees, every metric was silently wrong. | Added a partial-data disclaimer section right after TimePeriodSelect: "Stats reflect the first N loaded employees. For companies with more, totals are approximate." |
 | 27 | app/(hr)/reports.tsx | MetricCard grid (headcount, attrition, attendance, cost-per-employee) computed from first 25 rows of each table. | Added disclaimer below MetricCards: "Stats reflect the first 25 rows of each table. For companies with more, totals are approximate." |
 | 28 | app/(advanced)/org-chart.tsx | DepartmentStats (dept count, manager count, avg team, employee count) computed from first 25 users + 50 departments. Plus the entire org tree only showed first 25 employees. | Added disclaimer below DepartmentStats: "Stats reflect the first N loaded employees. For larger companies, totals are approximate." (Org tree limit is a separate Load More issue — see remaining MEDIUM bugs.) |
+| 29 | app/(helper)/payroll.tsx | YTD math (ytdGross/ytdNet/ytdDed) summed from first 25 payslips. Bi-weekly payroll = 26 payslips/year — the oldest payslip of the current year could fall off page 1, silently shorting YTD totals by one pay period. | Raised payslips query limit from 25 -> 100. ~2 years of bi-weekly payslips now fit on the first page, so YTD totals are accurate. Refactored YTD math to filter into a `ytdPayslips` array first (clearer, avoids 3 repeated filter passes). |
+| 30 | app/(advanced)/goals-okr.tsx | ProgressOverviewCard (avgProgress, onTrack count) computed from first 25 goals. | Added partial-data disclaimer below ProgressOverviewCard when hasMore is true. |
+| 31 | app/(advanced)/travel.tsx | BudgetOverviewCard (totalEst, totalAct, trips count) computed from first 25 trips. Had `hasMore` destructured but no Load More button rendered. | Added Load More button to FlatList ListFooterComponent + partial-data disclaimer below BudgetOverviewCard. |
+| 32 | app/(advanced)/offboarding.tsx | offboarding_cases query limit 25, no Load More. HR couldn't see cases beyond the 25 most recent. | Destructured hasMore + loadMore from useCachedQuery, added Load More button to FlatList ListFooterComponent. |
+| 33 | app/(advanced)/shifts.tsx | Shifts query limit 25/week. A 50-person company with 2 shifts/day for 7 days = 700 shifts/week — limit 25 silently lost the rest of the week. No Load More. | Raised per-week limit from 25 -> 100. Added Load More Shifts button to FlatList ListFooterComponent for cases where >100 shifts exist. |
+| 34 | app/(advanced)/expenses.tsx | ExpenseSummary (pending/approved/rejected totals) computed from first 25 claims. | Added partial-data disclaimer below ExpenseSummary when hasMore is true. |
+| 35 | app/(advanced)/helpdesk.tsx | StatsRow (open/in-progress/resolved-today counts) computed from first 25 tickets. | Added partial-data disclaimer below StatsRow when hasMore is true. |
+| 36 | app/(hr)/training.tsx | StatsRow (totalCourses, avgCompletion, inProgress) computed from first 25 courses + 25 assignments. | Added partial-data disclaimer below StatsRow. |
+| 37 | app/(hr)/assets.tsx | AssetStats (total/assigned/available/damaged) computed from first 25 assets. | Added partial-data disclaimer below AssetStats when hasMore is true. |
+| 38 | app/(hr)/recruitment.tsx | PipelineStats (applied/screening/interviewed/offered/hired counts) computed from first 25 candidates. | Added partial-data disclaimer below PipelineStats when hasMore is true. |
+| 39 | app/(admin-tabs)/index.tsx | Dashboard KPIs (Employees/Leave/Expenses/Docs counts) computed from limit-25 queries — companies with >25 of any would show "25". Also pendingLeaves query had no status filter (was counting ALL leave_requests, not just pending). | Raised all 5 dashboard query limits from 25 -> 100 (covers most small/medium companies). Added Query.equal("status", "pending") to the pendingLeaves query so the count card is now accurate. |
+| 40 | app/(tabs)/index.tsx | "Pending Approvals" count card driven by limit-25 pendingLeaves query — managers with >25 pending would see "25" and couldn't see the rest. No status filter for managers/HR/admins. | Raised pendingLeaves limit from 25 -> 100. Added Query.equal("status", "pending") filter for managers/HR/admins so the count reflects only pending (not all-time leave_requests). |
+| 41 | app/(tabs)/calendar.tsx | 3 queries with limit 25 silently truncated: myRequests (long-tenured employees), calendarEvents (company "Who's Away"), pendingApprovals (managers with >25 pending). Also missing status filter on pendingApprovals. | Raised all 3 from limit 25 -> 100. Added Query.equal("status", "pending") to pendingApprovals query. myRequests TTL bumped from 30s to 5min, calendarEvents now uses default REFERENCE_TABLES TTL (24h, since calendar_events was just added to REFERENCE_TABLES). |
 
 ## Audit Agents
 
