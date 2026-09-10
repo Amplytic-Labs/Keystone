@@ -31,12 +31,8 @@ import {
  */
 const StyledFeather = withUniwind(Feather);
 
-export const CreatingAccountToast = (props: ToastComponentProps) => {
+export const CreatingAccountToast = (props: ToastComponentProps & { isLoading?: boolean }) => {
   const { id, hide } = props;
-  // `isLoading` is passed through `toast.show({ component: (props) =>
-  // <CreatingAccountToast {...props} isLoading={...} /> })` — the parent
-  // re-renders the toast by re-calling `toast.show` with a fresh
-  // component closure when `isLoading` flips. See admin-register.jsx.
   const isLoading = props.isLoading ?? true;
   const themeColorMuted = useThemeColor('muted');
 

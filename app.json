@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "UniferaHR",
-    "slug": "uniferahr",
+    "name": "Keystone",
+    "slug": "keystone",
     "scheme": [
-      "uniferahr"
+      "keystone"
     ],
     "version": "1.0.0",
     "orientation": "portrait",
@@ -17,16 +17,23 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.keystone.amplyticlabs"
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "server"
     },
     "plugins": [
-      "expo-router",
       "expo-splash-screen",
-      "expo-status-bar",
+      [
+        "expo-router",
+        {
+          "unstable_useServerMiddleware": true,
+          "origin": "https://keystone.amplytic.dev"
+        }
+      ],
       "@react-native-vector-icons/material-design-icons",
       "@react-native-vector-icons/material-icons",
       "@react-native-vector-icons/fontawesome",

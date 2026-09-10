@@ -89,7 +89,7 @@ export interface CalendarItem {
 }
 
 export interface CalendarProps {
-  data: CalendarItem[];
+  data?: readonly CalendarItem[];
   /** Year to open on. Defaults to the current real year. */
   year?: number;
   /** When true, ranged-item caps can be long-pressed and dragged. */
@@ -126,7 +126,7 @@ const STRIP_SOFT_ALPHA = 0.18;
  *  between strips in adjacent rows so each row reads as its own pill. */
 const STRIP_INSET = 2;
 
-const EMPTY_ITEMS: readonly CalendarItem[] = Object.freeze([]) as CalendarItem[];
+const EMPTY_ITEMS = Object.freeze([]) as unknown as readonly CalendarItem[];
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -288,6 +288,7 @@ function Chevron({
       style={{
         fontSize: size,
         lineHeight: size,
+        fontFamily: "Inter-SemiBold",
         fontWeight: "600",
         includeFontPadding: false,
         textAlign: "center",
@@ -330,7 +331,7 @@ interface CellLayer {
   itemId: ISODate;
 }
 
-const EMPTY_LAYERS: readonly CellLayer[] = Object.freeze([]) as CellLayer[];
+const EMPTY_LAYERS = Object.freeze([]) as unknown as readonly CellLayer[];
 
 /* ========================================================================== */
 /*  Day cell — memoised, stable props only                                     */
@@ -533,6 +534,7 @@ const DayCell = memo(function DayCell(props: DayCellProps) {
                 : "text-muted-foreground"
           }
           style={{
+            fontFamily: topSolid || isToday ? "Inter-SemiBold" : "Inter-Medium",
             fontSize: 14,
             fontWeight: topSolid || isToday ? "600" : "500",
             includeFontPadding: false,
@@ -829,7 +831,6 @@ export function Calendar({
   return (
     <View
       testID={testID}
-      // @ts-expect-error — className exists on View at runtime with nativewind/uniwind
       className={className}
       style={[{ width: "100%" }, style]}
     >
@@ -861,6 +862,7 @@ export function Calendar({
           className="text-foreground"
           style={{
             fontSize: HEADING_SIZE,
+            fontFamily: "Inter-SemiBold",
             fontWeight: "600",
             textAlign: "center",
           }}
@@ -899,6 +901,7 @@ export function Calendar({
               className="text-muted-foreground"
               style={{
                 fontSize: WEEKDAY_SIZE,
+                fontFamily: "Inter-SemiBold",
                 fontWeight: "600",
                 textAlign: "center",
                 textTransform: "uppercase",

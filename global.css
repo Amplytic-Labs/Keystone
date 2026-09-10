@@ -20,6 +20,16 @@
   --font-bold: 'Geist-Bold';
   --font-extrabold: 'Geist-ExtraBold';
   --font-light: 'Geist-Light';
+
+  --font-inter: 'Inter-Regular';
+  --font-inter-medium: 'Inter-Medium';
+  --font-inter-semibold: 'Inter-SemiBold';
+  --font-inter-bold: 'Inter-Bold';
+
+  --font-space-grotesk: 'SpaceGrotesk-Regular';
+  --font-space-grotesk-medium: 'SpaceGrotesk-Medium';
+  --font-space-grotesk-semibold: 'SpaceGrotesk-SemiBold';
+  --font-space-grotesk-bold: 'SpaceGrotesk-Bold';
 }
 
 @layer theme {
@@ -27,9 +37,13 @@
     @variant light {
       --background: #F4F2EC;
       --foreground: var(--eclipse);
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
 
       --surface: #FFFFFF;
       --surface-foreground: var(--eclipse);
+      --color-card: var(--surface);
+      --color-card-foreground: var(--surface-foreground);
 
       --surface-secondary: #EBE8E0;
       --surface-secondary-foreground: var(--eclipse);
@@ -89,9 +103,13 @@
     @variant dark {
       --background: #1a1b18;
       --foreground: #F8F7F4;
+      --color-background: var(--background);
+      --color-foreground: var(--foreground);
 
       --surface: #242522;
       --surface-foreground: #F8F7F4;
+      --color-card: var(--surface);
+      --color-card-foreground: var(--surface-foreground);
 
       --surface-secondary: #2E2F2C;
       --surface-secondary-foreground: #F8F7F4;

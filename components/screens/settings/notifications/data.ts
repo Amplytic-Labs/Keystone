@@ -1,0 +1,66 @@
+import type { FilterTab, Notification } from "./types";
+
+export const NOTIFICATIONS: Notification[] = [
+  {
+    id: 1,
+    type: "leave",
+    title: "New leave request",
+    body: "Sarah Kim requested 3 days sick leave",
+    time: "2 min ago",
+    unread: true,
+    avatar: { type: "initials", initials: "SK", bgColor: "#FF5A1F" },
+    borderColor: "#FF5A1F",
+    actions: ["Approve", "Decline"],
+  },
+  {
+    id: 2,
+    type: "attendance",
+    title: "Late check-in alert",
+    body: "3 employees checked in late today",
+    time: "1 hour ago",
+    unread: false,
+    avatar: { type: "icon", iconName: "clock", bgColor: "#FF5A1F" },
+    borderColor: "#FF5A1F",
+    actions: [],
+  },
+  {
+    id: 3,
+    type: "payroll",
+    title: "Payroll processed",
+    body: "March payroll has been completed",
+    time: "Yesterday",
+    unread: false,
+    avatar: { type: "icon", iconName: "dollar-sign", bgColor: "#0E0F0C" },
+    borderColor: "#0E0F0C",
+    actions: [],
+  },
+  {
+    id: 4,
+    type: "hire",
+    title: "New team member",
+    body: "Mike Chen joined Engineering team",
+    time: "2 days ago",
+    unread: false,
+    avatar: { type: "icon", iconName: "user-plus", bgColor: "#22C55E" },
+    borderColor: "#22C55E",
+    actions: [],
+  },
+  {
+    id: 5,
+    type: "system",
+    title: "System update",
+    body: "Keystone has been updated to v2.1",
+    time: "3 days ago",
+    unread: false,
+    avatar: { type: "icon", iconName: "bell", bgColor: "#8A8A82" },
+    borderColor: "#E3E0D7",
+    actions: [],
+  },
+];
+
+export const FILTER_TABS: FilterTab[] = [
+  { id: "all", label: "All" },
+  { id: "unread", label: "Unread" },
+  { id: "mentions", label: "Mentions" },
+  { id: "system", label: "System" },
+];

@@ -9,7 +9,6 @@ import {
   Button,
   Description,
   InputOTP,
-  Label,
   useToast,
   type InputOTPRef,
 } from 'heroui-native';
@@ -45,21 +44,21 @@ const BottomSheetInputOTP = memo(
           alt="Verification icon"
         >
           <Avatar.Fallback>
-            <Text className="text-2xl text-foreground font-semibold">✓</Text>
+            <Text className="text-2xl text-foreground font-semibold" style={{fontFamily: "SpaceGrotesk-SemiBold"}}>✓</Text>
           </Avatar.Fallback>
         </Avatar>
 
         <View className="gap-1 items-center px-2">
-          <Label className="text-2xl font-semibold text-center">
+          <Text className="text-2xl font-semibold text-center" style={{fontFamily: "SpaceGrotesk-SemiBold"}}>
             Verify your email
-          </Label>
+          </Text>
           <Description className="text-base text-center text-muted">
             We sent a verification code to
           </Description>
           <Animated.Text
             entering={FadeIn.duration(300)}
             className="text-base font-semibold text-center text-foreground mt-1"
-          >
+           style={{fontFamily: "Inter-SemiBold"}}>
             {email}
           </Animated.Text>
         </View>
