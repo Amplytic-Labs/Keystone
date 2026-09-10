@@ -117,54 +117,44 @@ export function useCachedQuery<T = any>(
     let cancelled = false;
 
     async function load() {
-      // Don't bail on isFetchingRef here — the effect may have been triggered
-      // by a query change while a previous fetch is in flight. We need the
-      // new fetch to proceed. The `cancelled` flag handles cleanup.
       isFetchingRef.current = true;
 
       try {
-        // ─── Step 1: Try local SQLite first (instant) ──────────────────
+        // ─── Step 1: Show local data as PLACEHOLDER (if available) ──────
+        // This prevents a blank screen while waiting for cloud. The user
+        // sees their last-known data immediately, then it updates when
+        // the cloud response arrives. This is NOT the primary data source —
+        // it's just a placeholder so the screen isn't empty.
         const localRows = await queryLocalCache(table, queries);
         if (cancelled) return;
 
+        // isStale is true while we're showing local placeholder data and
+        // waiting for the cloud response. It becomes false once the cloud
+        // response arrives and we've updated the local mirror.
         if (localRows.length > 0) {
           allRowsRef.current = localRows.slice(0, limit) as T[];
           setData(allRowsRef.current);
-          // Update in-memory cache for instant screen transitions
           memoryCache.set(cacheKey, { data: allRowsRef.current, ts: Date.now() });
           setIsLoading(false);
-          // Check if local has more rows than we're showing
           setHasMore(localRows.length > limit);
+          setIsStale(true); // Showing placeholder — cloud fetch in progress
         }
 
-        // ─── Step 2: Check sync metadata ───────────────────────────────
-        const meta = await getSyncMeta(table, cacheKey);
-        const now = Date.now();
-        const isStaleCache = !meta?.last_sync_at || (now - meta.last_sync_at > ttlMs);
-
-        if (meta?.reached_end && !isStaleCache) {
-          // Cloud data exhausted + cache fresh → don't fetch from cloud.
-          // "Load More" will serve from local only.
-          setReachedCloudEnd(true);
-          setHasMore(localRows.length > limit);
-          isFetchingRef.current = false;
-          return;
-        }
-
-        // ─── Step 3: DELTA SYNC — fetch only rows updated after bookmark ─
-        // Per "The Art of Caching" blog: instead of re-fetching all rows
-        // when TTL expires, ask the cloud ONLY for rows where $updatedAt >
-        // our newest cached $updatedAt (the bookmark). If nothing comes
-        // back, we're fully caught up — render from local, zero wasted
-        // reads on unchanged rows.
+        // ─── Step 2: ALWAYS fetch from cloud (delta sync) ──────────────
+        // The cloud is the PRIMARY source of truth. We ALWAYS call it on
+        // every screen visit — not just when TTL expires. This ensures
+        // users see fresh data without having to pull-to-refresh.
         //
-        // We only do delta sync on the FIRST page (no cursor). Pagination
-        // (loadMore) fetches the next page normally.
+        // Delta sync: if we have a bookmark (newest_updated_at from a
+        // previous sync), we only fetch rows changed since that bookmark.
+        // This is the conservation trick — on a warm cache, the cloud
+        // returns 0-2 rows (just what changed), not all 25.
+        const meta = await getSyncMeta(table, cacheKey);
+
         const cloudQueries = [...queries.filter((q: any) => { try { return JSON.parse(q).method !== "limit"; } catch { return true; } }), Query.limit(limit)];
 
-        // If we have a bookmark, add the delta filter to only fetch
-        // changed/new rows. This is the key conservation trick.
-        if (meta?.newest_updated_at && !cursorRef.current) {
+        // Add delta filter if we have a bookmark
+        if (meta?.newest_updated_at) {
           const bookmarkIso = new Date(meta.newest_updated_at).toISOString();
           cloudQueries.push(Query.greaterThan("$updatedAt", bookmarkIso));
         }
@@ -179,20 +169,17 @@ export function useCachedQuery<T = any>(
 
         const freshRows = response.rows as unknown as any[];
 
-        // ─── Delta sync result: if we used a bookmark filter and got
-        // fewer rows than the limit, we're fully caught up. Mark
-        // reached_end so future loads serve from local only.
-        // If we DIDN'T use a bookmark (first ever sync), use the
-        // traditional reachedEnd check (rows < limit).
-        const usedBookmark = !!meta?.newest_updated_at && !cursorRef.current;
-        const reachedEnd = usedBookmark
-          ? freshRows.length < limit  // delta sync: < limit means caught up
-          : freshRows.length < limit; // first sync: < limit means no more pages
-
-        // ─── Step 4: Upsert fresh rows into local SQLite ───────────────
+        // ─── Step 3: Upsert fresh rows into local SQLite ───────────────
         if (freshRows.length > 0) {
           await upsertRows(table, freshRows);
         }
+
+        // ─── Step 4: Determine if we've reached the end of cloud data ──
+        // If delta sync returned < limit rows, we're caught up — there are
+        // no more new/changed rows. Future "Load More" serves from local.
+        // If this is the first sync (no bookmark), < limit means no more pages.
+        const usedBookmark = !!meta?.newest_updated_at;
+        const reachedEnd = freshRows.length < limit;
 
         // ─── Step 5: Update sync metadata ──────────────────────────────
         const newestUpdatedAt = freshRows.reduce((max, r) => {
@@ -211,18 +198,14 @@ export function useCachedQuery<T = any>(
           newest_updated_at: newestUpdatedAt,
         });
 
-        // ─── Step 6: Render from LOCAL MIRROR (not from wire) ──────────
-        // Per "The Art of Caching" blog: after upserting fresh rows into
-        // the local mirror, re-query the local mirror to get the complete
-        // result set (existing rows + fresh rows). This ensures the UI
-        // always shows data from the local mirror, not from whatever just
-        // came off the wire. Delta sync may return only 1-2 changed rows,
-        // but the UI should show all 25 rows from local.
+        // ─── Step 6: Render from LOCAL MIRROR (cloud + local merged) ───
+        // After upserting fresh rows, re-query local to get the complete
+        // result set. The UI always shows from local — which now contains
+        // both the old cached rows AND the fresh cloud rows.
         const updatedLocalRows = await queryLocalCache(table, queries);
         cursorRef.current = newCursor;
         allRowsRef.current = (updatedLocalRows.slice(0, limit) || []) as T[];
         setData(allRowsRef.current);
-        // Update in-memory cache for instant screen transitions
         memoryCache.set(cacheKey, { data: allRowsRef.current, ts: Date.now() });
         setReachedCloudEnd(reachedEnd);
         setHasMore(updatedLocalRows.length > limit || !reachedEnd);
