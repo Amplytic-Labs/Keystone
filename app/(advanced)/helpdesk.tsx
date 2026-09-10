@@ -7,8 +7,9 @@ import { AdvancedHeader, AddFab } from "@/components/screens/advanced/_shared";
 import { useThemeColor } from "heroui-native";
 import { useSession, tablesDB, DATABASE_ID } from "@/components/common/SessionProvider";
 import { useCachedQuery, invalidateCacheForTable } from "@/lib/local-cache/hooks";
+import { useMembershipCache } from "@/lib/membership-cache";
 import { Query, ID, Permission, Role } from "react-native-appwrite";
-import { teamPermission, teamAllRoles, teamAdminRoles } from "@/lib/appwrite-helpers";
+import { teamPermission, teamAllRoles, teamAdminRoles, selfPermission } from "@/lib/appwrite-helpers";
 
 import {
   StatsRow,
@@ -34,12 +35,13 @@ const FEATURE_KEY = "helpdesk";
 const HelpDeskScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures } = useSession();
+  const { user, profile, isHR, isAdministrator, isOwner, enabledFeatures, membershipId } = useSession();
   const foreground = useThemeColor("foreground");
   const muted = useThemeColor("muted");
   const surface = useThemeColor("surface");
 
   const companyId = profile?.company_id || "";
+  const { lookupMembership } = useMembershipCache(companyId);
   const userId = user?.$id || "";
   const canManage = isHR || isAdministrator || isOwner;
   const featureEnabled = enabledFeatures.includes(FEATURE_KEY);
@@ -126,11 +128,12 @@ const HelpDeskScreen = () => {
           created_at: new Date().toISOString(),
         },
         permissions: [
-          Permission.read(Role.user(userId)),
+          // Creator via Role.member — auto-revoked on offboarding
+          ...selfPermission("read", membershipId, userId),
           ...teamPermission("read", companyId, teamAllRoles()),
-          Permission.update(Role.user(userId)),
+          ...selfPermission("update", membershipId, userId),
           ...teamPermission("update", companyId, teamAllRoles()),
-          Permission.delete(Role.user(userId)),
+          ...selfPermission("delete", membershipId, userId),
           ...teamPermission("delete", companyId, teamAdminRoles()),
         ],
       });
@@ -149,8 +152,10 @@ const HelpDeskScreen = () => {
     }
     try {
       // Update the ticket AND rewrite permissions to include the assignee.
-      // Without this, the assignee can't read or update the ticket (RLS blocks).
+      // Use Role.member for both creator and assignee — auto-revoked on offboarding.
       const creatorId = assignTicket.created_by || userId;
+      const creatorMembershipId = lookupMembership(creatorId) || membershipId;
+      const assigneeMembershipId = lookupMembership(assigneeId);
       await tablesDB.updateRow({
         databaseId: DATABASE_ID,
         tableId: "tickets",
@@ -160,13 +165,10 @@ const HelpDeskScreen = () => {
           status: assignTicket.status === "open" ? "in_progress" : assignTicket.status,
         },
         permissions: [
-          // Creator can read + update
-          Permission.read(Role.user(creatorId)),
-          Permission.update(Role.user(creatorId)),
-          // Assignee can read + update (so they can resolve it)
-          Permission.read(Role.user(assigneeId)),
-          Permission.update(Role.user(assigneeId)),
-          // HR/admin/owner can read + update + delete
+          ...selfPermission("read", creatorMembershipId, creatorId),
+          ...selfPermission("update", creatorMembershipId, creatorId),
+          ...selfPermission("read", assigneeMembershipId, assigneeId),
+          ...selfPermission("update", assigneeMembershipId, assigneeId),
           ...teamPermission("read", companyId, teamAllRoles()),
           ...teamPermission("update", companyId, teamAllRoles()),
           ...teamPermission("delete", companyId, teamAdminRoles()),
