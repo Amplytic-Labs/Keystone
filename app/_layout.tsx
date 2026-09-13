@@ -8,7 +8,8 @@ import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
 } from "react-native-reanimated";
-import { View, Text, TextInput } from "react-native";
+import { Platform, View, Text, TextInput } from "react-native";
+import { EyesProvider } from "expo-eyes-app";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Fix font clipping issue — custom fonts can cause last character to be clipped
@@ -26,6 +27,27 @@ configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
   strict: false,
 });
+
+// ── expo-eyes (sandbox-only, DO NOT PUSH) ──
+const ENV_RELAY_URL = process.env.EXPO_PUBLIC_RELAY_URL;
+const ENV_PUBLIC_HOST = process.env.EXPO_PUBLIC_PUBLIC_HOST;
+const EYES_TOKEN = process.env.EXPO_PUBLIC_EYES_TOKEN || "ultron123";
+const RELAY_WS_PORT = 8766;
+
+function resolveEyesRelayUrl(): string {
+  if (ENV_RELAY_URL && ENV_RELAY_URL !== "auto" && ENV_RELAY_URL.startsWith("ws")) {
+    return ENV_RELAY_URL;
+  }
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location) {
+    const host = window.location.host;
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    return `${proto}://${host}/?XTransformPort=${RELAY_WS_PORT}`;
+  }
+  if (ENV_PUBLIC_HOST) {
+    return `wss://${ENV_PUBLIC_HOST}/?XTransformPort=${RELAY_WS_PORT}`;
+  }
+  return "ws://localhost:8766";
+}
 
 import "../global.css";
 import { ThemeProvider, useTheme } from "../lib/theme-context";
@@ -115,17 +137,19 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <SessionProvider>
-            <HeroUINativeProvider
-              config={{
-                devInfo: {
-                  stylingPrinciples: false,
-                },
-              }}
-            >
-              {/* If font loading failed (error truthy), treat as ready (null)
-                  so the app doesn't hang on splash screen forever. */}
-              <ThemeAwareRoot fontsReady={error ? null : fontsLoaded} />
-            </HeroUINativeProvider>
+            <EyesProvider relayUrl={resolveEyesRelayUrl()} token={EYES_TOKEN}>
+              <HeroUINativeProvider
+                config={{
+                  devInfo: {
+                    stylingPrinciples: false,
+                  },
+                }}
+              >
+                {/* If font loading failed (error truthy), treat as ready (null)
+                    so the app doesn't hang on splash screen forever. */}
+                <ThemeAwareRoot fontsReady={error ? null : fontsLoaded} />
+              </HeroUINativeProvider>
+            </EyesProvider>
           </SessionProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

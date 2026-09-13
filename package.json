@@ -57,5 +57,8 @@
     "react-native-svg-transformer": "^1.5.3",
     "tailwindcss": "^4.3.3"
   },
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "file:../../expo-feedback-Agent/packages/expo-eyes-app": true
+  }
 }
