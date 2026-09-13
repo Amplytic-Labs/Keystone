@@ -60,7 +60,7 @@ const StarRatingRadio = ({
         return (
           <RadioGroup.Item key={star} value={star.toString()}>
             <Label style={{ display: "none" }}>{star}</Label>
-            <Radio animation="disable-all">
+            <Radio>
               <Radio.Indicator>
                 <StyledFeather
                   name="star"

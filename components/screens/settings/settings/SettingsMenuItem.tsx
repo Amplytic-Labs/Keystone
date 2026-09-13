@@ -53,7 +53,6 @@ export function SettingsMenuItem({
         <ControlField
           isSelected={Boolean(toggleValue)}
           onSelectedChange={(v: boolean) => onToggle?.(v)}
-          animation="disable-all"
           style={{
             flexDirection: "row",
             alignItems: "center",

@@ -42,13 +42,11 @@ const TaskRow = ({ task, isComplete, canManage, onToggle, onSkip }: TaskRowProps
             if (next) onToggle();
           }}
           isDisabled={isLocked || !canManage}
-          animation="disable-all"
           style={{ paddingTop: 2 }}
         >
           <ControlField.Indicator variant="checkbox">
             <Checkbox
               isDisabled={isLocked || !canManage}
-              animation="disable-all"
             />
           </ControlField.Indicator>
         </ControlField>

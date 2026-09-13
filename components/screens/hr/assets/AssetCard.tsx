@@ -105,7 +105,6 @@ const AssetCard = ({
           <View style={{ alignItems: "flex-end", gap: 4, marginLeft: 12 }}>
             <Chip
               variant="secondary"
-              animation="disable-all"
               style={{
                 backgroundColor: statusColor.bg,
                 paddingHorizontal: 0,

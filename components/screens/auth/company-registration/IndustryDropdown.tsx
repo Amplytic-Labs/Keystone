@@ -35,7 +35,6 @@ const IndustryDropdown = ({ value, onChange }: IndustryDropdownProps) => {
 
   return (
     <Select
-      animation="disable-all"
       value={selectedOption}
       onValueChange={(option) => {
         if (option) {

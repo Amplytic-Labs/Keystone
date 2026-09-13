@@ -23,7 +23,6 @@ const ManagerModeToggle = ({ enabled, onToggle }: ManagerModeToggleProps) => {
       <ControlField
         isSelected={enabled}
         onSelectedChange={() => onToggle()}
-        animation="disable-all"
         style={{
           flexDirection: "row",
           alignItems: "center",

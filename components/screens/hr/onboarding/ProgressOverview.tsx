@@ -19,7 +19,6 @@ const ProgressOverview = ({ completedTasks, totalTasks }: ProgressOverviewProps)
         minValue={0}
         maxValue={100}
         isDisabled
-        animation="disable-all"
       >
         <Slider.Track
           className="h-2 rounded-full"
